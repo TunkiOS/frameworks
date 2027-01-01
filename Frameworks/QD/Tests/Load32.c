@@ -6,7 +6,9 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 // Carbon's 32-bit records and the functions called, declared here: QD's
 // headers carry only the 64-bit interface.
@@ -160,6 +162,106 @@ static void atsui(void *qd) {
     check(disposeStyle(style) == 0, "ATSUDisposeStyle");
 }
 
+static short shielded[4];
+
+static void shield(short left, short top, short right, short bottom) {
+    shielded[0] = left;
+    shielded[1] = top;
+    shielded[2] = right;
+    shielded[3] = bottom;
+}
+
+static int32_t glyphs(void *stream, unsigned long size) { return stream == shielded ? (int32_t)size : -1; }
+
+// A routine is called through the pointer made for it.
+static void routines(void *qd) {
+    void *(*newShield)(void (*)(short, short, short, short)) = find(qd, "NewQDJShieldCursorUPP");
+    void (*invokeShield)(short, short, short, short, void *) = find(qd, "InvokeQDJShieldCursorUPP");
+    void (*disposeShield)(void *) = find(qd, "DisposeQDJShieldCursorUPP");
+    void *(*newGlyphs)(int32_t (*)(void *, unsigned long)) = find(qd, "NewQDStdGlyphsUPP");
+    int32_t (*invokeGlyphs)(void *, unsigned long, void *) = find(qd, "InvokeQDStdGlyphsUPP");
+    if (!newShield || !invokeShield || !disposeShield || !newGlyphs || !invokeGlyphs) return;
+    void *pointer = newShield(shield);
+    invokeShield(1, 2, 3, 4, pointer);
+    disposeShield(pointer);
+    check(shielded[0] == 1 && shielded[1] == 2 && shielded[2] == 3 && shielded[3] == 4, "InvokeQDJShieldCursorUPP");
+    check(invokeGlyphs(shielded, 12, newGlyphs(glyphs)) == 12, "InvokeQDStdGlyphsUPP");
+}
+
+// A style goes through a handle of CarbonCore's.
+static void styleHandles(void *qd) {
+    int32_t (*createStyle)(void **) = find(qd, "ATSUCreateStyle");
+    int32_t (*disposeStyle)(void *) = find(qd, "ATSUDisposeStyle");
+    int32_t (*setAttributes)(void *, unsigned long, const uint32_t *, const unsigned long *, void *const *) = find(qd, "ATSUSetAttributes");
+    int32_t (*getAttribute)(void *, uint32_t, unsigned long, void *, unsigned long *) = find(qd, "ATSUGetAttribute");
+    int32_t (*copyToHandle)(void *, char **) = find(qd, "ATSUCopyToHandle");
+    int32_t (*pasteFromHandle)(void *, char **) = find(qd, "ATSUPasteFromHandle");
+    char **(*newHandle)(long) = find(qd, "NewHandle");
+    void (*disposeHandle)(char **) = find(qd, "DisposeHandle");
+    long (*getHandleSize)(char **) = find(qd, "GetHandleSize");
+    if (!createStyle || !disposeStyle || !setAttributes || !getAttribute || !copyToHandle || !pasteFromHandle || !newHandle || !disposeHandle ||
+        !getHandleSize) return;
+    void *style = NULL, *other = NULL;
+    createStyle(&style);
+    createStyle(&other);
+    uint32_t tag = 262;                                                 // kATSUSizeTag
+    unsigned long size = 4;
+    int32_t points = 24 << 16, found = 0;
+    void *value = &points;
+    setAttributes(style, 1, &tag, &size, &value);
+    char **handle = newHandle(0);
+    // Twenty bytes of counts, then the one attribute's tag, size and value.
+    check(copyToHandle(style, handle) == 0 && getHandleSize(handle) == 32, "ATSUCopyToHandle");
+    check(pasteFromHandle(other, handle) == 0 && getAttribute(other, 262, 4, &found, NULL) == 0 && found == points, "ATSUPasteFromHandle");
+    check(copyToHandle(style, NULL) == -50 && pasteFromHandle(other, NULL) == -50, "ATSUCopyToHandle: no handle");
+    disposeHandle(handle);
+    disposeStyle(style);
+    disposeStyle(other);
+}
+
+// A font profile's file is made, changed and opened again. There are no fonts
+// to add on the machine this runs on.
+static void fontProfiles(void *qd) {
+    int16_t (*pathMakeRef)(const char *, void *, unsigned char *) = find(qd, "FSPathMakeRef");
+    int16_t (*getCatalogInfo)(const void *, uint32_t, void *, void *, void *, void *) = find(qd, "FSGetCatalogInfo");
+    int16_t (*getFInfo)(const void *, void *) = find(qd, "FSpGetFInfo");
+    int32_t (*create)(const void *, uint32_t, unsigned long, uint32_t, void **) = find(qd, "FNSProfileCreate");
+    int32_t (*createWithRef)(const void *, unsigned long, const uint16_t *, uint32_t, unsigned long, uint32_t, void **) =
+        find(qd, "FNSProfileCreateWithFSRef");
+    int32_t (*openWithRef)(const void *, unsigned char, void **) = find(qd, "FNSProfileOpenWithFSRef");
+    int32_t (*clear)(void *) = find(qd, "FNSProfileClear");
+    int32_t (*count)(void *, unsigned long *) = find(qd, "FNSProfileCountReferences");
+    int32_t (*closeProfile)(void *) = find(qd, "FNSProfileClose");
+    if (!pathMakeRef || !getCatalogInfo || !getFInfo || !create || !createWithRef || !openWithRef || !clear || !count || !closeProfile) return;
+
+    char folder[] = "/dev/shm/QDLoad32.XXXXXX", path[64];
+    uint8_t parent[80], file[80], spec[70];
+    if (mkdtemp(folder) == NULL || pathMakeRef(folder, parent, NULL) != 0) {
+        check(0, "FNSProfileCreateWithFSRef: no folder to work in");
+        return;
+    }
+    static const uint16_t name[] = { 'F', 'o', 'n', 't', 's' };
+    void *profile = NULL;
+    unsigned long references = 9;
+    check(createWithRef(parent, 5, name, 0, 0, 2, &profile) == -29583, "FNSProfileCreateWithFSRef: version 2");
+    check(createWithRef(parent, 5, name, 0, 0, 0, &profile) == 0 && profile != NULL, "FNSProfileCreateWithFSRef");
+    snprintf(path, sizeof path, "%s/Fonts", folder);
+    check(pathMakeRef(path, file, NULL) == 0 && getCatalogInfo(file, 0, NULL, NULL, spec, NULL) == 0, "FNSProfileCreateWithFSRef: no file");
+    uint32_t info[4] = { 0 };
+    check(getFInfo(spec, info) == 0 && info[0] == 0x666E7370 && info[1] == 0x666E7320, "FNSProfileCreateWithFSRef: the file's type");
+    void *again = NULL;
+    check(openWithRef(file, 0, &again) == -29582 && again == NULL, "FNSProfileOpen: one nothing was added to");
+    check(clear(profile) == 0 && count(profile, &references) == 0 && references == 0, "FNSProfileClear");
+    check(closeProfile(profile) == 0 && closeProfile(profile) == -29582, "FNSProfileClose");
+    check(create(spec, 0, 0, 0, &profile) == -48, "FNSProfileCreate: a file there already");
+    check(openWithRef(file, 0, &again) == 0 && count(again, &references) == 0 && references == 0, "FNSProfileOpenWithFSRef");
+    check(clear(again) == -54 && closeProfile(again) == 0, "FNSProfileOpenWithFSRef: only to be read");
+    unlink(path);
+    snprintf(path, sizeof path, "%s/._Fonts", folder);
+    unlink(path);
+    rmdir(folder);
+}
+
 // The pixels of the current port that aren't white.
 static int drawn(void *qd, int width, int height) {
     void (*getCPixel)(int16_t, int16_t, uint16_t *) = find(qd, "GetCPixel");
@@ -226,6 +328,9 @@ int main(int argc, char **argv) {
     regions(qd);
     displays(qd);
     fonts(qd);
+    routines(qd);
+    styleHandles(qd);
+    fontProfiles(qd);
     void (*setGWorld)(GWorldPtr, void *) = find(qd, "SetGWorld");
     void (*eraseRect)(const Rect *) = find(qd, "EraseRect");
     Rect page = { 0, 0, 40, 100 };
