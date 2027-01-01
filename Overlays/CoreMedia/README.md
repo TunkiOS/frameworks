@@ -18,10 +18,12 @@ The framework's other Swift API (sample buffers, format descriptions, tags,
 attachments) is declared here too, as placeholders, until the framework has
 it: `Sources/Declarations.swift` is the output of `Scripts/stub-interface.py`
 on the SDK's module interface, less the declarations of `Sources/Time.swift`,
-and every body in it stops the program. Two changes were made by hand: the
+and every body in it stops the program. Three changes were made by hand: the
 getter of two `typeID` class properties got its placeholder body, which the
-script leaves out, and `Sources/InitTrampoline.swift` gives `_CMInitTrampoline`
-the initializer its conforming types need, which the interface does not list.
+script leaves out, `Sources/InitTrampoline.swift` gives `_CMInitTrampoline`
+the initializer its conforming types need, which the interface does not list,
+and the clocks of audio devices are compiled for macOS alone, as the SDK's
+interfaces for iOS and Mac Catalyst do not have them.
 VideoToolbox and AVFoundation's overlay name these types, and what is built
 over this repository's modules binds their symbols to this library; the
 system has them in `CoreMedia.framework`, where
