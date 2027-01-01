@@ -197,6 +197,8 @@ func forgetDialog(ofWindow window: UInt) {
     guard let found = DialogRegistry.shared.remove(window: window) else { return }
     for address in found.textHandles.values { HIToolboxHeaders.DisposeHandle(handle(at: address)) }
     found.textHandles = [:]
+    if found.textEdit != 0 { teDispose(TEHandle(bitPattern: found.textEdit)) }
+    found.textEdit = 0
     found.dialog.dispose()
 }
 
@@ -534,6 +536,76 @@ public func shortenDITL(_ dialog: OpaquePointer?, _ number: Int16) {
         if let gone = handle(at: address) { HIToolboxHeaders.DisposeHandle(gone) }
     }
     itemsChanged(found)
+}
+
+/// InsertDialogItem: a new item after the item of a number, or before them
+/// all after 0; the items after it are numbered one higher. A text item's
+/// handle holds its text and becomes the item's own, which GetDialogItem
+/// then gives and the dialog disposes of; a button's, check box's or radio
+/// button's holds its title and stays the program's; a user item's is its
+/// drawing procedure. The reference says nothing of the handles: this is the
+/// handle SetDialogItem and GetDialogItem have for each kind.
+@c(InsertDialogItem)
+public func insertDialogItem(_ dialog: OpaquePointer?, _ after: Int16, _ type: Int16, _ itemHandle: Handle?,
+                             _ box: UnsafePointer<HIToolboxHeaders.Rect>?) -> Int32 {
+    guard let found = model(dialog), let box else { return Int32(parameterError) }
+    let (kind, isEnabled) = DialogItemKind.from(typeByte: UInt8(truncatingIfNeeded: type))
+    let text = kind.hasText ? PascalString(bytes: bytes(of: itemHandle).prefix(255)) : PascalString()
+    let item = DialogItem(bounds: rect(box.pointee), kind: kind, text: text, isEnabled: isEnabled)
+    let number = Int(after)
+    guard (try? found.dialog.insert(item, after: number)) != nil else { return Int32(parameterError) }
+    _ = found.renumberItems { $0 > number ? $0 + 1 : $0 }
+    if let itemHandle {
+        if kind == .staticText || kind == .editText { found.textHandles[number + 1] = UInt(bitPattern: itemHandle) }
+        if kind == .userItem { found.userProcedures[number + 1] = UInt(bitPattern: itemHandle) }
+    }
+    itemsChanged(found)
+    return Int32(noError)
+}
+
+/// RemoveDialogItems: takes a number of items out, from the item of a number
+/// on; the items after them are numbered that many lower, and the dialog
+/// keeps its size. The text handles of the items that go are disposed of
+/// when that is asked, and are the program's when it isn't. Their controls
+/// go either way, as the dialog made them.
+@c(RemoveDialogItems)
+public func removeDialogItems(_ dialog: OpaquePointer?, _ number: Int16, _ amount: Int16, _ disposeItemData: UInt8) -> Int32 {
+    guard let found = model(dialog) else { return Int32(parameterError) }
+    let first = Int(number), count = Int(amount)
+    guard (try? found.dialog.removeItems(from: first, count: count)) != nil else { return Int32(parameterError) }
+    guard count > 0 else { return Int32(noError) }
+    let gone = found.renumberItems { $0 < first ? $0 : $0 >= first + count ? $0 - count : nil }
+    if disposeItemData != 0 {
+        for address in gone.textHandles { if let text = handle(at: address) { HIToolboxHeaders.DisposeHandle(text) } }
+    }
+    for address in gone.controls { dropControl(at: address) }
+    itemsChanged(found)
+    return Int32(noError)
+}
+
+/// GetDialogTextEditHandle: a TextEdit record with the text and selection
+/// of the editable text item that has the focus, in the item's rectangle; an
+/// empty one with no such item. The dialog's own text isn't kept in it, so
+/// it shows what the item held when it was asked for, and changing it
+/// changes nothing in the dialog. It goes with the dialog.
+@c(GetDialogTextEditHandle)
+public func getDialogTextEditHandle(_ dialog: OpaquePointer?) -> TEHandle? {
+    guard let found = model(dialog) else { return nil }
+    let focus = found.dialog.keyboardFocus, item = focus.flatMap { found.dialog.item($0) }
+    if found.textEdit == 0 {
+        var box = rect(item?.bounds ?? GraphiteCore.Rect(top: 0, left: 0, bottom: 0, right: 0))
+        var previous: GrafPtr?
+        GetPort(&previous)
+        setPortDialogPort(dialog)
+        found.textEdit = teNew(&box, &box).map { UInt(bitPattern: $0) } ?? 0
+        if let previous { SetPort(previous) }
+    }
+    guard let record = TEHandle(bitPattern: found.textEdit) else { return nil }
+    let text = item?.text.bytes ?? []
+    text.withUnsafeBytes { teSetText($0.baseAddress, text.count, record) }
+    let selection = focus.flatMap { found.dialog.selectedText[$0] } ?? text.count ..< text.count
+    teSetSelect(selection.lowerBound, selection.upperBound, record)
+    return record
 }
 
 private func setBounds(_ bounds: GraphiteCore.Rect, of number: Int16, in found: DialogModel) {

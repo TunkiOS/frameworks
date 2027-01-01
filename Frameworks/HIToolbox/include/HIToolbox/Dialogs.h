@@ -513,6 +513,15 @@ extern OSErr AppendDialogItemList(DialogRef dialog, SInt16 ditlID, DITLMethod me
 /// Takes items off the end of a dialog's list.
 extern void ShortenDITL(DialogRef theDialog, DialogItemIndex numberItems);
 
+/// Puts a new item after the item of a number, or before them all after 0; the items after it are numbered one higher.
+extern OSStatus InsertDialogItem(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
+
+/// Takes a number of items out of a dialog, from the item of a number on, and disposes of their handles if asked.
+extern OSStatus RemoveDialogItems(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
+
+/// Gives a TextEdit record for the dialog's editable text item that has the focus.
+extern TEHandle GetDialogTextEditHandle(DialogRef dialog);
+
 /// Moves a dialog item, and its control with it.
 extern OSErr MoveDialogItem(DialogRef inDialog, DialogItemIndex inItemNo, SInt16 inHoriz, SInt16 inVert);
 

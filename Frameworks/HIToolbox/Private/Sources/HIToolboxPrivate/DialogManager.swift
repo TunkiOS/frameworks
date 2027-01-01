@@ -33,6 +33,9 @@ public final class DialogModel {
     public var tracksCursor = false
     /// The text services document and record a program gave the dialog.
     public var textServices: (document: UInt, record: UInt) = (0, 0)
+    /// The TextEdit record GetDialogTextEditHandle made for the dialog, 0
+    /// until it is asked for.
+    public var textEdit: UInt = 0
 
     public init(window: UInt, dialog: Dialog) {
         self.window = window
@@ -59,6 +62,26 @@ public final class DialogModel {
         textHandles = textHandles.filter { $0.key <= count }
         userProcedures = userProcedures.filter { $0.key <= count }
         return gone
+    }
+
+    /// What the program was given for items goes with them to their new
+    /// numbers, as InsertDialogItem and RemoveDialogItems change them: a
+    /// function maps each old number, and to nil for an item that is gone.
+    /// The text handles and the ControlRefs of the items that are gone come
+    /// back, for the caller to let go of.
+    public func renumberItems(_ renumbered: (Int) -> Int?) -> (textHandles: [UInt], controls: [UInt]) {
+        func moved(_ values: [Int: UInt]) -> (kept: [Int: UInt], gone: [UInt]) {
+            var kept: [Int: UInt] = [:], gone: [UInt] = []
+            for (number, value) in values.sorted(by: { $0.key < $1.key }) {
+                if let new = renumbered(number) { kept[new] = value } else { gone.append(value) }
+            }
+            return (kept, gone)
+        }
+        let text = moved(textHandles), views = moved(controls)
+        textHandles = text.kept
+        controls = views.kept
+        userProcedures = moved(userProcedures).kept
+        return (text.gone, views.gone)
     }
 
     /// The item number whose text handle is at an address.

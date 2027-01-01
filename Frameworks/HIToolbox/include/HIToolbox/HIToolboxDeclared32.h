@@ -29,7 +29,6 @@ extern OSStatus (InvokeControlCNTLToCollectionUPP)(const Rect *bounds, SInt16 va
 extern ControlColorUPP (NewControlColorUPP)(ControlColorProcPtr userRoutine);
 extern void (DisposeControlColorUPP)(ControlColorUPP userUPP);
 extern OSStatus (InvokeControlColorUPP)(ControlRef inControl, SInt16 inMessage, SInt16 inDrawDepth, Boolean inDrawInColor, ControlColorUPP userUPP);
-extern void (DragControl)(ControlRef theControl, Point startPoint, const Rect *limitRect, const Rect *slopRect, DragConstraint axis);
 extern OSStatus (HIWindowSetColorSpace)(WindowRef inWindow, CGColorSpaceRef inColorSpace);
 extern CGColorSpaceRef (HIWindowCopyColorSpace)(WindowRef inWindow);
 extern OSStatus (HIWindowSetDepth)(WindowRef inWindow, HIWindowDepth inDepth);
@@ -38,7 +37,6 @@ extern Boolean (HIWindowIsOnActiveSpace)(WindowRef inWindow);
 extern CGFloat (HIWindowGetBackingScaleFactor)(WindowRef inWindow);
 extern OSStatus (HIWindowToggleFullScreen)(WindowRef inWindow);
 extern Boolean (HIWindowIsFullScreen)(WindowRef inWindow);
-extern CGrafPtr (GetWindowStructurePort)(WindowRef inWindow);
 enum {
     kEventWindowUpdate = 1,
 };
@@ -88,9 +86,6 @@ extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outId
 extern void (AXNotificationHIObjectNotify)(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
-extern OSStatus (InsertDialogItem)(DialogRef theDialog, DialogItemIndex afterItem, DialogItemType itemType, Handle itemHandle, const Rect *box);
-extern OSStatus (RemoveDialogItems)(DialogRef theDialog, DialogItemIndex itemNo, DialogItemIndex amountToRemove, Boolean disposeItemData);
-extern TEHandle (GetDialogTextEditHandle)(DialogRef dialog);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);
 extern ComponentResult (GetScriptLanguageSupport)(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl);
 extern ComponentResult (FixTextService)(ComponentInstance ts);

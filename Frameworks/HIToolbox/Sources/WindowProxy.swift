@@ -283,6 +283,30 @@ public func dragGrayRgn(_ region: RgnHandle?, _ start: HIToolboxHeaders.Point, _
     return Int(drag.result(at: end - shift))
 }
 
+/// DragControl: follows the mouse from where it went down, in global
+/// coordinates, and moves the control as far as the mouse went, within the
+/// limits and along the axis as DragGrayRgn has them, in the coordinates of
+/// the control's window. No outline is drawn. A mouse let go outside the
+/// slop rectangle leaves the control where it was.
+@c(DragControl)
+public func dragControl(_ control: OpaquePointer?, _ start: HIToolboxHeaders.Point, _ limit: UnsafePointer<HIToolboxHeaders.Rect>?,
+                        _ slop: UnsafePointer<HIToolboxHeaders.Rect>?, _ axis: Int16) {
+    guard let found = controlModel(control), let owner = windowModel(OpaquePointer(bitPattern: found.window)),
+          let port = windowPort(owner) else { return }
+    var previous: GrafPtr?
+    GetPort(&previous)
+    SetPort(port)
+    defer { if let previous { SetPort(previous) } }
+    var local = start
+    GlobalToLocal(&local)
+    let moved = dragGrayRgn(nil, local, limit, slop, axis, nil)
+    let vertical = Int16(truncatingIfNeeded: moved >> 16), horizontal = Int16(truncatingIfNeeded: moved)
+    // 0x8000 each way is DragGrayRgn's answer for a mouse let go outside the slop rectangle.
+    guard vertical != Int16.min || horizontal != Int16.min, vertical != 0 || horizontal != 0 else { return }
+    let bounds = found.control.bounds
+    moveControl(control, bounds.left &+ horizontal, bounds.top &+ vertical)
+}
+
 /// DragTheRgn: DragGrayRgn, with the outline drawn in the port's pattern.
 @c(DragTheRgn)
 public func dragTheRgn(_ region: RgnHandle?, _ start: HIToolboxHeaders.Point, _ limit: UnsafePointer<HIToolboxHeaders.Rect>?,

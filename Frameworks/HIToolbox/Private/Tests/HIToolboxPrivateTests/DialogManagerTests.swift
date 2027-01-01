@@ -51,6 +51,26 @@ import GraphiteDialogs
     // GetStandardAlertDefaultParams: not movable, no help button, the
     // standard OK button as the default, and no cancel or other button.
 
+    @Test func renumberedItemsKeepWhatTheProgramWasGiven() {
+        let model = DialogModel(window: 1, dialog: dialog())
+        model.textHandles = [2: 0x200, 3: 0x300]
+        model.controls = [1: 0x100]
+        model.userProcedures = [3: 0x30]
+        // An item goes in after the first.
+        var gone = model.renumberItems { $0 > 1 ? $0 + 1 : $0 }
+        #expect(gone.textHandles.isEmpty && gone.controls.isEmpty)
+        #expect(model.textHandles == [3: 0x200, 4: 0x300])
+        #expect(model.controls == [1: 0x100])
+        #expect(model.userProcedures == [4: 0x30])
+        // The first three go.
+        gone = model.renumberItems { $0 > 3 ? $0 - 3 : nil }
+        #expect(gone.textHandles == [0x200])
+        #expect(gone.controls == [0x100])
+        #expect(model.textHandles == [1: 0x300])
+        #expect(model.controls.isEmpty)
+        #expect(model.userProcedures == [1: 0x30])
+    }
+
     @Test func standardAlertParametersRoundTrip() {
         let defaults = StandardAlertParameters()
         #expect(!defaults.isMovable && !defaults.hasHelpButton && defaults.defaultText == .max)

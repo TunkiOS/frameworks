@@ -573,6 +573,8 @@ resize limits are kept for the host and for `GrowWindow`.
 - `DragGrayRgn` and `DragTheRgn`, over GraphiteWindows' region drag,
   which follow the mouse and answer the distance without drawing an
   outline;
+- `GetWindowStructurePort`, which gives the window's own port: Graphite
+  draws the frame, and there is no port for it;
 - `GetNewCWindow` and `GetNewWindow`, which read the `'WIND'` resource of an
   ID through the 32-bit CarbonCore's Resource Manager (the library links
   `libCarbonCore.so`) and make a classic window of it.
@@ -987,8 +989,10 @@ is sent the control's events, and is told to initialize it with the collection
 given. Windows and menus of such a class aren't made.
 
 Not yet written: the definitions of a
-dialog's 'CNTL' items, the ghost and live feedback messages, `DragControl`,
-and `kControlMsgSubValueChanged`.
+dialog's 'CNTL' items, the ghost and live feedback messages,
+and `kControlMsgSubValueChanged`. `DragControl` follows the mouse as
+`DragGrayRgn` does, with no outline, and moves the control when the button
+is let go.
 
 A user pane's focus, key, tracking, idle and activation procedures are
 called when it was made with their features, with its window's port
@@ -1040,8 +1044,17 @@ interface hands out for them. Written:
 - the item list, over GraphiteDialogs: `AppendDITL` and
   `AppendDialogItemList` add an item list's items over the dialog, to its
   right, below it or from one of its items, and the dialog grows to hold
-  them; `ShortenDITL` takes items off the end. `MoveDialogItem` and
-  `SizeDialogItem` move and size an item and its control;
+  them; `ShortenDITL` takes items off the end. `InsertDialogItem` puts an
+  item anywhere in the list and `RemoveDialogItems` takes items out of it;
+  the other items are renumbered and keep their controls and handles. The
+  reference doesn't say what the handle given with a new item is: here it is
+  what `GetDialogItem` gives for the kind, a text item's text (which becomes
+  the dialog's) or a user item's procedure, and a button's title.
+  `MoveDialogItem` and `SizeDialogItem` move and size an item and its
+  control;
+- `GetDialogTextEditHandle` gives a TextEdit record with the text and
+  selection of the editable item that has the focus, as they were when it
+  was asked for; the dialog doesn't keep its text in the record;
 - `SetDialogTimeout`, `GetDialogTimeout`: `ModalDialog` answers the item
   on the first null event after the seconds have passed with no other
   event, and the countdown starts again. The item isn't drawn as pressed;
@@ -1065,8 +1078,7 @@ work as in an alert. The help button isn't made, and nothing is animated.
 the text items of later dialogs, not for their controls' titles.
 
 Not yet written: alert sounds (there is no `SysBeep`) and the alert kinds'
-icons;
-`InsertDialogItem` and `RemoveDialogItems`; icons and pictures.
+icons; icons and pictures.
 
 ### Appearance Manager
 
