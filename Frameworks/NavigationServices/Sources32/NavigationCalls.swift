@@ -1,10 +1,7 @@
 // Navigation.h's older calls in the 32-bit NavigationServices on Linux: the
 // ones that show a dialog and come back with a reply, the defaults for a
 // dialog's options, and a reply's upkeep. The alerts are shown, and so are
-// the Open, Save and Choose a Folder dialogs, in FilePanel.swift's window.
-// The dialogs that pick a volume or any object or make a folder have no
-// window yet, so each of those comes back at once as though the user had
-// canceled it.
+// the file dialogs, in FilePanel.swift's window.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
 import GraphiteNavigation
@@ -28,13 +25,6 @@ func fillCanceledReply(_ reply: UnsafeMutableRawPointer) {
     reply.initializeMemory(as: UInt8.self, repeating: 0, count: 256)
     reply.storeBytes(of: 2, as: UInt16.self)
     reply.storeBytes(of: 0x6E75_6C6C, toByteOffset: 6, as: UInt32.self)
-}
-
-/// What a dialog that gives a reply comes back with.
-private func cancel(_ reply: UnsafeMutableRawPointer?) -> Int16 {
-    guard let reply else { return parameterError }
-    fillCanceledReply(reply)
-    return userCanceled
 }
 
 /// A name or a message of a NavDialogOptions, a Str255 at an offset; empty with no options.
@@ -168,28 +158,33 @@ public func navChooseFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply
                          filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
 }
 
-/// NavChooseVolume: the dialog that picks a volume: userCanceledErr, with a reply that isn't valid.
+/// NavChooseVolume: shows the dialog that picks a volume, which lists the volumes alone, the one the default
+/// selection is on selected: the reply's selection is the volume's FSSpec. The filter procedure isn't asked,
+/// volumes being always listed.
 @c(NavChooseVolume)
 public func navChooseVolume(_ defaultSelection: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .chooseVolume, options: options(dialogOptions), folder: startFolder(defaultSelection)), reply)
 }
 
-/// NavChooseObject: the dialog that picks a file, a folder or a volume: userCanceledErr, with a reply that isn't
-/// valid.
+/// NavChooseObject: shows the dialog that picks a file, a folder or a volume: the reply's selection is the
+/// FSSpec of the row selected in the list. The filter procedure is asked about each file and folder.
 @c(NavChooseObject)
 public func navChooseObject(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .chooseObject, options: options(dialogOptions), folder: startFolder(defaultLocation),
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
 }
 
-/// NavNewFolder: the dialog that makes a folder: userCanceledErr, with a reply that isn't valid and no folder made.
+/// NavNewFolder: shows the dialog that makes a folder, whose name field starts as the options' saved file name:
+/// the folder is made in the place being looked at, and the reply's selection is its FSSpec. userCanceledErr,
+/// with a reply that isn't valid and no folder made, when the dialog is canceled.
 @c(NavNewFolder)
 public func navNewFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                          _ eventProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .newFolder, options: options(dialogOptions), folder: startFolder(defaultLocation)), reply)
 }
 
 // MARK: Alerts
