@@ -704,6 +704,14 @@ window's file is in isn't made, and asking for it answers `userCanceledErr`.
 with `kWindowInWindowMenuAttribute` by title, and is brought up to date when the
 menus are tracked or searched for a command. The standard application handler
 carries out its commands, and those that go through the windows or stack them.
+`Sources/FontMenus32.swift` has the standard font menu and MLTE's over it. The
+families come from the Font Manager, in the order of their names, and
+`AppendResMenu` lists them for `'FOND'` and `'FONT'`. With
+`kHierarchicalFontMenuOption`, a family of several styles has a submenu of them,
+put in the menu list; the names of the styles are our own, and choosing the
+family itself is the plain style. `UpdateStandardFontMenu` answers `paramErr`
+for a menu with no fonts put in it, which isn't documented. MLTE's menu has the
+submenus too, and choosing from it needs a text object with the focus.
 `Sources/Notifications32.swift` has `NMInstall` and `NMRemove`: nothing is
 shown, and the response is called from the main event loop at once.
 
