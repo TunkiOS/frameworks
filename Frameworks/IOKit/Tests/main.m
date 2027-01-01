@@ -477,7 +477,10 @@ static void testGamepad(void) {
     IOHIDManagerScheduleWithRunLoop(manager, CFRunLoopGetCurrent(), kCFRunLoopDefaultMode);
     CHECK(IOHIDManagerOpen(manager, 0) == 0 && IOHIDManagerCopyDevices(manager) == NULL);
     mockConnect(9, true);
-    CHECK(Wait(^{ return (BOOL)(arrivals == 1); }) && matches == 1);
+    // The manager and the notification port hear of the device apart, in either order.
+    CHECK(Wait(^{ return (BOOL)(arrivals > 0 && matches > 0); }));
+    CHECK(arrivals == 1);
+    CHECK(matches == 1);
     io_service_t service = IOIteratorNext(matched);
     CHECK(service != 0 && IOObjectConformsTo(service, "IOHIDDevice") && IOHIDDeviceGetService(pad) == service && IOIteratorNext(matched) == 0);
     CHECK(((NSSet *)CFBridgingRelease(IOHIDManagerCopyDevices(manager))).count == 1);
