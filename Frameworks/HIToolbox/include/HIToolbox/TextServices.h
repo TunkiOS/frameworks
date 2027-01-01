@@ -525,6 +525,18 @@ extern ComponentResult SetTextServiceProperty(ComponentInstance ts, TextServiceP
 /// The input modes of a text service.
 extern ComponentResult CopyTextServiceInputModeList(ComponentInstance ts, CFDictionaryRef *outInputModes);
 
+/// The scripts and languages a text service works in.
+extern ComponentResult GetScriptLanguageSupport(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl);
+
+/// Tells a text service to confirm the text being typed.
+extern ComponentResult FixTextService(ComponentInstance ts);
+
+/// Tells a text service an item of its input mode palette was chosen.
+extern ComponentResult InputModePaletteItemHit(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
+
+/// The menu items of an item of a text service's input mode palette.
+extern ComponentResult GetInputModePaletteMenu(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray);
+
 /// Sends an input method's text input event to the user's focus. Text no handler takes becomes key events.
 extern OSStatus SendTextInputEvent(EventRef inEvent);
 
