@@ -668,9 +668,16 @@ func runHeldAtEdgeTests() {
         var loading: Progress?
         var release: (() -> Void)?
         var loaded: [String]?
+        var answers = 0
+        var twice = false
         func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
             let provider = NSItemProvider()
             provider.registerDataRepresentation(forTypeIdentifier: UTType.utf8PlainText.identifier, visibility: .all) { completion in
+                if self.twice {
+                    completion(Data("one".utf8), nil)
+                    completion(Data("two".utf8), nil)
+                    return nil
+                }
                 self.release = { completion(Data("slow".utf8), nil) }
                 return Progress(totalUnitCount: 10)
             }
@@ -679,7 +686,10 @@ func runHeldAtEdgeTests() {
         func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal { UIDropProposal(operation: .copy) }
         func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {
             session.progressIndicatorStyle = style
-            loading = session.loadObjects(ofClass: NSString.self) { self.loaded = $0.compactMap { $0 as? String } }
+            loading = session.loadObjects(ofClass: NSString.self) {
+                self.answers += 1
+                self.loaded = $0.compactMap { $0 as? String }
+            }
         }
     }
     let slow = Slow(), source = UIView(frame: CGRect(x: 0, y: 0, width: 100, height: 100)), target = UIView(frame: CGRect(x: 150, y: 150, width: 100, height: 100))
@@ -719,4 +729,11 @@ func runHeldAtEdgeTests() {
     check(slow.loading?.isFinished == false && bars().isEmpty, "a program can show its own instead")
     slow.release?()
     settle(0.2)
+    // A provider whose loader answers twice has NSItemProvider call a load's handler twice (macOS 27.0.1); the
+    // session takes the first answer and calls its block once.
+    slow.twice = true
+    slow.answers = 0
+    drop()
+    settle()
+    check(slow.answers == 1 && slow.loaded == ["one"], "a provider that answers twice is heard once: \(slow.answers) \(slow.loaded ?? [])")
 }
