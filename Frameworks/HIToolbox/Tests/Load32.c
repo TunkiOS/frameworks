@@ -428,6 +428,7 @@ typedef struct {
 
 static char ownEvents[512];
 static UInt32 ownFeatures;
+static int ownContexts, ownShapes;
 static Rect ownArea;
 static Point ownPlace;
 
@@ -503,6 +504,18 @@ static OSStatus OwnViewHandler(EventHandlerCallRef call, EventRef event, void *d
         Rect mark = { 0, 0, 10, 10 };
         if (own->name == 'b') NoteOwn("draw", own->name);
         PaintRect(&mark);
+        // In a compositing window, a red square with the event's context, below and right of the corner.
+        CGContextRef context = NULL;
+        HIShapeRef shape = NULL;
+        if (GetEventParameter(event, kEventParamCGContextRef, typeCGContextRef, NULL, sizeof context, NULL, &context) == 0 && context) {
+            ownContexts++;
+            CGContextSetRGBFillColor(context, 1, 0, 0, 1);
+            CGContextFillRect(context, CGRectMake(20, 10, 10, 10));
+        }
+        GrafPtr given = NULL, current = NULL;
+        GetPort(&current);
+        if (GetEventParameter(event, kEventParamShape, typeHIShapeRef, NULL, sizeof shape, NULL, &shape) == 0 && shape
+            && GetEventParameter(event, kEventParamGrafPort, typeGrafPtr, NULL, sizeof given, NULL, &given) == 0 && given == current) ownShapes++;
         return 0;
     }
     }
@@ -7848,7 +7861,9 @@ int main(int argc, char **argv) {
             // Drawn in its own coordinates, and nothing outside it.
             GrafPtr beforeOwn = NULL;
             RGBColor ownMark = { 1, 1, 1 }, ownBeside = { 0, 0, 0 }, ownOuter = { 1, 1, 1 };
+            RGBColor ownRed = { 0, 1, 1 }, ownBelowRed = { 0, 0, 0 };
             ownEvents[0] = 0;
+            ownContexts = ownShapes = 0;
             HIViewSetNeedsDisplay(outer, true);
             HIViewRender(outer);
             GetPort(&beforeOwn);
@@ -7856,7 +7871,17 @@ int main(int argc, char **argv) {
             GetCPixel(65, 85, &ownMark);
             GetCPixel(75, 95, &ownBeside);
             GetCPixel(25, 35, &ownOuter);
+            GetCPixel(85, 95, &ownRed);
+            GetCPixel(85, 105, &ownBelowRed);
             SetPort(beforeOwn);
+            // The context's coordinates are the view's, downwards from its top: red 20 across and 10 down, white under
+            // it, and what QuickDraw painted at the corner is still there.
+            if (ownContexts == 0 || ownShapes == 0 || ownRed.red != 0xFFFF || ownRed.green != 0 || ownRed.blue != 0
+                || ownBelowRed.red != 0xFFFF || ownBelowRed.green != 0xFFFF) {
+                printf("kEventControlDraw's context: %d and %d shapes; %x %x %x, under it %x %x\n", ownContexts, ownShapes,
+                       ownRed.red, ownRed.green, ownRed.blue, ownBelowRed.red, ownBelowRed.green);
+                failures++;
+            }
             if (strcmp(ownEvents, "draw:b") || ownMark.red != 0 || ownOuter.red != 0 || ownBeside.red != 0xFFFF) {
                 printf("kEventControlDraw: sent %s; %x and %x, beside %x\n", ownEvents, ownMark.red, ownOuter.red, ownBeside.red);
                 failures++;
