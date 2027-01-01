@@ -127,8 +127,7 @@ extension UITabBarController {
     @objc var selectedTab: UITab? {
         get {
             guard let list = record.tabList else { return nil }
-            let shown = visibleTabs(list)
-            var tab = shown.indices.contains(record.index) ? shown[record.index] : nil
+            var tab = list.indices.contains(record.index) ? list[record.index] : nil
             while let group = tab as? UITabGroup, let child = group.selectedChild { tab = child }
             return tab
         }
@@ -235,8 +234,7 @@ extension UITabBarController {
         guard let list = record.list, index < UInt(list.count) else { return false }
         let controller = list[Int(index)]
         if let list = record.tabList {
-            let shown = visibleTabs(list)
-            let tab = shown[Int(index)]
+            let tab = list[Int(index)]
             let previous = selectedTab
             if !(delegate?.tabBarController?(self, shouldSelectTab: tab) ?? true) { return false }
             record.changingTabs += 1
@@ -332,7 +330,34 @@ extension UITabBarController {
             record.index = 0
             syncTabBar(animated: false)
         }
-        install(target(for: record.index))
+        let selected = target(for: record.index)
+        adopt(selected)
+        if let selected, !selected.isShown { selected.beginAppearance(animated) }
+        install(selected)
+    }
+
+    /// The selected controller is in place with this one.
+    @objc(viewIsAppearing:) public override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        record.displayed?.announceWhenPlaced()
+    }
+
+    /// The selected controller appeared with this one.
+    @objc(viewDidAppear:) public override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if record.transition == nil { record.displayed?.endAppearance(animated) }
+    }
+
+    /// The selected controller disappears with this one.
+    @objc(viewWillDisappear:) public override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if let shown = record.displayed, shown.isShown { shown.beginDisappearance(animated) }
+    }
+
+    /// The selected controller disappeared with this one.
+    @objc(viewDidDisappear:) public override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        record.displayed?.endDisappearance(animated)
     }
 
     /// The bar, the sidebar and the content follow the view's size and safe area.
@@ -434,19 +459,22 @@ extension UITabBarController {
         return controller
     }
 
-    /// Shows the visible tabs' controllers, keeping a tab selected if it is still shown.
+    /// Shows the tabs' controllers, keeping a tab selected if it is still there. The bar leaves the hidden ones out.
+    ///
+    /// QUIRK: a hidden tab has its place among the others, for `selectedIndex` too, and one that is selected stays so and is
+    /// still shown; observed on Mac Catalyst 27.0, pinned by runHiddenTabTests. There the bar's `items` name the hidden ones
+    /// as well; here they are what the bar shows, which Apple's description of `isHidden` says such a tab is not in.
     @nonobjc fileprivate func refreshTabs(keeping kept: UITab?, animated: Bool) {
         guard let list = record.tabList else { return }
-        let shown = visibleTabs(list)
         record.keptTab = kept
-        show(shown.map { controller(for: $0) }, animated: animated)
+        show(list.map { controller(for: $0) }, animated: animated)
         record.keptTab = nil
     }
 
-    /// The index of a kept tab among the visible tabs, when the controllers are those of record.
+    /// The index of a kept tab among the tabs, when the controllers are those of record.
     @nonobjc fileprivate func keptIndex(_ controller: UIViewController) -> Int? {
         guard let list = record.tabList, let kept = record.keptTab else { return nil }
-        return visibleTabs(list).firstIndex { $0 === kept }
+        return list.firstIndex { $0 === kept }
     }
 
     /// Shows the tabs again after one was hidden or a group's children changed.
@@ -458,6 +486,13 @@ extension UITabBarController {
 }
 
 extension UITabBarController {
+    /// Makes the More navigation controller a child as it shows.
+    @nonobjc fileprivate func adopt(_ controller: UIViewController?) {
+        guard let controller, controller === record.more, controller.parent == nil else { return }
+        addChild(controller)
+        controller.didMove(toParent: self)
+    }
+
     /// Puts a controller's view in this one, in place of the view that was there.
     @nonobjc final func install(_ selected: UIViewController?) {
         if record.transition == nil, let shown = record.displayed, shown !== selected { shown.viewIfLoaded?.removeFromSuperview() }
@@ -465,7 +500,7 @@ extension UITabBarController {
         guard let selected else { return }
         let content = selected.view!
         guard let container = viewIfLoaded else { return }
-        if selected === record.more, selected.parent == nil { addChild(selected); selected.didMove(toParent: self) }
+        adopt(selected)
         content.frame = container.bounds
         content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if record.transition == nil, content.superview !== container { container.addSubview(content) }
@@ -497,8 +532,10 @@ extension UITabBarController {
     /// The positions of the tabs that are for the bar: all of them, or in a compact width those the program chose.
     @nonobjc final var barTabs: [Int] {
         let count = record.list?.count ?? 0
-        guard BarSizes.isCompactWidth(viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width), let tabs = record.tabList else { return Array(0..<count) }
-        return TabBarLayout.compactTabs(visibleTabs(tabs).map(\.identifier), named: compactTabIdentifiers)
+        guard let tabs = record.tabList else { return Array(0..<count) }
+        let shown = tabs.indices.filter { !tabs[$0].hiddenValue }
+        guard BarSizes.isCompactWidth(viewIfLoaded?.bounds.width ?? UIScreen.main.bounds.width) else { return shown }
+        return TabBarLayout.compactTabs(shown.map { tabs[$0].identifier }, named: compactTabIdentifiers).map { shown[$0] }
     }
 
     /// How many tabs the bar shows, and whether the others go behind a More item.
@@ -513,20 +550,17 @@ extension UITabBarController {
         selectedViewController?.loadViewIfNeeded()
         stackMoreIfNeeded()
         let selected = target(for: record.index)
-        guard isViewAppeared, record.displayed !== selected else { return }
+        guard isShown, record.displayed !== selected else { return }
         let old = record.displayed
         if let animator, let old, let selected { return run(animator, from: old, to: selected, oldIndex: index) }
-        // QUIRK: the new one hears that it will appear before the old one that it will disappear, and has appeared last;
-        // observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests.
-        let wasShown = old?.isViewAppeared == true
-        for each in [old, selected] { each?.presentationRecord.containerSendsAppearance = true }
+        // QUIRK: the new one hears that it will appear before the old one that it will disappear, in the call, and in the run
+        // loop both hear that they did, the new one last; observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests
+        // and runDeferredChangeTests.
         selected?.beginAppearance(animated)
-        if wasShown { old?.beginDisappearance(animated) }
+        if let old, old.isShown { old.beginDisappearance(animated) }
         install(selected)
-        selected?.announceAppearance(animated)
-        if wasShown { old?.endDisappearance(animated) }
-        for each in [old, selected] { each?.presentationRecord.containerSendsAppearance = false }
-        selected?.endAppearance(animated)
+        selected?.announceWhenPlaced()
+        ChangeTurn.settle([old, selected].compactMap { $0 })
     }
 }
 
