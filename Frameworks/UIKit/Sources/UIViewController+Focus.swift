@@ -58,9 +58,9 @@ extension UIViewController {
 
 /// The focus values a view controller keeps.
 final class ControllerFocusValues {
-    // QUIRK: a new controller does not restore focus after transitions until told to; observed on Mac
-    // Catalyst 27.0, pinned by runControllerServiceTests.
-    var restoresFocus = false
+    // QUIRK: a new controller restores focus after transitions in a program with an application, and says it does not in
+    // one without; observed on Mac Catalyst 27.0. The first is the documented one, pinned by runControllerServiceTests.
+    var restoresFocus = true
     var groupIdentifier: String?
     /// The item inside the controller that had focus last.
     var last: WeakFocusItem?
