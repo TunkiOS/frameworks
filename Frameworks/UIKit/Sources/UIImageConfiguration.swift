@@ -58,6 +58,9 @@ extension UIImage.Configuration {
 
     /// The other's traits laid over these, its locale if it has one, and its
     /// symbol values over these.
+    ///
+    /// QUIRK: a configuration that is not a symbol's takes no symbol values; observed on Mac Catalyst 27.0, pinned by
+    /// runImageExtrasTests.
     @objc(configurationByApplyingConfiguration:) func applying(_ otherConfiguration: UIImage.Configuration?) -> Self {
         making { made in
             guard let other = otherConfiguration?.record else { return }
@@ -65,7 +68,7 @@ extension UIImage.Configuration {
                 made.traits = made.traits.map { UITraitCollection(traitsFrom: [$0, traits]) } ?? traits
             }
             if let locale = other.locale { made.locale = locale }
-            made.symbol = made.symbol.applying(other.symbol)
+            if self is UIImage.SymbolConfiguration { made.symbol = made.symbol.applying(other.symbol) }
         }
     }
 
@@ -116,15 +119,8 @@ extension UIImage.Configuration {
         return hasher.finalize()
     }
 
-    @objc public override var description: String {
-        var parts: [String] = []
-        if let traits = record.traits {
-            parts.append("traits=(\(TraitDescription.describe(traits.values)))")
-        }
-        if let locale = record.locale { parts.append("locale=\(locale.identifier)") }
-        let address = String(format: "%p", unsafeBitCast(self, to: Int.self))
-        return "<\(NSStringFromClass(type(of: self))):\(address)> \(parts.joined(separator: " "))"
-    }
+    /// What the configuration sets, as `ViewDescriptions.swift` writes it.
+    @objc public override var description: String { describedInFull }
 }
 
 @objc @implementation
