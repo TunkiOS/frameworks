@@ -256,6 +256,20 @@ public func copyTextServiceInputModeList(_ instance: ComponentInstance?, _ modes
     badComponentInstance
 }
 
+@c(GetScriptLanguageSupport)
+public func getScriptLanguageSupport(_ instance: ComponentInstance?, _ scripts: UnsafeMutableRawPointer?) -> Int32 { badComponentInstance }
+
+@c(FixTextService)
+public func fixTextService(_ instance: ComponentInstance?) -> Int32 { badComponentInstance }
+
+@c(InputModePaletteItemHit)
+public func inputModePaletteItemHit(_ instance: ComponentInstance?, _ item: UInt32, _ state: UInt32) -> Int32 { badComponentInstance }
+
+@c(GetInputModePaletteMenu)
+public func getInputModePaletteMenu(_ instance: ComponentInstance?, _ item: UInt32, _ menu: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    badComponentInstance
+}
+
 // MARK: Text input events
 
 /// The text a text input event carries, UTF-16.
