@@ -35,6 +35,8 @@ private struct SetLine {
     /// The width without it, which is what alignment goes by.
     var inkWidth: CGFloat
     var height: CGFloat
+    /// The room between the line before it and this one.
+    var over: CGFloat = 0
     /// Distance from the top of the line to its baseline.
     var baseline: CGFloat
     var style: ParagraphValues
@@ -48,7 +50,7 @@ private struct SetLine {
 private struct SetText {
     var lines: [SetLine]
     var width: CGFloat { lines.map(\.width).max() ?? 0 }
-    var height: CGFloat { lines.enumerated().reduce(0) { $0 + $1.element.height + ($1.offset > 0 ? $1.element.style.lineSpacing : 0) } }
+    var height: CGFloat { lines.reduce(0) { $0 + $1.over + $1.height } }
 }
 
 private let defaultFont = UIFont(name: "Helvetica", size: 12) ?? UIFont.systemFont(ofSize: 12)
@@ -69,7 +71,7 @@ private func prepared(_ source: NSAttributedString) -> NSAttributedString {
         }
         if let shadow = attributes[TextShadows.key] as? NSShadow { converted[TextShadows.carried] = shadow }
         if let room = attributes[SearchTokenRoom.key] { converted[SearchTokenRoom.key] = room }
-        if let style = attributes[NSAttributedString.Key("NSParagraphStyle")] as? NSParagraphStyle, let directed = directionStyle(of: style) {
+        if let style = attributes[NSAttributedString.Key("NSParagraphStyle")] as? NSParagraphStyle, let directed = coreTextStyle(of: style) {
             converted[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = directed
         }
         made.addAttributes(converted, range: range)
@@ -77,19 +79,8 @@ private func prepared(_ source: NSAttributedString) -> NSAttributedString {
     return made
 }
 
-/// A text as drawn strings have it for Core Text: its fonts, colors, kerning and direction under the names Core Text reads.
+/// A text as drawn strings have it for Core Text: its fonts, colors, kerning, direction and tab stops under the names Core Text reads.
 func coreTextPrepared(_ source: NSAttributedString) -> NSAttributedString { prepared(source) }
-
-/// A Core Text paragraph style that says which way a paragraph runs, by which the runs of its lines are ordered; nil for
-/// one whose style leaves that to its text, as Core Text does without a style.
-func directionStyle(of style: NSParagraphStyle) -> CTParagraphStyle? {
-    guard style.baseWritingDirection != .natural else { return nil }
-    var direction: CTWritingDirection = style.baseWritingDirection == .rightToLeft ? .rightToLeft : .leftToRight
-    return withUnsafePointer(to: &direction) { value in
-        let setting = CTParagraphStyleSetting(spec: .baseWritingDirection, valueSize: MemoryLayout<CTWritingDirection>.size, value: value)
-        return CTParagraphStyleCreate([setting], 1)
-    }
-}
 
 private func paragraphStyle(of text: NSAttributedString, at index: Int) -> ParagraphValues {
     guard text.length > 0 else { return ParagraphValues() }
@@ -121,6 +112,19 @@ private func extent(of range: CFRange, in text: NSAttributedString, place: LineM
     return room
 }
 
+/// The room of a line with the heights its paragraph's style asks for.
+/// QUIRK: the style's multiple, maximum and minimum go by the line's height without its font's leading, what they add or take
+/// is over the letters, and the leading follows all the same: a line of the body style with a multiple of 1.25 is 25.03 points
+/// high, and 27.01 when another follows it. Observed with `size()`, `boundingRect`, labels and by drawing in four fonts on
+/// Mac Catalyst 27.0, pinned by runStyledLineTests.
+private func styledExtent(of range: CFRange, in text: NSAttributedString, _ style: ParagraphValues, place: LineMetrics.LinePlace, usesLeading: Bool) -> FontLine {
+    var room = extent(of: range, in: text, place: place, usesLeading: usesLeading)
+    guard style.lineHeightMultiple > 0 || style.minimumLineHeight > 0 || style.maximumLineHeight > 0 else { return room }
+    let natural = extent(of: range, in: text, place: .last, usesLeading: false).height
+    room.ascent += Double(style.height(CGFloat(natural))) - natural
+    return room
+}
+
 /// The characters that break a line, as `lineBreakLength` has them.
 private let lineBreaks = CharacterSet(charactersIn: "\n\u{c}\r\u{85}\u{2028}\u{2029}")
 
@@ -135,15 +139,16 @@ private func lineBreakLength(before index: Int, in string: NSString) -> Int {
     }
 }
 
-/// The number of characters on the line that starts at an index, in a width. `source` is the text `typesetter` sets, and
+/// The number of characters on the line that starts at an index, in a width, its tab stops measured from a place before it.
+/// `source` is the text `typesetter` sets, and
 /// `tabbed` a typesetter of the same text with its vertical tabs, nil where it has none.
 /// QUIRK: a vertical tab takes no room, and breaks no paragraph that fits on one line: `ab`, a vertical tab and `cd` are
 /// one line as wide as `abcd`. A paragraph that takes more lines is broken after each: with ` ef gh ij kl` after them the
 /// first of its lines is `ab`, in a width that has room for `abcd`. Observed with `boundingRect` and by drawing strings and
 /// labels on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
-private func lineLength(from start: Int, width: Double, byCharacters: Bool, in source: NSAttributedString, _ typesetter: CTTypesetter, tabbed: CTTypesetter?) -> Int {
+private func lineLength(from start: Int, width: Double, byCharacters: Bool, tabOffset: Double, in source: NSAttributedString, _ typesetter: CTTypesetter, tabbed: CTTypesetter?) -> Int {
     let breaking = tabbed ?? typesetter
-    let count = max(1, byCharacters ? CTTypesetterSuggestClusterBreak(breaking, start, width) : CTTypesetterSuggestLineBreak(breaking, start, width))
+    let count = max(1, byCharacters ? CTTypesetterSuggestClusterBreakWithOffset(breaking, start, width, tabOffset) : CTTypesetterSuggestLineBreakWithOffset(breaking, start, width, tabOffset))
     let string = source.string as NSString
     guard tabbed != nil, start == 0 || lineBreakLength(before: start, in: string) > 0 else { return count }
     let end = string.rangeOfCharacter(from: lineBreaks, options: [], range: NSRange(location: start, length: string.length - start))
@@ -172,6 +177,12 @@ private func runsRightToLeft(_ text: NSAttributedString, at index: Int, style: P
 extension ParagraphValues {
     /// Whether the line break mode cuts a line short with an ellipsis.
     fileprivate var truncates: Bool { lineBreakMode == .byTruncatingTail || lineBreakMode == .byTruncatingHead || lineBreakMode == .byTruncatingMiddle }
+    /// The height the style makes of a line's.
+    fileprivate func height(_ natural: CGFloat) -> CGFloat {
+        var height = lineHeightMultiple > 0 ? natural * lineHeightMultiple : natural
+        if maximumLineHeight > 0 { height = min(height, maximumLineHeight) }
+        return max(height, minimumLineHeight)
+    }
     /// The end of a line its ellipsis goes to; the last one for a mode without.
     fileprivate var truncationType: CTLineTruncationType {
         lineBreakMode == .byTruncatingHead ? .start : lineBreakMode == .byTruncatingMiddle ? .middle : .end
@@ -190,6 +201,26 @@ private func hangingSpace(after end: Int, in string: NSString) -> Int {
     var count = 0
     while end + count < string.length, isSpace(string.character(at: end + count)) || before != 0x0B && string.character(at: end + count) == 0x200B { count += 1 }
     return count
+}
+
+/// A line with its tabs: it ends before one that has no stop in its room, and whether it is as wide as its room.
+/// QUIRK: a tab with no stop on its line starts the next one, and where there is none on that either it is alone there with the
+/// spaces after it, as wide as the room. One with nothing but white space after it stays at the end of a paragraph that is one line,
+/// as wide as the room too. Observed with `boundingRect`, labels and TextKit 2 on Mac Catalyst 27.0, pinned by runTabStopTests.
+private func lineWithTabs(_ range: CFRange, _ style: ParagraphValues, from offset: CGFloat, room: CGFloat?, startsParagraph: Bool, in text: NSString, _ typesetter: CTTypesetter) -> (CFRange, Bool) {
+    let tabs = LineTabs(stops: TabStops(style.tabStops, interval: style.defaultTabInterval, asTextKit1: false), typesetter: typesetter, text: text, origin: offset)
+    let start = range.location, end = start + range.length
+    guard let tab = tabs.firstWithoutRoom(in: NSRange(location: start, length: end - start), end: room.map { offset + $0 }) else { return (range, false) }
+    var paragraphEnd = 0, contentsEnd = 0
+    text.getLineStart(nil, end: &paragraphEnd, contentsEnd: &contentsEnd, for: NSRange(location: tab, length: 0))
+    let last = startsParagraph && tabs.isBlank(tab, to: contentsEnd) ? contentsEnd : tab == start ? tabs.endOfSpaces(after: tab, limit: contentsEnd) : tab
+    return (CFRange(location: start, length: (last == contentsEnd ? paragraphEnd : last) - start), last > tab)
+}
+
+/// The room between two lines: the line spacing, and between paragraphs what the one asks for after it and the other before.
+/// Observed with `size()` and labels on Mac Catalyst 27.0, pinned by runStyledLineTests.
+private func spacing(after style: ParagraphValues, before next: ParagraphValues, startsParagraph: Bool) -> CGFloat {
+    next.lineSpacing + (startsParagraph ? style.paragraphSpacing + next.paragraphSpacingBefore : 0)
 }
 
 /// Breaks the text into lines for a width (`nil` for no limit). Lines past `maxHeight` or `maxLines` (0 for any) are
@@ -214,6 +245,7 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
         source.enumerateAttributes(in: NSRange(location: 0, length: source.length), options: []) { attributes, range, _ in kept.setAttributes(attributes, range: range) }
         tabbed = CTTypesetterCreateWithAttributedString(kept)
     }
+    let hasTabs = text.string.contains("\t")
     var lines: [SetLine] = []
     var start = 0
     var used: CGFloat = 0
@@ -244,7 +276,9 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
             available = max(1, right - indent)
         }
         let limit = available.map { Double($0) } ?? 100_000
-        var range = CFRange(location: start, length: lineLength(from: start, width: limit, byCharacters: style.lineBreakMode == .byCharWrapping, in: source,
+        // Tab stops are measured from the edge of the text and not from the indent of the line.
+        let tabOffset = hasTabs && !runsRightToLeft(text, at: start, style: style) ? indent : 0
+        var range = CFRange(location: start, length: lineLength(from: start, width: limit, byCharacters: style.lineBreakMode == .byCharWrapping, tabOffset: Double(tabOffset), in: source,
                                                                 typesetter, tabbed: tabbed))
         if style.lineBreakMode == .byCharWrapping, first {
             // White space at the end of a paragraph that is one line without it hangs past that line, and starts no other.
@@ -270,15 +304,23 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
             let end = string.rangeOfCharacter(from: lineBreaks, options: [], range: NSRange(location: start, length: string.length - start))
             range.length = (end.location == NSNotFound ? string.length : NSMaxRange(end)) - start
         }
+        var fillsRoom = false
+        if hasTabs, !staysWhole, width != nil || isLabel {
+            (range, fillsRoom) = lineWithTabs(range, style, from: tabOffset, room: available, startsParagraph: first, in: source.string as NSString, typesetter)
+        }
         // A line may end between a carriage return and its line feed so far; the two are one break.
         if range.location + range.length < source.length {
             let string = source.string as NSString, end = range.location + range.length
             if string.character(at: end - 1) == 0x0D, string.character(at: end) == 0x0A { range.length += 1 }
         }
-        var line = CTTypesetterCreateLine(typesetter, range)
-        let full = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        var line = CTTypesetterCreateLineWithOffset(typesetter, range, Double(tabOffset))
+        // QUIRK: a paragraph with tabs that is one line is as wide as it is without its indent, though it is drawn with the
+        // stops where they are; observed with `boundingRect` and by drawing on Mac Catalyst 27.0, pinned by runTabStopTests.
+        let isWholeParagraph = tabOffset != 0 && first && (range.location + range.length == source.length || lineBreakLength(before: range.location + range.length, in: source.string as NSString) > 0)
+        let full = CGFloat(CTLineGetTypographicBounds(isWholeParagraph ? CTTypesetterCreateLine(typesetter, range) : line, nil, nil, nil))
         var inkWidth = full - CGFloat(CTLineGetTrailingWhitespaceWidth(line))
         var lineWidth = max(inkWidth, min(full, available ?? full))
+        if fillsRoom, let available { lineWidth = available }
         var clipped = false
         if staysWhole, let available, inkWidth > available {
             if style.truncates {
@@ -292,16 +334,19 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
         }
         let isLast = range.location + range.length >= source.length
         if isLast, !lines.isEmpty, !endsInBreak { lineWidth = inkWidth }
-        let ending = extent(of: range, in: text, place: isLast && !endsInBreak || firstOnly || isWhole ? .last : .cut, usesLeading: usesLeading)
-        let followed = extent(of: range, in: text, place: .followed(lineSpacing: Double(style.lineSpacing)), usesLeading: usesLeading)
-        let top = used + (lines.isEmpty ? 0 : style.lineSpacing)
+        let ending = styledExtent(of: range, in: text, style, place: isLast && !endsInBreak || firstOnly || isWhole ? .last : .cut, usesLeading: usesLeading)
+        let followed = styledExtent(of: range, in: text, style, place: .followed(lineSpacing: Double(style.lineSpacing)), usesLeading: usesLeading)
+        let over = lines.last.map { spacing(after: $0.style, before: style, startsParagraph: first) } ?? 0
+        let top = used + over
         if let maxHeight, !cutsNext, let last = lines.last, top + CGFloat(ending.height) > maxHeight + 0.0001 {
             lines.removeLast()
             (start, used, cutsNext) = (last.range.location, previousUsed, true)
             continue
         }
         // This is the last line that fits when another of its height would not.
-        let cutHere = cutsNext || !isLast && (maxHeight.map { top + CGFloat(followed.height) + style.lineSpacing + CGFloat(ending.height) > $0 + 0.0001 } == true
+        let endsParagraph = lineBreakLength(before: range.location + range.length, in: source.string as NSString) > 0
+        let under = isLast ? 0 : spacing(after: style, before: paragraphStyle(of: text, at: range.location + range.length), startsParagraph: endsParagraph)
+        let cutHere = cutsNext || !isLast && (maxHeight.map { top + CGFloat(followed.height) + under + CGFloat(ending.height) > $0 + 0.0001 } == true
             || (maxLines > 0 && lines.count + 1 >= maxLines))
         let room = cutHere || firstOnly || isLast && !endsInBreak ? ending : followed
         if cutHere {
@@ -333,16 +378,17 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
                 lineWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
                 inkWidth = lineWidth
             }
-        } else if let available, cutHere, isLabel, maxLines == 1, style.lineBreakMode != .byCharWrapping,
-                  style.lineBreakMode == .byClipping || (source.string as NSString).rangeOfCharacter(from: lineBreaks).location == NSNotFound {
+        } else if let available, cutHere, isLabel,
+                  style.lineBreakMode == .byClipping || maxLines == 1 && style.lineBreakMode == .byWordWrapping && (source.string as NSString).rangeOfCharacter(from: lineBreaks).location == NSNotFound {
             // QUIRK: a label of one line that wraps by words shows all the letters there is room for, the last one cut off, and
-            // whole words only when the text has line breaks; one that clips shows the letters in either case. Observed with UILabel on Mac Catalyst 27.0, pinned by
+            // whole words only when the text has line breaks; one that clips shows the letters in either case, on the last of
+            // several lines too. Observed with UILabel on Mac Catalyst 27.0, pinned by
             // runStringLineTests.
             let end = (source.string as NSString).rangeOfCharacter(from: lineBreaks, options: [], range: NSRange(location: start, length: source.length - start)).location
             line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: (end == NSNotFound ? source.length : end) - start))
             (lineWidth, inkWidth, clipped) = (available, available, true)
         }
-        lines.append(SetLine(line: line, range: range, width: lineWidth, inkWidth: inkWidth, height: CGFloat(room.height), baseline: CGFloat(room.ascent),
+        lines.append(SetLine(line: line, range: range, width: lineWidth, inkWidth: inkWidth, height: CGFloat(room.height), over: over, baseline: CGFloat(room.ascent),
                              style: style, indent: indent, available: available ?? inkWidth, clipped: clipped))
         previousUsed = used
         used = top + CGFloat(room.height)
@@ -350,11 +396,12 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
         if cutHere || firstOnly { break }
     }
     if !truncated, !firstOnly, endsInBreak, let last = lines.last {
-        let room = extent(of: CFRange(location: text.length - 1, length: 1), in: text, place: .last, usesLeading: usesLeading)
-        let bottom = used + last.style.lineSpacing + CGFloat(room.height)
+        let room = styledExtent(of: CFRange(location: text.length - 1, length: 1), in: text, last.style, place: .last, usesLeading: usesLeading)
+        let over = spacing(after: last.style, before: last.style, startsParagraph: true)
+        let bottom = used + over + CGFloat(room.height)
         if maxLines > 0 && lines.count >= maxLines || maxHeight.map({ bottom > $0 + 0.0001 }) == true {
             lines[lines.count - 1].width = last.inkWidth
-            lines[lines.count - 1].height = CGFloat(extent(of: last.range, in: text, place: isWhole ? .last : .cut, usesLeading: usesLeading).height)
+            lines[lines.count - 1].height = CGFloat(styledExtent(of: last.range, in: text, last.style, place: isWhole ? .last : .cut, usesLeading: usesLeading).height)
             // QUIRK: a label whose number of lines leaves the empty line out has an ellipsis in its place, one too low for it
             // has none; observed with UILabel at two and three lines on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
             let length = last.range.length - lineBreakLength(before: last.range.location + last.range.length, in: text.string as NSString)
@@ -366,7 +413,7 @@ private func setLines(_ text: NSAttributedString, width: CGFloat?, maxHeight: CG
             }
         } else {
             lines.append(SetLine(line: CTLineCreateWithAttributedString(NSAttributedString()), range: CFRange(location: text.length, length: 0), width: 0,
-                                 inkWidth: 0, height: CGFloat(room.height), baseline: CGFloat(room.ascent), style: last.style, indent: 0, available: 0))
+                                 inkWidth: 0, height: CGFloat(room.height), over: over, baseline: CGFloat(room.ascent), style: last.style, indent: 0, available: 0))
         }
     }
     return (SetText(lines: lines), truncated)
@@ -378,7 +425,7 @@ private func attributed(_ string: String, _ attributes: [NSAttributedString.Key:
 
 /// Text with paragraphs in blocks or tables, which a layout manager without padding sets.
 /// QUIRK: string drawing lays blocks and tables out but draws neither their borders nor their backgrounds, and a text with a
-/// table is as wide as the room it is given, 10,000,000 points without one; observed with `size()`, `boundingRect` and by
+/// table is as wide as the room it is given, 10,000,000 points without one, but for cells of a width of their own; observed with `size()`, `boundingRect` and by
 /// drawing on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
 /// QUIRK: with a height, lines outside of blocks that do not fit it are left out, and so is a block with a line that starts
 /// under it, unless the block is the first of the text; pinned by the same.
@@ -427,13 +474,30 @@ private struct BlockText {
         (shown, size) = manager.blockText(in: container, bottom: limit ?? tall, lines: lines, isCut: isCut)
     }
 
-    /// Cuts a text whose last line that starts over the end of a height is in a block, and not in a table: that line ends in an
-    /// ellipsis and takes the place of all that follows; false where nothing is to be cut there.
+    /// Whether a line is in a table whose row has more than one cell there.
+    private static func isInSharedRow(_ line: NSRange, of storage: NSTextStorage, _ blocks: [NSTextBlock]) -> Bool {
+        let cells = blocks.compactMap { $0 as? NSTextTableBlock }
+        guard !cells.isEmpty else { return false }
+        var isShared = false
+        storage.enumerateAttribute(.paragraphStyle, in: NSRange(location: 0, length: storage.length), options: []) { value, _, stop in
+            for other in (value as? NSParagraphStyle)?.textBlocks ?? [] {
+                guard let other = other as? NSTextTableBlock else { continue }
+                if cells.contains(where: { $0 !== other && $0.table === other.table && $0.startingRow < other.startingRow + other.rowSpan && other.startingRow < $0.startingRow + $0.rowSpan }) {
+                    (isShared, stop.pointee) = (true, true)
+                }
+            }
+        }
+        return isShared
+    }
+
+    /// Cuts a text whose last line that starts over the end of a height is in a block, or in a cell that is alone in its row:
+    /// that line ends in an ellipsis and takes the place of all that follows; false where nothing is to be cut there.
     ///
     /// QUIRK: the line may be drawn in part only, and has no ellipsis where its paragraph ends with it, whatever follows.
     /// Observed by drawing on Mac Catalyst 27.0, pinned by runBlockTruncationTests. The system also sets the cut line, or those
     /// over it, apart by the block's padding, and at some heights a text whose block is not its first never returns from there;
-    /// that is left out.
+    /// that is left out. So is a cell with others in its row: there the system lays what is left out over two cells again, with
+    /// pieces of one line next to each other, for which no rule was found.
     private static func cutLastLine(of storage: NSTextStorage, width: CGFloat, bottom: CGFloat, usesLeading: Bool) -> Bool {
         let manager = NSLayoutManager(), container = NSTextContainer(size: CGSize(width: width, height: 10_000_000))
         container.lineFragmentPadding = 0
@@ -444,7 +508,7 @@ private struct BlockText {
         let lines = manager.lineRanges()
         guard let last = lines.last, last.bottom > bottom + 0.0001, let line = lines.last(where: { $0.top < bottom - 0.0001 }),
               let blocks = (storage.attribute(.paragraphStyle, at: line.range.location, effectiveRange: nil) as? NSParagraphStyle)?.textBlocks,
-              !blocks.isEmpty, !blocks.contains(where: { $0 is NSTextTableBlock }) else { return false }
+              !blocks.isEmpty, !isInSharedRow(line.range, of: storage, blocks) else { return false }
         let room = manager.lineFragmentRect(forGlyphAt: UInt(line.range.location), effectiveRange: nil).width
         let shown = storage.string as NSString
         guard NSMaxRange(line.range) < shown.length, NSMaxRange(line.range) < NSMaxRange(shown.paragraphRange(for: line.range)) else { return false }
@@ -601,7 +665,7 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
     var top = rect.minY - (onBaseline ? set.lines.first?.baseline ?? 0 : 0)
     ctx.saveGState()
     for (index, line) in set.lines.enumerated() {
-        if index > 0 { top += line.style.lineSpacing }
+        top += line.over
         // A natural alignment is at the left, and so is a justified paragraph's last line. With the
         // resolving option both follow the paragraph's writing direction instead: the one its style
         // gives, or else the one its first strongly directional character has.
@@ -619,16 +683,19 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
         let endsParagraph = lineBreakLength(before: line.range.location + line.range.length, in: text.string as NSString) > 0
         if line.style.alignment == .justified, wraps, !endsParagraph, index < set.lines.count - 1,
            let justified = CTLineCreateJustifiedLine(line.line, 1, Double(line.available)) { drawn = justified }
+        // QUIRK: without the line fragment origin option a line is cut off at the end of the rectangle's width, when it has one;
+        // observed by drawing on Mac Catalyst 27.0, pinned by runStyledLineTests.
+        let isClipped = line.clipped || onBaseline && rect.width > 0 && line.inkWidth > rect.width
         let room = wraps ? line.available : max(rect.width, line.inkWidth)
         var offset = CGFloat(CTLineGetPenOffsetForFlush(drawn, flush, Double(room)))
         var x = rect.minX
         if wraps { x += rightToLeft ? rect.width - line.indent - room : line.indent }
         ctx.saveGState()
-        if line.clipped {
+        if isClipped {
             // QUIRK: the line is seen from its left end however it is aligned, but in a text of more lines, where it reaches out
             // of its room on the sides its alignment leaves; observed by drawing on Mac Catalyst 27.0, pinned by
             // runStringLineTests.
-            ctx.clip(to: CGRect(x: rect.minX, y: top, width: rect.width, height: line.height))
+            ctx.clip(to: CGRect(x: rect.minX, y: top, width: rect.width, height: line.height).insetBy(dx: 0, dy: onBaseline ? -10_000_000 : 0))
             offset = set.lines.count > 1 ? (room - CGFloat(CTLineGetTypographicBounds(drawn, nil, nil, nil))) * flush : 0
         }
         x += offset
