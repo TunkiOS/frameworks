@@ -41,10 +41,14 @@ public func flushSpecificEvents(_ queue: OpaquePointer?, _ comparator: UnsafeRaw
 }
 
 /// FlushEvents: removes the main queue's keyboard events a classic mask
-/// selects, stopping at the first the stop mask selects.
+/// selects, stopping at the first the stop mask selects; and, in the 32-bit
+/// library, the events PostEvent queued, the same way.
 @c(FlushEvents)
 public func flushEvents(_ mask: UInt16, _ stopMask: UInt16) {
     HIToolboxPrivate.EventLoop.main.flushClassic(mask: mask, stopMask: stopMask)
+    #if !canImport(Darwin) && !_pointerBitWidth(_64)
+    flushPostedEvents(mask, stopMask)
+    #endif
 }
 
 /// CheckEventQueueForUserCancel: whether the main queue held a request to

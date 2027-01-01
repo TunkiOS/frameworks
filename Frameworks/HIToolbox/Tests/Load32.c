@@ -1944,6 +1944,19 @@ int main(int argc, char **argv) {
                 printf("PostEvent: the posted keys are wrong\n");
                 failures++;
             }
+            // FlushEvents removes posted events of the mask's kinds, up to the first of the stop mask's.
+            PostEvent(keyDown, 0x0063);
+            PostEvent(keyUp, 0x0064);
+            PostEvent(keyDown, 0x0065);
+            FlushEvents(keyDownMask, keyUpMask);
+            Boolean stopped = EventAvail(keyDownMask, &record) && record.message == 0x0065;
+            FlushEvents(keyDownMask, 0);
+            Boolean flushed = !EventAvail(keyDownMask, &record);
+            Boolean kept = GetNextEvent(keyUpMask, &record) && record.message == 0x0064;
+            if (!stopped || !flushed || !kept) {
+                printf("FlushEvents: the posted events left are wrong\n");
+                failures++;
+            }
             EventRef click = NULL;
             HIPoint location = { 30, 40 };
             Boolean converted = false, inMask = false;

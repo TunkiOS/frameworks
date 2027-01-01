@@ -146,6 +146,12 @@ public func postEvent(_ what: UInt16, _ message: UInt32) -> Int16 {
     return source.post(event) ? noError : eventNotEnabled
 }
 
+/// What FlushEvents does to the events PostEvent queued: removes those a mask selects, up to the first the stop
+/// mask selects.
+func flushPostedEvents(_ mask: UInt16, _ stopMask: UInt16) {
+    source.posted.flush(mask: mask, stopMask: stopMask)
+}
+
 @c(SetEventMask)
 public func setEventMask(_ mask: UInt16) {
     source.systemMask = mask
