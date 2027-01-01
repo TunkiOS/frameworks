@@ -143,6 +143,7 @@ func testScreenModes() {
     // Observed on Mac Catalyst 27.0: the class adopts the protocol at run time, though its header does not say so.
     check(UIScreen.self.conforms(to: UICoordinateSpace.self), "QUIRK: a screen is a coordinate space")
     check(raisesInChild { _ = UIScreen.main.focusedItem }, "asking a screen for its focused item raises")
+    check(raisesInChild { _ = UIContentSizeCategory.large < UIContentSizeCategory(rawValue: "no category") }, "ordering a string that is no size category raises (system)")
 }
 
 func testUserActivities() {
