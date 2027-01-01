@@ -89,24 +89,28 @@ extension UIViewController {
     /// Whether the view has appeared and not yet begun to disappear.
     @objc(viewAppeared) var isViewAppeared: Bool { @objc(isViewAppeared) get { state.appeared } }
 
-    /// Appears with its children: every will-appear first (this controller, then each child), then every did-appear.
+    /// Appears with its children at once: every will-appear first (this controller, then each child), then every did-appear.
     @objc(_compatAppearAnimated:) func _compatAppear(animated: Bool) {
-        guard !state.appeared else { return }
+        guard !isShown else { return }
         beginAppearance(animated)
         announceAppearance(animated)
         endAppearance(animated)
     }
 
-    /// Disappears with its children: every will-disappear first, then every did-disappear.
+    /// Disappears with its children at once: every will-disappear first, then every did-disappear.
     @objc(_compatDisappearAnimated:) func _compatDisappear(animated: Bool) {
-        guard state.appeared else { return }
+        guard isShown else { return }
         beginDisappearance(animated)
         endDisappearance(animated)
     }
 
-    /// Every child takes part, unless the controller says it sends its children these callbacks itself.
+    /// Every child whose view is in this one's takes part, unless the controller says it sends its children these callbacks
+    /// itself.
+    ///
+    /// QUIRK: a child whose view is nowhere hears nothing; observed on Mac Catalyst 27.0, pinned by runDeferredChangeTests.
     @objc(_compatAppearingChildren) func _compatAppearingChildren() -> [UIViewController] {
-        shouldAutomaticallyForwardAppearanceMethods ? state.children : []
+        guard shouldAutomaticallyForwardAppearanceMethods, let view = viewIfLoaded else { return [] }
+        return state.children.filter { $0.viewIfLoaded?.isDescendant(of: view) == true }
     }
 
     // MARK: Containment
@@ -139,7 +143,13 @@ extension UIViewController {
     /// A controller about to change parents: until it has, its appearance callbacks say that it moves.
     @objc(willMoveToParentViewController:) func willMove(toParent parent: UIViewController?) { state.changesParent = true }
     /// The change of parents is over.
-    @objc(didMoveToParentViewController:) func didMove(toParent parent: UIViewController?) { state.changesParent = false }
+    ///
+    /// QUIRK: one that is told so while it still appears or disappears with the change is told again once it has; observed on
+    /// Mac Catalyst 27.0, pinned by runDeferredChangeTests.
+    @objc(didMoveToParentViewController:) func didMove(toParent parent: UIViewController?) {
+        state.movesAgain = state.begun && state.appearsByMove || state.leaving && state.disappearsByMove
+        state.changesParent = false
+    }
 
     // MARK: Presentation
 
@@ -160,11 +170,13 @@ extension UIViewController {
 
     /// Puts a controller's view over the window and appears it. The outermost controller above this one presents, or for the
     /// two styles of a context the nearest that defines one, this one included, over its own view alone. A presentation that
-    /// covers the presenter makes it disappear, and its return makes it appear again. A controller that presents already,
-    /// or one already presented, is refused. The completion runs when the appearance is over.
+    /// covers the presenter makes it disappear, and its return makes it appear again. The completion runs when the appearance
+    /// is over.
     ///
-    /// QUIRK: no controller, or the controller itself, raises NSInvalidArgumentException, and the one that disappears
-    /// hears it before the other hears that it will appear; observed on Mac Catalyst 27.0, pinned by
+    /// QUIRK: the two know each other at once, and the view comes in the run loop (PresentationChange.swift). One asked for
+    /// while another comes or goes waits for that. A controller that presents already, or whose view is in no window,
+    /// presents nothing, and the completion is not called. No controller, or the controller itself, raises
+    /// NSInvalidArgumentException. Observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests and
     /// runControllerCallbackTests.
     @objc(presentViewController:animated:completion:)
     func present(_ viewControllerToPresent: UIViewController, animated flag: Bool, completion: (() -> Void)?) {
@@ -175,20 +187,22 @@ extension UIViewController {
                         reason: given == nil ? "\(self) was given no view controller to present" : "\(self) cannot present itself", userInfo: nil).raise()
             return
         }
-        presenter(of: viewControllerToPresent).presentOwn(viewControllerToPresent, flag, completion)
+        PresentationChange.whenFree { [self] in
+            presenter(of: viewControllerToPresent).startPresenting(viewControllerToPresent, from: self, flag, completion)
+        }
     }
 
     /// Dismisses what this controller presented, with whatever that presented in turn; or what the nearest one above it did,
-    /// or else that one itself if it was presented.
+    /// or else that one itself if it was presented. With nothing to dismiss the completion is called at once.
+    ///
+    /// QUIRK: those that go say so at once, and go in the run loop; observed on Mac Catalyst 27.0, pinned by
+    /// runDeferredPresentationTests.
     @objc(dismissViewControllerAnimated:completion:)
     func dismiss(animated flag: Bool, completion: (() -> Void)?) {
-        var current: UIViewController? = self
-        while let each = current {
-            if each.state.presented != nil { return each.dismissPresented(flag, completion) }
-            if let presenter = each.state.presenting { return presenter.dismissPresented(flag, completion) }
-            current = each.state.parent
+        PresentationChange.whenFree { [self] in
+            guard let presenter = dismissalPresenter else { completion?(); return }
+            presenter.startDismissing(flag, completion)
         }
-        completion?()
     }
 
     /// Whether the controller is being presented.
@@ -209,7 +223,7 @@ extension UIViewController {
     /// The superview of the view if it has one (the window, for a root controller), else the controller
     /// that presented this one, else the parent.
     @objc(nextResponder) public override var next: UIResponder? {
-        state.view?.superview ?? state.presenting ?? state.parent
+        state.presenting ?? state.view?.superview ?? state.parent
     }
 }
 
@@ -234,83 +248,43 @@ extension UIViewController {
     }
 
     /// The controller that presents another when this one is asked to.
-    @nonobjc private func presenter(of controller: UIViewController) -> UIViewController {
+    @nonobjc func presenter(of controller: UIViewController) -> UIViewController {
         let inContext = [.currentContext, .overCurrentContext].contains(controller.modalPresentationStyle)
         var current = self
         while !(inContext && current.definesPresentationContext), let parent = current.state.parent { current = parent }
         return current
     }
 
-    @nonobjc private func presentOwn(_ controller: UIViewController, _ animated: Bool, _ completion: (() -> Void)?) {
-        guard controller !== self, state.presented == nil, controller.state.presenting == nil else { return }
-        // Where the style adapts, the delegate may have another controller shown, around this one.
-        let window = state.view?.window
-        if window != nil { controller.loadViewIfNeeded() }
-        let coordinator = window == nil ? nil : TransitionCoordinator(from: self, to: controller, animated: animated, duration: UIView.slideDuration)
-        coordinator?.begin()
-        let plan = window.map { controller.choosePresentation(from: self).adapt(for: $0, coordinator) }
-        let incoming = plan?.controller ?? controller
-        state.presented = incoming
-        incoming.state.presenting = self
-        incoming.state.beingPresented = true
-        if let window, let presentation = plan?.presentation {
-            coordinator?.to = incoming
-            coordinator?.style = presentation.presentationStyle
-            coordinator?.presentation = presentation
-            presentation.begin(showing: incoming, from: self, in: window)
-            let covers = presentation.covers && state.appeared
-            incoming.state.coversPresenter = covers
-            if covers { beginDisappearance(animated) }
-            incoming.beginAppearance(animated)
-            return incoming.runPresentationTransition(presentation, presenting: self, animated: animated) {
-                coordinator?.runAlongside()
-                incoming.announceAppearance(animated)
-            } ended: { [self] completed in
-                if completed {
-                    incoming.endAppearance(animated)
-                    if covers { endDisappearance(animated) }
-                    presentation.presentationTransitionDidEnd(true)
-                } else {
-                    takeBack(incoming, covers, animated)
-                }
-                incoming.state.beingPresented = false
-                completion?()
-                coordinator?.end()
-            }
+    /// The controller whose presentation is dismissed when this one is asked to.
+    @nonobjc var dismissalPresenter: UIViewController? {
+        var current: UIViewController? = self
+        while let each = current {
+            if each.state.presented != nil { return each }
+            if let presenter = each.state.presenting { return presenter }
+            current = each.state.parent
         }
-        incoming.state.beingPresented = false
-        completion?()
+        return nil
     }
 
-    /// Undoes a presentation whose animator gave up.
-    ///
-    /// QUIRK: the one that was to come disappears, being presented and dismissed at once, before the presenter appears again,
-    /// and the completion is called all the same; observed on Mac Catalyst 27.0, pinned by runTransitionCoordinatorTests.
-    @nonobjc private func takeBack(_ incoming: UIViewController, _ covers: Bool, _ animated: Bool) {
-        incoming.state.beingDismissed = true
-        incoming.beginDisappearance(animated)
-        incoming.endDisappearance(animated)
-        if covers {
-            beginAppearance(animated)
-            endAppearance(animated)
-        }
-        incoming.state.view?.removeFromSuperview()
-        incoming.endPresentation(cancelled: true)
-        state.presented = nil
-        incoming.state.presenting = nil
-        incoming.state.coversPresenter = false
-        incoming.state.beingDismissed = false
+    /// Whether the controller appeared, or was told that it will, and was not told that it goes.
+    @nonobjc var isShown: Bool { state.appeared || state.begun }
+
+    /// The children this controller's own appearance is passed on to here; a navigation and a tab bar controller pass it on
+    /// in their own callbacks.
+    @nonobjc private var followingChildren: [UIViewController] {
+        self is UINavigationController || self is UITabBarController ? [] : _compatAppearingChildren()
     }
 
     @nonobjc func beginAppearance(_ animated: Bool) {
         loadViewIfNeeded()
-        (state.begun, state.announced) = (true, false)
+        (state.begun, state.announced, state.leaving, state.animatesChange) = (true, false, false, animated)
         state.appearsByMove = state.changesParent
-        state.movingToParent = state.appearsByMove
+        state.movingToParent = state.appearsByMove && tellsMoves
         viewWillAppear(animated)
         state.movingToParent = false
+        state.placedSize = state.view.flatMap { $0.record.needsLayout ? nil : $0.bounds.size }
         updateUnavailableContentIfNeeded()
-        for child in _compatAppearingChildren() where !child.state.appeared && !child.state.begun { child.beginAppearance(animated) }
+        for child in followingChildren where !child.isShown { child.beginAppearance(animated) }
     }
 
     /// Tells the controller, and then its children, that the view is in place and about to be seen.
@@ -318,107 +292,94 @@ extension UIViewController {
     /// QUIRK: it comes once for each appearance, after both controllers of a change have heard that it begins, and before
     /// either hears that it is over; observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests.
     @nonobjc func announceAppearance(_ animated: Bool) {
-        guard !state.announced, !state.appeared else { return }
+        guard state.begun, !state.announced else { return }
         state.announced = true
-        state.movingToParent = state.appearsByMove
+        state.movingToParent = state.appearsByMove && tellsMoves
         viewIsAppearing(animated)
         state.movingToParent = false
-        for child in _compatAppearingChildren() { child.announceAppearance(animated) }
+        for child in followingChildren { child.announceWhenPlaced() }
+    }
+
+    /// Whether what it hears of an appearance says that it moves as well.
+    ///
+    /// QUIRK: on a navigation controller's stack it does not while a presentation or a dismissal goes on; observed on Mac
+    /// Catalyst 27.0, pinned by runNavigationChangeTests.
+    @nonobjc private var tellsMoves: Bool { !PresentationChange.isGoingOn || !(state.parent is UINavigationController) }
+
+    /// Announces the appearance when the view has its place already; else its layout does, just before.
+    ///
+    /// QUIRK: a view that needed no layout before it was put in, as one that was in the window already, is announced then;
+    /// observed on Mac Catalyst 27.0, pinned by runDeferredChangeTests.
+    @nonobjc func announceWhenPlaced() {
+        guard state.begun, let view = state.view, view.window != nil, !view.record.needsLayout || state.placedSize == view.bounds.size else { return }
+        announceAppearance(state.animatesChange)
     }
 
     @nonobjc func endAppearance(_ animated: Bool) {
+        guard state.begun else { return }
+        (self as? UINavigationController)?.followStack()
         announceAppearance(animated)
         state.appeared = true
         state.begun = false
-        state.movingToParent = state.appearsByMove
+        state.movingToParent = state.appearsByMove && tellsMoves
         viewDidAppear(animated)
         state.movingToParent = false
-        for child in _compatAppearingChildren() where !child.state.appeared { child.endAppearance(animated) }
-        (self as? UINavigationController)?.settleOwedMove()
+        moveAgain()
+        for child in followingChildren { child.endAppearance(animated) }
         FocusMovement.appeared(self)
     }
 
     @nonobjc func beginDisappearance(_ animated: Bool) {
-        (state.appeared, state.begun, state.announced) = (false, false, false)
+        (state.appeared, state.begun, state.announced, state.leaving, state.animatesChange) = (false, false, false, true, animated)
         state.disappearsByMove = state.changesParent
-        state.movingFromParent = state.disappearsByMove
+        state.movingFromParent = state.disappearsByMove && !PresentationChange.isGoingOn
         viewWillDisappear(animated)
         state.movingFromParent = false
-        for child in _compatAppearingChildren() { child.beginDisappearance(animated) }
+        for child in followingChildren where child.isShown { child.beginDisappearance(animated) }
     }
 
     @nonobjc func endDisappearance(_ animated: Bool) {
-        state.movingFromParent = state.disappearsByMove
+        guard state.leaving else { return }
+        state.leaving = false
+        state.movingFromParent = state.disappearsByMove && !PresentationChange.isGoingOn
         viewDidDisappear(animated)
         state.movingFromParent = false
-        for child in _compatAppearingChildren() { child.endDisappearance(animated) }
+        moveAgain()
+        for child in followingChildren { child.endDisappearance(animated) }
     }
 
-    /// Dismisses the controller this one presented, after what that presented in turn. An animator of the program may take
-    /// its time, or give up, and then all is as before.
-    ///
-    /// QUIRK: the presenter has appeared before the other has disappeared, and a cancelled dismissal has the one that was
-    /// to return disappear and the other one appear; observed on Mac Catalyst 27.0, pinned by runDismissalAnimatorTests.
-    @nonobjc fileprivate func dismissPresented(_ animated: Bool, _ completion: (() -> Void)?) {
-        guard let leaving = state.presented, !leaving.state.beingDismissed else {
-            completion?()
-            return
-        }
-        // One that is still coming is there first.
-        leaving.presentationRecord.running?.completeTransition(true)
-        // What hears of that may have dismissed it.
-        guard state.presented === leaving, !leaving.state.beingDismissed else {
-            completion?()
-            return
-        }
-        // What is over it goes with it, and only the one dismissed is seen to go.
-        if leaving.state.presented != nil { leaving.dismissPresented(false, nil) }
-        leaving.presentationRecord.dismissal?(false)
-        leaving.state.beingDismissed = true
-        let wasShown = leaving.state.appeared, returns = leaving.state.coversPresenter
-        let coordinator = leaving.state.view?.window == nil ? nil
-            : TransitionCoordinator(from: leaving, to: self, animated: animated, duration: UIView.slideDuration)
-        coordinator?.style = leaving.ownActivePresentation?.presentationStyle ?? .none
-        coordinator?.presentation = leaving.ownActivePresentation
-        coordinator?.begin()
-        if wasShown { leaving.beginDisappearance(animated) }
-        if returns { beginAppearance(animated) }
-        let presentation = leaving.ownActivePresentation
-        presentation?.dismissalTransitionWillBegin()
-        leaving.runDismissalTransition(to: self, animated: animated) {
-            if returns { announceAppearance(animated) }
-            coordinator?.runAlongside()
-        } ended: { [self] completed in
-            guard completed else {
-                if returns {
-                    beginDisappearance(animated)
-                    endDisappearance(animated)
-                }
-                // It says that it is presented again as well.
-                leaving.state.beingPresented = true
-                if wasShown {
-                    leaving.beginAppearance(animated)
-                    leaving.endAppearance(animated)
-                }
-                (leaving.state.beingPresented, leaving.state.beingDismissed) = (false, false)
-                presentation?.dismissalTransitionDidEnd(false)
-                completion?()
-                coordinator?.end()
-                return
-            }
-            if returns { endAppearance(animated) }
-            if wasShown { leaving.endDisappearance(animated) }
-            if animated { (presentation?.container as? PresentationHost)?.leave() }
-            leaving.state.view?.removeFromSuperview()
-            leaving.endPresentation()
-            state.presented = nil
-            leaving.state.presenting = nil
-            leaving.state.coversPresenter = false
-            leaving.state.beingDismissed = false
-            leaving.presentationRecord.dismissal?(true)
-            completion?()
-            coordinator?.end()
-        }
+    /// Tells the controller again that it did move, when it heard so in the middle of its appearance.
+    @nonobjc private func moveAgain() {
+        guard state.movesAgain else { return }
+        state.movesAgain = false
+        didMove(toParent: state.parent)
+    }
+
+    /// Ends the appearance or the disappearance that goes on, whichever was begun last, if one does.
+    @nonobjc func settleAppearance(_ animated: Bool? = nil) {
+        if state.begun { endAppearance(animated ?? state.animatesChange) } else { endDisappearance(animated ?? state.animatesChange) }
+    }
+
+    /// Ends it for a controller that came or went by itself, and not with the one around it.
+    @nonobjc func settleAsOrigin() {
+        state.isOrigin = true
+        settleAppearance()
+        state.isOrigin = false
+    }
+
+    /// Appears as its view is put in a window, and has appeared once the window is laid out.
+    @nonobjc func appearLater(_ animated: Bool = false) {
+        guard !isShown else { return }
+        beginAppearance(animated)
+        announceWhenPlaced()
+        ChangeTurn.settle([self])
+    }
+
+    /// Disappears as its view leaves a window, and has disappeared in the run loop.
+    @nonobjc func disappearLater(_ animated: Bool = false) {
+        guard isShown, !state.stays else { return }
+        beginDisappearance(animated)
+        ChangeTurn.settle([self])
     }
 }
 
@@ -433,6 +394,22 @@ final class ControllerRecord {
     /// Whether the controller was told that it will appear and not yet that it did, and whether it is told that it is.
     var begun = false
     var announced = false
+    /// Whether the controller was told that it will disappear and not yet that it did.
+    var leaving = false
+    /// Whether the appearance or disappearance that goes on is animated.
+    var animatesChange = false
+    /// The size of the view as the appearance began, when it was laid out.
+    var placedSize: CGSize?
+    /// Whether the controller stays in sight while it goes from one container to another.
+    var stays = false
+    /// Whether what ends came to this controller and not with the one around it.
+    var isOrigin = false
+    /// Whether the controller comes back as what it presented goes.
+    var returns = false
+    /// Whether it was told that it did move while it appeared or disappeared with the move.
+    var movesAgain = false
+    /// Where the view goes back to when what covers it goes.
+    var coveredPlace: ViewPlace?
     weak var parent: UIViewController?
     var children: [UIViewController] = []
     var style: UIModalPresentationStyle = .automatic
