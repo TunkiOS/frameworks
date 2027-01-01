@@ -38,7 +38,55 @@ private func range(_ storage: NSTextContentStorage, _ location: Int, _ length: I
 
 private func close(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.05 }
 
+/// Makes an object with `init`, though Swift may not offer it.
+private func plain<Object: NSObject>(_ type: Object.Type) -> Object { (type as NSObject.Type).init() as! Object }
+
+/// Objects of TextKit 2 made with nothing, read from the system's AppKit in the same way.
+private func testPlainTextKit2() {
+    check((NSClassFromString("NSTextLayoutFragment") as? NSObject.Type)?.perform(NSSelectorFromString("new")) == nil, "QUIRK: a layout fragment is not made without an element")
+    let range = plain(NSTextRange.self), start = NSTextRange(location: NSTextContentStorage().documentRange.location)
+    check(!range.isEmpty && !range.isEqual(to: plain(NSTextRange.self)) && range.isEqual(range), "QUIRK: a range made with init is not empty and equals only itself")
+    check(!range.contains(start) && !range.contains(start.location) && !range.intersects(start) && !start.intersects(range) && !start.contains(range)
+        && !start.isEqual(to: range) && range.intersection(start) == nil && range.description == "(null)...(null)", "it holds and meets nothing")
+    let text = NSTextContentStorage()
+    text.attributedString = NSAttributedString(string: "abcdef")
+    for other in [start, text.documentRange, plain(NSTextRange.self)] {
+        check(range.union(other).description == "(null)...(null)" && other.union(range).description == "(null)...(null)", "QUIRK: a union with it is nowhere")
+    }
+    let element = plain(NSTextElement.self), paragraph = plain(NSTextParagraph.self), item = plain(NSTextListElement.self)
+    check(element.elementRange == nil && element.childElements.isEmpty && element.isRepresentedElement && element.textContentManager == nil, "an element of nothing")
+    check(paragraph.attributedString.length == 0 && paragraph.paragraphContentRange == nil && paragraph.paragraphSeparatorRange == nil, "a paragraph of nothing")
+    check(item.contents == nil && item.childElements.isEmpty && !item.isRepresentedElement, "QUIRK: a list item without contents stands for nothing")
+    let written = NSTextListElement(parent: nil, textList: NSTextList(markerFormat: .disc, options: 0), contents: NSAttributedString(string: "a"),
+                                    markerAttributes: nil, children: nil)
+    // What an item has of its own: contents, and attributes of its marker.
+    let list = NSTextList(markerFormat: .disc, options: 0), empty = NSAttributedString()
+    func made(_ contents: NSAttributedString?, _ marker: [NSAttributedString.Key: Any]?) -> NSTextListElement {
+        NSTextListElement(parent: nil, textList: list, contents: contents, markerAttributes: marker, children: [written])
+    }
+    check(!made(nil, nil).isRepresentedElement && made(nil, nil).attributedString.length == 0, "an item with neither stands for nothing")
+    for marked in [made(nil, [:]), NSTextListElement(contents: empty, markerAttributes: [:], textList: list, children: nil)] {
+        check(marked.isRepresentedElement && marked.contents == nil && marked.attributedString.string == "\t\u{2022}\t\n", "QUIRK: marker attributes are enough for an item")
+    }
+    var reach = NSRange()
+    check(made(nil, [.kern: 2]).attributedString.attribute(.kern, at: 0, effectiveRange: &reach) as? Int == 2 && reach == NSRange(location: 0, length: 4),
+          "its line break has them too")
+    check(made(empty, nil).isRepresentedElement && made(empty, nil).contents?.length == 0 && made(empty, nil).attributedString.string == "\t\u{2022}\t\n",
+          "QUIRK: so are empty contents, in the initializer")
+    let hollow = NSTextListElement(contents: empty, markerAttributes: nil, textList: list, children: [written])
+    check(!hollow.isRepresentedElement && hollow.contents == nil && hollow.attributedString.length == 0, "QUIRK: the other way to make an item takes them as none")
+    check(!NSTextListElement(contents: empty, markerAttributes: nil, textList: list, children: nil).isRepresentedElement, "with no children either")
+    let line = plain(NSTextLineFragment.self), selection = plain(NSTextSelection.self), navigation = plain(NSTextSelectionNavigation.self)
+    check(line.typographicBounds == .zero && line.characterRange == NSRange(location: 0, length: 0) && line.characterIndex(for: .zero) == 0, "a line of nothing")
+    check(selection.textRanges.isEmpty && selection.granularity == .character && selection.affinity == .upstream && !selection.isLogical, "QUIRK: a selection of nothing, upstream")
+    check(navigation.textSelectionDataSource == nil, "a navigation over nothing")
+    let viewport = plain(NSTextViewportLayoutController.self)
+    viewport.layoutViewport()
+    check(viewport.viewportRange == nil && viewport.textLayoutManager == nil && viewport.delegate == nil, "a viewport of nothing lays nothing out")
+}
+
 func runTextKit2Tests() {
+    testPlainTextKit2()
     // Ranges
     let (storage, manager, container) = textKit2("Hello world\nSecond paragraph that wraps across the line here\nEnd")
     let five = range(storage, 0, 5), touching = range(storage, 5, 3), inside = range(storage, 1, 2)
