@@ -11,7 +11,7 @@ import ObjectiveC
 @objc @implementation
 extension UIWindowScene.Geometry {
     @nonobjc final var frame = CGRect.zero
-    @nonobjc final var orientation = UIInterfaceOrientation.portrait
+    @nonobjc final var orientation = UIInterfaceOrientation.unknown
     @nonobjc final weak var space: (any UICoordinateSpace)?
 
     @objc override init() { super.init() }
@@ -39,8 +39,24 @@ extension UIWindowScene.Geometry {
         @objc(isInteractivelyResizing) get { false }
     }
 
+    // The system's objects take these two by their keys too, which the header does not say; observed with `setValue(_:forKey:)`
+    // on Mac Catalyst 27.0, pinned by runSceneGeometryDescriptionTests.
+    @objc(setInterfaceOrientation:) private func take(orientation: UIInterfaceOrientation) { self.orientation = orientation }
+    @objc(setCoordinateSpace:) private func take(space: (any UICoordinateSpace)?) { self.space = space }
+
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         UIWindowScene.Geometry(frame: frame, orientation: orientation, space: space)
+    }
+
+    /// The bounds the scene's coordinates span, its orientation by name and number, and whether the user is resizing it.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        // The numbers name where the home button is: 3 is the landscape in which it is at the right.
+        let names = ["unknown", "portrait", "portraitUpsideDown", "landscapeRight", "landscapeLeft"], number = orientation.rawValue
+        let bounds = space?.bounds ?? .zero
+        func plain(_ value: CGFloat) -> String { String(format: "%.17g", Double(value)) }
+        return String(format: "<%@: 0x%lx; coordinateSpace.bounds: ", NSStringFromClass(type(of: self)) as NSString, unsafeBitCast(self, to: Int.self))
+            + "{{\(plain(bounds.minX)), \(plain(bounds.minY))}, {\(plain(bounds.width)), \(plain(bounds.height))}}; interfaceOrientation: "
+            + "\(names.indices.contains(number) ? names[number] : "INVALID") (\(number)); isInteractivelyResizing: NO>"
     }
 }
 
