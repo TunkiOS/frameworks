@@ -63,9 +63,8 @@ extension UIDynamicItemBehavior {
     }
 
     /// Whether the items stay still.
-    @objc(isAnchored) final func anchoredGetter() -> Bool { propertiesRecord.anchored }
     @objc(anchored) var isAnchored: Bool {
-        get { propertiesRecord.anchored }
+        @objc(isAnchored) get { propertiesRecord.anchored }
         set { propertiesRecord.anchored = newValue; changed() }
     }
 
