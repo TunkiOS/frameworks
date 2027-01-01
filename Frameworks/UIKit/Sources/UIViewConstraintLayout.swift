@@ -17,7 +17,12 @@ final class ViewLayoutRecord {
     var translates = true
     var needsUpdateConstraints = true
     var margins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
-    var preservesSuperviewMargins = false
+    /// The edges at which the margins are no smaller than the part of the superview's the view overlaps.
+    var preservedMarginEdges: UIRectEdge = []
+    var preservesSuperviewMargins: Bool {
+        get { !preservedMarginEdges.isEmpty }
+        set { preservedMarginEdges = newValue ? .all : [] }
+    }
     var insetsMarginsFromSafeArea = true
     /// The safe area a window or a controller gives the view, in place of the one it takes from its superview.
     var safeAreaGiven: UIEdgeInsets?
@@ -63,8 +68,10 @@ extension UIView {
 
 @objc(UIViewLayoutMargins) @implementation
 extension UIView {
+    /// The margins layout uses, which a program reads back with what the safe area and the superview add to those it set.
+    /// QUIRK: margins set to themselves keep what was added; observed on Mac Catalyst 27.0, pinned by runBaselineTests.
     @objc var layoutMargins: UIEdgeInsets {
-        get { layoutRecord.margins }
+        get { effectiveMargins }
         set {
             guard !insetsEqual(layoutRecord.margins, newValue) else { return }
             layoutRecord.margins = newValue
@@ -74,7 +81,7 @@ extension UIView {
 
     @objc var directionalLayoutMargins: NSDirectionalEdgeInsets {
         get {
-            let margins = layoutRecord.margins
+            let margins = layoutMargins
             return NSDirectionalEdgeInsets(top: margins.top, leading: margins.left, bottom: margins.bottom, trailing: margins.right)
         }
         set {
@@ -161,6 +168,9 @@ extension UIView {
         return guide
     }
 
+    /// The margins the view was given, without what the safe area and the superview add.
+    @nonobjc var ownMargins: UIEdgeInsets { hasLayoutRecord ? layoutRecord.margins : UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+
     /// The margins layout uses: the view's own, measured from the safe area if it says so, and no smaller than
     /// the part of its superview's it overlaps if it preserves them.
     @nonobjc var effectiveMargins: UIEdgeInsets {
@@ -168,7 +178,13 @@ extension UIView {
         let record = layoutRecord
         var inherited: LayoutInsets?
         if record.preservesSuperviewMargins, let superview {
-            inherited = ViewInsets.inherited(layoutInsets(superview.effectiveMargins),
+            var margins = superview.effectiveMargins
+            let edges = record.preservedMarginEdges
+            if !edges.contains(.top) { margins.top = 0 }
+            if !edges.contains(.left) { margins.left = 0 }
+            if !edges.contains(.bottom) { margins.bottom = 0 }
+            if !edges.contains(.right) { margins.right = 0 }
+            inherited = ViewInsets.inherited(layoutInsets(margins),
                                              superviewBounds: (Double(superview.bounds.minX), Double(superview.bounds.minY),
                                                                Double(superview.bounds.width), Double(superview.bounds.height)),
                                              frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
@@ -186,8 +202,8 @@ extension UIView {
         case .bounds: insets = .zero
         case .bar(let edge, let extent): insets = barInsets(edge, extent)
         case .aspectFit(let ratio): insets = aspectFitInsets(ratio)
-        case .safeArea: insets = safeAreaInsets
-        case .margins, .readable: insets = effectiveMargins
+        case .safeArea: insets = aligned(safeAreaInsets)
+        case .margins, .readable: insets = aligned(effectiveMargins)
         }
         return CGRect(x: bounds.minX + insets.left, y: bounds.minY + insets.top,
                       width: max(0, bounds.width - insets.left - insets.right), height: max(0, bounds.height - insets.top - insets.bottom))
@@ -200,9 +216,18 @@ extension UIView {
         case .bounds: return .zero
         case .bar(let edge, let extent): return barInsets(edge, extent)
         case .aspectFit(let ratio): return aspectFitInsets(ratio)
-        case .safeArea: return safeAreaInsets
-        case .margins, .readable: return effectiveMargins
+        case .safeArea: return aligned(safeAreaInsets)
+        case .margins, .readable: return aligned(effectiveMargins)
         }
+    }
+
+    /// Insets measured from the alignment rectangle, as insets from the bounds.
+    /// QUIRK: the safe area's and the margins' guides are in the alignment rectangle; observed with a view that has
+    /// alignment insets on Mac Catalyst 27.0, pinned by runBaselineTests.
+    @nonobjc private func aligned(_ insets: UIEdgeInsets) -> UIEdgeInsets {
+        let alignment = alignmentRectInsets
+        return UIEdgeInsets(top: insets.top + alignment.top, left: insets.left + alignment.left,
+                            bottom: insets.bottom + alignment.bottom, right: insets.right + alignment.right)
     }
 
     /// The insets of a guide that keeps a width to height ratio in the safe area.
@@ -502,6 +527,8 @@ enum ConstraintEngine {
         var usesConstraints = false
         /// The content guides that a constraint gives a size: one that names more than their leading or top edge.
         var sizedGuides: Set<Int> = []
+        /// The views whose baselines the constraints use, with the size their baselines were taken at.
+        var baselines: [Int: CGSize] = [:]
     }
 
     /// The left, top and leading attributes, which place a guide without sizing it.
@@ -525,6 +552,7 @@ enum ConstraintEngine {
             built.views.append(view)
             var entry = ConstraintModel.View(parent: parent, frame: parent == nil ? CGRect(origin: .zero, size: view.bounds.size) : view.frame)
             entry.boundsOrigin = view.bounds.origin
+            entry.alignment = layoutInsets(view.alignmentRectInsets)
             if parent != nil {
                 entry.placedByConstraints = !view.translatesAutoresizingMaskIntoConstraints
                 if entry.placedByConstraints { built.usesConstraints = true }
@@ -593,7 +621,57 @@ enum ConstraintEngine {
             guard arranged.count == stack.arrangedSubviews.count else { continue }
             built.model.constraints += StackArrangement.constraints(stack.arrangement(stackIndex: index, arranged: arranged))
         }
+
+        // A baseline is that of the view another names for it, which is where the line of text is.
+        var sources: [Int: Int] = [:]
+        func lined(_ anchor: ConstraintModel.Anchor) -> ConstraintModel.Anchor {
+            switch anchor {
+            case .view(let index, let attribute) where attribute == 11 || attribute == 12:
+                let key = index * 2 + attribute - 11
+                let source = sources[key] ?? viewIndex[ObjectIdentifier(built.views[index].baselineSource(first: attribute == 12))] ?? index
+                sources[key] = source
+                if built.baselines[source] == nil {
+                    let view = built.views[source], own = view.bounds.size, wanted = view.layoutContentSize
+                    take(baselinesOf: source, at: CGSize(width: own.width > 0 ? own.width : max(wanted.width, 0),
+                                                         height: own.height > 0 ? own.height : max(wanted.height, 0)), in: &built)
+                }
+                return .view(source, attribute)
+            case .difference(let from, let to): return .difference(lined(from), lined(to))
+            default: return anchor
+            }
+        }
+        for index in built.model.constraints.indices {
+            built.model.constraints[index].first = lined(built.model.constraints[index].first)
+            built.model.constraints[index].second = built.model.constraints[index].second.map(lined)
+        }
         return built
+    }
+
+    /// Gives the model the baselines a view has at a size, measured in its alignment rectangle.
+    private static func take(baselinesOf index: Int, at size: CGSize, in built: inout Built) {
+        built.baselines[index] = size
+        guard let lines = built.views[index].textBaselines(in: size) else { return }
+        let alignment = built.model.views[index].alignment
+        built.model.views[index].firstBaseline = Double(lines.first) - alignment.top
+        built.model.views[index].lastBaseline = Double(lines.last) - alignment.bottom
+    }
+
+    /// Solves the model, and again while views come out at other sizes than those their baselines were taken at.
+    private static func solve(_ built: inout Built, target: ConstraintTarget = .fixed) -> ConstraintSolution {
+        var solution = ConstraintLayout.solve(built.model, target: target)
+        for _ in 0..<3 {
+            let moved = built.baselines.filter { index, size in
+                let solved = solution.frames[index].size
+                return abs(solved.width - size.width) > 0.01 || abs(solved.height - size.height) > 0.01
+            }
+            guard !moved.isEmpty else { break }
+            let before = built.model.views
+            for index in moved.keys { take(baselinesOf: index, at: solution.frames[index].size, in: &built) }
+            guard moved.keys.contains(where: { before[$0].firstBaseline != built.model.views[$0].firstBaseline
+                                                || before[$0].lastBaseline != built.model.views[$0].lastBaseline }) else { break }
+            solution = ConstraintLayout.solve(built.model, target: target)
+        }
+        return solution
     }
 
     /// Lays out the subviews and guides of `view` by the constraints of the tree it is in.
@@ -606,9 +684,9 @@ enum ConstraintEngine {
         solving = true
         defer { solving = false }
         root.updateConstraintsIfNeeded()
-        let built = build(root)
+        var built = build(root)
         guard built.usesConstraints || !built.model.guides.isEmpty else { return }
-        let solution = built.usesConstraints ? ConstraintLayout.solve(built.model) : nil
+        let solution = built.usesConstraints ? solve(&built) : nil
         let scale = Double(UIScreen.main.scale)
         if let solution {
             for (index, guide) in built.guides.enumerated() where guide.owningView === view && guide.role.isPlacedByConstraints {
@@ -651,8 +729,8 @@ enum ConstraintEngine {
             built.model.constraints.append(.init(.view(0, 8), 1, nil, constant: Double(intrinsic.height), priority: compression.1))
             built.model.constraints.append(.init(.view(0, 8), -1, nil, constant: Double(intrinsic.height), priority: hugging.1))
         }
-        let solution = ConstraintLayout.solve(built.model, target: .fitting(width: Double(target.width), widthPriority: horizontal,
-                                                                            height: Double(target.height), heightPriority: vertical))
+        let solution = solve(&built, target: .fitting(width: Double(target.width), widthPriority: horizontal,
+                                                      height: Double(target.height), heightPriority: vertical))
         let scale = Double(UIScreen.main.scale)
         let size = ConstraintLayout.pixelAligned(CGRect(origin: .zero, size: solution.rootSize), scale: scale).size
         return size
