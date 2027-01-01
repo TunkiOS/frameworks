@@ -49,9 +49,7 @@ extension UIScrollView {
             // QUIRK: a change of content size moves an offset outside the new range to its nearest edge;
             // observed on Mac Catalyst 27.0 by resizing the content with the offset before, inside and past
             // it, pinned by `scrollContentSizeClampsOffset` in Tests/ScrollViewTests.swift.
-            if !scroll.motion.isDragging && scroll.motion.animation == nil {
-                moveContent(to: geometry.clamp(contentOffset))
-            }
+            keepOffsetInRange()
             layOutIndicators()
         }
     }
@@ -435,6 +433,14 @@ extension UIScrollView {
         let pan = ScrollViewPanGestureRecognizer(handler: handler)
         scroll.pan = pan
         addGestureRecognizer(pan)
+    }
+
+    /// Brings an offset outside the content's range to its nearest edge, unless a finger or an animation moves the content.
+    /// QUIRK: a new size of the view does it at once as a new content size does, and an offset set out of the range stays there
+    /// until either; observed on Mac Catalyst 27.0 with the frame and the bounds set, pinned by runScrolledConstraintTests.
+    @nonobjc func keepOffsetInRange() {
+        guard !scroll.motion.isDragging, scroll.motion.animation == nil else { return }
+        moveContent(to: geometry.clamp(contentOffset))
     }
 
     /// Moves the bounds' origin, lays out again and tells the delegate; nothing when it is already there.
