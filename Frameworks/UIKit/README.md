@@ -1523,12 +1523,9 @@ What is not written, and what each waits on:
   27.0 the system leaves an item's own properties alone. What we do
   instead (`runAppearanceBarItemDesignTests`) has not been compared with
   iOS on a device or simulator.
-- **Text.** Vertical layout: UIKit's containers are horizontal unless a
-  subclass overrides `layoutOrientation`, and such a one is laid out
-  horizontally here. The system keeps its lines in the container's own
-  coordinates too, but makes them taller (14 points where Menlo at 10 takes
-  11, 31 where Helvetica at 20 takes 24), and draws Chinese letters turned a
-  quarter to the left around the middle of the line; that is not written yet.
+- **Text.** Vertical layout is TextKit 1's alone here (see "Known differences in
+  drawing"); TextKit 2 lays a vertical container out horizontally, which was not
+  compared with the system.
   `NSTypesetter` is no part of UIKit. The magnifier while the insertion point is
   carried is not drawn: its look was not observed, and no public document
   gives it. Dates, flights, shipments, money and measurements are
@@ -1646,27 +1643,53 @@ by constraints keeps the size it was laid out at until its intrinsic size is
 invalidated, which a clear button, a side view or secure entry does not do.
 A paragraph whose line break mode clips or truncates is one line, but in a
 label, and a label of one line that wraps by words shows the letters that fit.
-What still differs in laid out text: a cell that asks for more rows than its
-table has ends with the last row, where the system lets it run into the text
-below; a line cut in the middle keeps the letters Core Text keeps, which in
-some rooms are fewer than the system's or others; a font that stands in for one
-without a letter does not change the height of the line, which in the system it
-may; the last line of a block that its height cuts ends in an ellipsis with
-`truncatesLastVisibleLine`, as in the system, but the system also sets that
-line apart from those over it by the block's padding; a cell of a table has no
-ellipsis there; a tab that no longer fits its line hangs at the line's end,
-where the system starts the next line with it; a container without a height or a
-width holds nothing, where the system takes it for one without an end; and in a
-paragraph that runs right to left the white space at the end of a wrapped line
-of Latin letters is on the left of the letters, where the system's TextKit 1
-has it on their right and so moves them from the edge.
+A tab with no stop on
+its line starts the next one (in TextKit 1 in text that runs right to left too), a container without a height or a width has no end,
+a cell that asks for more rows than its table has runs into the text below, and a
+font's leading stays as it is where a paragraph changes the height of its lines.
+In TextKit 1 a font that stands in for one without a letter has its own height,
+and a container whose `layoutOrientation` is vertical has the system's lines, with
+the characters of a font for vertical text turned in the middle of them.
+
+What still differs in laid out text:
+
+- A line cut in the middle keeps the letters Core Text keeps, which in some rooms
+  are fewer than the system's or others, and an ellipsis is as wide as the font
+  has it, where the system squeezes the cut line a little.
+- `truncatesLastVisibleLine` cuts the last line of a block and of a cell alone in
+  its row, as in the system. It does nothing in a cell beside others: what the
+  system cuts there changed with the heights of the other cells and the order of
+  their texts, and a dozen tables gave no rule. The system also sets the cut line
+  of a block apart from those over it by the block's padding, and does not come
+  back from laying out blocks of some heights.
+- Spaces at the end of a wrapped line that has no room for them run over the
+  line's first letters in a paragraph that runs right to left and is aligned to
+  the left in the system's TextKit 1; here the line stays at the edge.
+- A right or centered tab stop past the edge that text at the end of a line
+  would still reach is taken as one with no room.
+- In a paragraph that runs right to left, text after a tab that is too long to
+  end at a left stop (the twelve default stops are such) follows the text before
+  the tab at once in the system's TextKit 1; here it starts at the stop, as Core
+  Text has it. TextKit 2 and drawn strings take Core Text's lines there as well.
+  The system's TextKit 2 keeps a tab past the edge on the line it ends, and
+  places some of these lines outside the container (150 points to the left of
+  it for a stop at 200), for which no rule was found.
+- A paragraph that runs right to left and clips, with a `tailIndent` its text
+  does not fit, is cut at the right here; in the system it runs out of the
+  container there.
+- The system's text storage replaces the font of a character it lacks, and keeps
+  the first under `NSOriginalFont`; here the attribute stays. Setting the same
+  font on such a character again leaves its line as high as the other font's.
+- In vertical text, a Han character in a serif font without it (Georgia, Times New
+  Roman at 20 points) has a line one point lower than the system's, and the
+  baseline offset of a run changes no line's height.
+- A label whose line height is a multiple with a fraction (1.25) can be drawn a
+  half pixel away from the system's.
 
 Checked against the
 system from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
 Courier and Georgia; what still differs there: the widths of text in a
-system font below 20 points, which is tracked in the system and not here;
-`usedRect(for:)` of a text view's TextKit 1 layout
-manager, as wide as the container in the system and as the text here; and
+system font below 20 points, which is tracked in the system and not here; and
 system fonts of the rounded and serif designs, which are not made here and
 take another font's lines. Making an italic system font's Core Text font
 was seen to load system libraries whose string drawing categories then take
@@ -2293,7 +2316,8 @@ storyboard compiled by ibtool loads into the same state (tests in
 `Tests/ContainerArchivingTests.swift`, `Tests/BarArchivingTests.swift` and
 `Tests/TextArchivingTests.swift`). Values at their defaults are left out, as
 the system leaves them. Image configurations write their traits and locale.
-The storyboard tests fail on a machine whose ibtool cannot compile the
+A view that overrides its interface style writes it in a trait collection of its
+own (`UIViewLocalOverrideTraitCollection`), as the system's does. The storyboard tests fail on a machine whose ibtool cannot compile the
 document, unless `UIKIT_TESTS_WITHOUT_IBTOOL` is set in the environment.
 
 What the system does that the documentation does not say, each marked
@@ -2410,7 +2434,10 @@ actions and key commands, swipe actions, drag and menu previews, the screen, and
 scene sessions print the system's lines too (`Sources/ViewDescriptions.swift`,
 `Tests/ObjectDescriptionTests.swift`), and so do gesture recognizers, with their
 targets and the recognizers that wait for each other
-(`Sources/RecognizerDescriptions.swift`, `Tests/GestureDescriptionTests.swift`).
+(`Sources/RecognizerDescriptions.swift`, `Tests/GestureDescriptionTests.swift`),
+and fonts, font descriptors, paragraph styles, tab stops, text lists, text
+containers, text selections, layout managers, effects and the geometry of a window
+scene (`Tests/TextObjectDescriptionTests.swift`).
 The methods are in `Sources/ValueDescriptions.m`: a Swift override of
 `description` would add a symbol to what UIKit exports.
 
@@ -2431,12 +2458,12 @@ Still different:
 
 - A navigation bar's, toolbar's and tab bar's description leaves out the
   appearances the system lists after it, and a text field's leaves out the
-  private object that draws its background. A symbol's leaves out the insets of
-  its content. A scene configuration's gives its name, where the system's gives
-  the address of the name. An image that was given a configuration shows the
-  traits that were set, where the system's fills in the current ones. A window
-  scene's geometry, a font, a font descriptor, a paragraph style, a text
-  container and a layout manager print lines of our own or `NSObject`'s.
+  private object that draws its background. A scene configuration's gives its
+  name, where the system's gives the address of the name. A symbol's gives no
+  insets of its content and the size of the symbol as it is drawn here (21 by 21
+  points for `star`, 22 by 21 in the system): the symbols are not Apple's. A
+  layout manager's leaves out the lines on how much memory its glyphs take. The
+  space a system font's gives (`spc`) is narrower below 20 points, as its text is.
 - A scroll view's recognizers send their actions to an object of its own, which
   their descriptions name, where the system's send them to the scroll view.
 - `UIDevice` names an iPhone, and the traits with it. On Mac Catalyst the system
@@ -2485,19 +2512,26 @@ otherwise on purpose.
 - Copies and archives that the headers do not declare and the system's classes
   make: `Sources/UndeclaredConformances.m` lists most of them. Gesture
   recognizers write the system's keys (`Sources/UIGestureRecognizerArchiving.m`).
-  A corner configuration is read here from an archive without secure coding too,
-  where the system raises an exception.
+  A corner configuration can only be read with secure coding.
+- A font descriptor made with `init` can be used like any other, from several
+  threads too (`runValueOddityTests`). What ends by a fault now and then is the
+  matching of fonts in a child made by `fork`, as `ClassCreationTests` makes them:
+  Core Text asks another process for the fonts, which a forked child may not do.
+  The system's ends so there as well.
 
 Still different: `UIWindowScene.sizeRestrictions` is nil, where a scene made
-with `init` on Mac Catalyst has one; a shape's description gives a corner radius
-cut to half the shorter side, and an inset frame no smaller than nothing, where
-the system's gives them as asked; describing a `UIKey` with no text gives
-`(null)`, where the system raises an exception; two
-`UIUserNotificationSettings` made with `init` are equal, which the system's are
-not; a subclass of `UIColor` that gives a `CGColor` can be drawn with and made
-fainter, where the system raises an exception and answers nil; and a shape inset
-twice is described with the sum of the insets, where the system describes one
-inside the other.
+with `init` on Mac Catalyst has one; and describing a `UIKey` with no text gives
+`(null)`, where the system raises an exception.
+
+Values behave as the system's where that is unexpected, too (`ValueOddityTests`):
+a shape inset twice is one inside the other, and keeps the radius and the frame it
+was given; two `UIUserNotificationSettings` made with `init` are not equal; a
+subclass of `UIColor` that gives a `CGColor` and nothing else cannot be drawn with
+or made fainter; and a view that draws itself stays blank once a program takes its
+layer's contents away, until it is marked; a label is drawn again for a new size,
+as the other controls that draw themselves here are, and a program's own view is
+not. Such a view is still drawn by
+`layer.render(in:)`, which asks the layer's delegate.
 
 ## What controls, text and lists start with
 
