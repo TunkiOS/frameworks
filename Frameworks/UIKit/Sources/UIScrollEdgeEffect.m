@@ -49,6 +49,11 @@
     return [[self alloc] _compatInitWithAutomaticStyle];
 }
 
+// An effect of no edge has the automatic style too.
+- (instancetype)init {
+    return [self _compatInitWithAutomaticStyle];
+}
+
 - (instancetype)_compatInitWithAutomaticStyle {
     if ((self = [super init])) {
         _style = UIScrollEdgeEffectStyle.automaticStyle;
