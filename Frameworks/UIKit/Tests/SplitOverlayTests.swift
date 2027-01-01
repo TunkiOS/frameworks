@@ -55,7 +55,8 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
         let split = make(width, triple: true)
         check(split.displayMode.rawValue == mode && split.primaryColumnWidth == primary, "three columns in \(width) points (system): \(split.displayMode.rawValue) \(split.primaryColumnWidth)")
         check(split.supplementaryColumnWidth == (mode == 4 ? primary + 340 : 340), "QUIRK: the supplementary one's width counts the primary one's (system): \(split.supplementaryColumnWidth)")
-        check(across(1) == (mode == 1 ? nil : [mode == 4 ? primary : 0, 340]) && (across(0) != nil) == (mode == 4), "the supplementary one goes before the primary: \(String(describing: across(1)))")
+        check(across(1) == (mode == 1 ? nil : [0, mode == 4 ? primary + 340 : 340]) && (across(0) != nil) == (mode == 4), "the supplementary one goes before the primary, and on under it (system): \(String(describing: across(1)))")
+        check(mode != 4 || across(2)![0] == primary + 341, "a point from the secondary one (system): \(String(describing: across(2)))")
     }
 
     // Over it.
@@ -77,7 +78,8 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     split.show(.primary)
     log.log = []
     resize(1000)
-    check(split.displayMode == .oneBesideSecondary && across(0) == [0, 416] && across(2) == [416, 584] && log.take() == ["mode 2"], "a wider one has it beside (system)")
+    check(split.displayMode == .oneBesideSecondary && across(0) == [0, 416] && across(2) == [0, 1000] && columns[2].view.safeAreaInsets.left == 416 && log.take() == ["mode 2"],
+          "a wider one has it beside, over the secondary one's side that is out of its safe area (system): \(String(describing: across(2)))")
     resize(720)
     check(split.displayMode == .secondaryOnly && log.take() == ["mode 1", "hide 0"], "and a narrower one not at all (system)")
     resize(1000)
@@ -126,7 +128,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     check(split.displayMode == .oneOverSecondary && across(0) == [0, 416], "over which the other comes (system)")
     split.preferredSplitBehavior = .tile
     window.layoutIfNeeded()
-    check(split.displayMode == .oneBesideSecondary && across(2) == [416, 584], "tile puts it beside (system)")
+    check(split.displayMode == .oneBesideSecondary && across(2) == [0, 1000] && columns[2].view.safeAreaInsets.left == 416, "tile puts it beside (system)")
     split.preferredSplitBehavior = .overlay
     window.layoutIfNeeded()
     check(split.displayMode == .oneOverSecondary && across(2) == [0, 1000], "and overlay over it again (system)")
@@ -136,12 +138,12 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     // Three columns.
     split = make(850, triple: true)
     split.show(.primary)
-    check(split.displayMode == .twoOverSecondary && across(0) == [0, 286] && across(1) == [0, 340] && across(2) == [340, 510], "the primary over the supplementary (system): \(String(describing: across(2)))")
+    check(split.displayMode == .twoOverSecondary && across(0) == [0, 286] && across(1) == [0, 340] && across(2) == [341, 509], "the primary over the supplementary (system): \(String(describing: across(2)))")
     split.hide(.primary)
     check(split.displayMode == .oneBesideSecondary, "and away")
     split = make(720, triple: true)
     split.show(.primary)
-    check(split.displayMode == .twoOverSecondary && across(0) == [0, 286] && across(1) == [286, 340] && across(2) == [0, 720], "both over the secondary (system): \(String(describing: across(1)))")
+    check(split.displayMode == .twoOverSecondary && across(0) == [0, 286] && across(1) == [0, 626] && columns[1].view.safeAreaInsets.left == 286 && across(2) == [0, 720], "both over the secondary (system): \(String(describing: across(1)))")
     split.hide(.primary)
     check(split.displayMode == .oneOverSecondary && across(1) == [0, 340], "the supplementary stays (system): \(split.displayMode.rawValue) \(String(describing: across(1)))")
 
@@ -153,7 +155,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     split.show(.primary)
     check(across(0) == [304, 416], "in a right-to-left one too (system): \(String(describing: across(0)))")
     split = make(1000) { $0.view.semanticContentAttribute = .forceRightToLeft }
-    check(across(0) == [584, 416] && across(2) == [0, 584], "also beside: \(String(describing: across(0)))")
+    check(across(0) == [584, 416] && across(2) == [0, 1000] && columns[2].view.safeAreaInsets.right == 416, "also beside (system): \(String(describing: across(0)))")
 
     // A swipe from the edge.
     split = make(720)
