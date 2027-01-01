@@ -147,8 +147,11 @@ func runViewTests() {
     check(host.hitTest(CGPoint(x: 70, y: 70), with: nil) === host, "views that refuse interaction are skipped")
     front.isUserInteractionEnabled = true; front.alpha = 0.005
     check(host.hitTest(CGPoint(x: 70, y: 70), with: nil) === host, "nearly transparent views are skipped")
+    // 0.01 itself is too faint, as the system has it; observed on Mac Catalyst 27.0.
     front.alpha = 0.01
-    check(host.hitTest(CGPoint(x: 70, y: 70), with: nil) === front, "alpha of 0.01 still counts")
+    check(host.hitTest(CGPoint(x: 70, y: 70), with: nil) === host, "alpha of 0.01 is nearly transparent too")
+    front.alpha = 0.011
+    check(host.hitTest(CGPoint(x: 70, y: 70), with: nil) === front, "a little more counts")
     let outside = view(80, 80, 60, 60, tag: 4)
     host.addSubview(outside)
     check(host.hitTest(CGPoint(x: 120, y: 120), with: nil) == nil, "a subview outside the superview's bounds can't be hit, clipped or not")

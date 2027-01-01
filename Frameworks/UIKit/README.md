@@ -274,7 +274,9 @@ What the library must keep to:
   the system's does), `UIRectClip`, `UIGraphicsImageRenderer` with its format
   and contexts, and `UIColor`'s `set`, `setFill` and `setStroke`.
 - `UIImage`: a `CGImage` with a scale and orientation; drawing with blend mode
-  and opacity, as a pattern, and resizable with caps; rendering mode, tint,
+  and opacity, as a pattern, and resizable with caps, which are cut, stretched
+  and repeated as the system does at every size; equality by what an image shows
+  and is set to (`runImageDrawingTests`); rendering mode, tint,
   alignment insets; `imageNamed:` over images the program registers
   (`_compatRegisterImage:named:`). No file is read or written.
 - `UIBezierPath`: building, transforming, reversing and inspecting paths, fill,
@@ -1526,9 +1528,10 @@ What is not written, and what each waits on:
   27.0 the system leaves an item's own properties alone. What we do
   instead (`runAppearanceBarItemDesignTests`) has not been compared with
   iOS on a device or simulator.
-- **Text.** Vertical layout is TextKit 1's alone here (see "Known differences in
-  drawing"); TextKit 2 lays a vertical container out horizontally, which was not
-  compared with the system.
+- **Text.** TextKit 2 lays a vertical container's lines out as the system does
+  (see "Known differences in drawing" for what is left), but for a container
+  with a height: the system lays the last paragraph out past it, and here an
+  empty fragment follows instead.
   `NSTypesetter` is no part of UIKit. The magnifier while the insertion point is
   carried is not drawn: its look was not observed, and no public document
   gives it. Dates, flights, shipments, money and measurements are
@@ -1668,26 +1671,39 @@ What still differs in laid out text:
 - Spaces at the end of a wrapped line that has no room for them run over the
   line's first letters in a paragraph that runs right to left and is aligned to
   the left in the system's TextKit 1; here the line stays at the edge.
-- A right or centered tab stop past the edge that text at the end of a line
-  would still reach is taken as one with no room.
-- In a paragraph that runs right to left, text after a tab that is too long to
-  end at a left stop (the twelve default stops are such) follows the text before
-  the tab at once in the system's TextKit 1; here it starts at the stop, as Core
-  Text has it. TextKit 2 and drawn strings take Core Text's lines there as well.
-  The system's TextKit 2 keeps a tab past the edge on the line it ends, and
-  places some of these lines outside the container (150 points to the left of
-  it for a stop at 200), for which no rule was found.
-- A paragraph that runs right to left and clips, with a `tailIndent` its text
-  does not fit, is cut at the right here; in the system it runs out of the
-  container there.
-- The system's text storage replaces the font of a character it lacks, and keeps
-  the first under `NSOriginalFont`; here the attribute stays. Setting the same
-  font on such a character again leaves its line as high as the other font's.
-- In vertical text, a Han character in a serif font without it (Georgia, Times New
-  Roman at 20 points) has a line one point lower than the system's, and the
-  baseline offset of a run changes no line's height.
-- A label whose line height is a multiple with a fraction (1.25) can be drawn a
-  half pixel away from the system's.
+- In a paragraph that runs right to left the system's TextKit 2 keeps a tab past
+  the edge on the line it ends, and places some of these lines outside the
+  container (150 points to the left of it for a stop at 200), for which no rule
+  was found.
+- The system stores rare sequences in other fonts than here: a Han character or a
+  Devanagari letter with a Latin accent, a joiner alone, a text-style sun in
+  Menlo, a letter in an enclosing circle.
+- After a last line break TextKit 2 has an extra line 14 points high in one kind
+  of paragraph and 24 where a large font is held to a maximum line height of 30;
+  here they follow the paragraph's font.
+- Vertical lines of PingFang, Songti and Menlo can be half a point lower or
+  higher than the system's, and a layout fragment's `renderingSurfaceBounds` is
+  its frame here, which the system's reaches past.
+- Of two text views that show one text over two containers, the system's second
+  has no position at any point, in a window or without one, and its first gives
+  the selection rectangles of both. Here each answers for its own part
+  (`runLinkedTextTests`). The rectangle around a range of complex text takes in
+  the font boxes of the next container's first line in the system, and here
+  those of its own container alone. Lines of both directions that are as wide
+  stay apart there after the first container; here they are joined.
+- `glyphRange(forBoundingRect:in:)` answers other glyphs for some rectangles
+  beside the text, and the glyphs of reordered scripts (Devanagari) and of a
+  carriage return with its line feed are numbered as Core Text has them.
+- Selection rectangles of lines that run right to left in TextKit 1 reach the
+  text's own edge; the system's are a few points wider or narrower.
+- A string measured with a minimum scale factor keeps its size. The system
+  shrinks a text without a paragraph style, but to sizes that still do not fit
+  the height asked for, for which no rule was found.
+- A truncated line in a width without room for a letter and the ellipsis is not
+  cut here, and lines with an indent wider than their room start at other places.
+
+The ellipsis's squeeze, the letters a line cut in the middle keeps and the
+numbering of glyphs are Core Text's to change, and are not made up for here.
 
 Checked against the
 system from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
@@ -2478,8 +2494,10 @@ Not done:
 
 - `UIInputView`'s tint is the default one or the one set. The system's is a
   black or white of its own look, whatever is set; that look is not drawn here.
-- The parts of an accessory cell's or a configuration's description that are
-  other objects read as those objects do here.
+- An accessory's description is the system's. The views of a list cell that
+  shows accessories are of this framework's own classes, their images are not
+  symbols with the system's names, and a configuration's background reads as the
+  color it has here, where the system names a private color.
 
 ## What objects print, and the names they answer to
 
@@ -2512,13 +2530,17 @@ answering both. `Tests/GetterNameTests.swift` checks this.
 
 Still different:
 
-- A navigation bar's, toolbar's and tab bar's description leaves out the
-  appearances the system lists after it, and a text field's leaves out the
-  private object that draws its background. A scene configuration's gives its
-  name, where the system's gives the address of the name. A symbol's gives no
+- A navigation bar's, toolbar's and tab bar's description lists the appearances
+  that were set (`runBarDescriptionTests`), but not one a program only asked the
+  bar for, which the system then lists too; and a system tab item's `systemItem`
+  and a group's `movable` and `optional` are left out. A text field's leaves out
+  the private object that draws its background. A scene configuration's gives its
+  name, where the system's gives the address of the name, which tells a reader
+  nothing (`runObjectDescriptionTests`). A symbol's gives no
   insets of its content and the size of the symbol as it is drawn here (21 by 21
   points for `star`, 22 by 21 in the system): the symbols are not Apple's. A
-  layout manager's leaves out the lines on how much memory its glyphs take. The
+  layout manager's leaves out the lines on the nodes and bytes of the system's own
+  trees of glyphs and lines, which are not there to count. The
   space a system font's gives (`spc`) is narrower below 20 points, as its text is.
 - A scroll view's recognizers send their actions to an object of its own, which
   their descriptions name, where the system's send them to the scroll view.
@@ -2587,7 +2609,31 @@ or made fainter; and a view that draws itself stays blank once a program takes i
 layer's contents away, until it is marked; a label is drawn again for a new size,
 as the other controls that draw themselves here are, and a program's own view is
 not. Such a view is still drawn by
-`layer.render(in:)`, which asks the layer's delegate.
+`layer.render(in:)`, which asks the layer's delegate, but what image views and
+views that draw themselves show comes out upside down there.
+
+A view that autoresizes shares a change in exact parts, where the system moves its
+edges to whole pixels: 40 points of 70 that grow by 10 become 45.714 here and 45.5
+there. Ten masks over five sizes fit neither rounding the edges nor the lengths.
+A pattern color drawn in a bitmap context UIKit did not make has its tiles the
+other way up than the system's.
+
+Animations that differ from the system's: the additive ones of a view's bounds
+have other keys (`bounds.size`, `bounds.origin`), a spring inside a linear
+animation has no timing function here, and an animation of no time none of its
+own, where the system gives it a thousandth of a second. While a property
+animator is paused the views hold the values they pass through, and not their
+last ones.
+
+A rectangle with round corners has the system's path where each side has room
+for the curves of its round corners, a bit more than one and a half times the
+radius for each; in a smaller one the corners are quarters of ellipses, where
+the system squeezes the curves that have no room (`runRoundedPathTests`).
+
+A thumbnail's cap insets are in the same proportion to it as the image's are to
+the image; the system's were half of that for images of scale 1, 2 and 3 alike.
+A resizable image drawn in a context of another scale than its own has its parts
+where they belong here; the system cuts some of them off.
 
 ## What controls, text and lists start with
 

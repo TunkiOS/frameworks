@@ -382,7 +382,53 @@ extension UIBezierPath {
         record.path.closeSubpath()
     }
 
+    /// Adds a rectangle with corners whose curve grows gently from the sides.
+    ///
+    /// QUIRK: a corner takes more than one and a half times its radius of each side, which is the width of the radii alone: two curves with a short
+    /// one of a circle's between them. The outline ends with a line to where it began, and is not closed. Observed by reading the elements
+    /// of such paths on Mac Catalyst 27.0, pinned by runRoundedPathTests. Where a side has no room for those of its corners that are round the
+    /// system squeezes them; here all are quarters of ellipses then, as before.
+    /// - Returns: false where a side has no room for its corners.
+    @nonobjc private func addGentlyRounded(_ rect: CGRect, corners: UIRectCorner, radius: CGFloat) -> Bool {
+        // From the corner along either side, in radii: where the curve starts and its points up to the middle part, which is the same backward.
+        let start = 1.528665, points: [(along: CGFloat, off: CGFloat)] = [(1.088493, 0), (0.868407, 0), (0.631494, 0.074911), (0.372824, 0.16906)]
+        func hasRoom(_ length: CGFloat, _ one: UIRectCorner, _ other: UIRectCorner) -> Bool {
+            CGFloat((corners.contains(one) ? 1 : 0) + (corners.contains(other) ? 1 : 0)) * start * radius <= length
+        }
+        guard hasRoom(rect.width, .topLeft, .topRight), hasRoom(rect.width, .bottomLeft, .bottomRight),
+              hasRoom(rect.height, .topLeft, .bottomLeft), hasRoom(rect.height, .topRight, .bottomRight) else { return false }
+        let path = record.path
+        // Each corner as it is come to, with the ways back along the side before it and on along the one after.
+        let turns: [(UIRectCorner, CGPoint, back: CGVector, on: CGVector)] = [
+            (.topRight, CGPoint(x: rect.maxX, y: rect.minY), CGVector(dx: -1, dy: 0), CGVector(dx: 0, dy: 1)),
+            (.bottomRight, CGPoint(x: rect.maxX, y: rect.maxY), CGVector(dx: 0, dy: -1), CGVector(dx: -1, dy: 0)),
+            (.bottomLeft, CGPoint(x: rect.minX, y: rect.maxY), CGVector(dx: 1, dy: 0), CGVector(dx: 0, dy: -1)),
+            (.topLeft, CGPoint(x: rect.minX, y: rect.minY), CGVector(dx: 0, dy: 1), CGVector(dx: 1, dy: 0)),
+        ]
+        let first = CGPoint(x: rect.minX + (corners.contains(.topLeft) ? start * radius : 0), y: rect.minY)
+        path.move(to: first)
+        for (corner, place, back, on) in turns {
+            guard corners.contains(corner) else {
+                path.addLine(to: place)
+                continue
+            }
+            func point(_ along: CGFloat, _ off: CGFloat, _ way: CGVector, _ other: CGVector) -> CGPoint {
+                CGPoint(x: place.x + (way.dx * along + other.dx * off) * radius, y: place.y + (way.dy * along + other.dy * off) * radius)
+            }
+            func before(_ index: Int) -> CGPoint { point(points[index].along, points[index].off, back, on) }
+            func after(_ index: Int) -> CGPoint { point(points[index].along, points[index].off, on, back) }
+            path.addLine(to: point(start, 0, back, on))
+            path.addCurve(to: before(2), control1: before(0), control2: before(1))
+            path.addLine(to: before(2))
+            path.addCurve(to: after(2), control1: before(3), control2: after(3))
+            path.addCurve(to: point(start, 0, on, back), control1: after(1), control2: after(0))
+        }
+        path.addLine(to: first)
+        return true
+    }
+
     @nonobjc fileprivate func addRounded(_ rect: CGRect, corners: UIRectCorner, radii: CGSize) {
+        if radii.width > 0, !corners.isEmpty, addGentlyRounded(rect.standardized, corners: corners, radius: radii.width) { return }
         let rx = min(max(radii.width, 0), rect.width / 2), ry = min(max(radii.height, 0), rect.height / 2)
         let path = record.path
         guard rx > 0, ry > 0, !corners.isEmpty else {

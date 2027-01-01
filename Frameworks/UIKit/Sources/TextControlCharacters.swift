@@ -29,6 +29,8 @@ struct TextControls {
 
     /// The tabs alone on a line that take no room, since no stop of theirs is on it.
     var collapsedTabs: Set<Int> = []
+    /// The room of the tabs on a line on which one of them closes because the text after it is too long to end at its stop.
+    var tabRooms: [Int: CGFloat] = [:]
     /// The stops of a paragraph that is one unbroken line with tabs past the end of it: those before its end, and no more.
     /// Core Text gives a tab with no stop left no room.
     struct CutStops {
@@ -39,7 +41,7 @@ struct TextControls {
     /// The paragraphs that have such stops, by where they start.
     var cutStops: [Int: CutStops] = [:]
 
-    var isEmpty: Bool { stands.isEmpty && collapsedTabs.isEmpty && cutStops.isEmpty }
+    var isEmpty: Bool { stands.isEmpty && collapsedTabs.isEmpty && tabRooms.isEmpty && cutStops.isEmpty }
 
     /// The action of a character, nil where it is no control character.
     private static func action(of unit: unichar) -> NSLayoutManager.ControlCharacterAction? {
@@ -95,11 +97,17 @@ struct TextControls {
 
     /// The text for Core Text with each character as what it stands for, in the widths given so far; one without a width yet
     /// is wider than any line.
-    func standing(in text: NSAttributedString) -> NSAttributedString {
+    func standing(in text: NSAttributedString, toBreak: Bool = false) -> NSAttributedString {
         guard !isEmpty else { return text }
         let result = NSMutableAttributedString(attributedString: text)
         var places = TextAttachmentPlaces()
-        for (index, stand) in stands.merging(collapsedTabs.map { ($0, .nothing) }, uniquingKeysWith: { $1 }) {
+        for (index, room) in tabRooms.merging(collapsedTabs.map { ($0, 0) }, uniquingKeysWith: { $1 }) {
+            // A vertical tab keeps what is on each side of it apart where text runs both ways, as a tab does, but ends a line.
+            // A unit separator does not, and has no glyph.
+            places.bounds[index] = CGRect(x: 0, y: 0, width: room, height: 0)
+            result.replaceCharacters(in: NSRange(location: index, length: 1), with: toBreak ? "\u{1F}" : "\u{0B}")
+        }
+        for (index, stand) in stands {
             let unit: String
             switch stand {
             case .tab: unit = "\t"

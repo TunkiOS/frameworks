@@ -99,7 +99,7 @@ extension NSTextLayoutFragment {
                 top = origin
                 let baseline = layout.location(forGlyphAt: UInt(lineGlyphs.location)).y + rect.minY - used.minY
                 line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: used.width - 2 * padding, height: used.height), glyphOrigin: CGPoint(x: 0, y: baseline),
-                           tabOffset: layout.tabOffset(ofLineAt: lineGlyphs.location))
+                           tabOffset: layout.tabOffset(ofLineAt: lineGlyphs.location), in: container)
                 made.append(line)
                 box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: used.width - 2 * padding, height: rect.height))
             }
@@ -110,8 +110,7 @@ extension NSTextLayoutFragment {
             let origin = top ?? rect.minY
             top = origin
             let line = NSTextLineFragment(attributedString: paragraph, range: NSRange(location: paragraph.length, length: 0))
-            let ascent = CTFontGetAscent(coreTextFont(layout.textStorage?.attribute(.font, at: max(documentEnd - 1, 0), effectiveRange: nil) as? UIFont))
-            line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: 0, height: used.height), glyphOrigin: CGPoint(x: 0, y: ascent.rounded()))
+            line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: 0, height: used.height), glyphOrigin: CGPoint(x: 0, y: layout.layout().extraBaseline))
             made.append(line)
             box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: 0, height: rect.height))
         }
@@ -162,7 +161,7 @@ extension NSTextLayoutFragment {
         guard let manager = managerRef, let container = manager.textContainer, let storage = manager.layout.textStorage else { return .zero }
         let offset = textOffset(of: location)
         guard offset < storage.length, storage.attribute(TextKeys.attachment, at: offset, effectiveRange: nil) != nil else { return .zero }
-        let box = manager.layout.boundingRect(forGlyphRange: NSRange(location: offset, length: 1), in: container)
+        let box = manager.layout.lineRect(forGlyphRange: NSRange(location: offset, length: 1), in: container)
         return box.offsetBy(dx: -frame.minX, dy: -frame.minY)
     }
 }

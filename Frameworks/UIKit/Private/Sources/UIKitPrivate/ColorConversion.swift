@@ -18,6 +18,13 @@ public enum ColorConversion {
         return value < 0 ? -result : result
     }
 
+    /// The level of the gray as light as a color: its luminance under the white point of D50, back on the curve. Observed with
+    /// `getWhite` for colors in and out of 0 to 1 on Mac Catalyst 27.0.
+    public static func grayLevel(red: Double, green: Double, blue: Double) -> Double {
+        if red == green, green == blue { return red }
+        return encoded(0.2225 * linear(red) + 0.7169 * linear(green) + 0.0606 * linear(blue))
+    }
+
     /// Display P3 components as the extended sRGB components of the same
     /// color: both spaces share the curve and white point, so the linear
     /// values go through the matrix between their primaries.

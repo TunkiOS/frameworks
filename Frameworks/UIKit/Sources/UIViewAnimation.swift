@@ -46,11 +46,20 @@ final class AnimationContext {
         (self.duration, self.delay, self.timing, self.options) = (duration, delay, timing, options)
     }
 
-    /// A context that makes no animations.
-    static func without() -> AnimationContext {
-        let context = AnimationContext(duration: 0, delay: 0, timing: .curve(.systemDefault), options: 0)
-        context.suppressed = true
-        return context
+    /// The context of a block with what it takes from the block it is run in.
+    /// QUIRK: a block inside another one has that one's duration, 0 too, unless its options override it, and its curve unless
+    /// they override that; `overrideInheritedOptions` leaves both as they are. A spring stays one, and a curve inside a spring
+    /// is the spring. The delay, the repeating and the reversing are the block's own. Observed with the animations of a layer
+    /// on Mac Catalyst 27.0, pinned by runNestedAnimationTests.
+    static func nested(duration: Double, delay: Double, options: UInt, _ timing: (Double) -> AnimationTiming) -> AnimationContext {
+        let asked = UIView.AnimationOptions(rawValue: options)
+        guard let outer = ViewAnimation.contexts.last, !outer.suppressed else {
+            return AnimationContext(duration: duration, delay: delay, timing: timing(duration), options: options)
+        }
+        let length = asked.contains(.overrideInheritedDuration) ? duration : outer.duration
+        var made = timing(length)
+        if case .curve = made, !asked.contains(.overrideInheritedCurve) { made = outer.timing }
+        return AnimationContext(duration: length, delay: delay, timing: made, options: options)
     }
 }
 
@@ -184,6 +193,7 @@ final class ViewAnimationAction: NSObject, CAAction {
             times.append(NSNumber(value: end))
             made.values = values
             made.keyTimes = times
+            if case .curve(let curve) = context.timing { made.timingFunction = ViewAnimation.timingFunction(curve) }
             animation = made
         } else {
             switch context.timing {
@@ -203,10 +213,8 @@ final class ViewAnimationAction: NSObject, CAAction {
             }
         }
         animation.duration = context.duration
-        if context.delay > 0 {
-            animation.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) + context.delay
-            animation.fillMode = .both
-        }
+        animation.fillMode = .both
+        if context.delay > 0 { animation.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) + context.delay }
         let options = context.options
         if options & UIView.AnimationOptions.repeat.rawValue != 0 { animation.repeatCount = .greatestFiniteMagnitude }
         if options & UIView.AnimationOptions.autoreverse.rawValue != 0 { animation.autoreverses = true }
@@ -252,12 +260,18 @@ extension UIView {
 
     @objc class var areAnimationsEnabled: Bool { ViewAnimation.enabled }
 
+    /// Runs a block with animations turned off, and has them as they were after it.
+    /// QUIRK: `areAnimationsEnabled` is false in the block, and a block that turns animations on animates what it changes then.
+    /// Observed on Mac Catalyst 27.0, pinned by runNestedAnimationTests.
     @objc(performWithoutAnimation:) class func performWithoutAnimation(_ actionsWithoutAnimation: () -> Void) {
-        ViewAnimation.run(.without(), actionsWithoutAnimation)
+        let before = ViewAnimation.enabled
+        ViewAnimation.enabled = false
+        defer { ViewAnimation.enabled = before }
+        actionsWithoutAnimation()
     }
 
     @objc class var inheritedAnimationDuration: TimeInterval {
-        guard let context = ViewAnimation.contexts.last, !context.suppressed else { return 0 }
+        guard let context = ViewAnimation.contexts.last, !context.suppressed, ViewAnimation.enabled else { return 0 }
         return context.duration
     }
 }
@@ -269,8 +283,7 @@ extension UIView {
     @objc(animateWithDuration:delay:options:animations:completion:)
     class func animate(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.AnimationOptions,
                        animations: () -> Void, completion: ((Bool) -> Void)?) {
-        let context = AnimationContext(duration: duration, delay: delay, timing: .curve(ViewAnimation.curve(options: options.rawValue)),
-                                       options: options.rawValue)
+        let context = AnimationContext.nested(duration: duration, delay: delay, options: options.rawValue) { _ in .curve(ViewAnimation.curve(options: options.rawValue)) }
         ViewAnimation.run(context, animations)
         ViewAnimation.complete(context, completion)
     }
@@ -289,8 +302,7 @@ extension UIView {
     class func __animate(withSpringDuration duration: TimeInterval, bounce: CGFloat, initialSpringVelocity velocity: CGFloat,
                          delay: TimeInterval, options: UIView.AnimationOptions, animations: () -> Void, completion: ((Bool) -> Void)?) {
         let spring = SpringSolver.perceptual(duration: duration, bounce: Double(bounce))
-        let context = AnimationContext(duration: spring.settlingDuration, delay: delay, timing: .spring(spring, velocity: Double(velocity)),
-                                       options: options.rawValue)
+        let context = AnimationContext.nested(duration: spring.settlingDuration, delay: delay, options: options.rawValue) { _ in .spring(spring, velocity: Double(velocity)) }
         ViewAnimation.run(context, animations)
         ViewAnimation.complete(context, completion)
     }
@@ -299,9 +311,9 @@ extension UIView {
     class func animate(withDuration duration: TimeInterval, delay: TimeInterval, usingSpringWithDamping dampingRatio: CGFloat,
                        initialSpringVelocity velocity: CGFloat, options: UIView.AnimationOptions, animations: () -> Void,
                        completion: ((Bool) -> Void)?) {
-        let spring = SpringSolver.forDuration(duration, dampingRatio: Double(dampingRatio), velocity: Double(velocity))
-        let context = AnimationContext(duration: duration, delay: delay, timing: .spring(spring, velocity: Double(velocity)),
-                                       options: options.rawValue)
+        let context = AnimationContext.nested(duration: duration, delay: delay, options: options.rawValue) {
+            .spring(SpringSolver.forDuration($0, dampingRatio: Double(dampingRatio), velocity: Double(velocity)), velocity: Double(velocity))
+        }
         ViewAnimation.run(context, animations)
         ViewAnimation.complete(context, completion)
     }
@@ -398,7 +410,8 @@ extension UIView {
     @objc(animateKeyframesWithDuration:delay:options:animations:completion:)
     class func animateKeyframes(withDuration duration: TimeInterval, delay: TimeInterval, options: UIView.KeyframeAnimationOptions,
                                 animations: () -> Void, completion: ((Bool) -> Void)?) {
-        let context = AnimationContext(duration: duration, delay: delay, timing: .curve(.named(3)), options: options.rawValue & 0x3FF)
+        // The curve is that of the whole, as the options of other animations name it in the bits that are free in these.
+        let context = AnimationContext.nested(duration: duration, delay: delay, options: options.rawValue & 0x7_03FF) { _ in .curve(ViewAnimation.curve(options: options.rawValue)) }
         switch (options.rawValue >> 10) & 0x7 {
         case 1: context.keyframeMode = .discrete
         case 2: context.keyframeMode = .paced

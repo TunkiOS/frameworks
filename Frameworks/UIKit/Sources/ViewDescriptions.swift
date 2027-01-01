@@ -116,7 +116,7 @@ extension UIView {
         if let visual = self as? UIVisualEffectView {
             return (visual.effectRecord.contentAsked ? " clientRequestedContentView" : "") + " effect=\(visual.effect?.description ?? "none")"
         }
-        return ""
+        return barValues ?? ""
     }
 }
 

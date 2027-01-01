@@ -24,20 +24,8 @@ extension NSTextStorage {
     private weak var observerObject: (any NSTextStorageObserving)?
     /// Counts the processed editings, so caches built from the text know when they are stale.
     @nonobjc final var revision = 0
-    /// Whether characters without a font are left without one, as in the storage a text view makes.
-    @nonobjc final var leavesFontsUnset = false
-
-    /// The characters whose font was set while a layout manager had the text.
-    @nonobjc private final let setWhileShown = NSMutableIndexSet()
-
-    /// Whether all lines are as high as the fonts the characters name, as in a copy of a text view's text made to measure it.
-    @nonobjc final var usesNamedFonts = false
-
-    /// Whether a line is as high as the font a character names, and not as the one that stands in for it there.
-    /// QUIRK: text that was in the storage before its layout manager came has the lines of the fonts it is drawn in, and text
-    /// put in later, or given another font, those of the fonts it names, as all text of a text view has. Observed with
-    /// `lineFragmentRect(forGlyphAt:effectiveRange:)` for ten edits on Mac Catalyst 27.0, pinned by runStandInLineTests.
-    @nonobjc final func keepsNamedFont(at character: Int) -> Bool { leavesFontsUnset || usesNamedFonts || setWhileShown.contains(character) }
+    /// Whether the fonts are left as they are, as in the storage a text view makes, until its TextKit 1 layout manager is asked for.
+    @nonobjc final var leavesFonts = false
 
     /// An empty text.
     @objc public override init() { super.init() }
@@ -46,7 +34,7 @@ extension NSTextStorage {
     @objc(initWithString:attributes:) public override init(string str: String, attributes attrs: [NSAttributedString.Key: Any]?) {
         super.init()
         contents = NSMutableAttributedString(string: str, attributes: attrs)
-        fixFonts(in: NSRange(location: 0, length: contents.length))
+        _ = fixContents(in: NSRange(location: 0, length: contents.length))
     }
 
     /// A text with the string and no attributes.
@@ -56,7 +44,7 @@ extension NSTextStorage {
     @objc(initWithAttributedString:) public override init(attributedString attrStr: NSAttributedString) {
         super.init()
         contents = NSMutableAttributedString(attributedString: attrStr)
-        fixFonts(in: NSRange(location: 0, length: contents.length))
+        _ = fixContents(in: NSRange(location: 0, length: contents.length))
     }
 
     /// Reads the contents an archive holds.
@@ -64,15 +52,17 @@ extension NSTextStorage {
         super.init()
         if let stored = coder.decodeObject(of: NSAttributedString.self, forKey: "NSTextStorageContents") {
             contents = NSMutableAttributedString(attributedString: stored)
+        } else if let stored = NSMutableAttributedString(coder: coder) {
+            contents = stored
         }
     }
 
     /// A text storage archives securely.
     @objc(supportsSecureCoding) public override class var supportsSecureCoding: Bool { true }
 
-    /// Writes the contents.
+    /// Writes the contents, as attributed text writes its own.
     @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
-        coder.encode(NSAttributedString(attributedString: contents), forKey: "NSTextStorageContents")
+        NSMutableAttributedString(attributedString: self).encode(with: coder)
     }
 
     /// The characters.
@@ -87,20 +77,11 @@ extension NSTextStorage {
     @objc(replaceCharactersInRange:withString:) public override func replaceCharacters(in range: NSRange, with str: String) {
         contents.replaceCharacters(in: range, with: str)
         let added = str.utf16.count
-        if range.length > 0 { setWhileShown.remove(in: range) }
-        if added != range.length { setWhileShown.shiftIndexesStarting(at: NSMaxRange(range), by: added - range.length) }
-        if added > 0, !managers.isEmpty { setWhileShown.add(in: NSRange(location: range.location, length: added)) }
         edited(.editedCharacters, range: NSRange(location: range.location, length: added), changeInLength: added - range.length)
     }
 
     /// Replaces the attributes of a range. Reported as an edit of the attributes.
     @objc(setAttributes:range:) public override func setAttributes(_ attrs: [NSAttributedString.Key: Any]?, range: NSRange) {
-        if range.length > 0, !managers.isEmpty {
-            let font = attrs?[.font] as? UIFont
-            contents.enumerateAttribute(.font, in: range, options: []) { value, part, _ in
-                if value as? UIFont != font { setWhileShown.add(in: part) }
-            }
-        }
         contents.setAttributes(attrs, range: range)
         edited(.editedAttributes, range: range, changeInLength: 0)
     }
@@ -141,7 +122,11 @@ extension NSTextStorage {
         editDepth += 1
         NotificationCenter.default.post(name: willProcess, object: self)
         delegate?.textStorage?(self, willProcessEditing: pendingMask, range: pendingRange, changeInLength: pendingDelta)
-        if pendingRange.location != NSNotFound { fixFonts(in: NSIntersectionRange(pendingRange, NSRange(location: 0, length: contents.length))) }
+        if pendingRange.location != NSNotFound {
+            // A deletion leaves an empty range where it was, which can be between two paragraphs it joined.
+            let start = min(pendingRange.location, length)
+            fixAttributes(in: NSRange(location: start, length: min(NSMaxRange(pendingRange), length) - start))
+        }
         let (mask, range, delta) = (pendingMask, pendingRange, pendingDelta)
         revision += 1
         for manager in managers {
@@ -156,23 +141,66 @@ extension NSTextStorage {
         editDepth -= 1
     }
 
-    /// Characters without a font get Helvetica 12 at the end of every editing; attributes are never fixed in advance.
-    @nonobjc private final func fixFonts(in range: NSRange) {
-        guard range.length > 0, !leavesFontsUnset, let fallback = UIFont(name: "Helvetica", size: 12) else { return }
-        contents.enumerateAttribute(.font, in: range, options: []) { value, run, _ in
-            if value == nil { contents.addAttribute(.font, value: fallback, range: run) }
-        }
+    /// Whether the characters are the ones kept here, and not those of a subclass that keeps its own.
+    @nonobjc private final var keepsContents: Bool {
+        let selector = NSSelectorFromString("attributesAtIndex:effectiveRange:")
+        return class_getMethodImplementation(type(of: self), selector) == class_getMethodImplementation(NSTextStorage.self, selector)
     }
 
-    /// Attributes are fixed lazily.
-    @objc var fixesAttributesLazily: Bool { true }
+    /// Fixes the contents kept here, past the methods a program could override; gives back the characters changed.
+    ///
+    /// QUIRK: the font of a character it lacks is replaced, and kept under `NSOriginalFont` only while a TextKit 1 layout manager has the text:
+    /// text that was there before has lines as high as the font that stands in, and text put in later, or given a font again, those of the font it was given.
+    /// A storage that only TextKit 2 shows leaves its fonts alone. Observed by reading the attributes after a dozen edits on
+    /// Mac Catalyst 27.0, pinned by runFixedStorageTests.
+    @nonobjc private final func fixContents(in range: NSRange, always: Bool = false) -> NSRange? {
+        let fixing = AttributeFixing(text: contents)
+        let isShown = managers.contains { !$0.placesAsTextKit2 }, isModern = leavesFonts || !isShown && (!managers.isEmpty || observerObject != nil)
+        let parts = [always || !isModern ? fixing.fixFonts(in: range, keepsFirst: isShown || isModern) : nil, fixing.fixParagraphStyles(in: range), fixing.fixAttachments(in: range)]
+        return parts.compactMap { $0 }.reduce(nil) { joined, part in joined.map { NSUnionRange($0, part) } ?? part }
+    }
 
-    /// Fixes the range at the next processing: here, now, since fixing is only the default font.
+    /// Fixes the attributes, for `fixAttributes(in:)`, at the end of an editing and when a program asks.
+    /// QUIRK: a subclass that keeps its own characters has them fixed through its methods, and no font is kept; observed on Mac Catalyst 27.0,
+    /// pinned by runFixedStorageTests.
+    @nonobjc final func fixAll(in range: NSRange) {
+        guard keepsContents else {
+            let fixing = AttributeFixing(text: self)
+            if !leavesFonts, managers.isEmpty || managers.contains(where: { !$0.placesAsTextKit2 }) { _ = fixing.fixFonts(in: range, keepsFirst: false) }
+            _ = fixing.fixParagraphStyles(in: range)
+            _ = fixing.fixAttachments(in: range)
+            return
+        }
+        guard let changed = fixContents(in: range, always: editDepth == 0), editDepth > 0, pendingRange.location != NSNotFound else { return }
+        pendingRange = NSUnionRange(pendingRange, changed)
+        pendingMask.insert(.editedAttributes)
+    }
+
+    /// Fixes the fonts of a text view's text, whose TextKit 1 layout manager is asked for the first time.
+    @nonobjc final func startFixingFonts() {
+        guard leavesFonts else { return }
+        leavesFonts = false
+        fixFontsAtLast()
+        for manager in managers { manager.dropLayout() }
+    }
+
+    /// Fixes the whole text, whose fonts were left as they were.
+    @nonobjc fileprivate final func fixFontsAtLast() {
+        guard !leavesFonts else { return }
+        fixAll(in: NSRange(location: 0, length: length))
+        revision += 1
+    }
+
+    /// Attributes are fixed lazily, but in a subclass that keeps its own characters.
+    @objc var fixesAttributesLazily: Bool { keepsContents }
+
+    /// Fixes the range at the next processing: here, now.
     @objc(invalidateAttributesInRange:) func invalidateAttributes(in range: NSRange) { ensureAttributesAreFixed(in: range) }
 
     /// Fixes the range.
     @objc(ensureAttributesAreFixedInRange:) func ensureAttributesAreFixed(in range: NSRange) {
-        fixFonts(in: NSIntersectionRange(range, NSRange(location: 0, length: contents.length)))
+        guard keepsContents else { return }
+        _ = fixContents(in: NSIntersectionRange(range, NSRange(location: 0, length: contents.length)))
     }
 
     // MARK: Observer
@@ -192,7 +220,10 @@ extension NSTextStorage {
     /// Adds a layout manager, which hears of changes and is told this is its text.
     /// QUIRK: a manager added twice is listed twice; observed on Mac Catalyst 27.0, pinned by TextKitTests.
     @objc(addLayoutManager:) func addLayoutManager(_ aLayoutManager: NSLayoutManager) {
+        // Until now, only TextKit 2 had the text, whose fonts are then as the program set them.
+        let startsFixing = !aLayoutManager.placesAsTextKit2 && !managers.isEmpty && managers.allSatisfy(\.placesAsTextKit2)
         managers.append(aLayoutManager)
+        if startsFixing { fixFontsAtLast() }
         aLayoutManager.textStorage = self
     }
 

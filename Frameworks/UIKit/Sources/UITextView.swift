@@ -79,7 +79,7 @@ extension UITextView {
             textView.container = textContainer
             if let storage = layoutManager.textStorage { textView.storage = storage } else { textView.storage.addLayoutManager(layoutManager) }
         } else {
-            textView.storage.leavesFontsUnset = true
+            textView.storage.leavesFonts = true
             let container = textContainer ?? NSTextContainer(size: CGSize(width: frame.width, height: .greatestFiniteMagnitude))
             container.widthTracksTextView = true
             textView.container = container
@@ -110,6 +110,9 @@ extension UITextView {
         get { textView.font }
         set {
             textView.font = newValue
+            // QUIRK: what a font stood in for before is forgotten, which setting the font of the text storage keeps; observed on Mac
+            // Catalyst 27.0, pinned by runTextFieldTests.
+            textView.storage.removeAttribute(.firstFont, range: NSRange(location: 0, length: textView.storage.length))
             applyToAll(.font, newValue)
         }
     }
@@ -200,7 +203,7 @@ extension UITextView {
     @objc(scrollRangeToVisible:) func scrollRangeToVisible(_ range: NSRange) {
         let layoutManager = drawingLayoutManager
         let glyphs = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-        let rect = layoutManager.boundingRect(forGlyphRange: glyphs, in: textView.container)
+        let rect = layoutManager.lineRect(forGlyphRange: glyphs, in: textView.container)
         scrollRectToVisible(rect.offsetBy(dx: textView.inset.left, dy: textView.inset.top), animated: false)
     }
 
@@ -253,7 +256,9 @@ extension UITextView {
     @objc var layoutManager: NSLayoutManager {
         textView.textLayoutManager = nil
         textView.contentStorage = nil
-        return drawingLayoutManager
+        let layoutManager = drawingLayoutManager
+        textView.storage.startFixingFonts()
+        return layoutManager
     }
 
     /// The text storage.
@@ -328,8 +333,9 @@ extension UITextView {
     /// The text laid out by itself in a view of a width, with no limit to its height.
     @nonobjc final func laidOut(width: CGFloat) -> (storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer) {
         let inset = textView.inset
-        let storage = NSTextStorage(attributedString: textView.storage)
-        storage.usesNamedFonts = true
+        let storage = NSTextStorage()
+        storage.leavesFonts = true
+        storage.setAttributedString(textView.storage)
         let layoutManager = NSLayoutManager()
         let container = NSTextContainer(size: CGSize(width: max(width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = textView.container.lineFragmentPadding
@@ -552,14 +558,41 @@ extension UITextView {
         input.position(position, offsetBy: offset)
     }
 
-    /// The position a number of units away in a direction; up and down move by line.
+    /// The position a number of characters away in a direction, or of lines for up and down.
+    /// QUIRK: left goes on in a paragraph that runs right to left, whichever way the text at the position does, and a step past an
+    /// end of the text stays at it. Up from the first line goes to the start of the text, but with TextKit 1 stays where it is.
+    /// Observed on Mac Catalyst 27.0, pinned by runTextViewInputTests.
     @objc(positionFromPosition:inDirection:offset:) func position(from position: UITextPosition, in direction: UITextLayoutDirection, offset: Int) -> UITextPosition? {
-        guard direction == .up || direction == .down, let start = input.offset(position) else {
-            return input.position(position, in: direction, offset: offset)
+        guard let start = input.offset(position) else { return nil }
+        guard direction == .up || direction == .down else {
+            let forward = (direction == .right) != runsRightToLeft(at: start), length = textView.storage.length
+            var at = start
+            for _ in 0..<abs(offset) {
+                guard let step = input.editing.characterSpan(extending: at, forward: forward == (offset > 0)), !step.isEmpty else { break }
+                at = forward == (offset > 0) ? step.end : step.location
+            }
+            return TextOffsetPosition(min(max(at, 0), length))
         }
         let (line, x) = insertionPoint(at: start)
-        let point = CGPoint(x: x, y: line.midY + (direction == .down ? 1 : -1) * line.height * CGFloat(offset))
+        var point = CGPoint(x: x, y: line.midY + (direction == .down ? 1 : -1) * line.height * CGFloat(offset))
+        if !drawingLayoutManager.measuresAsTextKit2 {
+            // QUIRK: TextKit 1 looks from the insertion point as it is drawn, on a pixel; observed on Mac Catalyst 27.0, pinned by
+            // runTextViewInputTests.
+            point = CGPoint(x: caretRect(for: position).minX, y: max(point.y, textView.inset.top))
+        }
         return closestPosition(to: point)
+    }
+
+    /// Whether the paragraph of a place in the text runs right to left, as its style says or its letters do.
+    @nonobjc private final func runsRightToLeft(at offset: Int) -> Bool {
+        let storage = textView.storage
+        guard storage.length > 0 else { return false }
+        let paragraph = (storage.string as NSString).paragraphRange(for: NSRange(location: min(offset, storage.length), length: 0))
+        switch (storage.attribute(.paragraphStyle, at: min(paragraph.location, storage.length - 1), effectiveRange: nil) as? NSParagraphStyle)?.baseWritingDirection {
+        case .leftToRight?: return false
+        case .rightToLeft?: return true
+        default: return ParagraphDirection.isRightToLeft((storage.string as NSString).substring(with: paragraph).unicodeScalars)
+        }
     }
 
     /// The order of two positions.
@@ -586,26 +619,43 @@ extension UITextView {
         input.farthest(in: range, direction: direction)
     }
 
-    /// The character next to a position in a direction.
+    /// The UTF-16 unit next to a position in a direction: the one before it for left and after it for the others.
+    /// QUIRK: it is one unit and no more of a character that has several, an empty range where there is none, and up is as down. Observed on Mac Catalyst 27.0, pinned by
+    /// runTextViewInputTests.
     @objc(characterRangeByExtendingPosition:inDirection:) func characterRange(byExtending position: UITextPosition, in direction: UITextLayoutDirection) -> UITextRange? {
-        input.characterRange(extending: position, direction: direction)
+        guard let offset = input.offset(position) else { return nil }
+        return TextSpanRange(direction == .left ? TextSpan(from: max(offset - 1, 0), to: offset) : TextSpan(from: offset, to: min(offset + 1, textView.storage.length)))
     }
 
-    /// Text runs left to right.
+    /// The way the paragraph of a position runs, as its style has it.
     @objc(baseWritingDirectionForPosition:inDirection:) func baseWritingDirection(for position: UITextPosition, in direction: UITextStorageDirection) -> NSWritingDirection {
-        .leftToRight
+        let storage = textView.storage
+        guard storage.length > 0, let offset = input.offset(position) else { return (typingAttributes[.paragraphStyle] as? NSParagraphStyle)?.baseWritingDirection ?? .natural }
+        return (storage.attribute(.paragraphStyle, at: min(offset, storage.length - 1), effectiveRange: nil) as? NSParagraphStyle)?.baseWritingDirection ?? .natural
     }
 
-    /// The writing direction is not kept; text runs left to right.
-    @objc(setBaseWritingDirection:forRange:) func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange) {}
-
-    /// The rectangle of the part of a range on its first line.
-    @objc(firstRectForRange:) func firstRect(for range: UITextRange) -> CGRect {
-        guard let span = input.span(range) else { return .null }
-        if let first = lineRects(span).first { return first }
-        let (line, x) = insertionPoint(at: span.location)
-        return CGRect(x: x, y: line.minY, width: 0, height: line.height)
+    /// Has the paragraphs a range is in run a way, and in a view without text what is typed next.
+    @objc(setBaseWritingDirection:forRange:) func setBaseWritingDirection(_ writingDirection: NSWritingDirection, for range: UITextRange) {
+        let storage = textView.storage
+        func turned(_ style: Any?) -> NSParagraphStyle {
+            let made = (style as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
+            made.baseWritingDirection = writingDirection
+            return made
+        }
+        guard storage.length > 0, let span = input.span(range) else {
+            typingAttributes[.paragraphStyle] = turned(typingAttributes[.paragraphStyle])
+            return
+        }
+        let paragraphs = (storage.string as NSString).paragraphRange(for: NSRange(location: span.location, length: span.length))
+        storage.beginEditing()
+        storage.enumerateAttribute(.paragraphStyle, in: paragraphs, options: []) { style, part, _ in
+            storage.addAttribute(.paragraphStyle, value: turned(style), range: part)
+        }
+        storage.endEditing()
     }
+
+    /// The rectangle of the part of a range on its first line: the first of `selectionRects(for:)`.
+    @objc(firstRectForRange:) func firstRect(for range: UITextRange) -> CGRect { selectionRects(for: range).first?.rect ?? .null }
 
     /// A bar a point wide at a position, from a point above its line to half a point below it (`CaretGeometry`).
     /// QUIRK: an empty text's bar stands where its first letter would, at the middle of a centered text and at the
@@ -623,7 +673,11 @@ extension UITextView {
         let length = textView.storage.length
         var line: CGRect
         var x: CGFloat
-        if at < length {
+        if at < length, layoutManager.measuresAsTextKit2 {
+            // QUIRK: in the middle of a picture of several characters, or of a letter and its marks, it is before them; observed on
+            // Mac Catalyst 27.0, pinned by runTextViewInputTests.
+            (line, x) = layoutManager.insertionLine(at: layoutManager.startOfCharacter(at: at)) ?? (.zero, 0)
+        } else if at < length {
             (line, x) = layoutManager.insertionLine(at: Int(layoutManager.glyphIndexForCharacter(at: UInt(at)))) ?? (.zero, 0)
         } else if length > 0, !layoutManager.extraLineFragmentRect.isEmpty || isLineBreak(at: length - 1) {
             line = layoutManager.extraInsertionLine
@@ -654,13 +708,37 @@ extension UITextView {
     /// insertion point does. With TextKit 2 they are in the order they stand on the line, have the direction of their
     /// paragraph, and those that hold the first and the last character say so. With TextKit 1 they are in the order the
     /// text is read, all run left to right and none says it holds an end: two rectangles without a width after them do,
-    /// half a point from the insertion point before the range and a point from the one after it. Observed with
-    /// `selectionRects(for:)` on Mac Catalyst 27.0, pinned by runSelectionPartTests.
+    /// half a point from the insertion point before the range and a point from the one after it. An empty range has one
+    /// rectangle without a width, as high as its line, which TextKit 1 leaves out at the end of the text. Observed with
+    /// `selectionRects(for:)` on Mac Catalyst 27.0, pinned by runSelectionPartTests and runTextViewInputTests.
     @objc(selectionRectsForRange:) func selectionRects(for range: UITextRange) -> [UITextSelectionRect] {
-        guard let span = input.span(range), !span.isEmpty else { return [] }
+        guard let span = input.span(range) else { return [] }
         let layoutManager = drawingLayoutManager
-        let glyphs = layoutManager.glyphRange(forCharacterRange: NSRange(location: span.location, length: span.length), actualCharacterRange: nil)
-        let lines = layoutManager.selectionParts(forGlyphRange: glyphs, in: textView.container)
+        if span.isEmpty {
+            let isNew = layoutManager.measuresAsTextKit2, scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
+            let hasLine = textView.storage.length == 0 || layoutManager.extraLineFragmentRect.height > 0
+            guard isNew || span.location < textView.storage.length || hasLine else { return [] }
+            let (line, x) = insertionPoint(at: span.location)
+            return [TextSelectionBox(CGRect(x: (x * scale).rounded() / scale, y: line.minY, width: 0, height: line.height), holdsStart: isNew, holdsEnd: isNew,
+                                     direction: isNew && runsRightToLeft(at: span.location) ? .rightToLeft : .leftToRight)]
+        }
+        var characters = NSRange(location: span.location, length: span.length)
+        if layoutManager.measuresAsTextKit2 {
+            // Both ends are before the character they are in.
+            let (start, end) = (layoutManager.startOfCharacter(at: span.location), layoutManager.startOfCharacter(at: span.end))
+            guard end > start else { return [] }
+            characters = NSRange(location: start, length: end - start)
+        }
+        let glyphs = layoutManager.glyphRange(forCharacterRange: characters, actualCharacterRange: nil)
+        var lines = layoutManager.selectionParts(forGlyphRange: glyphs, in: textView.container)
+        if !layoutManager.measuresAsTextKit2, !lines.contains(where: { $0.count > 1 || $0.first?.rightToLeft == true }) {
+            // QUIRK: with TextKit 1 lines that are all selected, one under the other, are one rectangle; observed on Mac Catalyst 27.0,
+            // pinned by runTextViewInputTests.
+            lines = []
+            layoutManager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: glyphs, in: textView.container) { rect, _ in
+                lines.append([NSLayoutManager.SelectionPart(rect: rect, holdsStart: false, holdsEnd: false, rightToLeft: false)])
+            }
+        }
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
         func onPixels(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
         let usesTextKit2 = layoutManager.measuresAsTextKit2
@@ -688,12 +766,7 @@ extension UITextView {
         guard length > 0 else { return TextOffsetPosition(0) }
         let layoutManager = drawingLayoutManager
         let local = CGPoint(x: point.x - textView.inset.left, y: point.y - textView.inset.top)
-        if local.y >= layoutManager.usedRect(for: textView.container).maxY { return TextOffsetPosition(length) }
-        var fraction: CGFloat = 0
-        let glyph = layoutManager.glyphIndex(for: local, in: textView.container, fractionOfDistanceThroughGlyph: &fraction)
-        var at = Int(layoutManager.characterIndexForGlyph(at: glyph))
-        if fraction > 0.5, !isLineBreak(at: at) { at += 1 }
-        return TextOffsetPosition(min(at, length))
+        return TextOffsetPosition(layoutManager.insertionIndex(nearestTo: local, in: textView.container))
     }
 
     /// The edge nearest a point, kept within a range.
@@ -703,9 +776,14 @@ extension UITextView {
     }
 
     /// The character at a point.
+    /// QUIRK: it is the one before the nearest position, with all its units, and none where that is the start of the view's text.
+    /// Observed on Mac Catalyst 27.0, pinned by runTextViewInputTests.
     @objc(characterRangeAtPoint:) func characterRange(at point: CGPoint) -> UITextRange? {
         guard let position = closestPosition(to: point) else { return nil }
-        return input.characterRange(extending: position, direction: .right)
+        // In a view that goes on with the text of another, the characters before its own are not in it.
+        let own = drawingLayoutManager.glyphRange(for: textView.container)
+        if (position as? TextOffsetPosition)?.offset == own.location || own.length == 0 { return nil }
+        return input.characterRange(extending: position, direction: .left)
     }
 
     // MARK: UITextInputTraits

@@ -70,6 +70,7 @@ private func prepared(_ source: NSAttributedString) -> NSAttributedString {
             converted[NSAttributedString.Key(kCTKernAttributeName as String)] = kern
         }
         if let shadow = attributes[TextShadows.key] as? NSShadow { converted[TextShadows.carried] = shadow }
+        if let raise = attributes[TextKeys.baselineOffset] as? NSNumber, raise.doubleValue != 0 { converted[TextShadows.raise] = raise }
         if let room = attributes[SearchTokenRoom.key] { converted[SearchTokenRoom.key] = room }
         if let style = attributes[NSAttributedString.Key("NSParagraphStyle")] as? NSParagraphStyle, let directed = coreTextStyle(of: style) {
             converted[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = directed
@@ -98,16 +99,23 @@ private func placedLine(of font: UIFont, place: LineMetrics.LinePlace, usesLeadi
 /// QUIRK: a font that only stands in for a character another lacks takes no part: `H` followed by a Han character or
 /// an emoji in the 12-point system font, which has neither, is 15 points tall with its baseline 12 down as `H` alone
 /// is; observed with `size()`, `boundingRect(with:options:context:)` and the ink rows of `draw(at:)` for the system font
-/// at nine sizes on Mac Catalyst 27.0, pinned by FontMetricsTests.
+/// at nine sizes on Mac Catalyst 27.0, pinned by FontMetricsTests. So it is where a text storage has put the other font in
+/// its place and kept the first under `NSOriginalFont`, which is the font that counts; pinned by runFixedStorageTests.
 /// QUIRK: nor does the font of the break that ends the line, unless there is nothing else on it; observed with `size()`
 /// for breaks of 24 points beside letters of 9 on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
+/// QUIRK: text raised or lowered by its `baselineOffset` makes its line so much higher, and with `usesFontLeading` raised text needs so much less
+/// under the baseline; observed with `boundingRect` and by drawing 20-point Menlo with five offsets on Mac Catalyst 27.0, pinned by
+/// runRaisedLineTests.
 private func extent(of range: CFRange, in text: NSAttributedString, place: LineMetrics.LinePlace, usesLeading: Bool) -> FontLine {
     var room = FontLine(ascent: 0, descent: 0)
     var span = NSRange(location: range.location, length: max(0, min(range.length, text.length - range.location)))
     let end = lineBreakLength(before: NSMaxRange(span), in: text.string as NSString)
     if end < span.length { span.length -= end }
-    text.enumerateAttribute(NSAttributedString.Key("NSFont"), in: span, options: []) { value, _, _ in
-        room = room.joined(with: placedLine(of: value as? UIFont ?? defaultFont, place: place, usesLeading: usesLeading))
+    enumerateLineFonts(of: text, in: span) { font, part in
+        let line = placedLine(of: font ?? defaultFont, place: place, usesLeading: usesLeading)
+        text.enumerateAttribute(TextKeys.baselineOffset, in: part, options: []) { value, _, _ in
+            room = room.joined(with: line.raised(by: (value as? NSNumber)?.doubleValue ?? 0, lessUnder: usesLeading))
+        }
     }
     return room
 }
@@ -548,12 +556,41 @@ private func emptyBounds(font: UIFont, options: NSStringDrawingOptions) -> CGRec
     return CGRect(x: 0, y: options.contains(.usesLineFragmentOrigin) ? 0 : CGFloat(-line.descent), width: 0, height: CGFloat(line.height))
 }
 
+/// The bounds of a line's letters themselves, from its origin with y growing upward; nothing for white space.
+private func letterBounds(of line: CTLine) -> CGRect {
+    let bounds = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+    return bounds.isNull || bounds.isInfinite || bounds.width <= 0 ? .zero : bounds
+}
+
+/// The bounds of the letters of a text's first line, where it is in the width it is aligned in.
+///
+/// QUIRK: without the line fragment origin option they are those of the first line, as long as its paragraph, from its baseline and with y
+/// growing upward: 1.336 -0.324 132.663 12.559 for `Hello brown world` in Helvetica of 17 points. With it they start at 0 instead, and
+/// a text of more than one line has its lines' bounds. Observed with `boundingRect` and the total bounds of a drawing for thirteen
+/// texts in eight sizes on Mac Catalyst 27.0, pinned by runStringBoundsTests.
+private func deviceBounds(_ text: NSAttributedString, width: CGFloat, options: NSStringDrawingOptions) -> CGRect {
+    let style = paragraphStyle(of: text, at: 0)
+    let isCut = style.lineBreakMode != .byWordWrapping && style.lineBreakMode != .byCharWrapping
+    let limit: CGFloat? = isCut && width > 0 && width < .greatestFiniteMagnitude ? width : nil
+    guard let line = setLines(text, width: limit, maxHeight: nil, truncatesLast: false, firstOnly: true).0.lines.first else { return .zero }
+    var bounds = letterBounds(of: line.line)
+    guard bounds.width > 0 else { return .zero }
+    let flush = CGFloat(ParagraphDirection.flush(alignment: line.style.alignment.archiveName ?? .natural, resolvesNatural: false,
+                                                 rightToLeft: runsRightToLeft(text, at: 0, style: line.style), width: Double(width), userRightToLeft: false))
+    let room = max(width < .greatestFiniteMagnitude ? width - line.indent : 0, line.inkWidth)
+    bounds.origin.x += line.indent + CGFloat(CTLineGetPenOffsetForFlush(line.line, flush, Double(room)))
+    if options.contains(.usesLineFragmentOrigin) { bounds.origin.y = 0 }
+    return bounds
+}
+
 /// The rectangle text takes in a size. Its origin does not follow the alignment, so the option that resolves
 /// a natural alignment changes nothing here, as on the system (Mac Catalyst 27.0; runNaturalAlignmentDrawingTests).
 /// QUIRK: lines that do not fit the height asked for are left out, but for the first, also without the option that puts
 /// an ellipsis on the last: six pairs of letters that take three lines of 17 points are 17 high in a height of 20, and
 /// a line break at the end adds no line there. Observed with `boundingRect` for fifteen texts in five fonts and
 /// fifteen heights on Mac Catalyst 27.0, pinned by TextLayoutMetricsTests.
+/// QUIRK: the rectangle is never wider than the width asked for, also where that is less than one letter needs; observed with
+/// `boundingRect` for five texts in eight widths on Mac Catalyst 27.0, pinned by runStringBoundsTests.
 private func measure(_ text: NSAttributedString, size: CGSize, options: NSStringDrawingOptions, context: NSStringDrawingContext?) -> CGRect {
     let multiline = options.contains(.usesLineFragmentOrigin)
     if text.length == 0 {
@@ -570,8 +607,10 @@ private func measure(_ text: NSAttributedString, size: CGSize, options: NSString
     let limit: CGFloat? = size.height > 0 && size.height < .greatestFiniteMagnitude ? size.height : nil
     let (set, _) = setLines(text, width: width, maxHeight: limit, truncatesLast: options.contains(.truncatesLastVisibleLine), usesLeading: options.contains(.usesFontLeading))
     var rect: CGRect
-    if multiline {
-        rect = CGRect(x: 0, y: 0, width: set.width, height: set.height)
+    if options.contains(.usesDeviceMetrics), !multiline || set.lines.count == 1 && set.lines[0].range.length >= text.length && lineBreakLength(before: text.length, in: text.string as NSString) == 0 {
+        rect = deviceBounds(text, width: size.width, options: options)
+    } else if multiline {
+        rect = CGRect(x: 0, y: 0, width: min(set.width, width ?? set.width), height: set.height)
     } else {
         // QUIRK: without the line fragment origin option the rectangle sits below zero by the fall of its line, in whole
         // points, and is as wide as the text, or as the width asked for if that is smaller. Observed by measuring with the
@@ -610,6 +649,14 @@ func laidOutSize(of text: NSAttributedString, width: CGFloat?, height: CGFloat? 
     return CGSize(width: set.width, height: set.height)
 }
 
+/// How far the baseline of the last line of a label's text, laid out as `laidOutSize` does, is below the top of the text; nil
+/// for text in blocks.
+func laidOutLastBaseline(of text: NSAttributedString, width: CGFloat, height: CGFloat, lines: Int) -> CGFloat? {
+    guard BlockText(text, width: width, height: height, lines: lines, isLabel: true) == nil else { return nil }
+    let set = setLines(text, width: width, maxHeight: height, truncatesLast: false, maxLines: lines, isLabel: true).0
+    return set.lines.last.map { set.height - $0.height + $0.baseline }
+}
+
 /// The baselines of the first and the last line of a label's text laid out as `laidOutSize` does; nil for text in blocks.
 func laidOutBaselines(of text: NSAttributedString, width: CGFloat?, lines: Int) -> ViewBaselines? {
     if width != nil || !holdsTable(text), BlockText(text, width: width, height: nil, lines: lines, isLabel: true) != nil { return nil }
@@ -645,6 +692,14 @@ func drawOneLine(_ text: NSAttributedString, at point: CGPoint) {
 private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, options: NSStringDrawingOptions, context: NSStringDrawingContext?,
                       maxLines: Int = 0, onBaseline: Bool = false, isLabel: Bool = false) {
     guard let ctx = GraphicsContexts.current, rect.width >= 0 else { return }
+    // QUIRK: a width or a height of 0 is no limit for a drawing with the line fragment origin option, and without options nothing is
+    // drawn in a rectangle with either. Observed by drawing five texts on Mac Catalyst 27.0, pinned by runStringBoundsTests.
+    var wraps = wraps, heightLimit: CGFloat? = wraps ? rect.height : nil
+    if wraps, !isLabel, rect.width == 0 || rect.height == 0 {
+        guard options.contains(.usesLineFragmentOrigin) else { return }
+        if rect.width == 0 { wraps = false }
+        if rect.height == 0 { heightLimit = nil }
+    }
     // The line fragment origin option leaves out what does not fit the height, and a drawing without it cuts that off.
     let leavesOut = isLabel || options.contains(.usesLineFragmentOrigin)
     if !onBaseline, let blocks = BlockText(text, width: wraps ? rect.width : nil, height: leavesOut ? rect.height : nil, lines: maxLines, options: options, isLabel: isLabel) {
@@ -656,7 +711,7 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
     let truncatesLast = options.contains(.truncatesLastVisibleLine)
     // By its number: the option's name needs iOS 26, and this is built for earlier systems too.
     let resolvesNatural = options.contains(NSStringDrawingOptions(rawValue: 1 << 9))
-    let (set, _) = setLines(text, width: wraps ? rect.width : nil, maxHeight: wraps ? rect.height : nil, truncatesLast: truncatesLast,
+    let (set, _) = setLines(text, width: wraps ? rect.width : nil, maxHeight: heightLimit, truncatesLast: truncatesLast,
                             maxLines: maxLines, usesLeading: options.contains(.usesFontLeading), firstOnly: onBaseline, isLabel: isLabel)
     // As `boundingRect` has it, the bounds of one line on a baseline start above it by its fall alone.
     let rectTop = onBaseline ? set.lines.first.map { $0.baseline - $0.height } ?? 0 : 0
@@ -685,7 +740,10 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
            let justified = CTLineCreateJustifiedLine(line.line, 1, Double(line.available)) { drawn = justified }
         // QUIRK: without the line fragment origin option a line is cut off at the end of the rectangle's width, when it has one;
         // observed by drawing on Mac Catalyst 27.0, pinned by runStyledLineTests.
-        let isClipped = line.clipped || onBaseline && rect.width > 0 && line.inkWidth > rect.width
+        // QUIRK: nor does a letter wider than the rectangle reach out of it; observed by drawing five texts in a width of 5 on Mac Catalyst
+        // 27.0, pinned by runStringBoundsTests.
+        let isTooWide = wraps && !isLabel && line.indent == 0 && line.inkWidth > rect.width && !line.style.truncates
+        let isClipped = line.clipped || isTooWide || onBaseline && rect.width > 0 && line.inkWidth > rect.width
         let room = wraps ? line.available : max(rect.width, line.inkWidth)
         var offset = CGFloat(CTLineGetPenOffsetForFlush(drawn, flush, Double(room)))
         var x = rect.minX
@@ -708,7 +766,10 @@ private func drawText(_ text: NSAttributedString, in rect: CGRect, wraps: Bool, 
         top += line.height
     }
     ctx.restoreGState()
-    context?._compatRecordScaleFactor(1, totalBounds: CGRect(x: 0, y: rectTop, width: set.width, height: set.height))
+    guard let context else { return }
+    let bounds = onBaseline && options.contains(.usesDeviceMetrics) ? deviceBounds(text, width: rect.width, options: options)
+        : CGRect(x: 0, y: rectTop, width: wraps ? min(set.width, rect.width) : set.width, height: set.height)
+    context._compatRecordScaleFactor(1, totalBounds: bounds)
 }
 
 // MARK: - NSString
@@ -787,17 +848,20 @@ extension NSAttributedString {
     }
 }
 
-/// The shadows of drawn text: a line whose runs have none is drawn whole, and one with shadows run by run, each with its own.
+/// The shadows and the offsets of drawn text: a line whose runs have none is drawn whole, and any other run by run, each with its own.
 enum TextShadows {
     /// The attribute that holds a run's shadow.
     static let key = NSAttributedString.Key("NSShadow")
     /// The key the shadow travels under in text prepared for Core Text, which has no shadow attribute of its own.
     static let carried = NSAttributedString.Key("UIKitCompatShadow")
 
+    /// The key for how far a run is raised over the baseline, which Core Text is not to move it by as well.
+    static let raise = NSAttributedString.Key("UIKitCompatRaise")
+
     /// Draws a line at the context's text position.
     static func draw(_ line: CTLine, in context: CGContext) {
         let runs = CTLineGetGlyphRuns(line) as! [CTRun]
-        guard runs.contains(where: { shadow(of: $0) != nil }) else {
+        guard runs.contains(where: { shadow(of: $0) != nil || raise(of: $0) != 0 }) else {
             CTLineDraw(line, context)
             return
         }
@@ -808,11 +872,17 @@ enum TextShadows {
             shadow(of: run)?.apply(to: context)
             // A run is drawn with the context's matrix alone, without its font's.
             var whole = CTRunGetTextMatrix(run).concatenating(matrix)
-            (whole.tx, whole.ty) = (matrix.tx, matrix.ty)
+            let up = raise(of: run)
+            (whole.tx, whole.ty) = (matrix.tx + matrix.c * up, matrix.ty + matrix.d * up)
             context.textMatrix = whole
             CTRunDraw(run, context, CFRange(location: 0, length: 0))
             context.restoreGState()
         }
+    }
+
+    private static func raise(of run: CTRun) -> CGFloat {
+        let attributes = CTRunGetAttributes(run) as NSDictionary
+        return CGFloat((attributes[raise.rawValue] as? NSNumber)?.doubleValue ?? 0) - TurnedText.drop(of: attributes)
     }
 
     private static func shadow(of run: CTRun) -> NSShadow? {

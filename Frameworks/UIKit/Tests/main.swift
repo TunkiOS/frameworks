@@ -261,6 +261,24 @@ MainActor.assumeIsolated {
     runStyledLineTests()
     runLabelLineBreakTests()
     runVerticalTextTests()
+    runModernVerticalTextTests()
+    runRaisedLineTests()
+    runLastLineTests()
+    runOverlongTabTests()
+    runGlyphQuestionTests()
+    runTextViewInputTests()
+    runStyledLabelTests()
+    runNestedAnimationTests()
+    runMenuWordingTests()
+    runImageDrawingTests()
+    runRoundedPathTests()
+    runGivenColorTests()
+    runStringBoundsTests()
+    runAnchoredResizeTests()
+    runFixedAttributeTests()
+    runFixedStorageTests()
+    runJoinedParagraphTests()
+    runLinkedTextTests()
     runLeadingStyleTests()
 }
 runLineRoomTests()
@@ -284,6 +302,7 @@ MainActor.assumeIsolated { runValueArchivingTests() }
 MainActor.assumeIsolated { runGestureArchivingTests() }
 MainActor.assumeIsolated { runObjectDefaultTests() }
 MainActor.assumeIsolated { runObjectDescriptionTests() }
+MainActor.assumeIsolated { runBarDescriptionTests() }
 MainActor.assumeIsolated {
     runTextObjectDescriptionTests()
     runSceneGeometryDescriptionTests()

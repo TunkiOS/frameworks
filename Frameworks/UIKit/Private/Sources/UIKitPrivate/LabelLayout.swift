@@ -73,6 +73,20 @@ public enum LabelLayout {
         return scale > 0 ? (offset * scale).rounded(.toNearestOrAwayFromZero) / scale : offset
     }
 
+    /// Where the text block starts so that it is centered in a height that begins at a place.
+    /// QUIRK: the block starts on a whole pixel, as `verticalOffset` has it, and is then moved so that the baseline of its last
+    /// line is on the nearest one, with the lines over it as far from that as they are: lines of 17.6 points, whose baselines
+    /// are 14.6 and 32.2 under the top, have them at 14.4 and 32 in a label as high as they are. Observed by drawing labels of
+    /// one to three lines in four fonts with five multiples of the line's height, and at five places, on Mac Catalyst 27.0 (two
+    /// pixels to a point), pinned by LabelLayoutTests and runStyledLabelTests.
+    public static func top(of height: Double, lastBaseline: Double?, from origin: Double, in available: Double, scale: Double) -> Double {
+        guard scale > 0 else { return origin + (available - height) / 2 }
+        func onPixel(_ place: Double) -> Double { (place * scale).rounded(.toNearestOrAwayFromZero) / scale }
+        let top = onPixel(origin + (available - height) / 2)
+        guard let lastBaseline else { return top }
+        return onPixel(top + lastBaseline) - lastBaseline
+    }
+
     /// The share of the font's size a label must draw at for its text to fit a size, no smaller than the minimum
     /// (zero allows any). One line must fit the width; several lines must fit the width and the height. A text that fits
     /// already has a scale of 1. The scale is found to within a hundredth of a point of font size.

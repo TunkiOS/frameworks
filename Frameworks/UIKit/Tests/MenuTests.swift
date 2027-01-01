@@ -121,7 +121,7 @@ private func runMenuValueTests() {
 
     // Observed descriptions.
     check(plain(makeMenu("x", identifier: "q", children: []).description) == "<UIMenu: @; title = x; identifier = q; children = <NSArray: @>>", "a menu's description")
-    check(plain(valued.description) == "<UIMenu: @; title = T; identifier = i; options = (Inline|Destructive); preferredElementSize = compact; children = <NSArray: @>>", "with options and an element size")
+    check(plain(valued.description) == "<UIMenu: @; title = T; identifier = i; options = (Inline|Destructive); currentSelection = <NSArray: @>; preferredElementSize = compact; children = <NSArray: @>>", "with options, an item that is on and an element size")
 
     let data = try? NSKeyedArchiver.archivedData(withRootObject: single, requiringSecureCoding: true)
     let back = data.flatMap { try? NSKeyedUnarchiver.unarchivedObject(ofClass: UIMenu.self, from: $0) }

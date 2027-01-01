@@ -27,11 +27,13 @@ extension UIImage {
 
     @objc(CIImage) var ciImage: CIImage? { record.ciImage }
 
+    /// An image that shows others in turn.
+    /// QUIRK: with no time, or less, each has a thirtieth of a second; observed on Mac Catalyst 27.0, pinned by runImageDrawingTests.
     @objc(animatedImageWithImages:duration:) class func animatedImage(with images: [UIImage], duration: TimeInterval) -> UIImage? {
         guard let first = images.first else { return nil }
         let made = first.variant { _ in }
         made.record.images = images
-        made.record.duration = duration
+        made.record.duration = duration > 0 ? duration : Double(images.count) / 30
         return made
     }
 
@@ -143,19 +145,19 @@ extension UIImage {
 
     @objc(imageByPreparingForDisplay) func preparingForDisplay() -> UIImage? {
         guard drawableImage != nil else { return nil }
-        return redrawn(size: size, scale: scale)
+        return redrawn(longSide: nil)
     }
 
     @objc(prepareForDisplayWithCompletionHandler:) func prepareForDisplay(completionHandler: @escaping @Sendable (UIImage?) -> Void) {
         DispatchQueue.global(qos: .userInitiated).async { completionHandler(self.preparingForDisplay()) }
     }
 
+    /// The image again, smaller or larger.
+    /// QUIRK: its longer side is as long as the longer one of the size, which the other need not fit, in pixels rounded up, and the other
+    /// one's pixels are rounded down, to one at least. Observed on Mac Catalyst 27.0, pinned by runImageDrawingTests.
     @objc(imageByPreparingThumbnailOfSize:) func preparingThumbnail(of size: CGSize) -> UIImage? {
-        let own = self.size
-        guard drawableImage != nil, own.width > 0, own.height > 0, size.width > 0, size.height > 0 else { return nil }
-        let ratio = min(size.width / own.width, size.height / own.height)
-        let fitted = CGSize(width: max(1, (own.width * ratio).rounded(.down)), height: max(1, (own.height * ratio).rounded(.down)))
-        return redrawn(size: fitted, scale: scale)
+        guard drawableImage != nil, self.size.width > 0, self.size.height > 0, max(size.width, size.height) > 0 else { return nil }
+        return redrawn(longSide: max(size.width, size.height))
     }
 
     @objc(prepareThumbnailOfSize:completionHandler:) func prepareThumbnail(of size: CGSize, completionHandler: @escaping @Sendable (UIImage?) -> Void) {
@@ -200,11 +202,27 @@ extension UIImage {
         return frames
     }
 
-    /// The image drawn again into a new bitmap of a size and scale.
-    @nonobjc func redrawn(size: CGSize, scale: CGFloat) -> UIImage? {
+    /// The image with its pixels drawn into a new bitmap, as long on its longer side as asked, or as it is; all its other values stay.
+    @nonobjc private func redrawn(longSide: CGFloat?) -> UIImage? {
+        guard let image = drawableImage else { return nil }
+        let (width, height) = (CGFloat(image.width), CGFloat(image.height)), longer = max(width, height)
+        let long = longSide.map { ($0 * scale).rounded(.up) } ?? longer
+        // Multiplied first: 100 times 0.29 is less than 29.
+        let pixels = CGSize(width: max((width * long / longer).rounded(.down), 1), height: max((height * long / longer).rounded(.down), 1))
         let format = UIGraphicsImageRendererFormat()
-        format.scale = scale
-        return UIGraphicsImageRenderer(size: size, format: format).image { _ in draw(in: CGRect(origin: .zero, size: size)) }
+        format.scale = 1
+        let drawn = UIGraphicsImageRenderer(size: pixels, format: format).image { context in
+            context.cgContext.translateBy(x: 0, y: pixels.height)
+            context.cgContext.scaleBy(x: 1, y: -1)
+            context.cgContext.draw(image, in: CGRect(origin: .zero, size: pixels))
+        }
+        return variant { made in
+            (made.cgImage, made.ciImage) = (drawn.cgImage, nil)
+            guard longSide != nil else { return }
+            let caps = made.capInsets, across = pixels.width / width, down = pixels.height / height
+            made.capInsets = UIEdgeInsets(top: caps.top * down, left: caps.left * across, bottom: caps.bottom * down, right: caps.right * across)
+            made.baseline = made.baseline.map { $0 * down }
+        }
     }
 }
 
