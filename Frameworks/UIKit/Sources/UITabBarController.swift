@@ -332,7 +332,7 @@ extension UITabBarController {
         }
         let selected = target(for: record.index)
         adopt(selected)
-        if let selected, !selected.isShown { selected.beginAppearance(animated) }
+        if let selected, !selected.isShown { selected.beginAppearance(animated, with: self) }
         install(selected)
     }
 
@@ -558,8 +558,13 @@ extension UITabBarController {
         // and runDeferredChangeTests.
         selected?.beginAppearance(animated)
         if let old, old.isShown { old.beginDisappearance(animated) }
+        let barWasHidden = record.barHiddenByStack
         install(selected)
         selected?.announceWhenPlaced()
+        // QUIRK: where the bar comes or goes with the change all is laid out in the call; observed on Mac Catalyst 27.0, pinned
+        // by runContainerProgramTests.
+        followStack()
+        if record.barHiddenByStack != barWasHidden { viewIfLoaded?.layoutIfNeeded() }
         ChangeTurn.settle([old, selected].compactMap { $0 })
     }
 }
