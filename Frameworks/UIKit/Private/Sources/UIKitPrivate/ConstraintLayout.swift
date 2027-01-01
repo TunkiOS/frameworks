@@ -7,8 +7,9 @@ import CoreGraphics
 // describes the tree (frames, which views constraints place, intrinsic
 // sizes and their priorities, margins, guides) and its constraints, and
 // gets back the frames the solver finds. Every view and guide is four
-// variables, its alignment rectangle in the root view's bounds coordinates
-// (y downward). Attribute numbers are `NSLayoutAttribute`'s: left 1,
+// variables, its frame in the root view's bounds coordinates (y downward);
+// a view's attributes are those of its alignment rectangle, which its
+// alignment insets leave of the frame. Attribute numbers are `NSLayoutAttribute`'s: left 1,
 // right 2, top 3, bottom 4, leading 5, trailing 6, width 7, height 8,
 // center x 9, center y 10, last baseline 11, first baseline 12, then the
 // margin forms: left 13, right 14, top 15, bottom 16, leading 17,
@@ -44,6 +45,9 @@ public struct ConstraintModel {
         public var compression: (Float, Float) = (750, 750)
         /// The layout margins, sides resolved for the layout direction.
         public var margins = LayoutInsets(top: 8, left: 8, bottom: 8, right: 8)
+        /// What the alignment rectangle leaves out of the frame. The intrinsic size, the margins, the baselines and every
+        /// attribute are measured in that rectangle.
+        public var alignment = LayoutInsets.zero
         /// Where the first baseline is below the top, and the last above the bottom.
         public var firstBaseline: Double = 0
         public var lastBaseline: Double = 0
@@ -209,11 +213,12 @@ public enum ConstraintLayout {
             }
             add(box.w, .greaterOrEqual, required)
             add(box.h, .greaterOrEqual, required)
-            if let width = view.intrinsicWidth {
+            let aligned = (width: view.alignment.left + view.alignment.right, height: view.alignment.top + view.alignment.bottom)
+            if let width = view.intrinsicWidth.map({ $0 + aligned.width }) {
                 add(box.w + -LayoutScalar(width), .greaterOrEqual, strength(view.compression.0))
                 add(box.w + -LayoutScalar(width), .lessOrEqual, strength(view.hugging.0))
             }
-            if let height = view.intrinsicHeight {
+            if let height = view.intrinsicHeight.map({ $0 + aligned.height }) {
                 add(box.h + -LayoutScalar(height), .greaterOrEqual, strength(view.compression.1))
                 add(box.h + -LayoutScalar(height), .lessOrEqual, strength(view.hugging.1))
             }
@@ -248,11 +253,11 @@ public enum ConstraintLayout {
             case .view(let index, let attribute):
                 guard model.views.indices.contains(index) else { return nil }
                 let view = model.views[index]
-                return attributeExpression(boxes[index], attribute, margins: view.margins,
+                return attributeExpression(boxes[index], attribute, alignment: view.alignment, margins: view.margins,
                                            baselines: (view.firstBaseline, view.lastBaseline))
             case .guide(let index, let attribute):
                 guard model.guides.indices.contains(index) else { return nil }
-                return attributeExpression(guideBoxes[index], attribute, margins: .zero, baselines: nil)
+                return attributeExpression(guideBoxes[index], attribute, alignment: .zero, margins: .zero, baselines: nil)
             case .difference(let from, let to):
                 guard let start = expression(from), let end = expression(to) else { return nil }
                 return end - start
@@ -301,10 +306,13 @@ public enum ConstraintLayout {
         return ConstraintSolution(frames: frames, guideFrames: guideFrames, rootSize: rect(root).size)
     }
 
-    /// An attribute of a rectangle as an expression in its variables; nil for one it does not have.
-    private static func attributeExpression(_ box: Box, _ attribute: Int, margins: LayoutInsets,
+    /// An attribute of the part of a rectangle inside its alignment insets, as an expression in its variables; nil for
+    /// one it does not have.
+    private static func attributeExpression(_ box: Box, _ attribute: Int, alignment: LayoutInsets, margins: LayoutInsets,
                                             baselines: (first: Double, last: Double)?) -> LayoutExpression? {
-        let (l, t, w, h) = (box.l, box.t, box.w, box.h)
+        let a = alignment
+        let (l, t) = (box.l + LayoutScalar(a.left), box.t + LayoutScalar(a.top))
+        let (w, h) = (box.w + -LayoutScalar(a.left + a.right), box.h + -LayoutScalar(a.top + a.bottom))
         let m = margins
         switch attribute {
         case 1, 5: return l
