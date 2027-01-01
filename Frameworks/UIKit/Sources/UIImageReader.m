@@ -87,6 +87,12 @@ static UIImage *UIImageReaderThumbnail(NSData *data, CGSize preferred) {
     return shared;
 }
 
+// A reader made with init reads as one made with a new configuration does.
+- (instancetype)init {
+    if ((self = [super init])) _configuration = [UIImageReaderConfiguration new];
+    return self;
+}
+
 + (instancetype)readerWithConfiguration:(UIImageReaderConfiguration *)configuration {
     UIImageReader *reader = [[self alloc] init];
     reader->_configuration = [configuration copy];
