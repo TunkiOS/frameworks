@@ -179,6 +179,21 @@ public func mungerText(_ handle: UnsafeMutablePointer<UnsafeMutableRawPointer?>?
     return place
 }
 
+/// Puts a substitute text in every place a key of as much as 15 bytes is found in a handle's text, a character at a time:
+/// in the Roman script, a byte at a time. Gives how many places changed, or the Memory Manager's error for a handle that
+/// can't be read or made the new size.
+@c(ReplaceText)
+public func replaceHandleText(_ base: UnsafeMutablePointer<UnsafeMutableRawPointer?>?, _ substitute: UnsafeMutablePointer<UnsafeMutableRawPointer?>?,
+                              _ key: UnsafePointer<UInt8>?) -> Int16 {
+    guard base != nil, substitute != nil else { return MemoryStatus.nilHandle }
+    guard var text = handleBytes(base) else { return MemoryManager.shared.lastError }
+    guard let new = handleBytes(substitute) else { return MemoryManager.shared.lastError }
+    let changes = replaceText(&text, key: Array(pascal(key).bytes.prefix(15)), with: new)
+    guard changes > 0 else { return 0 }
+    let status = setHandleBytes(base, text)
+    return status != 0 ? status : Int16(clamping: changes)
+}
+
 /// Finds the word at a place in a text: its start and end, and nothing for the two other ranges there is room for.
 @c(FindWordBreaks)
 public func findWordBreaks(_ text: UnsafePointer<UInt8>?, _ count: Int16, _ offset: Int16, _ isLeading: UInt8, _ table: UnsafeRawPointer?,
