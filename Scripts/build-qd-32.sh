@@ -12,7 +12,9 @@
 # and SWIFT_TOOLCHAIN names the same toolchain. The library needs
 # libGraphiteToolbox.so, so a program that loads it finds QuickDraw's
 # functions there, under the same names, and the same script's
-# libCarbonCore.so, for the Memory Manager's handles and the File Manager.
+# libCarbonCore.so, for the Memory Manager's handles and the File Manager, and
+# its libCoreGraphics.so (Scripts/build-coregraphics-32.sh), for the contexts
+# that draw in ports and the pictures drawn in contexts.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=${1:?usage: build-qd-32.sh i386|ppc [build directory]}
@@ -42,7 +44,8 @@ done
 # is where most of its functions are.
 # shellcheck disable=SC2086
 "$clang" -target "$triple" --sysroot="$sysroot" -fuse-ld=lld -shared -o "$out/libQD.so" $objects \
-    -Wl,-soname,libQD.so -Wl,--no-as-needed -L "$out" -lGraphiteToolbox -lCarbonCore -Wl,-rpath,'$ORIGIN'
+    -Wl,-soname,libQD.so -Wl,--no-as-needed -L "$out" -lGraphiteToolbox -lCarbonCore -lCoreGraphics \
+    -L "$sysroot/usr/lib/swift/linux" -lFoundation -lm -Wl,-rpath,'$ORIGIN' -Wl,-rpath,/usr/lib/swift/linux
 
 # A placeholder of a function Graphite implements would hide it: regenerate
 # the placeholders (Scripts/qd-placeholders.py) after raising Graphite.
