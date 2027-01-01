@@ -12,6 +12,8 @@
 # same toolchain. For x86_64 and aarch64 it is build-coregraphics-32.sh's,
 # .build/linux-64/<arch>. The library needs its libGraphiteToolbox.so, for QuickDraw's
 # regions, and the libCoreGraphics.so of Scripts/build-coregraphics-32.sh.
+# For i386 and ppc it also has the Icon Utilities, whose handles and resources
+# are those of the libCarbonCore.so of Scripts/build-carboncore-32.sh.
 set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=${1:?usage: build-hiservices-32.sh i386|ppc|x86_64|aarch64 [build directory]}
@@ -29,7 +31,7 @@ if [ -z "$triple" ]; then
     out=${2:-$root/.build/linux-64/$arch}
     mkdir -p "$out"
     set -- --package-path "$root" --scratch-path "$out/package" --build-system native
-    c_target= swift_target= atomic=
+    c_target= swift_target= atomic= carboncore=
 else
     out=${2:-$root/.build/hitoolbox-32-swift/$arch}
     sdks=${SWIFT_SDKS_PATH:-$HOME/.swiftpm/swift-sdks}
@@ -39,6 +41,11 @@ else
     c_target="-target $triple --sysroot=$sysroot"
     swift_target="-target $triple -sdk $sysroot -resource-dir $sysroot/usr/lib/swift -use-ld=lld"
     atomic=-latomic
+    carboncore=-lCarbonCore
+    if [ ! -e "$out/libCarbonCore.so" ]; then
+        echo "no $out/libCarbonCore.so: run Scripts/build-carboncore-32.sh $arch first" >&2
+        exit 1
+    fi
 fi
 if [ ! -e "$out/libCoreGraphics.so" ]; then
     echo "no $out/libCoreGraphics.so: run Scripts/build-coregraphics-32.sh $arch first" >&2
@@ -59,6 +66,6 @@ objects=$(find "$products/HIServices32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" $swift_target \
     -emit-library -module-name HIServices32 -o "$out/libHIServices.so" $objects "$out"/HIServices32-*.o \
-    -L "$out" -lGraphiteToolbox -lCoreGraphics -lSilicaCoreGraphicsABI -lFoundation $atomic \
+    -L "$out" -lGraphiteToolbox $carboncore -lCoreGraphics -lSilicaCoreGraphicsABI -lFoundation $atomic \
     -Xlinker -soname -Xlinker libHIServices.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libHIServices.so"
