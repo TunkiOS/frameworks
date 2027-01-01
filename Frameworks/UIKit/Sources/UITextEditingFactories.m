@@ -143,24 +143,20 @@
 
 @end
 
+// In AttributeFixing.swift.
+@interface NSMutableAttributedString (AttributeFixing)
+- (void)_compatFixAttributesInRange:(NSRange)range;
+@end
+
 @implementation NSMutableAttributedString (NSAttributedStringAttributeFixing)
 
-- (void)fixAttributesInRange:(NSRange)range {
-    NSString *string = self.string;
-    NSMutableArray<NSValue *> *stray = [NSMutableArray array];
-    [self enumerateAttribute:@"NSAttachment" inRange:range options:0 usingBlock:^(id value, NSRange run, BOOL *stop) {
-        if (value == nil) return;
-        for (NSUInteger index = run.location; index < NSMaxRange(run); index++) {
-            if ([string characterAtIndex:index] != 0xFFFC) [stray addObject:[NSValue valueWithRange:NSMakeRange(index, 1)]];
-        }
-    }];
-    for (NSValue *each in stray) [self removeAttribute:@"NSAttachment" range:each.rangeValue];
-    // Helvetica 12 is the documented font of text that names none.
-    UIFont *fallback = [UIFont fontWithName:@"Helvetica" size:12];
-    if (fallback == nil) return;
-    [self enumerateAttribute:@"NSFont" inRange:range options:0 usingBlock:^(id value, NSRange run, BOOL *stop) {
-        if (value == nil) [self addAttribute:@"NSFont" value:fallback range:run];
-    }];
-}
+- (void)fixAttributesInRange:(NSRange)range { [self _compatFixAttributesInRange:range]; }
+
+@end
+
+@implementation NSTextStorage (NSTextStorageArchiving)
+
+/// A text storage is archived under its own class, and not as the mutable attributed string it is, whose class answers here with its own.
+- (Class)classForCoder { return [self class]; }
 
 @end
