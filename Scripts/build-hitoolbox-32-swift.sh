@@ -103,6 +103,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-ink-32.sh" "$arch" "$out"
 # The HTML Rendering Library's calls, with no renderer, which link nothing of ours.
 "$root/Scripts/build-htmlrendering-32.sh" "$arch" "$out"
+# Image Capture's calls, with no service, which link nothing of ours.
+"$root/Scripts/build-imagecapture-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \

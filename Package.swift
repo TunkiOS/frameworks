@@ -426,6 +426,10 @@ targets.append(.target(name: "Ink32", path: "Frameworks/Ink/Sources32", exclude:
 // (Scripts/build-htmlrendering-32.sh). On Apple platforms and 64-bit processors there is nothing in it.
 products.append(.library(name: "HTMLRendering32", type: .dynamic, targets: ["HTMLRendering32"]))
 targets.append(.target(name: "HTMLRendering32", path: "Frameworks/HTMLRendering/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// ImageCapture on Linux has Image Capture's calls, with no service to reach a device through, for the 32-bit processors
+// (Scripts/build-imagecapture-32.sh). On Apple platforms it is the framework's placeholders.
+products.append(.library(name: "ImageCapture32", type: .dynamic, targets: ["ImageCapture32"]))
+targets.append(.target(name: "ImageCapture32", path: "Frameworks/ImageCapture/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
