@@ -87,15 +87,49 @@ public enum SplitViewColumns {
         return result
     }
 
-    /// The display mode (`UISplitViewControllerDisplayMode`) side by side
-    /// columns amount to: secondary only (1) with no side column showing,
-    /// one beside the secondary (2), or two (4).
-    public static func displayMode(visibleSideColumns: Int) -> Int {
+    /// The display mode (`UISplitViewControllerDisplayMode`) the side columns that show amount to: secondary only (1)
+    /// with none, one beside the secondary (2) or two (4), or with any of them over it, one (3) or two (5).
+    public static func displayMode(visibleSideColumns: Int, over: Bool = false) -> Int {
         switch visibleSideColumns {
         case 0: return 1
-        case 1: return 2
-        default: return 4
+        case 1: return over ? 3 : 2
+        default: return over ? 5 : 4
         }
+    }
+
+    /// The line a supplementary column has beside it.
+    public static let separator: CGFloat = 1
+    /// The narrowest a primary column gets beside the others, and the narrowest split view that has one of two columns
+    /// beside the secondary.
+    public static let tiledPrimaryMinimum: CGFloat = 188, tilingWidth: CGFloat = 760
+
+    /// The side columns there is room for beside the secondary one; the supplementary goes before the primary.
+    ///
+    /// The widths are the system's on Mac Catalyst 27.0, where those a program asks for make no difference.
+    ///
+    /// - Parameter wanted: the side columns that are to show.
+    public static func tiled(_ wanted: Set<SplitColumn>, available: CGFloat) -> Set<SplitColumn> {
+        let supplementary = supplementaryWidth + separator + secondaryMinimum
+        guard wanted.contains(.supplementary) else { return available >= tilingWidth ? wanted.intersection([.primary]) : [] }
+        if available < supplementary { return [] }
+        return available < supplementary + tiledPrimaryMinimum ? [.supplementary] : wanted
+    }
+
+    /// The width of a primary column beside a supplementary one: what those two leave of the whole.
+    public static func primaryWidth(_ wanted: CGFloat, besideSupplementary supplementary: CGFloat, available: CGFloat) -> CGFloat {
+        min(wanted, max(tiledPrimaryMinimum, available - secondaryMinimum - separator - supplementary))
+    }
+
+    /// The frames of side columns over the secondary one, from the leading edge, each beside the one before it. A primary
+    /// column alone is over a supplementary one too.
+    public static func overlaidFrames(_ over: [SplitColumn], widths: [SplitColumn: CGFloat], bounds: CGRect) -> [SplitColumn: CGRect] {
+        var result: [SplitColumn: CGRect] = [:], x = bounds.minX
+        for column in over {
+            let width = min(widths[column] ?? 0, bounds.maxX - x)
+            result[column] = CGRect(x: x, y: bounds.minY, width: width, height: bounds.height)
+            x += width
+        }
+        return result
     }
 
     /// The side columns a preferred display mode hides: secondary only hides
