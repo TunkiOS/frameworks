@@ -57,6 +57,13 @@ extension NSTextList {
     /// pinned by TextListTests.
     @objc class var includesTextListMarkers: Bool { false }
 
+    /// The format, then the options and the first number when they are not the defaults.
+    /// Observed on macOS 27.0 and Mac Catalyst 27.0, pinned by TextListTests.
+    @objc public override var description: String {
+        String(format: "NSTextList 0x%lx format <%@>", unsafeBitCast(self, to: Int.self), format as NSString)
+            + (options == 0 ? "" : String(format: " options 0x%lx", options)) + (start == 1 ? "" : " start at \(start)")
+    }
+
     /// A list with the same values. The two are not equal: lists are compared by identity.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         NSTextList(markerFormat: format, options: options, startingItemNumber: start)
