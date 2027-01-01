@@ -209,12 +209,12 @@ extension UIPresentationController {
     }
 
     /// Makes the view the presentation happens in, in a window: a sheet's or popover's, one for a controller of the
-    /// program's own, or the window itself.
-    @nonobjc func makeContainer(in window: UIView) -> UIView {
+    /// program's own or for one that covers only its presenter, or the window itself.
+    @nonobjc func makeContainer(in window: UIView, always: Bool = false) -> UIView {
         let made: UIView
         if let hosted = self as? any HostedPresentation {
             made = PresentationHost(hosting: hosted, over: window)
-        } else if type(of: self) != UIPresentationController.self || origin != nil {
+        } else if type(of: self) != UIPresentationController.self || origin != nil || always {
             made = PresentationContainer(for: self, over: window)
         } else {
             return window
