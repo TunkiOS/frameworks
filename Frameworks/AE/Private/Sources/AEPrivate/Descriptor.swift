@@ -51,12 +51,12 @@ public struct Descriptor: Sendable, Equatable {
 
     /// A number of 32 bits.
     public static func int32(_ value: Int32) -> Descriptor {
-        Descriptor(type: Code.int32, bytes: withUnsafeBytes(of: value.littleEndian, Array.init))
+        Descriptor(type: Code.int32, bytes: withUnsafeBytes(of: value, Array.init))
     }
 
     /// A number of 16 bits.
     public static func int16(_ value: Int16) -> Descriptor {
-        Descriptor(type: Code.int16, bytes: withUnsafeBytes(of: value.littleEndian, Array.init))
+        Descriptor(type: Code.int16, bytes: withUnsafeBytes(of: value, Array.init))
     }
 
     /// A four-character code of a type, which is `type`, `enum` or another type of four bytes.
@@ -72,7 +72,7 @@ public struct Descriptor: Sendable, Equatable {
     /// The four-character code in a descriptor of four bytes.
     public var codeValue: UInt32? {
         guard case .data(let bytes) = content, bytes.count == 4 else { return nil }
-        return bytes.reversed().reduce(0) { $0 << 8 | UInt32($1) }
+        return UInt32(memoryValue(bytes))
     }
 
     /// Whether it is a list.
@@ -208,7 +208,7 @@ public struct Descriptor: Sendable, Equatable {
     // source 3, the sender as a serial number of 1 and the process's number, and no wish for a reply. Observed
     // on macOS 27.0 by reading each attribute of an event AECreateAppleEvent made. Pinned by EventTests.attributes.
     public static func event(eventClass: UInt32, eventID: UInt32, target: Descriptor, returnID: Int16, transactionID: Int32, sender: Int32) -> Descriptor {
-        let serial = withUnsafeBytes(of: Int32(1).littleEndian, Array.init) + withUnsafeBytes(of: sender.littleEndian, Array.init)
+        let serial = withUnsafeBytes(of: Int32(1), Array.init) + withUnsafeBytes(of: sender, Array.init)
         let attributes = [
             Field(key: Code.eventClass, value: .code(eventClass)),
             Field(key: Code.eventID, value: .code(eventID)),
