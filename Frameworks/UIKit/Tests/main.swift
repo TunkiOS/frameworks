@@ -255,6 +255,11 @@ MainActor.assumeIsolated { runNewSceneTests() }
 runNewRendererTests()
 MainActor.assumeIsolated { runValueArchivingTests() }
 MainActor.assumeIsolated { runGestureArchivingTests() }
+MainActor.assumeIsolated { runObjectDefaultTests() }
+MainActor.assumeIsolated { runObjectDescriptionTests() }
+MainActor.assumeIsolated { runGestureDescriptionTests() }
+MainActor.assumeIsolated { runContentScaleTests() }
+MainActor.assumeIsolated { runGetterNameTests() }
 runClassCreationTests()
 MainActor.assumeIsolated { runTextInputOptionTests() }
 MainActor.assumeIsolated { runTextUndoTests() }
