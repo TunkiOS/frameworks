@@ -169,10 +169,8 @@ extension UIColor {
     /// and `getHue` with yes and no values, whatever its class overrides, and raises an invalid argument exception
     /// when its values are needed: drawn with, given to a view, copied, archived or hashed. A view takes a subclass
     /// that overrides `cgColor` as that color, and an override that asks this class for the color gets the exception.
-    /// Observed on Mac Catalyst 27.0, pinned by runNewColorTests.
-    ///
-    /// The system also raises when such a subclass is itself set as the fill or stroke color, and gives it no fainter
-    /// form. Here it is drawn with, and made fainter, as its `cgColor`.
+    /// Such a subclass still cannot be set as the fill or stroke color itself, and has no fainter form.
+    /// Observed on Mac Catalyst 27.0, pinned by runNewColorTests and runColorSubclassTests.
     @objc override init() {
         super.init()
         parts.isEmpty = true
@@ -411,7 +409,7 @@ extension UIColor {
             modified.parts.modifiedAlpha = alpha
             return modified
         }
-        if parts.isEmpty, type(of: self) == UIColor.self { return nil }
+        if parts.isEmpty { return nil }
         let values = effective
         if let pattern = values.pattern { return UIColor(patternImage: pattern) }
         if let white = values.white { return UIColor(white: white, alpha: alpha) }
@@ -420,14 +418,17 @@ extension UIColor {
 
     /// Makes the color the current context's fill color.
     @objc func setFill() {
-        if parts.isEmpty { _ = effective }
+        if parts.isEmpty { raiseWithoutValues() }
         guard let context = GraphicsContexts.current else { return }
         context.setFillColor(cgColor)
         GraphicsContexts.stack.fillColors[ObjectIdentifier(context)] = self
     }
 
     /// Makes the color the current context's stroke color.
-    @objc func setStroke() { GraphicsContexts.current?.setStrokeColor(cgColor) }
+    @objc func setStroke() {
+        if parts.isEmpty { raiseWithoutValues() }
+        GraphicsContexts.current?.setStrokeColor(cgColor)
+    }
 
     /// Makes the color both the fill and the stroke color.
     @objc func set() {
