@@ -66,6 +66,16 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
 
     func begin() { Self.current.append(self) }
 
+    /// The number of animations the program gave by now.
+    func blocksSoFar() -> Int { alongside.count }
+
+    /// Runs the first of the program's animations; the others follow with `runAlongside`.
+    func runFirst(_ count: Int) {
+        let blocks = alongside.prefix(count)
+        alongside.removeFirst(blocks.count)
+        for block in blocks { run(block) }
+    }
+
     /// Runs the program's animations, and those it still gives, with the change's.
     func runAlongside() {
         guard !animating else { return }
@@ -99,6 +109,8 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
 
     func animate(alongsideTransition animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?,
                  completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)? = nil) -> Bool {
+        // QUIRK: one that is given up takes no more; observed on Mac Catalyst 27.0, pinned by runTransitionCoordinatorTests.
+        guard !isCancelled else { return false }
         if let completion { completions.append(completion) }
         guard let animation else { return true }
         if animating { run(animation) } else { alongside.append(animation) }
