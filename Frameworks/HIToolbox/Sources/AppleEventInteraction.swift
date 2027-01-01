@@ -143,7 +143,7 @@ public func processAppleEvent(_ record: UnsafeRawPointer?) -> Int16 {
     #if !canImport(Darwin) && !_pointerBitWidth(_64)
     let given = record.assumingMemoryBound(to: EventRecord.self).pointee
     if given.what == 23, given.message == UInt(coreEventClass), ApplicationRun.shared.takeLaunchSend() {  // kHighLevelEvent
-        return sendRequiredAppleEvent(openApplicationID) ? 0 : eventNotHandled
+        return sendLaunchAppleEvent() ? 0 : eventNotHandled
     }
     #endif
     return noOutstandingHighLevelEvent
@@ -197,9 +197,51 @@ let openApplicationID: UInt32 = 0x6F61_7070
 /// kAEQuitApplication, 'quit'.
 let quitApplicationID: UInt32 = 0x7175_6974
 
+/// kAEOpenDocuments, 'odoc'.
+let openDocumentsID: UInt32 = 0x6F64_6F63
+private let fileReferenceType: UInt32 = 0x6673_7266  // typeFSRef, 'fsrf'
+private let directObjectKey: UInt32 = 0x2D2D_2D2D  // keyDirectObject, '----'
+
+// The Apple Event Manager's and the File Manager's.
+@_silgen_name("AECreateList")
+private func createList(_ factoring: UnsafeRawPointer?, _ size: Int, _ isRecord: UInt8, _ output: UnsafeMutablePointer<AEDesc>) -> Int16
+@_silgen_name("AEPutPtr")
+private func putPointer(_ list: UnsafeMutablePointer<AEDesc>, _ index: Int, _ type: UInt32, _ data: UnsafeRawPointer?, _ size: Int) -> Int16
+@_silgen_name("AEPutParamDesc")
+private func putParameter(_ event: UnsafeMutablePointer<AEDesc>, _ keyword: UInt32, _ descriptor: UnsafePointer<AEDesc>) -> Int16
+@_silgen_name("FSPathMakeRef")
+private func makeReference(_ path: UnsafePointer<CChar>, _ reference: UnsafeMutableRawPointer, _ isDirectory: UnsafeMutablePointer<UInt8>?) -> Int32
+
+/// The files the program was started with, each as an FSRef's 80 bytes: those the environment names that are there.
+private let launchDocuments: [[UInt8]] = {
+    let setting = getenv(LaunchDocuments.variable).map { String(cString: $0) }
+    return LaunchDocuments.paths(setting: setting, workingDirectory: FileManager.default.currentDirectoryPath).compactMap { path in
+        var reference = [UInt8](repeating: 0, count: 80)
+        return makeReference(path, &reference, nil) == 0 ? reference : nil
+    }
+}()
+
+/// The ID of the Apple event the program launches with: open documents if it was started with files and has a
+/// handler for that, and else open application.
+var launchAppleEventID: UInt32 {
+    var handler: AEEventHandlerUPP?
+    var refcon: UnsafeMutableRawPointer?
+    guard !launchDocuments.isEmpty, AEGetEventHandler(coreEventClass, openDocumentsID, &handler, &refcon, false) == 0, handler != nil else {
+        return openApplicationID
+    }
+    return openDocumentsID
+}
+
+/// Sends the Apple event the program launches with; false if it has no handler for it.
+func sendLaunchAppleEvent() -> Bool {
+    let eventID = launchAppleEventID
+    return sendRequiredAppleEvent(eventID, documents: eventID == openDocumentsID ? launchDocuments : [])
+}
+
 /// Sends the process one of the required Apple events, with no reply
-/// asked for, if a handler is installed for it; false with none.
-func sendRequiredAppleEvent(_ eventID: UInt32) -> Bool {
+/// asked for, if a handler is installed for it; false with none. Files
+/// are its direct object, a list of file references.
+func sendRequiredAppleEvent(_ eventID: UInt32, documents: [[UInt8]] = []) -> Bool {
     var handler: AEEventHandlerUPP?
     var refcon: UnsafeMutableRawPointer?
     guard AEGetEventHandler(coreEventClass, eventID, &handler, &refcon, false) == 0, handler != nil else { return false }
@@ -209,6 +251,15 @@ func sendRequiredAppleEvent(_ eventID: UInt32) -> Bool {
     defer { _ = AEDisposeDesc(&target) }
     guard AECreateAppleEvent(coreEventClass, eventID, &target, -1, 0, &event) == 0 else { return false }  // kAutoGenerateReturnID
     defer { _ = AEDisposeDesc(&event) }
+    if !documents.isEmpty {
+        var list = nullDescriptor
+        guard createList(nil, 0, 0, &list) == 0 else { return false }
+        defer { _ = AEDisposeDesc(&list) }
+        for document in documents {
+            guard putPointer(&list, 0, fileReferenceType, document, document.count) == 0 else { return false }
+        }
+        guard putParameter(&event, directObjectKey, &list) == 0 else { return false }
+    }
     _ = sendAppleEvent(&event, nil, 1, 0, -1, nil, nil)  // kAENoReply, kAEDefaultTimeout
     return true
 }

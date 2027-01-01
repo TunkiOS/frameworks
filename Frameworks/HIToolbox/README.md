@@ -301,16 +301,22 @@ against:
   through the Apple Event Manager's own run-loop source. The 64-bit Linux
   build links no Apple Event Manager: there `AESend` reports no handler
   (`errAEEventNotHandled`).
-- The required Apple events, in the 32-bit Linux library. The program gets
-  the open application event once: `RunApplicationEventLoop` sends it to the
+- The required Apple events, in the 32-bit Linux library. A program started
+  with files gets the open documents event in place of open application, if
+  it has a handler for it: nothing here hands a program files the way the
+  Finder does, so whatever starts it names them in the environment variable
+  `CARBON_OPEN_DOCUMENTS`, paths with a colon between them, one not from the
+  root being under the working directory. The variable is ours. The event's
+  direct object is a list of file references (`typeFSRef`) for the files
+  that are there; no coercion gives them as another type. The program gets
+  the launch event once: `RunApplicationEventLoop` sends it to the
   handler installed for it as the loop starts, or, for a program with its own
   loop, `WaitNextEvent` gives a high-level event (class in `message`, ID in
   `where`) after every other event, and `AEProcessAppleEvent` on that record
   sends it. `RunApplicationEventLoop` installs a quit Apple event handler
   where the program has none, which asks the application to quit
   (`kEventAppQuit`); a Quit command nothing else handled goes to the quit
-  event's handler. No other program sends events, and no open documents
-  event is made. The order of these steps is ours, unchecked on a Mac.
+  event's handler. No other program sends events. The order of these steps is ours, unchecked on a Mac.
 
 ## 32-bit Linux (i386 and ppc)
 

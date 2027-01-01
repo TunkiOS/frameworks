@@ -139,7 +139,7 @@ public func runApplicationEventLoop() {
     let run = ApplicationRun.shared
     run.beginRun()
     defer { run.endRun() }
-    if run.takeLaunchSend() { _ = sendRequiredAppleEvent(openApplicationID) }
+    if run.takeLaunchSend() { _ = sendLaunchAppleEvent() }
     runMainLoop { run.shouldQuitRun }
 }
 

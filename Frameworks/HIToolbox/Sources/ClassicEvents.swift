@@ -108,7 +108,7 @@ public func waitNextEvent(_ mask: UInt16, _ output: UnsafeMutablePointer<EventRe
             launch.message = 0x6165_7674  // kCoreEventClass
             store(launch, in: output)
             if let output {
-                withUnsafeMutableBytes(of: &output.pointee.`where`) { $0.storeBytes(of: openApplicationID, as: UInt32.self) }
+                withUnsafeMutableBytes(of: &output.pointee.`where`) { $0.storeBytes(of: launchAppleEventID, as: UInt32.self) }
             }
             return 1
         }
