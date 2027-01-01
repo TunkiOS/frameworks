@@ -739,6 +739,8 @@ jobs:
       - run: Scripts/test-commonpanels-32.sh ${{ matrix.arch }}
       # The Speech Recognition Manager, with no recognizer.
       - run: Scripts/test-speechrecognition-32.sh ${{ matrix.arch }}
+      # The Open Scripting Architecture, with no scripting component.
+      - run: Scripts/test-openscripting-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,
