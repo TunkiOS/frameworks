@@ -142,15 +142,6 @@ extern OSErr (TranslateFile)(const FSSpec *sourceDocument, const FSSpec *destina
 extern OSErr (GetDocumentKindString)(short docVRefNum, OSType docType, OSType docCreator, Str63 kindString);
 extern OSErr (GetTranslationExtensionName)(const FileTranslationSpec *translationMethod, Str31 extensionName);
 extern OSErr (TranslateScrap)(GetScrapDataUPP sourceDataGetter, void *sourceDataGetterRefCon, ScrapType destinationFormat, Handle destinationData, short progressDialogID);
-typedef Boolean (*IndexToStringProcPtr)(short, ScriptCode *, StringPtr *, void *);
-typedef IndexToStringProcPtr IndexToStringUPP;
-extern IndexToStringUPP (NewIndexToStringUPP)(IndexToStringProcPtr userRoutine);
-extern void (DisposeIndexToStringUPP)(IndexToStringUPP userUPP);
-extern Boolean (InvokeIndexToStringUPP)(short item, ScriptCode *itemsScript, StringPtr *itemsStringPtr, void *yourDataPtr, IndexToStringUPP userUPP);
-extern void (TypeSelectClear)(TypeSelectRecord *tsr);
-extern Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr);
-extern short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr);
-extern short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr);
 
 #ifdef __cplusplus
 }
