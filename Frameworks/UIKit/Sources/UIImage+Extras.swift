@@ -65,7 +65,20 @@ extension UIImage {
     @objc(symbolImage) var isSymbolImage: Bool { @objc(isSymbolImage) get { record.isSymbol } }
 
     @objc var configuration: UIImage.Configuration? {
-        record.configuration ?? UIImage.Configuration(traitCollection: UITraitCollection(displayScale: scale))
+        filledConfiguration ?? UIImage.Configuration(traitCollection: UITraitCollection(displayScale: scale))
+    }
+
+    /// The configuration a symbol has, and any other image that was given one, with the traits it leaves out.
+    ///
+    /// QUIRK: an image fills in what its configuration does not say of the idiom, the screen, the size classes, the style, the
+    /// direction, the text size and the contrast from the traits that are current when it is given, and drops every other
+    /// trait; observed on Mac Catalyst 27.0, pinned by runConfiguredImageTests.
+    @nonobjc final var filledConfiguration: UIImage.Configuration? {
+        guard let given = record.configuration ?? (isSymbolImage ? UIImage.SymbolConfiguration() : nil) else { return nil }
+        let kept = [TraitID.idiom, TraitID.scale, TraitID.gamut, TraitID.horizontal, TraitID.vertical, TraitID.style, TraitID.direction,
+                    TraitID.contentSize, TraitID.contrast]
+        let current = (record.configuredUnder ?? .current).values, own = given.record.traits?.values ?? TraitValues()
+        return given.withTraitCollection(UITraitCollection(values: current.overlaid(with: own).only(kept)))
     }
 
     /// The image with the configuration in place of the one it has. A symbol's stays a symbol's configuration.
@@ -90,17 +103,16 @@ extension UIImage {
         return variant { $0.configuration = configuration }
     }
 
-    @objc var symbolConfiguration: UIImage.SymbolConfiguration? {
-        guard isSymbolImage else { return nil }
-        return record.configuration as? UIImage.SymbolConfiguration ?? UIImage.SymbolConfiguration.unspecified
-    }
+    /// The configuration, when it is a symbol's: also of an image that is none and was given one.
+    @objc var symbolConfiguration: UIImage.SymbolConfiguration? { filledConfiguration as? UIImage.SymbolConfiguration }
 
     /// The image with the values the configuration sets laid over those of the symbol configuration it has.
     @objc(imageByApplyingSymbolConfiguration:) func applyingSymbolConfiguration(_ configuration: UIImage.SymbolConfiguration) -> UIImage? {
         configured((record.configuration as? UIImage.SymbolConfiguration ?? UIImage.SymbolConfiguration()).applying(configuration))
     }
 
-    @objc var traitCollection: UITraitCollection { UITraitCollection(displayScale: scale) }
+    /// The traits of the configuration, or the image's scale alone when it has none.
+    @objc var traitCollection: UITraitCollection { filledConfiguration?.traitCollection ?? UITraitCollection(displayScale: scale) }
 
     /// QUIRK: an image not made by an asset gets one of its own the first
     /// time it is asked; observed on Mac Catalyst 27.0, pinned by runImageExtrasTests.
