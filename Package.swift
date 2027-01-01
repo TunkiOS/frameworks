@@ -400,6 +400,11 @@ targets.append(.target(name: "CarbonSound32",
                        path: "Frameworks/CarbonSound/Sources32",
                        exclude: clangFiles(in: "Frameworks/CarbonSound/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
+// CommonPanels on Linux has the color picker's and the Fonts panel's calls, for the 32-bit processors
+// (Scripts/build-commonpanels-32.sh). On Apple platforms it is the framework's placeholders.
+products.append(.library(name: "CommonPanels32", type: .dynamic, targets: ["CommonPanels32"]))
+targets.append(.target(name: "CommonPanels32", path: "Frameworks/CommonPanels/Sources32",
+                       exclude: clangFiles(in: "Frameworks/CommonPanels/Sources32"), swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
