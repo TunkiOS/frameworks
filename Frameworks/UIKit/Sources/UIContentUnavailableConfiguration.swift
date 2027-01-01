@@ -311,11 +311,9 @@ extension __UIContentUnavailableButtonProperties {
         set { buttonMenu = newValue }
     }
 
-    /// The getter of `enabled`.
-    @objc(isEnabled) final func enabledGetter() -> Bool { enabledFlag }
     /// Whether the button can be tapped.
     @objc(enabled) var isEnabled: Bool {
-        get { enabledFlag }
+        @objc(isEnabled) get { enabledFlag }
         set { enabledFlag = newValue }
     }
 
