@@ -185,7 +185,7 @@ extension UIPageControl {
         guard let touch else { return }
         let point = touch.location(in: self)
         guard self.point(inside: point, with: event) else { return }
-        let page = pageRecord.row.page(afterTapAt: point, in: bounds)
+        let page = shownRow.page(afterTapAt: point, in: bounds)
         guard page != pageRecord.row.current else { return }
         currentPage = page
         pageRecord.interactionState = .discrete
@@ -202,7 +202,7 @@ extension UIPageControl {
     /// as a capsule filled to the progress when there is one.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
-        let row = pageRecord.row
+        let row = shownRow
         guard row.pages > 0 else { return }
         if PageIndicators.showsBackground(style: backgroundStyle.rawValue, interacting: isHighlighted || isTracking) {
             let back = row.backgroundRect(in: bounds)
@@ -231,6 +231,13 @@ extension UIPageControl {
 }
 
 extension UIPageControl {
+    /// The row with a natural direction taken from the way the control runs.
+    @nonobjc var shownRow: PageIndicators {
+        var row = pageRecord.row
+        if row.direction == .natural, runsRightToLeft { row.direction = .rightToLeft }
+        return row
+    }
+
     /// The image a page's dot is drawn with: its own for its state, or the preferred one.
     @nonobjc func indicatorImageToDraw(forPage page: Int) -> UIImage? {
         if page == pageRecord.row.current {
