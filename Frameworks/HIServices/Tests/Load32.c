@@ -4,6 +4,7 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 // A CGFloat is a double where pointers are of 64 bits, and a float elsewhere.
@@ -390,6 +391,123 @@ static void icons(void) {
     disposeHandle(scrap);
     disposeHandle(large);
 }
+
+// A 2 by 2 'cicn' of 8 bits a pixel: red and blue in its table, its mask the left column, and the pixels red, blue,
+// blue, red.
+static const uint8_t colorIcon[] = {
+    0, 0, 0, 0,  0x80, 2,  0, 0, 0, 0, 0, 2, 0, 2,  0, 0,  0, 0,  0, 0, 0, 0,  0, 0x48, 0, 0,  0, 0x48, 0, 0,
+    0, 0,  0, 8,  0, 1,  0, 8,  0, 0, 0, 0,  0, 0, 0, 0,  0, 0, 0, 0,
+    0, 0, 0, 0,  0, 2,  0, 0, 0, 0, 0, 2, 0, 2,
+    0, 0, 0, 0,  0, 2,  0, 0, 0, 0, 0, 2, 0, 2,
+    0, 0, 0, 0,
+    0x80, 0, 0x80, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,  0, 0,  0, 1,  0, 0, 0xFF, 0xFF, 0, 0, 0, 0,  0, 1, 0, 0, 0, 0, 0xFF, 0xFF,
+    0, 1, 1, 0,
+};
+
+typedef struct { unsigned char bytes[80]; } FileRef;
+typedef struct { uint16_t length, characters[255]; } UnicodeName;
+
+// Color icons, from a 'cicn' resource in a file made for the test.
+static void colorIcons(void) {
+    Handle (*newHandle)(long) = find("NewHandle");
+    int32_t (*fromPath)(const char *, FileRef *, unsigned char *) = find("FSPathMakeRef");
+    int16_t (*forkName)(UnicodeName *) = find("FSGetResourceForkName");
+    int16_t (*createFile)(const FileRef *, uint32_t, const uint16_t *, uint32_t, const void *, uint32_t, const uint16_t *, FileRef *, void *)
+        = find("FSCreateResourceFile");
+    int16_t (*openFile)(const FileRef *, uint32_t, const uint16_t *, int8_t, int16_t *) = find("FSOpenResourceFile");
+    void (*addResource)(Handle, uint32_t, int16_t, const unsigned char *) = find("AddResource");
+    void (*closeFile)(int16_t) = find("CloseResFile");
+    int16_t (*resourceError)(void) = find("ResError");
+    Handle (*getIcon)(int16_t) = find("GetCIcon");
+    void (*disposeIcon)(Handle) = find("DisposeCIcon");
+    void (*plot)(const Rect *, Handle) = find("PlotCIcon");
+    int16_t (*plotHandle)(const Rect *, int16_t, int16_t, Handle) = find("PlotCIconHandle");
+    int16_t (*newWorld)(void **, int16_t, const Rect *, void *, void *, uint32_t) = find("NewGWorld");
+    void (*disposeWorld)(void *) = find("DisposeGWorld");
+    void (*getPort)(void **) = find("GetPort");
+    void (*setPort)(void *) = find("SetPort");
+    void (*eraseRect)(const Rect *) = find("EraseRect");
+    void (*pixel)(int16_t, int16_t, RGBColor *) = find("GetCPixel");
+    if (failures) return;
+
+    check(getIcon(128) == NULL, "GetCIcon: no such resource");
+
+    char folder[] = "/dev/shm/Load32.XXXXXX";
+    FileRef place, file;
+    UnicodeName name = { 5, { 'I', 'c', 'o', 'n', 's' } }, fork;
+    unsigned char isFolder = 0;
+    int16_t reference = -1;
+    check(mkdtemp(folder) != NULL && fromPath(folder, &place, &isFolder) == 0 && forkName(&fork) == 0, "a folder for the resource file");
+    check(createFile(&place, name.length, name.characters, 0, NULL, fork.length, fork.characters, &file, NULL) == 0
+          && openFile(&file, fork.length, fork.characters, 3, &reference) == 0, "a resource file");
+    Handle resource = newHandle(sizeof colorIcon), shortResource = newHandle(60);
+    memcpy(*resource, colorIcon, sizeof colorIcon);
+    memcpy(*shortResource, colorIcon, 60);
+    addResource(resource, 'cicn', 128, NULL);
+    check(resourceError() == 0, "AddResource: a color icon");
+    addResource(shortResource, 'cicn', 129, NULL);
+
+    // The record: the resource's numbers, a handle of the color table, the two bitmaps' bits after the record, and a
+    // handle of the pixels.
+    Handle icon = getIcon(128);
+    check(icon != NULL && icon != resource && getIcon(129) == NULL, "GetCIcon");
+    if (icon != NULL) {
+        const uint8_t *record = *icon;
+        int16_t bounds[4], depth, rowBytes, count;
+        uint16_t colors[4];
+        void *table, *mask, *bits, *pixels;
+        memcpy(&rowBytes, record + 4, 2);
+        memcpy(bounds, record + 6, 8);
+        memcpy(&depth, record + 32, 2);
+        memcpy(&table, record + 42, 4);
+        memcpy(&mask, record + 50, 4);
+        memcpy(&bits, record + 64, 4);
+        memcpy(&pixels, record + 78, 4);
+        check((uint16_t)rowBytes == 0x8002 && bounds[0] == 0 && bounds[1] == 0 && bounds[2] == 2 && bounds[3] == 2 && depth == 8,
+              "GetCIcon: the pixel map");
+        check(mask == record + 82 && memcmp(mask, "\x80\0\x80\0", 4) == 0 && bits == record + 86, "GetCIcon: the bitmaps");
+        check(table != NULL && pixels != NULL && memcmp(*(Handle)pixels, "\0\1\1\0", 4) == 0, "GetCIcon: the pixels");
+        if (table != NULL) {
+            memcpy(&count, (const uint8_t *)*(Handle)table + 6, 2);
+            memcpy(colors, (const uint8_t *)*(Handle)table + 8, 8);
+            check(count == 1 && colors[0] == 0 && colors[1] == 0xFFFF && colors[2] == 0 && colors[3] == 0, "GetCIcon: the color table");
+        }
+    }
+
+    // Plotted at twice its size in a white port: the left half has the icon's colors, the right half isn't in its mask.
+    const Rect whole = { 0, 0, 32, 32 }, twice = { 0, 0, 4, 4 };
+    void *world = NULL, *before = NULL;
+    RGBColor top = { 1, 1, 1 }, bottom = { 1, 1, 1 }, past = { 1, 1, 1 };
+    getPort(&before);
+    check(newWorld(&world, 32, &whole, NULL, NULL, 0) == 0 && world != NULL, "NewGWorld for a color icon");
+    setPort(world);
+    eraseRect(&whole);
+    plot(&twice, icon);
+    pixel(1, 1, &top);
+    pixel(0, 3, &bottom);
+    pixel(2, 1, &past);
+    check(top.red == 0xFFFF && top.green == 0 && top.blue == 0 && bottom.red == 0 && bottom.green == 0 && bottom.blue == 0xFFFF
+          && past.red == 0xFFFF && past.green == 0xFFFF && past.blue == 0xFFFF, "PlotCIcon");
+    eraseRect(&whole);
+    plot(NULL, icon);
+    plot(&twice, NULL);
+    plot(&twice, resource);
+    pixel(1, 1, &top);
+    check(top.red == 0xFFFF && top.green == 0xFFFF && top.blue == 0xFFFF, "PlotCIcon: nothing without a rectangle or an icon of GetCIcon's");
+    check(plotHandle(&twice, 0, 0, icon) == 0 && plotHandle(NULL, 0, 0, icon) == -50 && plotHandle(&twice, 0, 0, resource) == -50
+          && plotHandle(&twice, 1, 0, icon) == -4 && plotHandle(&twice, 0, 1, icon) == -4, "PlotCIconHandle");
+    pixel(1, 1, &top);
+    check(top.red == 0xFFFF && top.green == 0 && top.blue == 0, "PlotCIconHandle: the pixels");
+    setPort(before);
+    disposeWorld(world);
+
+    disposeIcon(icon);
+    disposeIcon(NULL);
+    check(plotHandle(&twice, 0, 0, icon) == -50, "DisposeCIcon");
+    closeFile(reference);
+}
 #endif
 
 int main(int argc, char **argv) {
@@ -490,6 +608,7 @@ int main(int argc, char **argv) {
     pasteboards();
 #if !defined(__LP64__)
     icons();
+    colorIcons();
 #endif
 
     printf(failures ? "%d failures\n" : "HIServices loads, makes shapes and keeps pasteboards\n", failures);
