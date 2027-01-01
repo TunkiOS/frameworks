@@ -302,3 +302,57 @@ private func tabArchives() {
     let other = unarchived(NSTextTab.self) { $0.encode(["k": "v"] as NSDictionary, forKey: "NSOptions") }
     check(other?.options.isEmpty == true, "the options have one key only")
 }
+
+/// What styles and tab stops print for themselves.
+func runParagraphDescriptionTests() {
+    func stop(_ alignment: Int, _ location: CGFloat) -> NSTextTab { NSTextTab(textAlignment: alignment, location: location, options: [:]) }
+    for (alignment, text) in [(leftAlignment, "28.25L"), (centerAlignment, "28.25C"), (rightAlignment, "28.25R"), (justifiedAlignment, "28.25J"), (naturalAlignment, "28.25N")] {
+        check(stop(alignment, 28.25).description == text, "a stop is described as \(text): \(stop(alignment, 28.25))")
+    }
+    check(stop(leftAlignment, 1 / 3).description == "0.333333L", "a location has six digits: \(stop(leftAlignment, 1 / 3))")
+    let option = NSTextTab(textAlignment: rightAlignment, location: 20, options: ["k": "v"])
+    check(option.description == "20R{\n    k = v;\n}", "a stop's options follow: \(option)")
+    check(NSTextTab(type: 3, location: 7.5).description.hasPrefix("7.5D{\n    NSTabColumnTerminatorsAttributeName = "), "a decimal stop is D: \(NSTextTab(type: 3, location: 7.5))")
+
+    let style = NSMutableParagraphStyle()
+    func text(_ start: String, _ stops: String, _ rest: String) -> String {
+        "Alignment \(start), Tabs (\n\(stops)), \(rest)PresentationIntents (\n) ListIntentOrdinal 0 CodeBlockIntentLanguageHint ''"
+    }
+    func expect(_ style: NSParagraphStyle, _ text: String) { check(style.description == text, "QUIRK: a style is described as \(text) (here: \(style))") }
+    let plain = "ParagraphSpacing 0, ParagraphSpacingBefore 0, HeadIndent 0, TailIndent 0, FirstLineHeadIndent 0, LineHeight 0/0, LineHeightMultiple 0"
+    let stops = (1...12).map { "    \($0 * 28)L" }.joined(separator: ",\n") + "\n"
+    let all = "Natural, LineSpacing 0, \(plain) LineBreakMode WordWrapping"
+    let after = "DefaultTabInterval 0, Blocks (\n), Lists (\n), BaseWritingDirection Natural, HyphenationFactor 0, TighteningForTruncation YES, HeaderLevel 0 LineBreakStrategy 0 "
+    expect(NSParagraphStyle.default, text(all, stops, after))
+    expect(style, text(all, stops, after))
+
+    style.tabStops = []
+    let directions = ["LeftToRight", "RightToLeft", "Natural"], modes = ["WordWrapping", "CharWrapping", "Clipping", "TruncatingHead", "TruncatingTail", "TruncatingMiddle"]
+    for (number, name) in modes.enumerated() {
+        style.lineBreakMode = UInt(number)
+        check(style.description.contains(" LineBreakMode \(name), Tabs (\n), "), "the line break mode \(number) is \(name)")
+    }
+    for (number, name) in [(0, directions[0]), (1, directions[1]), (-1, directions[2])] {
+        style.baseWritingDirection = number
+        check(style.description.contains(" BaseWritingDirection \(name), "), "the direction \(number) is \(name)")
+    }
+    style.alignment = centerAlignment
+    style.lineSpacing = 1.5
+    style.paragraphSpacing = 2
+    style.paragraphSpacingBefore = 3
+    style.headIndent = 4
+    style.tailIndent = -5
+    style.firstLineHeadIndent = 6
+    style.minimumLineHeight = 7
+    style.maximumLineHeight = 1_234_567.5
+    style.lineHeightMultiple = 9.25
+    style.hyphenationFactor = 0.5
+    style.defaultTabInterval = 11
+    style.allowsDefaultTighteningForTruncation = false
+    style.lineBreakStrategy = 0xFFFF
+    style.usesDefaultHyphenation = true
+    expect(style, text("Center, LineSpacing 1.5, ParagraphSpacing 2, ParagraphSpacingBefore 3, HeadIndent 4, TailIndent -5, FirstLineHeadIndent 6, LineHeight 7/1.23457e+06, "
+                       + "LineHeightMultiple 9.25 LineBreakMode TruncatingMiddle", "",
+                       "DefaultTabInterval 11, Blocks (\n), Lists (\n), BaseWritingDirection Natural, HyphenationFactor 0.5, TighteningForTruncation NO, HeaderLevel 0 "
+                       + "LineBreakStrategy 65535, UsesDefaultHyphenation YES "))
+}
