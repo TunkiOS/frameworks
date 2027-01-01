@@ -326,6 +326,32 @@ MainActor.assumeIsolated { runBaselineSpacingTests() }
 runLabelResizeTests()
 runSettledLayoutTests()
 MainActor.assumeIsolated { runGrayColorTests() }
+MainActor.assumeIsolated { runMirroredConstraintTests() }
+MainActor.assumeIsolated { runMirroredDistanceTests() }
+MainActor.assumeIsolated { runScrolledConstraintTests() }
+MainActor.assumeIsolated { runStackRuleTests() }
+MainActor.assumeIsolated { runDarkStyleTests() }
+MainActor.assumeIsolated { runLayerColorTests() }
+MainActor.assumeIsolated { runTextSizeReloadTests() }
+MainActor.assumeIsolated { runStackArchiveTests() }
+MainActor.assumeIsolated { runListCellHeightTests() }
+MainActor.assumeIsolated { runDiffableSelectionTests() }
+MainActor.assumeIsolated { runPickerReloadTests() }
+MainActor.assumeIsolated { runCalendarRangeTests() }
+MainActor.assumeIsolated { runDatePickerDurationTests() }
+MainActor.assumeIsolated { runMirroredMarginTests() }
+MainActor.assumeIsolated { runMirroredCellTests() }
+MainActor.assumeIsolated { runMirroredHeaderTests() }
+MainActor.assumeIsolated { runHeaderContentTests() }
+MainActor.assumeIsolated { runHeaderLabelTests() }
+MainActor.assumeIsolated { runHeaderLabelMarginTests() }
+MainActor.assumeIsolated { runEditedCellTests() }
+MainActor.assumeIsolated { runMirroredCollectionTests() }
+MainActor.assumeIsolated { runMirroredListTests() }
+MainActor.assumeIsolated { runMirroredControlTests() }
+MainActor.assumeIsolated { runMirroredFieldSizeTests() }
+MainActor.assumeIsolated { runPressedButtonTests() }
+MainActor.assumeIsolated { runButtonPlacementTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
