@@ -1,6 +1,5 @@
 #pragma once
-#include <os/availability.h>
-#include <os/availability.h>
+#include <AE/AEPortableTypes.h>
 
 typedef ResType DescType;
 typedef FourCharCode AEKeyword;
@@ -375,12 +374,16 @@ struct OpaqueAEDataStorageType;
 typedef struct OpaqueAEDataStorageType *AEDataStorageType;
 typedef AEDataStorageType *AEDataStorage;
 
+// HIToolbox's header for platforms without Apple's SDK declares the same structure, under the same guard.
+#ifndef __AEDESC_STRUCTURE__
+#define __AEDESC_STRUCTURE__
 #pragma pack(push, 2)
 struct AEDesc {
     DescType descriptorType;
     AEDataStorage dataHandle;
 };
 #pragma pack(pop)
+#endif
 typedef struct AEDesc AEDesc;
 typedef AEDesc *AEDescPtr;
 

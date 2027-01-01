@@ -334,6 +334,9 @@ typedef struct OpaqueAEDataStorageType *AEDataStorageType;
 /// The AE data storage type.
 typedef AEDataStorageType *AEDataStorage;
 
+// The Apple Event Manager's own header declares the same structure, under the same guard.
+#ifndef __AEDESC_STRUCTURE__
+#define __AEDESC_STRUCTURE__
 /// The layout of an AE desc.
 struct AEDesc {
     /// Descriptor type.
@@ -341,6 +344,7 @@ struct AEDesc {
     /// Data handle.
     AEDataStorage dataHandle;
 };
+#endif
 
 /// The AE desc record.
 typedef struct AEDesc AEDesc;

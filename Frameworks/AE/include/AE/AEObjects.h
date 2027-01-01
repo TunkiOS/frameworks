@@ -1,6 +1,5 @@
 #pragma once
-#include <os/availability.h>
-#include <os/availability.h>
+#include <AE/AEPortableTypes.h>
 
 #ifdef __cplusplus
 extern "C" {

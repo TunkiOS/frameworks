@@ -1,8 +1,10 @@
 #pragma once
-#include <os/availability.h>
+#include <AE/AEPortableTypes.h>
 #include <stdarg.h>
 #include <CoreFoundation/CFString.h>
+#if defined(__APPLE__)
 #include <Availability.h>
+#endif
 
 typedef UInt32 AEBuildErrorCode;
 
