@@ -111,6 +111,10 @@ Layout:
   would be if the letters were turned.
 - An ideograph with an accent or a circle may be drawn in one font that has both,
   where the system takes a font for each.
+- A line may end elsewhere than the system's where an accent or a joiner comes
+  right after a space or a tab, or a joiner after a digit.
+- A caret before a control character between two letters is inside the letter
+  before it, until swift-text is past 0.1.11.
 - In text of two directions, carets beside characters that show nothing, such as
   those that set directions, may be at another of the places there.
 - An accent after a soft hyphen or a space of no width is drawn with the letter
