@@ -584,6 +584,103 @@ extern OSErr FSGetCatalogInfo(const void *ref, UInt32 which, void *info, void *n
 extern void FSpCreateResFile(const FSSpec *spec, OSType creator, OSType type, SInt16 script);
 extern OSErr SetFPos(short refNum, short mode, long offset);
 
+/// Writes the controls of a window with a root control in a file, twice: the second description replaces the first.
+static int testControlDump(void) {
+    char folder[] = "/dev/shm/Load32.XXXXXX", path[64], text[512] = { 0 };
+    if (mkdtemp(folder) == NULL) strcpy(folder, "/tmp");
+    snprintf(path, sizeof path, "%s/Controls", folder);
+    FILE *made = fopen(path, "wb");
+    if (made) {
+        for (int line = 0; line < 200; line++) fputs("An older, longer description\n", made);
+        fclose(made);
+    }
+    UInt8 reference[80];
+    FSSpec spec;
+    memset(&spec, 0, sizeof spec);
+    OSStatus located = FSPathMakeRef((const UInt8 *)path, reference, NULL);
+    if (located == 0) located = FSGetCatalogInfo(reference, 0, NULL, NULL, &spec, NULL);
+    WindowRef window = NULL;
+    ControlRef root = NULL;
+    Rect bounds = { 50, 50, 150, 250 };
+    CreateNewWindow(kDocumentWindowClass, 0, &bounds, &window);
+    OSErr noRoot = DumpControlHierarchy(window, &spec), noWindow = DumpControlHierarchy(NULL, &spec);
+    CreateRootControl(window, &root);
+    OSErr dumped = DumpControlHierarchy(window, &spec);
+    DisposeWindow(window);
+    FILE *written = fopen(path, "rb");
+    size_t length = written ? fread(text, 1, sizeof text - 1, written) : 0;
+    if (written) fclose(written);
+    remove(path);
+    if (located != 0 || noRoot != -30586 || noWindow != -5600 || dumped != 0 || length == 0 || length >= sizeof text - 1
+        || strstr(text, "older") != NULL) {
+        printf("DumpControlHierarchy: %d; %d, %d, %d; %lu bytes\n", (int)located, noRoot, noWindow, dumped, (unsigned long)length);
+        return 1;
+    }
+    return 0;
+}
+
+static OSStatus keepInputText(EventHandlerCallRef next, EventRef event, void *count) {
+    (void)next; (void)event;
+    ++*(int *)count;
+    return 0;
+}
+
+/// Sends text as an input method does: to a handler, then with none, when it comes as key events.
+static int testTextInput(void) {
+    EventRef input = NULL, other = NULL;
+    const UniChar typed[2] = { 'h', 0x00E9 };
+    CreateEvent(NULL, kEventClassTextInput, kEventTextInputUnicodeForKeyEvent, 0, kEventAttributeNone, &input);
+    CreateEvent(NULL, kEventClassWindow, 1, 0, kEventAttributeNone, &other);
+    SetEventParameter(input, kEventParamTextInputSendText, 'utxt', sizeof typed, typed);
+    int handled = 0;
+    EventHandlerRef handler = NULL;
+    EventTypeSpec kind = { kEventClassTextInput, kEventTextInputUnicodeForKeyEvent };
+    InstallEventHandler(GetApplicationEventTarget(), NewEventHandlerUPP(keepInputText), 1, &kind, &handled, &handler);
+    EventRecord record;
+    while (GetNextEvent(keyDownMask, &record)) { }
+    OSStatus taken = SendTextInputEvent(input);
+    Boolean early = EventAvail(keyDownMask, &record);
+    RemoveEventHandler(handler);
+    OSStatus keys = SendTextInputEvent(input), refused = SendTextInputEvent(other);
+    Boolean first = GetNextEvent(keyDownMask, &record) && (record.message & 0xFF) == 'h';
+    Boolean second = GetNextEvent(keyDownMask, &record) && (record.message & 0xFF) == 0x8E;
+    ReleaseEvent(input);
+    ReleaseEvent(other);
+    if (taken != 0 || handled != 1 || early || keys != 0 || refused != -50 || !first || !second) {
+        printf("SendTextInputEvent: %d, handled %d times, %d, %d; keys %d, %d, %d\n", (int)taken, handled, (int)keys, (int)refused,
+               early, first, second);
+        return 1;
+    }
+    return 0;
+}
+
+/// A dialog keeps what it is given for text services.
+static int testTextServicesDialog(void) {
+    Rect bounds = { 50, 50, 150, 250 };
+    TSMTERec record, *pointer = &record;
+    // A list of no items: one less than how many there are.
+    Handle items = NewHandle(2);
+    memset(*items, 0xFF, 2);
+    DialogRef dialog = NewDialog(NULL, &bounds, (ConstStr255Param)"\004Text", false, 0, (WindowRef)-1L, false, (SRefCon)kTSMTESignature, items);
+    Boolean marked = IsTSMTEDialog(dialog);
+    Boolean empty = GetTSMTEDialogDocumentID(dialog) == NULL && GetTSMTEDialogTSMTERecHandle(dialog) == NULL;
+    SetTSMTEDialogDocumentID(dialog, (TSMDocumentID)0x1234);
+    SetTSMTEDialogTSMTERecHandle(dialog, &pointer);
+    Boolean kept = GetTSMTEDialogDocumentID(dialog) == (TSMDocumentID)0x1234 && GetTSMTEDialogTSMTERecHandle(dialog) == &pointer;
+    SetWRefCon(GetDialogWindow(dialog), 0);
+    Boolean unmarked = !IsTSMTEDialog(dialog) && !IsTSMTEDialog(NULL);
+    DisposeDialog(dialog);
+    CFStringRef type = CreateTypeStringWithOSType('TEXT');
+    char name[8] = { 0 };
+    Boolean named = type != NULL && CFStringGetCString(type, name, sizeof name, kCFStringEncodingASCII) && strcmp(name, "TEXT") == 0;
+    if (type) CFRelease(type);
+    if (!marked || !empty || !kept || !unmarked || !named || GetFileTranslationPaths(NULL, 'TEXT', 0, NULL) != 0) {
+        printf("IsTSMTEDialog: %d, %d, %d, %d; type %s\n", marked, empty, kept, unmarked, name);
+        return 1;
+    }
+    return 0;
+}
+
 /// Saves a text object's document as plain text with its styles, and reads it back in place, in a new object and in part.
 static int testTextFiles(WindowRef window) {
     char folder[] = "/dev/shm/Load32.XXXXXX", path[64];
@@ -6954,6 +7051,10 @@ int main(int argc, char **argv) {
         for (ItemCount submenu = 0; submenu < fontSubmenus; submenu++) DeleteMenu((MenuID)(740 + submenu));
         DisposeMenu(fontMenu);
         DisposeMenu(notFonts);
+
+        failures += testControlDump();
+        failures += testTextInput();
+        failures += testTextServicesDialog();
 
         // MLTE's, over a menu with one item of the program's own.
         MenuRef textFonts = NULL, sameFonts = NULL;
