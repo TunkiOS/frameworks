@@ -41,6 +41,8 @@ final class NativeFont: NSObject {
             return types[weight].map { isItalic ? $0 + 6 : $0 } ?? .max
         case .compact(let weight, let isItalic):
             return 141 + place(weight) + (isItalic ? 9 : 0)
+        case .serif, .rounded:
+            return .max
         case .condensed(let weight):
             // These have two of the weights the other way around.
             return 168 + (weight == .light ? 3 : weight == .ultralight ? 4 : place(weight))
