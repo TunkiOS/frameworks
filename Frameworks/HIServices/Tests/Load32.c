@@ -508,6 +508,249 @@ static void colorIcons(void) {
     check(plotHandle(&twice, 0, 0, icon) == -50, "DisposeCIcon");
     closeFile(reference);
 }
+
+typedef struct __attribute__((packed)) { int16_t volume; int32_t folder; unsigned char name[64]; } FileSpec;
+
+// Icon Services: IconRefs of an icon family whose one member, a 32 by 32 icon and mask, has its top left quarter set.
+static void iconRefs(void) {
+    Handle (*newHandle)(long) = find("NewHandle");
+    void (*disposeHandle)(Handle) = find("DisposeHandle");
+    long (*handleSize)(Handle) = find("GetHandleSize");
+    int32_t (*fromPath)(const char *, FileRef *, unsigned char *) = find("FSPathMakeRef");
+    int16_t (*getInfo)(const FileRef *, uint32_t, void *, UnicodeName *, FileSpec *, FileRef *) = find("FSGetCatalogInfo");
+    int16_t (*forkName)(UnicodeName *) = find("FSGetResourceForkName");
+    int16_t (*createFile)(const FileRef *, uint32_t, const uint16_t *, uint32_t, const void *, uint32_t, const uint16_t *, FileRef *, void *)
+        = find("FSCreateResourceFile");
+    int16_t (*openFile)(const FileRef *, uint32_t, const uint16_t *, int8_t, int16_t *) = find("FSOpenResourceFile");
+    void (*addResource)(Handle, uint32_t, int16_t, const unsigned char *) = find("AddResource");
+    void (*closeFile)(int16_t) = find("CloseResFile");
+    int16_t (*registerFamily)(uint32_t, uint32_t, Handle, void **) = find("RegisterIconRefFromIconFamily");
+    int16_t (*registerResource)(uint32_t, uint32_t, const FileSpec *, int16_t, void **) = find("RegisterIconRefFromResource");
+    int32_t (*registerRef)(uint32_t, uint32_t, const FileRef *, void **) = find("RegisterIconRefFromFSRef");
+    int16_t (*registerFile)(uint32_t, uint32_t, const FileSpec *, void **) = find("RegisterIconRefFromIconFile");
+    int16_t (*unregister)(uint32_t, uint32_t) = find("UnregisterIconRef");
+    int16_t (*get)(int16_t, uint32_t, uint32_t, void **) = find("GetIconRef");
+    int16_t (*getOfType)(uint32_t, uint32_t, const void *, const void *, uint32_t, void **) = find("GetIconRefFromTypeInfo");
+    int16_t (*getOfFolder)(int16_t, int32_t, int32_t, int8_t, int8_t, void **) = find("GetIconRefFromFolder");
+    int32_t (*getOfComponent)(void *, void **) = find("GetIconRefFromComponent");
+    int32_t (*getOfFileInfo)(const FileRef *, unsigned long, const uint16_t *, uint32_t, const void *, uint32_t, void **, int16_t *)
+        = find("GetIconRefFromFileInfo");
+    int16_t (*getOfFile)(const FileSpec *, void **, int16_t *) = find("GetIconRefFromFile");
+    int32_t (*getOfBytes)(const void *, long, void **) = find("GetIconRefFromIconFamilyPtr");
+    int16_t (*owners)(void *, uint16_t *) = find("GetIconRefOwners");
+    int16_t (*acquire)(void *) = find("AcquireIconRef");
+    int16_t (*release)(void *) = find("ReleaseIconRef");
+    Boolean (*isValid)(void *) = find("IsValidIconRef");
+    int16_t (*override)(void *, void *) = find("OverrideIconRef");
+    int16_t (*overrideResource)(void *, const FileSpec *, int16_t) = find("OverrideIconRefFromResource");
+    int16_t (*removeOverride)(void *) = find("RemoveIconRefOverride");
+    int16_t (*update)(void *) = find("UpdateIconRef");
+    int16_t (*composite)(void *, void *, void **) = find("CompositeIconRef");
+    int16_t (*isComposite)(void *, void **, void **) = find("IsIconRefComposite");
+    void *(*variant)(void *, uint32_t, int16_t *) = find("GetIconRefVariant");
+    int16_t (*sizes)(uint32_t, uint32_t *, uint32_t, void *) = find("GetIconSizesFromIconRef");
+    Boolean (*hasData)(uint32_t, void *) = find("IsDataAvailableInIconRef");
+    Boolean (*maskEmpty)(void *) = find("IsIconRefMaskEmpty");
+    int16_t (*toFamily)(void *, uint32_t, Handle *) = find("IconRefToIconFamily");
+    int16_t (*plot)(const Rect *, int16_t, int16_t, uint32_t, void *) = find("PlotIconRef");
+    Boolean (*pointIn)(const Point *, const Rect *, int16_t, uint32_t, void *) = find("PtInIconRef");
+    Boolean (*rectIn)(const Rect *, const Rect *, int16_t, uint32_t, void *) = find("RectInIconRef");
+    int16_t (*toRegion)(void *, const Rect *, int16_t, uint32_t, void *) = find("IconRefToRgn");
+    Boolean (*containsPoint)(const CGPoint *, const CGRect *, int16_t, uint32_t, void *) = find("IconRefContainsCGPoint");
+    Boolean (*intersectsRect)(const CGRect *, const CGRect *, int16_t, uint32_t, void *) = find("IconRefIntersectsCGRect");
+    Shape (*toShape)(const CGRect *, int16_t, uint32_t, void *) = find("IconRefToHIShape");
+    int32_t (*plotInContext)(const void *, const CGRect *, int16_t, int16_t, const RGBColor *, uint32_t, void *) = find("PlotIconRefInContext");
+    int16_t (*readFile)(const FileSpec *, Handle *) = find("ReadIconFile");
+    int32_t (*readRef)(const FileRef *, Handle *) = find("ReadIconFromFSRef");
+    int16_t (*writeFile)(Handle, const FileSpec *) = find("WriteIconFile");
+    int16_t (*flush)(uint32_t, uint32_t) = find("FlushIconRefs");
+    int16_t (*flushVolume)(int16_t) = find("FlushIconRefsByVolume");
+    int16_t (*customIcons)(int16_t, Boolean *) = find("GetCustomIconsEnabled");
+    int16_t (*setCustomIcons)(int16_t, Boolean) = find("SetCustomIconsEnabled");
+    void *(*newRegion)(void) = find("NewRgn");
+    void (*disposeRegion)(void *) = find("DisposeRgn");
+    Rect *(*regionBounds)(void *, Rect *) = find("GetRegionBounds");
+    CGRect *(*shapeBounds)(Shape, CGRect *) = find("HIShapeGetBounds");
+    void (*releaseObject)(const void *) = find("CFRelease");
+    int16_t (*newWorld)(void **, int16_t, const Rect *, void *, void *, uint32_t) = find("NewGWorld");
+    void (*disposeWorld)(void *) = find("DisposeGWorld");
+    void (*getPort)(void **) = find("GetPort");
+    void (*setPort)(void *) = find("SetPort");
+    void (*eraseRect)(const Rect *) = find("EraseRect");
+    void (*pixel)(int16_t, int16_t, RGBColor *) = find("GetCPixel");
+    const void *(*space)(void) = find("CGColorSpaceCreateDeviceRGB");
+    const void *(*bitmap)(void *, size_t, size_t, size_t, size_t, const void *, uint32_t) = find("CGBitmapContextCreate");
+    if (failures) return;
+
+    // The family: 'icns', its length, then 'ICN#', its length and the icon and its mask.
+    enum { familySize = 8 + 8 + 256 };
+    Handle family = newHandle(familySize);
+    uint8_t *bytes = (uint8_t *)*family;
+    memset(bytes, 0, familySize);
+    memcpy(bytes, "icns\0\0\1\020ICN#\0\0\1\010", 16);
+    for (int row = 0; row < 16; row++) {
+        memset(bytes + 16 + row * 4, 0xFF, 2);
+        memset(bytes + 16 + 128 + row * 4, 0xFF, 2);
+    }
+
+    // Registered by creator and type, and counted by its owners.
+    void *icon = NULL, *again = NULL, *generic = NULL, *other = NULL;
+    uint16_t count = 0;
+    check(registerFamily('Test', 'one ', family, &icon) == 0 && icon != NULL && isValid(icon) && !isValid(NULL) && !isValid(family),
+          "RegisterIconRefFromIconFamily");
+    check(registerFamily('Test', 'bad ', newHandle(4), &other) == -2582, "RegisterIconRefFromIconFamily: not a family");
+    check(owners(icon, &count) == 0 && count == 1 && owners(family, &count) == -2580, "GetIconRefOwners");
+    check(get(0, 'Test', 'one ', &again) == 0 && again == icon && owners(icon, &count) == 0 && count == 2 && get(0, 'Test', 'one ', NULL) == -50,
+          "GetIconRef: the registered one gains an owner");
+    check(acquire(icon) == 0 && owners(icon, &count) == 0 && count == 3 && acquire(family) == -2580, "AcquireIconRef");
+    check(release(icon) == 0 && release(icon) == 0 && owners(icon, &count) == 0 && count == 1 && release(family) == -2580, "ReleaseIconRef");
+    check(get(0, 'Test', 'none', &generic) == 0 && generic != NULL && generic != icon && isValid(generic), "GetIconRef: a generic one");
+    check(getOfType('Test', 'one ', NULL, NULL, 0, &again) == 0 && again == icon && release(icon) == 0, "GetIconRefFromTypeInfo");
+    check(getOfFolder(0, 2, 3, 0, 0, &other) == 0 && other != NULL && release(other) == 0 && !isValid(other), "GetIconRefFromFolder");
+    check(getOfComponent(NULL, &other) == 0 && other != NULL && release(other) == 0, "GetIconRefFromComponent");
+    check(getOfBytes(*family, familySize, &other) == 0 && other != NULL && other != icon && release(other) == 0
+          && getOfBytes("nothing here", 12, &other) == -2582 && getOfBytes(*family, familySize, NULL) == -50, "GetIconRefFromIconFamilyPtr");
+
+    // What it has.
+    uint32_t found = 7;
+    Handle copy = NULL;
+    check(sizes(0xFFFFFFFF, &found, 0, icon) == 0 && found == 1 && sizes(0x00000100, &found, 0, icon) == 0 && found == 0
+          && sizes(0xFFFFFFFF, &found, 0, family) == -2580, "GetIconSizesFromIconRef");
+    check(hasData('ICN#', icon) == 1 && hasData('icl8', icon) == 0 && hasData('ICN#', family) == 0, "IsDataAvailableInIconRef");
+    check(maskEmpty(icon) == 0 && maskEmpty(generic) == 1 && maskEmpty(family) == 1, "IsIconRefMaskEmpty");
+    check(toFamily(icon, 0xFFFFFFFF, &copy) == 0 && copy != NULL && handleSize(copy) == familySize && memcmp(*copy, *family, familySize) == 0,
+          "IconRefToIconFamily");
+    if (copy != NULL) disposeHandle(copy);
+    check(toFamily(icon, 0x00000100, &copy) == 0 && copy != NULL && handleSize(copy) == 8 && toFamily(family, 0xFFFFFFFF, &copy) == -2580
+          && copy == NULL && toFamily(icon, 0xFFFFFFFF, NULL) == -50, "IconRefToIconFamily: a selector's sizes");
+
+    // Overrides, composites and variants.
+    void *both = NULL, *back = icon, *front = icon;
+    int16_t transform = -1;
+    check(override(generic, icon) == 0 && maskEmpty(generic) == 0 && removeOverride(generic) == 0 && maskEmpty(generic) == 1
+          && removeOverride(generic) == 0 && override(generic, family) == -2580 && override(family, icon) == -2580, "OverrideIconRef");
+    check(update(icon) == -2581 && update(family) == -2580, "UpdateIconRef");
+    check(isComposite(icon, &back, &front) == 0 && back == NULL && front == NULL, "IsIconRefComposite: not one");
+    check(composite(icon, generic, &both) == 0 && both != NULL && both != icon && owners(icon, &count) == 0 && count == 2
+          && composite(icon, family, &other) == -2580 && composite(icon, generic, NULL) == -50, "CompositeIconRef");
+    check(isComposite(both, &back, &front) == 0 && back == icon && front == generic && isComposite(family, &back, &front) == -2580,
+          "IsIconRefComposite");
+    check(variant(icon, 'open', &transform) == icon && transform == 3 && owners(icon, &count) == 0 && count == 3 && release(icon) == 0
+          && variant(family, 'open', &transform) == NULL, "GetIconRefVariant");
+    other = variant(icon, 'tile', &transform);
+    check(other != NULL && other != icon && transform == 0, "GetIconRefVariant: the tile is an icon of its own");
+
+    // Plotting in the current port, which is white, and hit testing.
+    const Rect whole = { 0, 0, 32, 32 }, inside = { 4, 4, 8, 8 }, outside = { 20, 20, 30, 30 };
+    const Point in = { 5, 5 }, out = { 20, 20 };
+    void *world = NULL, *before = NULL;
+    RGBColor at = { 1, 1, 1 }, past = { 1, 1, 1 };
+    getPort(&before);
+    check(newWorld(&world, 32, &whole, NULL, NULL, 0) == 0 && world != NULL, "NewGWorld for IconRefs");
+    setPort(world);
+    eraseRect(&whole);
+    check(plot(&whole, 0, 0, 0, icon) == 0 && plot(NULL, 0, 0, 0, icon) == -50 && plot(&whole, 0, 0, 0, family) == -2580
+          && plot(&whole, 0, 0, 0, generic) == -1000, "PlotIconRef");
+    pixel(5, 5, &at);
+    pixel(20, 20, &past);
+    check(at.red == 0 && at.green == 0 && at.blue == 0 && past.red == 0xFFFF && past.green == 0xFFFF && past.blue == 0xFFFF, "PlotIconRef: the pixels");
+    eraseRect(&whole);
+    check(plot(&whole, 0, 0, 0, both) == 0, "PlotIconRef: a composite");
+    pixel(5, 5, &at);
+    check(at.red == 0 && at.green == 0 && at.blue == 0, "PlotIconRef: a composite's background");
+    setPort(before);
+    disposeWorld(world);
+    check(pointIn(&in, &whole, 0, 0, icon) == 1 && pointIn(&out, &whole, 0, 0, icon) == 0 && pointIn(&in, &whole, 0, 0, generic) == 0
+          && pointIn(&in, &whole, 0, 0, both) == 1 && pointIn(NULL, &whole, 0, 0, icon) == 0 && pointIn(&in, &whole, 0, 0, family) == 0, "PtInIconRef");
+    check(rectIn(&inside, &whole, 0, 0, icon) == 1 && rectIn(&outside, &whole, 0, 0, icon) == 0 && rectIn(&inside, NULL, 0, 0, icon) == 0,
+          "RectInIconRef");
+    void *region = newRegion();
+    Rect box = { 9, 9, 9, 9 };
+    check(toRegion(region, &whole, 0, 0, icon) == 0 && toRegion(NULL, &whole, 0, 0, icon) == -50 && toRegion(region, &whole, 0, 0, family) == -2580,
+          "IconRefToRgn");
+    regionBounds(region, &box);
+    check(box.top == 0 && box.left == 0 && box.bottom == 16 && box.right == 16, "IconRefToRgn: the mask");
+    check(toRegion(region, &whole, 0, 0, generic) == 0, "IconRefToRgn: an icon with no mask");
+    regionBounds(region, &box);
+    check(box.top == box.bottom && box.left == box.right, "IconRefToRgn: an empty region");
+    disposeRegion(region);
+
+    // Core Graphics' coordinates, and a context, whose rows are from the top.
+    const CGRect all = { 0, 0, 32, 32 }, small = { 4.5f, 4.5f, 3, 3 }, far = { 20, 20, 8, 8 };
+    const CGPoint on = { 5.5f, 5.5f }, off = { 20, 20 };
+    CGRect bounds = { 1, 1, 1, 1 };
+    check(containsPoint(&on, &all, 0, 0, icon) == 1 && containsPoint(&off, &all, 0, 0, icon) == 0 && containsPoint(NULL, &all, 0, 0, icon) == 0,
+          "IconRefContainsCGPoint");
+    check(intersectsRect(&small, &all, 0, 0, icon) == 1 && intersectsRect(&far, &all, 0, 0, icon) == 0, "IconRefIntersectsCGRect");
+    Shape shape = toShape(&all, 0, 0, icon);
+    check(shape != NULL && shapeBounds(shape, &bounds) == &bounds && bounds.x == 0 && bounds.y == 0 && bounds.width == 16 && bounds.height == 16
+          && toShape(&all, 0, 0, family) == NULL && toShape(NULL, 0, 0, icon) == NULL, "IconRefToHIShape");
+    if (shape != NULL) releaseObject(shape);
+    static uint8_t pixels[32 * 32 * 4];
+    const void *context = bitmap(pixels, 32, 32, 8, 128, space(), 1);
+    check(plotInContext(context, &all, 0, 0, NULL, 0, icon) == 0 && plotInContext(NULL, &all, 0, 0, NULL, 0, icon) == -50
+          && plotInContext(context, NULL, 0, 0, NULL, 0, icon) == -50 && plotInContext(context, &all, 0, 0, NULL, 0, family) == -2580
+          && plotInContext(context, &all, 0, 0, NULL, 0, generic) == -2581, "PlotIconRefInContext");
+    check(pixels[5 * 128 + 5 * 4 + 3] == 255 && pixels[5 * 128 + 5 * 4] == 0 && pixels[20 * 128 + 20 * 4 + 3] == 0 && pixels[20 * 128 + 5 * 4 + 3] == 0,
+          "PlotIconRefInContext: the pixels");
+
+    // Icon files, and a file's own icon.
+    char folder[] = "/dev/shm/Load32.XXXXXX", path[64];
+    FileRef place, file, resources;
+    FileSpec spec = { 0 }, copySpec;
+    unsigned char isFolder = 0;
+    Handle read = NULL;
+    void *fileIcon = NULL, *sameIcon = NULL, *own = NULL;
+    int16_t label = 9;
+    check(mkdtemp(folder) != NULL && fromPath(folder, &place, &isFolder) == 0, "a folder for icon files");
+    snprintf(path, sizeof path, "%s/Test.icns", folder);
+    FILE *stream = fopen(path, "wb");
+    check(stream != NULL && fwrite(*family, 1, familySize, stream) == familySize && fclose(stream) == 0, "an icon file");
+    check(fromPath(path, &file, NULL) == 0 && getInfo(&file, 0, NULL, NULL, &spec, NULL) == 0, "the icon file's FSRef and FSSpec");
+    check(readRef(&file, &read) == 0 && read != NULL && handleSize(read) == familySize && readRef(&place, &read) != 0 && readRef(&file, NULL) == -50,
+          "ReadIconFromFSRef");
+    copySpec = spec;
+    memcpy(copySpec.name, "\011Copy.icns", 10);
+    check(writeFile(read, &copySpec) == 0 && writeFile(NULL, &copySpec) == -50 && writeFile(read, NULL) == -50, "WriteIconFile");
+    if (read != NULL) disposeHandle(read);
+    read = NULL;
+    check(readFile(&copySpec, &read) == 0 && read != NULL && handleSize(read) == familySize && memcmp(*read, *family, familySize) == 0, "ReadIconFile");
+    check(registerRef('Test', 'file', &file, &fileIcon) == 0 && fileIcon != NULL && registerRef('Test', 'more', &file, &sameIcon) == 0
+          && sameIcon == fileIcon && owners(fileIcon, &count) == 0 && count == 2 && registerRef('Test', 'fold', &place, &other) != 0,
+          "RegisterIconRefFromFSRef: a file registered before gives its IconRef again");
+    check(registerFile('Test', 'spec', &copySpec, &other) == 0 && other != NULL && other != fileIcon && hasData('ICN#', other) == 1,
+          "RegisterIconRefFromIconFile");
+    check(getOfFileInfo(&file, 0, NULL, 0, NULL, 0, &own, &label) == 0 && own != NULL && label == 0 && hasData('ICN#', own) == 1
+          && getOfFileInfo(&place, 0, NULL, 0, NULL, 0, &own, &label) == -2581 && own == NULL && getOfFileInfo(&file, 0, NULL, 0, NULL, 0, NULL, NULL) == -50,
+          "GetIconRefFromFileInfo");
+    check(getOfFile(&spec, &own, &label) == 0 && own != NULL && label == 0, "GetIconRefFromFile");
+
+    // A file's icon resources of an ID.
+    UnicodeName name = { 5, { 'I', 'c', 'o', 'n', 's' } }, fork;
+    FileSpec resourceSpec;
+    int16_t reference = -1;
+    check(forkName(&fork) == 0 && createFile(&place, name.length, name.characters, 0, NULL, fork.length, fork.characters, &resources, NULL) == 0
+          && openFile(&resources, fork.length, fork.characters, 3, &reference) == 0, "a resource file for IconRefs");
+    Handle large = newHandle(256);
+    memcpy(*large, bytes + 16, 256);
+    addResource(large, 'ICN#', 128, NULL);
+    closeFile(reference);
+    check(getInfo(&resources, 0, NULL, NULL, &resourceSpec, NULL) == 0, "the resource file's FSSpec");
+    check(registerResource('Test', 'rsrc', &resourceSpec, 128, &other) == 0 && other != NULL && hasData('ICN#', other) == 1
+          && registerResource('Test', 'rsr2', &resourceSpec, 129, &other) == -5012, "RegisterIconRefFromResource");
+    check(overrideResource(generic, &resourceSpec, 128) == 0 && maskEmpty(generic) == 0 && overrideResource(generic, &resourceSpec, 129) == -5012
+          && overrideResource(family, &resourceSpec, 129) == -2580 && removeOverride(generic) == 0, "OverrideIconRefFromResource");
+
+    // Unregistered, an IconRef is invalid whoever holds it.
+    check(unregister('Test', 'one ') == 0 && !isValid(icon) && owners(icon, &count) == -2580 && unregister('Test', 'one ') == -2581,
+          "UnregisterIconRef");
+    Boolean enabled = 0;
+    check(customIcons(0, &enabled) == 0 && enabled == 1 && setCustomIcons(0, 0) == 0 && customIcons(0, &enabled) == 0 && enabled == 0
+          && setCustomIcons(0, 1) == 0 && customIcons(0, NULL) == -50, "SetCustomIconsEnabled");
+    check(flush('Test', 'one ') == 0 && flushVolume(0) == 0, "FlushIconRefs");
+    if (read != NULL) disposeHandle(read);
+    disposeHandle(family);
+}
 #endif
 
 int main(int argc, char **argv) {
@@ -609,6 +852,7 @@ int main(int argc, char **argv) {
 #if !defined(__LP64__)
     icons();
     colorIcons();
+    iconRefs();
 #endif
 
     printf(failures ? "%d failures\n" : "HIServices loads, makes shapes and keeps pasteboards\n", failures);
