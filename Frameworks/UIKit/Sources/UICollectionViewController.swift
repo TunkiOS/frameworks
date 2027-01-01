@@ -10,16 +10,36 @@ extension UICollectionViewController {
     @objc(initWithCollectionViewLayout:) init(collectionViewLayout layout: UICollectionViewLayout) {
         collectionController.layout = layout
         super.init(nibName: nil, bundle: nil)
+        collectionController.clearsSelectionOnViewWillAppear = true
+        collectionController.installsMovementGesture = true
     }
 
-    /// Makes a controller with a flow layout.
+    /// Makes a controller with no layout: its collection view is to come from the nib, or from the program before the
+    /// view is asked for.
+    ///
+    /// QUIRK: such a controller neither clears the selection nor has the gesture that moves items, where one with a
+    /// layout does both; observed on Mac Catalyst 27.0, pinned by runCollectionControllerDefaultTests.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
     }
 
-    /// Makes a controller with a flow layout; nothing is read from the archive.
+    /// Reads a controller: the two flags, which are on when the archive has none, and a collection view that is its view.
+    ///
+    /// QUIRK: the keys, and that the collection view read gets no data source or delegate; observed on Mac Catalyst 27.0,
+    /// pinned by runCollectionControllerDefaultTests.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        super.init(nibName: nil, bundle: nil)
+        super.init(coder: coder)
+        collectionController.collection = viewIfLoaded as? UICollectionView
+        func flag(_ key: String) -> Bool { !coder.containsValue(forKey: key) || coder.decodeBool(forKey: key) }
+        collectionController.clearsSelectionOnViewWillAppear = flag("UIClearsSelectionOnViewWillAppear")
+        collectionController.installsMovementGesture = flag("UIInstallsStandardReorderingGesture")
+    }
+
+    /// Writes the flags that are off after a controller's own values.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        if !clearsSelectionOnViewWillAppear { coder.encode(false, forKey: "UIClearsSelectionOnViewWillAppear") }
+        if !installsStandardGestureForInteractiveMovement { coder.encode(false, forKey: "UIInstallsStandardReorderingGesture") }
     }
 
     /// The collection view the controller manages; reading it loads the view first. Setting a
@@ -57,7 +77,7 @@ extension UICollectionViewController {
         }
     }
 
-    /// Whether the selection is cleared each time the view is about to appear; YES by default.
+    /// Whether the selection is cleared each time the view is about to appear; YES for a controller made with a layout.
     @objc var clearsSelectionOnViewWillAppear: Bool {
         get { collectionController.clearsSelectionOnViewWillAppear }
         set { collectionController.clearsSelectionOnViewWillAppear = newValue }
@@ -70,23 +90,41 @@ extension UICollectionViewController {
         set { collectionController.layoutToLayout = newValue }
     }
 
-    /// The collection view's layout once it is loaded, the controller's own before.
+    /// The layout the controller was made with.
+    ///
+    /// QUIRK: it stays that one when the collection view gets another layout or is replaced; observed on Mac Catalyst 27.0,
+    /// pinned by runCollectionControllerDefaultTests. The system's is nil for a controller made without one, though declared
+    /// as never nil; here it is then the collection view's, or a layout nothing uses.
     @objc var collectionViewLayout: UICollectionViewLayout {
-        if isViewLoaded, let collection = collectionView { return collection.collectionViewLayout }
-        return collectionController.layout
+        if let layout = collectionController.layout { return layout }
+        if let shown = viewIfLoaded as? UICollectionView { return shown.collectionViewLayout }
+        let unused = collectionController.unused ?? UICollectionViewLayout()
+        collectionController.unused = unused
+        return unused
     }
 
-    /// Whether a long press moves items; YES by default, as observed on Mac Catalyst 27.0. Kept: no
-    /// gesture is installed yet.
+    /// Whether a long press moves items; YES for a controller made with a layout. Kept: no gesture is installed yet.
     @objc var installsStandardGestureForInteractiveMovement: Bool {
         get { collectionController.installsMovementGesture }
         set { collectionController.installsMovementGesture = newValue }
     }
 
     /// Makes a collection view with the controller's layout, the size of the screen, with the
-    /// controller as its data source and delegate.
+    /// controller as its data source and delegate. A nib's is used when there is one; with neither a nib nor a layout
+    /// this raises NSInvalidArgumentException.
     @objc open override func loadView() {
-        let collection = UICollectionView(frame: UIScreen.main.bounds, collectionViewLayout: collectionController.layout)
+        guard let layout = collectionController.layout else {
+            if loadViewFromNib() {
+                collectionController.collection = viewIfLoaded as? UICollectionView
+                return
+            }
+            // Asking again raises again.
+            state.loading = false
+            NSException(name: .invalidArgumentException, reason: "A collection view needs a layout, and this controller was made without one",
+                        userInfo: nil).raise()
+            return
+        }
+        let collection = UICollectionView(frame: UIScreen.main.bounds, collectionViewLayout: layout)
         collection.dataSource = self
         collection.delegate = self
         view = collection
@@ -118,10 +156,12 @@ extension UICollectionViewController {
 
 /// The state of a collection view controller.
 final class CollectionControllerRecord {
-    var layout: UICollectionViewLayout = UICollectionViewFlowLayout()
-    var clearsSelectionOnViewWillAppear = true
+    /// The layout given, if any, and what answers for it when there is none.
+    var layout: UICollectionViewLayout?
+    var unused: UICollectionViewLayout?
+    var clearsSelectionOnViewWillAppear = false
     var layoutToLayout = false
-    var installsMovementGesture = true
+    var installsMovementGesture = false
     var loadedData = false
     /// The collection view set or loaded, if any.
     var collection: UICollectionView?
