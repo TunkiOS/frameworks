@@ -31,10 +31,31 @@ final class TextEditingExtras {
     var items: TextItems?
     /// The views that stand for attachments.
     let attachmentViews = TextAttachmentViews()
+    /// What takes the text's changes back, made the first time it is needed.
+    var undo: TextUndo?
+    /// The placeholders in a field's text.
+    var placeholders: [FieldPlaceholder] = []
     var decorations: [(range: TextSpan, style: UITextSearchFoundTextStyle)] = []
     /// A text view's formatting panel configuration. Its class is unavailable on Mac Catalyst, where a
     /// stored property cannot name it.
-    var formattingConfiguration: NSObject?
+    ///
+    /// QUIRK: a view starts with one that has the class's own defaults; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    private var formattingConfiguration: NSObject?
+    private var formattingConfigurationSet = false
+
+    func formattingConfiguration(or make: () -> NSObject) -> NSObject? {
+        if !formattingConfigurationSet { setFormattingConfiguration(make()) }
+        return formattingConfiguration
+    }
+
+    func setFormattingConfiguration(_ value: NSObject?) {
+        formattingConfiguration = value
+        formattingConfigurationSet = true
+    }
+    /// The conversation the text replies in. Its class is unavailable on Mac Catalyst.
+    var conversation: NSObject?
+    var takesImageGlyphs = false
     var highlightAttributes: [NSAttributedString.Key: Any]?
     var reusePolicies: [ObjectIdentifier: UITextAttachmentViewProviderReusePolicy] = [:]
     /// A text view's writing tools coordinator, made the first time it is asked for.
@@ -233,13 +254,13 @@ extension UITextView {
     #if targetEnvironment(macCatalyst)
     @available(macCatalyst, unavailable)
     @objc fileprivate var textFormattingConfiguration: UITextFormattingViewController.Configuration? {
-        get { extras.formattingConfiguration as? UITextFormattingViewController.Configuration }
-        set { extras.formattingConfiguration = newValue }
+        get { extras.formattingConfiguration(or: UITextFormattingViewController.Configuration.init) as? UITextFormattingViewController.Configuration }
+        set { extras.setFormattingConfiguration(newValue) }
     }
     #else
     @objc var textFormattingConfiguration: UITextFormattingViewController.Configuration? {
-        get { extras.formattingConfiguration as? UITextFormattingViewController.Configuration }
-        set { extras.formattingConfiguration = newValue }
+        get { extras.formattingConfiguration(or: UITextFormattingViewController.Configuration.init) as? UITextFormattingViewController.Configuration }
+        set { extras.setFormattingConfiguration(newValue) }
     }
     #endif
 
@@ -323,7 +344,7 @@ extension UITextView {
 
     @objc(replaceFoundTextInRange:inDocument:withText:) func __replaceFoundText(in range: UITextRange, inDocument document: (any NSCopying & NSObjectProtocol)?, withText replacementText: String) {
         guard isEditable, let span = input.span(range), mayChange(span, to: replacementText) else { return }
-        apply(input.editing.replace(span, with: replacementText))
+        apply(input.editing.replace(span, with: replacementText), as: .replacing)
     }
 
     @objc(scrollRangeToVisible:inDocument:) func __scrollRangeToVisible(_ range: UITextRange, inDocument document: (any NSCopying & NSObjectProtocol)?) {
