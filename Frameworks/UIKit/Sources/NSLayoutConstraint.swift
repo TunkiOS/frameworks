@@ -94,6 +94,23 @@ extension UIView {
         }
     }
 
+    /// The system's space from one side of a constraint to the other, a number of times over, which CoreAutoLayout
+    /// asks for a constraint made with the system's spacing.
+    /// QUIRK: between two edges it is 8 points a time, taken up to a whole pixel, and never less than nothing; a baseline
+    /// among the two makes it follow the fonts of both items (`BaselineSpacing`). Observed on Mac Catalyst 27.0, pinned by
+    /// runBaselineSpacingTests.
+    @objc(_compatSpacingFromItem:attribute:toItem:attribute:multiplier:)
+    class func _compatSpacing(from item: AnyObject?, attribute: Int, to other: AnyObject?, attribute otherAttribute: Int, multiplier: CGFloat) -> CGFloat {
+        let scale = layoutView(of: other)?.traitCollection.displayScale ?? 1
+        let baselines = [11, 12], distance: Double
+        if baselines.contains(attribute) || baselines.contains(otherAttribute) {
+            distance = baselineDistance(from: item as? UIView, to: other as? UIView)
+        } else {
+            distance = BaselineSpacing.edges
+        }
+        return CGFloat(BaselineSpacing.constant(distance, multiplier: Double(multiplier), scale: Double(scale)))
+    }
+
     /// Lays the views out again after the constant or the priority of a constraint this view holds changed.
     @objc(_compatConstraintChanged:) func _compatConstraintChanged(_ constraint: NSLayoutConstraint) {
         constraintsChanged(near: self)
