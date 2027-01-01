@@ -1,0 +1,683 @@
+// The window of Navigation Services' file dialogs in the 32-bit
+// NavigationServices on Linux: Open, Save and Choose a Folder. What a dialog
+// lists, what its buttons do and how its items are laid out are Graphite's;
+// this puts them in a Dialog Manager dialog with a List Manager list, both
+// HIToolbox's, and runs it until a button ends it.
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+import GraphiteCore
+import GraphiteDialogs
+import GraphiteFiles
+import GraphiteNavigation
+
+// MARK: The Toolbox
+
+// HIToolbox's, CarbonCore's and QuickDraw's. A short integer or a Boolean is passed widened, as C passes one.
+@_silgen_name("NewHandle")
+private func newHandle(_ size: Int) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>?
+@_silgen_name("NewDialog")
+private func newDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafeRawPointer, _ title: UnsafeRawPointer, _ visible: Int32,
+                       _ procedure: Int32, _ behind: UnsafeMutableRawPointer?, _ goAway: Int32, _ reference: Int,
+                       _ items: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
+@_silgen_name("DisposeDialog")
+private func disposeDialog(_ dialog: UnsafeMutableRawPointer)
+@_silgen_name("GetDialogWindow")
+private func window(of dialog: UnsafeMutableRawPointer) -> UnsafeMutableRawPointer?
+@_silgen_name("ShowWindow")
+private func showWindow(_ window: UnsafeMutableRawPointer?)
+@_silgen_name("RepositionWindow")
+private func repositionWindow(_ window: UnsafeMutableRawPointer?, _ parent: UnsafeMutableRawPointer?, _ method: UInt32) -> Int32
+@_silgen_name("SetPortDialogPort")
+private func setPort(toDialog dialog: UnsafeMutableRawPointer)
+@_silgen_name("GetPort")
+private func getPort(_ port: UnsafeMutablePointer<UnsafeMutableRawPointer?>)
+@_silgen_name("SetPort")
+private func setPort(_ port: UnsafeMutableRawPointer?)
+@_silgen_name("SetDialogItem")
+private func setDialogItem(_ dialog: UnsafeMutableRawPointer, _ item: Int32, _ type: Int32, _ handle: UnsafeMutableRawPointer?,
+                           _ box: UnsafeRawPointer)
+@_silgen_name("GetDialogItem")
+private func getDialogItem(_ dialog: UnsafeMutableRawPointer, _ item: Int32, _ type: UnsafeMutablePointer<Int16>,
+                           _ handle: UnsafeMutablePointer<UnsafeMutableRawPointer?>, _ box: UnsafeMutableRawPointer)
+@_silgen_name("GetDialogItemText")
+private func getDialogItemText(_ item: UnsafeMutableRawPointer?, _ text: UnsafeMutablePointer<UInt8>)
+@_silgen_name("SelectDialogItemText")
+private func selectDialogItemText(_ dialog: UnsafeMutableRawPointer, _ item: Int32, _ start: Int32, _ end: Int32)
+@_silgen_name("GetDialogItemAsControl")
+private func getDialogItemAsControl(_ dialog: UnsafeMutableRawPointer, _ item: Int32,
+                                    _ control: UnsafeMutablePointer<UnsafeMutableRawPointer?>) -> Int16
+@_silgen_name("HiliteControl")
+private func hiliteControl(_ control: UnsafeMutableRawPointer, _ state: Int32)
+@_silgen_name("SetControlTitle")
+private func setControlTitle(_ control: UnsafeMutableRawPointer, _ title: UnsafePointer<UInt8>)
+@_silgen_name("SetDialogDefaultItem")
+private func setDialogDefaultItem(_ dialog: UnsafeMutableRawPointer, _ item: Int32) -> Int16
+@_silgen_name("SetDialogCancelItem")
+private func setDialogCancelItem(_ dialog: UnsafeMutableRawPointer, _ item: Int32) -> Int16
+@_silgen_name("ModalDialog")
+private func modalDialog(_ filter: UnsafeMutableRawPointer?, _ itemHit: UnsafeMutablePointer<Int16>)
+@_silgen_name("LUpdate")
+private func updateList(_ region: UnsafeMutableRawPointer?, _ list: UnsafeMutableRawPointer)
+@_silgen_name("LAddRow")
+private func addRows(_ count: Int32, _ row: Int32, _ list: UnsafeMutableRawPointer) -> Int16
+@_silgen_name("LDelRow")
+private func deleteRows(_ count: Int32, _ row: Int32, _ list: UnsafeMutableRawPointer)
+@_silgen_name("LAutoScroll")
+private func scrollToSelection(_ list: UnsafeMutableRawPointer)
+@_silgen_name("LSetDrawingMode")
+private func setDrawingMode(_ drawIt: Int32, _ list: UnsafeMutableRawPointer)
+@_silgen_name("LDispose")
+private func disposeList(_ list: UnsafeMutableRawPointer)
+@_silgen_name("SetListSelectionFlags")
+private func setSelectionFlags(_ list: UnsafeMutableRawPointer, _ flags: UInt32)
+@_silgen_name("FrameRect")
+private func frameRect(_ bounds: UnsafeRawPointer)
+@_silgen_name("EraseRect")
+private func eraseRect(_ bounds: UnsafeRawPointer)
+@_silgen_name("MoveTo")
+private func moveTo(_ h: Int32, _ v: Int32)
+@_silgen_name("DrawText")
+private func drawText(_ text: UnsafeRawPointer, _ first: Int32, _ count: Int32)
+@_silgen_name("GlobalToLocal")
+private func globalToLocal(_ point: UnsafeMutableRawPointer)
+@_silgen_name("LocalToGlobal")
+private func localToGlobal(_ point: UnsafeMutableRawPointer)
+@_silgen_name("TickCount")
+private func tickCount() -> UInt32
+@_silgen_name("NewMenu")
+private func newMenu(_ id: Int32, _ title: UnsafePointer<UInt8>) -> UnsafeMutableRawPointer?
+@_silgen_name("AppendMenuItemText")
+private func appendMenuItemText(_ menu: UnsafeMutableRawPointer, _ text: UnsafePointer<UInt8>) -> Int32
+@_silgen_name("InsertMenu")
+private func insertMenu(_ menu: UnsafeMutableRawPointer, _ before: Int32)
+@_silgen_name("PopUpMenuSelect")
+private func popUpMenuSelect(_ menu: UnsafeMutableRawPointer, _ top: Int32, _ left: Int32, _ item: Int32) -> Int32
+@_silgen_name("DeleteMenu")
+private func deleteMenu(_ id: Int32)
+@_silgen_name("DisposeMenu")
+private func disposeMenu(_ menu: UnsafeMutableRawPointer)
+
+// FileList.c's.
+@_silgen_name("NavFileListNew")
+private func newFileList(_ view: UnsafeRawPointer, _ rowHeight: Int32, _ window: UnsafeMutableRawPointer?,
+                         _ list: UnsafeMutablePointer<UnsafeMutableRawPointer?>) -> Int32
+@_silgen_name("NavFileListClick")
+private func clickFileList(_ list: UnsafeMutableRawPointer, _ place: UnsafeRawPointer, _ modifiers: Int32) -> Int32
+@_silgen_name("NavFileListSetRow")
+private func setFileListRow(_ list: UnsafeMutableRawPointer, _ row: Int32, _ data: UnsafeRawPointer, _ length: Int32)
+@_silgen_name("NavFileListSelectRow")
+private func selectFileListRow(_ list: UnsafeMutableRawPointer, _ row: Int32, _ selected: Int32)
+@_silgen_name("NavFileListSelectedRow")
+private func selectedFileListRow(_ list: UnsafeMutableRawPointer, _ from: Int32) -> Int32
+
+/// movableDBoxProc, userItem, lOnlyOne, a control's inactive part, kWindowCenterOnMainScreen, and the ID a
+/// pop-up menu is inserted with.
+private let movableDialog: Int32 = 5, userItem: Int32 = 0, onlyOne: UInt32 = 0x80, inactive: Int32 = 255
+private let centerOnMainScreen: UInt32 = 1, notInMenuBar: Int32 = -1
+/// mouseDown, keyDown and autoKey, and the Command key among an event's modifiers.
+private let mouseDown: UInt16 = 1, keyDown: UInt16 = 3, autoKey: UInt16 = 5, commandKey: UInt16 = 0x0100
+/// The ID of the path pop-up's menu while it is up, one of the system's own.
+private let pathMenuID: Int32 = -20901
+/// What the loop is told when a row is double-clicked: no item's number.
+private let doubleClick: Int16 = 100
+/// How long, in ticks, typed characters go on adding to the name being looked for.
+private let typingPause: UInt32 = 60
+
+private func withRect<T>(_ rect: GraphiteCore.Rect, _ body: (UnsafeRawPointer) -> T) -> T {
+    [rect.top, rect.left, rect.bottom, rect.right].withUnsafeBytes { body($0.baseAddress!) }
+}
+
+// MARK: What a dialog is asked and answers
+
+/// What a file dialog is for.
+enum FilePanelKind {
+    /// Files to open: NavGetFile, or one alone, NavChooseFile.
+    case open
+    case chooseFile
+    /// A name and a folder to save in: NavPutFile.
+    case save
+    /// A folder: NavChooseFolder.
+    case chooseFolder
+}
+
+/// What a program asks a file dialog for.
+struct FilePanelRequest {
+    var kind: FilePanelKind
+    var options = NavDialogOptions()
+    /// The types of the files to list; nil for all of them.
+    var types: [FourCharCode]?
+    /// The folder to start in; nil for the last one a file dialog was in.
+    var folder: String?
+    var fileType = FourCharCode(0), fileCreator = FourCharCode(0)
+}
+
+/// How a file dialog ended.
+struct FilePanelResult {
+    /// kNavUserActionCancel, or what the default button did.
+    var action = NavUserAction.cancel
+    /// The items chosen; for a save, the folder to save in.
+    var paths: [String] = []
+    /// A save's name.
+    var fileName = ""
+    var isReplacing = false
+    var isStationery = false
+}
+
+/// The folder the last file dialog was looking at when it ended, where the next one starts.
+private var lastFolder: String?
+
+// MARK: The window
+
+/// The file dialogs that are running, the front one last.
+private var panels: [FilePanel] = []
+
+/// A file dialog while it is on the screen.
+final class FilePanel {
+
+    private enum Model {
+        case open(NavGetFileDialog)
+        case save(NavPutFileDialog)
+        case folder(NavChooseFolderDialog)
+    }
+
+    private var model: Model
+    private let kind: FilePanelKind
+    private var dialog: UnsafeMutableRawPointer?
+    private var list: UnsafeMutableRawPointer?
+    private var rows = 0
+    private var listBounds = GraphiteCore.Rect.zero, pathBounds = GraphiteCore.Rect.zero
+    private var typed = "", typedAt: UInt32 = 0
+    private var result: FilePanelResult?
+
+    init(_ request: FilePanelRequest) {
+        kind = request.kind
+        var options = request.options
+        if request.kind == .chooseFile { options.flags.remove(.allowMultipleFiles) }
+        let browser = FileBrowser(fileSystem: FileSystem(), startingAt: request.folder ?? lastFolder)
+        switch request.kind {
+        case .open, .chooseFile:
+            // QUIRK (ours): a file with no type, as one made on this system has none, is listed whatever the
+            // types asked for, since nothing says it isn't one of them.
+            var filter: FileBrowserFilter?
+            if let wanted = request.types {
+                filter = { $0.kind != .file || $0.type == FourCharCode(0) || wanted.contains($0.type) }
+            }
+            var made = NavGetFileDialog(browser: browser, options: options, filter: filter)
+            if request.kind == .chooseFile, options.actionButtonLabel.isEmpty { made.options.actionButtonLabel = "Choose" }
+            model = .open(made)
+        case .save:
+            // A name the options give that no file can have is left out of the field; with no name the dialog
+            // is always made.
+            var plain = options
+            plain.savedFileName = ""
+            let made = (try? NavPutFileDialog(browser: browser, options: options, fileType: request.fileType,
+                                              fileCreator: request.fileCreator))
+                ?? (try? NavPutFileDialog(browser: browser, options: plain, fileType: request.fileType,
+                                          fileCreator: request.fileCreator))
+            model = made.map(Model.save) ?? .folder(NavChooseFolderDialog(browser: browser, options: options))
+        case .chooseFolder:
+            model = .folder(NavChooseFolderDialog(browser: browser, options: options))
+        }
+    }
+
+    private var browser: FileBrowser {
+        get {
+            switch model {
+            case .open(let asked): return asked.browser
+            case .save(let asked): return asked.browser
+            case .folder(let asked): return asked.browser
+            }
+        }
+        set {
+            switch model {
+            case .open(var asked):
+                asked.browser = newValue
+                model = .open(asked)
+            case .save(var asked):
+                asked.browser = newValue
+                model = .save(asked)
+            case .folder(var asked):
+                asked.browser = newValue
+                model = .folder(asked)
+            }
+        }
+    }
+
+    private var options: NavDialogOptions {
+        switch model {
+        case .open(let asked): return asked.options
+        case .save(let asked): return asked.options
+        case .folder(let asked): return asked.options
+        }
+    }
+
+    private var layout: NavDialogLayout {
+        switch model {
+        case .open(let asked): return .getFile(asked)
+        case .save(let asked): return .putFile(asked)
+        case .folder(let asked): return .chooseFolder(asked)
+        }
+    }
+
+    private var actionTitle: String {
+        switch model {
+        case .open(let asked): return asked.actionButtonTitle
+        case .save(let asked): return asked.actionButtonTitle
+        case .folder(let asked): return asked.actionButtonTitle
+        }
+    }
+
+    private var isActionEnabled: Bool {
+        switch model {
+        case .open(let asked): return asked.isActionButtonEnabled
+        case .save(let asked): return asked.isActionButtonEnabled
+        case .folder(let asked): return asked.isActionButtonEnabled
+        }
+    }
+
+    /// The folder being looked at, as a path; the desktop folder on the desktop, if there is one.
+    private var folder: String? {
+        switch browser.location {
+        case .folder(let path): return path
+        case .desktop: return browser.desktopFolder
+        }
+    }
+
+    // MARK: Running
+
+    /// Shows the dialog and runs it until a button ends it. A dialog that can't be made ends as canceled.
+    func run() -> FilePanelResult {
+        let layout = self.layout
+        guard let made = makeDialog(layout, at: options.location) else { return FilePanelResult() }
+        dialog = made
+        listBounds = layout.item(NavDialogItem.fileList)?.bounds ?? .zero
+        pathBounds = layout.item(NavDialogItem.pathPopUp)?.bounds ?? .zero
+        setUserItem(NavDialogItem.fileList, listBounds, drawFileListItem)
+        setUserItem(NavDialogItem.pathPopUp, pathBounds, drawPathItem)
+        // The list is inside the item's frame, with its scroll bar at the right.
+        let view = GraphiteCore.Rect(top: listBounds.top + 1, left: listBounds.left + 1, bottom: listBounds.bottom - 1,
+                                     right: listBounds.right - 1 - NavDialogLayout.scrollBarWidth)
+        var madeList: UnsafeMutableRawPointer?
+        if withRect(view, { newFileList($0, Int32(NavDialogLayout.rowHeight), window(of: made), &madeList) }) == 0 {
+            list = madeList
+        }
+        if let list { setSelectionFlags(list, browser.allowsMultipleSelection ? 0 : onlyOne) }
+        panels.append(self)
+        reload()
+        if case .save = model { selectDialogItemText(made, Int32(NavDialogItem.fileName), 0, 32767) }
+        showWindow(window(of: made))
+        var hit: Int16 = 0
+        while result == nil {
+            modalDialog(unsafeBitCast(filterEvent, to: UnsafeMutableRawPointer.self), &hit)
+            handle(item: hit)
+        }
+        panels.removeLast()
+        if let folder { lastFolder = folder }
+        if let list { disposeList(list) }
+        list = nil
+        dialog = nil
+        disposeDialog(made)
+        return result ?? FilePanelResult()
+    }
+
+    /// A dialog for a layout, not yet shown, with its default and cancel items: at a place, or in the middle of
+    /// the main screen for (-1, -1).
+    private func makeDialog(_ layout: NavDialogLayout, at place: GraphiteCore.Point) -> UnsafeMutableRawPointer? {
+        let bytes = layout.itemList.bytes
+        guard let items = newHandle(bytes.count), let data = items.pointee else { return nil }
+        bytes.withUnsafeBytes { data.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+        let isPlaced = place.v != -1 || place.h != -1
+        // A place of its own is the window's top left; else anywhere on the screen, and then the middle.
+        let bounds = isPlaced ? layout.bounds.offsetBy(dh: place.h, dv: place.v) : layout.bounds.offsetBy(dh: 40, dv: 60)
+        let title = pascalBytes(layout.title)
+        guard let made = withRect(bounds, { newDialog(nil, $0, title, 0, movableDialog, UnsafeMutableRawPointer(bitPattern: -1), 0,
+                                                       0, UnsafeMutableRawPointer(items)) }) else { return nil }
+        if !isPlaced { _ = repositionWindow(window(of: made), nil, centerOnMainScreen) }
+        _ = setDialogDefaultItem(made, 1)
+        _ = setDialogCancelItem(made, 2)
+        return made
+    }
+
+    private func setUserItem(_ item: Int16, _ bounds: GraphiteCore.Rect,
+                             _ draw: @convention(c) (UnsafeMutableRawPointer?, Int16) -> Void) {
+        guard let dialog else { return }
+        withRect(bounds) { setDialogItem(dialog, Int32(item), userItem, unsafeBitCast(draw, to: UnsafeMutableRawPointer.self), $0) }
+    }
+
+    /// Runs with the dialog's port current, and puts the program's back.
+    private func inPort<T>(_ body: () -> T) -> T {
+        var previous: UnsafeMutableRawPointer?
+        getPort(&previous)
+        if let dialog { setPort(toDialog: dialog) }
+        defer { setPort(previous) }
+        return body()
+    }
+
+    // MARK: Showing the model
+
+    /// Fills the list from the browser's rows, and shows where it is and what the buttons do.
+    private func reload() {
+        typed = ""
+        if let list {
+            setDrawingMode(0, list)
+            if rows > 0 { deleteRows(Int32(rows), 0, list) }
+            let entries = browser.entries
+            rows = entries.count
+            if rows > 0 { _ = addRows(Int32(rows), 0, list) }
+            for (row, entry) in entries.enumerated() {
+                // A byte of flags, 1 for a row that can't be selected, then the name.
+                let data = [entry.isEnabled ? 0 : 1] + entry.name.map { MacRoman.byte($0) ?? UInt8(ascii: "?") }.prefix(254)
+                setFileListRow(list, Int32(row), data, Int32(data.count))
+            }
+            setDrawingMode(1, list)
+        }
+        showSelection()
+        inPort {
+            drawFileList()
+            drawPath()
+        }
+    }
+
+    /// Selects in the list the rows the browser has selected, and brings the buttons up to date.
+    private func showSelection() {
+        if let list {
+            let selection = browser.selection
+            for row in 0 ..< rows { selectFileListRow(list, Int32(row), selection.contains(row) ? 1 : 0) }
+            scrollToSelection(list)
+        }
+        showButtons()
+    }
+
+    /// Takes the rows selected in the list as the browser's selection; a row that can't be selected isn't.
+    private func readSelection() {
+        guard let list else { return }
+        var chosen: [Int] = []
+        var row = selectedFileListRow(list, 0)
+        while row >= 0 {
+            chosen.append(Int(row))
+            row = selectedFileListRow(list, row + 1)
+        }
+        var browser = self.browser
+        browser.deselectAll()
+        for row in chosen { try? browser.select(row, extending: !browser.selection.isEmpty) }
+        self.browser = browser
+        showSelection()
+    }
+
+    private func control(_ item: Int16) -> UnsafeMutableRawPointer? {
+        guard let dialog else { return nil }
+        var found: UnsafeMutableRawPointer?
+        return getDialogItemAsControl(dialog, Int32(item), &found) == 0 ? found : nil
+    }
+
+    private func showButtons() {
+        if let action = control(NavDialogItem.actionButton) {
+            setControlTitle(action, pascalBytes(actionTitle))
+            hiliteControl(action, isActionEnabled ? 0 : inactive)
+        }
+        if case .folder(let asked) = model, let open = control(NavDialogItem.openButton) {
+            hiliteControl(open, asked.isOpenButtonEnabled ? 0 : inactive)
+        }
+    }
+
+    /// Draws the list and its frame. The dialog's port is current.
+    fileprivate func drawFileList() {
+        withRect(listBounds, frameRect)
+        if let list { updateList(nil, list) }
+    }
+
+    /// Draws the path pop-up: the name of the place being looked at, in a frame. The dialog's port is current.
+    fileprivate func drawPath() {
+        withRect(pathBounds) {
+            eraseRect($0)
+            frameRect($0)
+        }
+        let name = (browser.pathMenu.first?.name ?? "").map { MacRoman.byte($0) ?? UInt8(ascii: "?") }
+        moveTo(Int32(pathBounds.left) + 6, Int32(pathBounds.bottom) - 6)
+        drawText(name, 0, Int32(min(name.count, 255)))
+    }
+
+    /// The path pop-up's menu, the place being looked at first and the desktop last; choosing a place goes there.
+    private func popUpPath() {
+        let places = browser.pathMenu
+        guard places.count > 1, let menu = newMenu(pathMenuID, [0]) else { return }
+        for place in places { _ = appendMenuItemText(menu, pascalBytes(place.name)) }
+        insertMenu(menu, notInMenuBar)
+        var corner = [pathBounds.top, pathBounds.left]
+        inPort { corner.withUnsafeMutableBytes { localToGlobal($0.baseAddress!) } }
+        let chosen = popUpMenuSelect(menu, Int32(corner[0]), Int32(corner[1]), 1)
+        deleteMenu(pathMenuID)
+        disposeMenu(menu)
+        let item = Int(chosen & 0xFFFF)
+        guard chosen >> 16 != 0, item > 1 else { return }
+        var browser = self.browser
+        guard (try? browser.choosePathMenuItem(item - 1)) != nil else { return }
+        self.browser = browser
+        reload()
+    }
+
+    // MARK: Events
+
+    /// What the dialog does with an event before the Dialog Manager sees it: true, with an item, for one it took.
+    fileprivate func filter(_ event: UnsafeMutableRawPointer, _ hit: inout Int16) -> Bool {
+        // An EventRecord: what, the message at 2, where at 10 and the modifiers at 14.
+        let what = event.load(as: UInt16.self)
+        let modifiers = event.loadUnaligned(fromByteOffset: 14, as: UInt16.self)
+        switch what {
+        case mouseDown:
+            var place = [event.loadUnaligned(fromByteOffset: 10, as: Int16.self), event.loadUnaligned(fromByteOffset: 12, as: Int16.self)]
+            inPort { place.withUnsafeMutableBytes { globalToLocal($0.baseAddress!) } }
+            let point = GraphiteCore.Point(v: place[0], h: place[1])
+            if listBounds.contains(point), let list {
+                let isDouble = inPort { place.withUnsafeBytes { clickFileList(list, $0.baseAddress!, Int32(modifiers)) } } != 0
+                readSelection()
+                hit = isDouble ? doubleClick : NavDialogItem.fileList
+                return true
+            }
+            if pathBounds.contains(point) {
+                popUpPath()
+                hit = NavDialogItem.pathPopUp
+                return true
+            }
+            return false
+        case keyDown, autoKey:
+            let character = UInt8(truncatingIfNeeded: event.loadUnaligned(fromByteOffset: 2, as: UInt32.self))
+            return key(character, command: modifiers & commandKey != 0, &hit)
+        default:
+            return false
+        }
+    }
+
+    /// A key: Return and Enter press the default button, Escape and Command-period Cancel; the arrows move the
+    /// selection, and with Command go up a folder or into the selected one; Command-D shows the desktop. Other
+    /// characters look a name up in the list, except in a save dialog, whose name field takes them.
+    private func key(_ character: UInt8, command: Bool, _ hit: inout Int16) -> Bool {
+        hit = 0
+        var browser = self.browser
+        switch character {
+        case 0x0D, 0x03:
+            hit = isActionEnabled ? NavDialogItem.actionButton : 0
+            return true
+        case 0x1B:
+            hit = NavDialogItem.cancelButton
+            return true
+        case UInt8(ascii: ".") where command:
+            hit = NavDialogItem.cancelButton
+            return true
+        case 0x1E where command:
+            guard (try? browser.goToParent()) != nil else { return true }
+            self.browser = browser
+            reload()
+            return true
+        case 0x1F where command:
+            guard let index = browser.selection.first, browser.selection.count == 1, (try? browser.open(index)) != nil else { return true }
+            self.browser = browser
+            reload()
+            return true
+        case 0x1E, 0x1F:
+            browser.selectNext(forward: character == 0x1F)
+            self.browser = browser
+            showSelection()
+            return true
+        case UInt8(ascii: "d") where command, UInt8(ascii: "D") where command:
+            browser.goToDesktop()
+            self.browser = browser
+            reload()
+            return true
+        default:
+            break
+        }
+        if case .save = model { return false }
+        guard character >= 0x20, character != 0x7F, !command else { return false }
+        let now = tickCount()
+        if now &- typedAt > typingPause { typed = "" }
+        typedAt = now
+        typed += MacRoman.decode([character])
+        browser.select(typing: typed)
+        self.browser = browser
+        showSelection()
+        return true
+    }
+
+    /// What an item does once the modal loop gives it.
+    private func handle(item: Int16) {
+        switch item {
+        case NavDialogItem.actionButton:
+            accept()
+        case NavDialogItem.cancelButton:
+            result = FilePanelResult()
+        case doubleClick:
+            openSelection()
+        case NavDialogItem.openButton:
+            // The Open button of a folder chooser, and the New Folder button of a save dialog.
+            if case .save = model { makeFolder() } else { openSelection() }
+        case NavDialogItem.fileName:
+            readFileName()
+        default:
+            break
+        }
+    }
+
+    /// The text of an edit text item of a dialog.
+    private func text(ofItem item: Int16, in dialog: UnsafeMutableRawPointer) -> String {
+        var type: Int16 = 0
+        var handle: UnsafeMutableRawPointer?
+        var box = [Int16](repeating: 0, count: 4)
+        box.withUnsafeMutableBytes { getDialogItem(dialog, Int32(item), &type, &handle, $0.baseAddress!) }
+        var text = [UInt8](repeating: 0, count: 256)
+        getDialogItemText(handle, &text)
+        return MacRoman.decode(text[1 ..< 1 + Int(text[0])])
+    }
+
+    /// Takes the name in a save dialog's field; false, with the model's name as it was, for one no file can have.
+    @discardableResult
+    private func readFileName() -> Bool {
+        guard case .save(var asked) = model, let dialog else { return true }
+        let typedName = text(ofItem: NavDialogItem.fileName, in: dialog)
+        guard typedName != asked.fileName else { return true }
+        guard (try? asked.setFileName(typedName)) != nil else { return false }
+        model = .save(asked)
+        showSelection()
+        return true
+    }
+
+    /// The default button.
+    private func accept() {
+        switch model {
+        case .open(var asked):
+            let step = try? asked.open()
+            model = .open(asked)
+            take(step)
+        case .save(let before):
+            // A folder selected in the list is opened; else the name in the field is what is saved.
+            if before.browser.selectedEntry?.isContainer != true, !readFileName() { return }
+            guard case .save(var asked) = model else { return }
+            var step = try? asked.save()
+            if case .confirmReplace = step {
+                step = try? asked.confirmReplace(ask(.replaceFile(named: asked.fileName)) == .saveAs)
+            }
+            model = .save(asked)
+            take(step)
+        case .folder(var asked):
+            let step = asked.choose()
+            model = .folder(asked)
+            take(step)
+        }
+    }
+
+    /// A double click, and a folder chooser's Open button: shows what's in the selected folder, or, for a file,
+    /// does what the default button does.
+    private func openSelection() {
+        guard case .folder(var asked) = model else { return accept() }
+        let step = try? asked.open()
+        model = .folder(asked)
+        take(step)
+    }
+
+    /// A save dialog's New Folder button: asks for a name, makes the folder and shows what's in it.
+    private func makeFolder() {
+        guard case .save(var asked) = model, let name = askFolderName(), !name.isEmpty else { return }
+        let step = try? asked.newFolder(named: name)
+        model = .save(asked)
+        take(step)
+    }
+
+    /// The box that asks for a new folder's name; nil when it is canceled.
+    private func askFolderName() -> String? {
+        let layout = NavDialogLayout.newFolderName()
+        guard let box = makeDialog(layout, at: GraphiteCore.Point(v: -1, h: -1)) else { return nil }
+        defer { disposeDialog(box) }
+        selectDialogItemText(box, Int32(NavNewFolderItem.name), 0, 32767)
+        showWindow(window(of: box))
+        var hit: Int16 = 0
+        while hit != NavNewFolderItem.createButton, hit != NavNewFolderItem.cancelButton { modalDialog(nil, &hit) }
+        return hit == NavNewFolderItem.createButton ? text(ofItem: NavNewFolderItem.name, in: box) : nil
+    }
+
+    /// What a step of the model leaves to show or to answer.
+    private func take(_ step: FilePickerStep<NavReplyRecord>?) {
+        switch step {
+        case .navigated:
+            reload()
+        case .finished(let reply):
+            finish(reply)
+        default:
+            showSelection()
+        }
+    }
+
+    private func finish(_ reply: NavReplyRecord) {
+        guard reply.isValid else {
+            result = FilePanelResult()
+            return
+        }
+        var ended = FilePanelResult(isReplacing: reply.isReplacing, isStationery: reply.isStationery)
+        switch model {
+        case .open:
+            ended.action = kind == .chooseFile ? .choose : .open
+            ended.paths = browser.selectedEntries.map(\.path)
+        case .save(let asked):
+            ended.action = .saveAs
+            ended.paths = folder.map { [$0] } ?? []
+            ended.fileName = asked.fileName
+        case .folder:
+            ended.action = .choose
+            ended.paths = (browser.selectedEntry?.path ?? folder).map { [$0] } ?? []
+        }
+        // With nowhere to name, the dialog ends as canceled.
+        result = ended.paths.isEmpty ? FilePanelResult() : ended
+    }
+}
+
+// MARK: The Dialog Manager's callbacks
+
+/// The modal filter of the front file dialog.
+private let filterEvent: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutablePointer<Int16>?) -> UInt8 = {
+    _, event, hit in
+    guard let panel = panels.last, let event, let hit else { return 0 }
+    return panel.filter(event, &hit.pointee) ? 1 : 0
+}
+
+/// The user items' draw procedures, which the Dialog Manager calls with the dialog's port current.
+private let drawFileListItem: @convention(c) (UnsafeMutableRawPointer?, Int16) -> Void = { _, _ in panels.last?.drawFileList() }
+private let drawPathItem: @convention(c) (UnsafeMutableRawPointer?, Int16) -> Void = { _, _ in panels.last?.drawPath() }
+#endif
