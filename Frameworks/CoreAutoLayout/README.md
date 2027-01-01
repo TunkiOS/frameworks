@@ -84,6 +84,11 @@ can do it asks of the items themselves, at run time:
   of `NSView` and `UIView` implements: the visual format language is read by
   the framework of the views it names, since the standard spaces and UIKit's
   margins are that framework's;
+- `+_compatSpacingFromItem:attribute:toItem:attribute:multiplier:`, which
+  `UIView` implements: the space of a constraint made with the system's
+  spacing, which follows the fonts of the texts beside it. It is asked for
+  again at every reading of the constant, until a program sets one; views that
+  do not answer it get 8 points a time;
 - `-_compatConstraintChanged:`, by which a view lays out again when the
   constant or the priority of a constraint it holds changes.
 
