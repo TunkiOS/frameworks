@@ -96,9 +96,8 @@ extension UISlider {
     }
 
     /// Whether value changed goes out while dragging.
-    @objc(isContinuous) final func continuousGetter() -> Bool { sliderRecord.continuous }
     @objc(continuous) var isContinuous: Bool {
-        get { sliderRecord.continuous }
+        @objc(isContinuous) get { sliderRecord.continuous }
         set { sliderRecord.continuous = newValue }
     }
 
