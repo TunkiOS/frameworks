@@ -64,6 +64,54 @@ extension UIView {
     }
 }
 
+// MARK: The system's space between baselines
+
+extension UIFont {
+    /// The measures the space between baselines goes by.
+    @nonobjc fileprivate var spacing: BaselineSpacing.Font {
+        BaselineSpacing.Font(lineHeight: Double(lineHeight), leading: Double(leading), descent: Double(-descender), capHeight: Double(capHeight))
+    }
+}
+
+extension UIView {
+    /// The font of the one text a view shows, for the space between baselines; nil for a view that has none.
+    @nonobjc private var spacedFont: UIFont? {
+        switch self {
+        case let label as UILabel: return label.font
+        case let field as UITextField: return field.font ?? UIFont.systemFont(ofSize: 17)
+        case let text as UITextView: return text.font ?? UIFont.systemFont(ofSize: 17)
+        case let button as UIButton: return button.buttonRecord.configuration == nil ? button.buttonRecord.titleFont : nil
+        case is UISegmentedControl: return SegmentRecord.font
+        default: return nil
+        }
+    }
+
+    /// The system's space from one view's last baseline to another's first.
+    ///
+    /// QUIRK: the view below counts with the view it names for its first baseline, and the one above only for itself:
+    /// a stack or a container of labels has no font there, and above a label, a field or a text view neither has a
+    /// button, a segmented control or a text view that scrolls. A button with a configuration has no font anywhere; the
+    /// space is then measured to its top, and from its bottom if the other is such a button too. Observed through the
+    /// constants of constraints between these views on Mac Catalyst 27.0, pinned by runBaselineSpacingTests.
+    @nonobjc static func baselineDistance(from above: UIView?, to below: UIView?) -> Double {
+        let lower = below?.baselineSource(first: true)
+        var upperFont = above?.spacedFont
+        if lower is UILabel || lower is UITextField || lower is UITextView {
+            let scrolls = (above as? UITextView)?.isScrollEnabled == true
+            if above is UIButton || above is UISegmentedControl || scrolls { upperFont = nil }
+        }
+        func configuredBaselines(_ view: UIView?) -> ViewBaselines? {
+            guard let button = view as? UIButton, button.buttonRecord.configuration != nil else { return nil }
+            return button.contentBaselines(in: button.intrinsicContentSize)
+        }
+        var distance = BaselineSpacing.distance(above: upperFont?.spacing, below: lower?.spacedFont?.spacing)
+        if let lines = configuredBaselines(lower) {
+            distance += Double(lines.first) + Double(configuredBaselines(above)?.last ?? 0)
+        }
+        return distance
+    }
+}
+
 extension UIStackView {
     /// The arranged view whose baseline is the stack's, going by heights the caller gives.
     /// QUIRK: down the stack it is the first view that shows, or the last. Across it, it is the first for first baselines
@@ -89,12 +137,15 @@ extension UIStackView {
 
 extension UITextField {
     /// The baseline of the line the field centers, as it is drawn (`drawLine`).
+    /// QUIRK: an empty field, with a placeholder or without, has a line of its font's height in which the baseline is 16
+    /// points down, which is where it is in the 17-point system font, whatever the font. Observed with seven fonts, two
+    /// borders and two heights on Mac Catalyst 27.0, pinned by runBaselineTests.
     @nonobjc final func lineBaselines(in size: CGSize) -> ViewBaselines {
         let content = field.content
         let font = content.length > 0 ? content.attribute(.font, at: 0, effectiveRange: nil) as? UIFont ?? field.font : field.font
-        let line = content.length > 0 ? tallestLine(of: content) : field.font.drawnLine
+        let ascent = content.length > 0 ? CGFloat(tallestLine(of: content).ascent) : UIFont.systemFont(ofSize: 17).ascender.rounded()
         let middle = textRect(forBounds: CGRect(origin: .zero, size: size)).midY
-        return ViewBaselines(line: (middle - font.lineHeight / 2 + CGFloat(line.ascent)).rounded(.up), height: size.height)
+        return ViewBaselines(line: (middle - font.lineHeight / 2 + ascent).rounded(.up), height: size.height)
     }
 }
 
