@@ -87,10 +87,6 @@ extern void (AXNotificationHIObjectNotify)(CFStringRef inNotification, HIObjectR
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);
-extern ComponentResult (GetScriptLanguageSupport)(ComponentInstance ts, ScriptLanguageSupportHandle *scriptHdl);
-extern ComponentResult (FixTextService)(ComponentInstance ts);
-extern ComponentResult (InputModePaletteItemHit)(ComponentInstance inInstance, UInt32 inItemID, UInt32 inItemState);
-extern ComponentResult (GetInputModePaletteMenu)(ComponentInstance inInstance, UInt32 inItemID, CFArrayRef *outMenuItemsArray);
 enum {
     kTXNPictureFile = 'PICT',
     kTXNMovieFile = 'MooV',
