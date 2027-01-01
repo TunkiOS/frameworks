@@ -1653,11 +1653,8 @@ has it on their right and so moves them from the edge.
 Checked against the
 system from 8 to 40 points for the system font, Helvetica, Menlo, Times New Roman,
 Courier and Georgia; what still differs there: the widths of text in a
-system font below 20 points, which is tracked in the system and not here; a
-subtitle cell's title, which the system sets 1.5 to 3 points above the
-detail below 19 points and which touches it here; a custom button's title
-taller than its content, which the system lets reach out and which is cut
-to the content here; `usedRect(for:)` of a text view's TextKit 1 layout
+system font below 20 points, which is tracked in the system and not here;
+`usedRect(for:)` of a text view's TextKit 1 layout
 manager, as wide as the container in the system and as the text here; and
 system fonts of the rounded and serif designs, which are not made here and
 take another font's lines. Making an italic system font's Core Text font
@@ -2421,9 +2418,9 @@ answering both. `Tests/GetterNameTests.swift` checks this.
 
 Still different:
 
-- Controls, text views, lists and their cells, cell configuration states and
-  view controllers still answer the property's own name as well (`enabled`,
-  `selected`, `editing`, `viewLoaded` and the like, 55 in all).
+- View, navigation and tab bar controllers, a search bar and a tab bar
+  controller's sidebar still answer the property's own name as well (`editing`,
+  `viewLoaded` and the like).
 - A navigation bar's, toolbar's and tab bar's description leaves out the
   appearances the system lists after it, and a text field's leaves out the
   private object that draws its background. A symbol's leaves out the insets of
@@ -2516,6 +2513,52 @@ inputs:
   made since the last undo or redo are the earlier ones forgotten.
 - A table cell's label and separator go by the margins the table gives the cell,
   or by the cell's or its content view's own (`runTableCellMarginTests`).
+- The separator of a cell with an image starts at the title, as the text below
+  it does, and the rows of an inset grouped table are at the table's margins
+  (`Sources/UITableViewCellPlacement.swift`, `Tests/TableCellLayoutTests.swift`).
+- A cell that measures itself goes by the distance between two lines of its
+  title's font, its line height and leading, in every text style and font
+  (`Tests/TableCellLayoutTests.swift`).
+- A label tells constraints of its new size when its text, font or number of
+  lines changes, and of nothing when it is given the same again
+  (`runLabelResizeTests`, `runSettledLayoutTests`).
+- The headers and footers of an inset grouped table follow its margins and its
+  width while they are on show, and are measured at the width of their content
+  (`runHeaderMarginTests`). A content configuration of the delegate's stands 8
+  points into a header, where the system's stands 16 or 20 as a title does.
+- On a Mac the system moves every view that constraints place to a whole point;
+  here it is at a whole pixel, as on a screen of an iPhone.
+- The detail, information, add and close kinds of a button draw a picture of
+  their own, 26 by 26 points and 22 by 21 for the close button, and a button's
+  title taller than its content reaches out of it uncut
+  (`Tests/ButtonKindTests.swift`). The pictures are drawn here
+  (`Sources/CellGlyphs.swift`); the system's are its symbols.
+- The image of a disabled button that is not a custom one has the gray of its
+  disabled title, and a configuration's image the color of its title
+  (`runButtonImageColorTests`). A highlighted button's image fades to 0.7 of its
+  opacity; the system fades a system button's to 0.2 and darkens a custom one's.
+- A gray made with a white value is in the extended gray space of gamma 2.2
+  (`runGrayColorTests`).
+- A search field is 28 points high with a system font of 12 points or its text
+  style's usual size, and grows with the font's line; with a font given by name
+  it is 28 points high (`Tests/ButtonKindTests.swift`).
+- The system spacing between baselines grows with the fonts: the lower line's
+  height and what the upper font goes below its baseline more than the lower one
+  does (`Private/Sources/UIKitPrivate/BaselineSpacing.swift`,
+  `Tests/BaselineSpacingTests.swift`). A vertical stack's system spacing with
+  baselines is the same one.
+- An empty text field's baseline is 16 points below its line's top, whatever its
+  font, and a label that shrinks its font to fit keeps the baseline of the font
+  it was given (`Tests/BaselineTests.swift`).
+- Text typed with `insertText:alternatives:style:` keeps its other readings in a
+  text view as the attribute `NSTextAlternatives`, until a letter is typed in or
+  next to the word or its end is deleted; a text field keeps none. They go
+  through a secure archive under the system's names, always marked as of low
+  confidence, where the system marks only those of that style
+  (`Sources/TextAlternatives.swift`, `Tests/TextAlternativeTests.swift`).
+- Moving text by a drag within one text is no change to its undo manager, which
+  goes on to take back what was typed before by its place
+  (`Tests/TextDragDropTests.swift`).
 - Constraints between baselines use the line of text of the view each side names
   (`Sources/UIView+Baselines.swift`, `Tests/BaselineTests.swift`): labels,
   fields, text views that do not scroll, buttons, segments, images with a
@@ -2561,34 +2604,14 @@ Not done:
 - `insertAdaptiveImageGlyph:replacementRange:` and `insertInputSuggestion:` of
   text fields and views: the glyph's picture and the suggestions come from the
   system's keyboard, and what they do to the text was not observed.
-- Other readings given to `insertText:alternatives:style:` are not kept; the
-  system's text view adds them to the text as an attribute.
 - Where a text set by the program is too short to have the place a change is
   taken back from, or a placeholder was taken out before typed text, the system's
   undo raises an exception. Here what is there is replaced.
-- The separator of a cell with an image starts at the margin; the system's starts
-  at the title.
-- The rows of an inset grouped table are 8 points from its edges. The system's are
-  at the table's margins, whatever they are, so wide ones move the rows there and
-  only the text inside them here.
-- Text dragged from one place to another in the same text is not taken back by
-  its undo manager: what the system does was not observed.
-- A search field is as high as a text field of its border (34 points). The
-  system's is 28 on Mac Catalyst, by a rule that was not found: 65.5 for a
-  30-point font.
-- The baseline of an empty text field is that of a line of its font. The
-  system's is the one its placeholder's view was left with: 16 points from the
-  top for most fonts, in a field of any height.
 - The system keeps a field's or a stretched image's baseline from before a new
   height until the next layout; here the layout that changes the height uses the
   new one.
-- The system spacing between baselines (`constraintEqualToSystemSpacingBelow…`,
-  or a stack's system spacing with baselines) is 8 points; the system's grows with
-  the fonts, by a rule that was not found.
-- A label that shrinks its font to fit has the baseline of the font it was given.
-- The detail, information, add and close kinds of a button have no picture, and so
-  the size of an empty button (30 by 31 points); the system's are 26 by 26, and
-  22 by 21 for the close button, from its own symbols.
+- A table cell is not mirrored where the text runs from right to left: its image
+  stays on the left.
 
 ## Header fidelity: what still differs from the SDK
 
