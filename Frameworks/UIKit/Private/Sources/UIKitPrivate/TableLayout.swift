@@ -62,8 +62,6 @@ public enum TableMetrics {
     public static let separatorHeight: CGFloat = 1
     /// A header or footer view that has nothing to measure, in a plain table.
     public static let plainViewHeight: CGFloat = 28
-    /// The extra space above the labels of a grouped table's first header view.
-    public static let groupedFirstLabelPadding: CGFloat = 27.5
     /// The value that leaves a height to the table, `UITableViewAutomaticDimension`.
     public static let automatic: CGFloat = -1
 
@@ -104,10 +102,30 @@ public enum TableMetrics {
     }
 
     /// The height of a header or footer view with labels of its own, or with nothing to measure.
-    public static func viewHeight(style: TableStyle, section: Int, header: Bool, hasLabels: Bool) -> CGFloat {
+    ///
+    /// QUIRK: in a grouped table a header is 38 points for a text label and 14.5 more for a detail label, which only it shows,
+    /// the first section's 17.5 more, and a footer 30; observed on Mac Catalyst 27.0 with views of the delegate's in two
+    /// sections, pinned by `heightsBeforeMeasuring` and runHeaderLabelTests.
+    public static func viewHeight(style: TableStyle, section: Int, header: Bool, hasLabels: Bool, hasDetail: Bool = false) -> CGFloat {
         guard style != .plain else { return plainViewHeight }
         guard hasLabels else { return groupedSpacer }
-        return header && section == 0 ? plainViewHeight + groupedFirstLabelPadding : plainViewHeight
+        guard header else { return 30 }
+        return 38 + (section == 0 ? groupedSpacer : 0) + (hasDetail ? 14.5 : 0)
+    }
+
+    /// Where the labels of a header or footer view go down it, given their heights; the detail label is not shown without a
+    /// place.
+    ///
+    /// QUIRK: observed on Mac Catalyst 27.0 with views of 28 to 90 points: the text is centred in a plain table and stands 5.5
+    /// points over the bottom in a grouped one, 7 in a footer, and a detail label in a grouped header is 3.5 over the bottom,
+    /// with the text where it is at the header's own height. Outside a table the text is 9.5 over the bottom; pinned by runHeaderLabelTests.
+    public static func labelTops(style: TableStyle?, section: Int, header: Bool, height: CGFloat, text: CGFloat, detail: CGFloat?)
+        -> (text: CGFloat, detail: CGFloat?) {
+        guard let style else { return (height - 9.5 - text, nil) }
+        guard style != .plain else { return (((height - text) / 2).rounded(.up), nil) }
+        guard header else { return (height - 7 - text, nil) }
+        guard let detail else { return (height - 5.5 - text, nil) }
+        return (viewHeight(style: style, section: section, header: true, hasLabels: true) - 6 - text, height - 3.5 - detail)
     }
 }
 
@@ -440,14 +458,26 @@ public enum CellLayout {
         public var detailButton: CGRect?
         public var editControl: CGRect?
         public var reorderControl: CGRect?
+        /// The line between an accessory and the reorder control.
+        public var reorderLine: CGRect?
+
+        /// The same parts of a cell that runs from right to left, in the whole of its bounds.
+        public func mirrored(in whole: CGRect) -> Parts {
+            func turned(_ rect: CGRect) -> CGRect {
+                CGRect(x: whole.minX + whole.maxX - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
+            }
+            return Parts(content: turned(content), accessoryView: accessoryView.map(turned), mark: mark.map(turned),
+                         detailButton: detailButton.map(turned), editControl: editControl.map(turned), reorderControl: reorderControl.map(turned),
+                         reorderLine: reorderLine.map(turned))
+        }
     }
 
     /// The width a checkmark or detail button is centred in.
     static let slotWidth: CGFloat = 24
     /// The space between a detail button's slot and a disclosure indicator.
     static let detailSpacing: CGFloat = 8
-    /// How far the content moves in while editing.
-    public static let editingIndent: CGFloat = 40
+    /// How far past the cell's margin the content moves in while editing.
+    public static let editingIndent: CGFloat = 24
 
     /// The parts of a cell.
     ///
@@ -457,15 +487,17 @@ public enum CellLayout {
     /// - Parameters:
     ///   - accessoryType: the `UITableViewCellAccessoryType` value.
     ///   - accessoryViewSize: the size of the accessory view, which takes the standard accessory's place.
-    ///   - margin: the space after the accessory: 8 points in a cell alone, 16 in a table.
+    ///   - margin: the space after the accessory: 8 points in a cell alone, 16 or the cell's own margin in a table.
+    ///   - leadingMargin: the cell's margin where its content begins, 16 or more.
+    ///   - reserved: the width at the trailing edge that the content leaves free.
     ///   - editControlSize: the size of the control at the leading edge, or nil for none.
     ///   - indents: whether the content moves in, with or without a control.
     ///   - reorderControlWidth: the width of the reorder control, or nil for none.
     public static func parts(in bounds: CGRect, accessoryType: Int, accessoryViewSize: CGSize?, margin: CGFloat,
-                             editControlSize: CGSize? = nil, indents: Bool = false, reorderControlWidth: CGFloat? = nil) -> Parts {
+                             leadingMargin: CGFloat = 16, reserved: CGFloat = 0, editControlSize: CGSize? = nil, indents: Bool = false, reorderControlWidth: CGFloat? = nil) -> Parts {
         var parts = Parts(content: bounds)
         var trailing = bounds.maxX - margin
-        var contentEnd = bounds.maxX
+        var contentEnd = bounds.maxX - reserved
         func centred(_ size: CGSize, x: CGFloat) -> CGRect {
             CGRect(x: x, y: bounds.minY + (bounds.height - size.height) / 2, width: size.width, height: size.height)
         }
@@ -473,6 +505,12 @@ public enum CellLayout {
             parts.reorderControl = CGRect(x: trailing - width, y: bounds.minY, width: width, height: bounds.height)
             trailing -= width
             contentEnd = trailing
+            // QUIRK: a line stands between an accessory and the reorder control, 8 points from each; observed on Mac Catalyst
+            // 27.0, pinned by `CellLayoutTests` and runEditedCellTests.
+            if accessoryViewSize != nil || (1...4).contains(accessoryType) {
+                parts.reorderLine = CGRect(x: trailing - 9, y: bounds.minY, width: 1, height: bounds.height)
+                trailing -= 17
+            }
         }
         let button = CGSize(width: 26, height: 26)
         if let size = accessoryViewSize {
@@ -500,10 +538,10 @@ public enum CellLayout {
         }
         var start = bounds.minX
         if let size = editControlSize {
-            parts.editControl = CGRect(x: bounds.minX + 15, y: bounds.minY + ((bounds.height - 1 - size.height) / 2).rounded(.down),
+            parts.editControl = CGRect(x: bounds.minX + leadingMargin - 1, y: bounds.minY + ((bounds.height - 1 - size.height) / 2).rounded(.down),
                                        width: size.width, height: size.height)
         }
-        if editControlSize != nil || indents { start += editingIndent }
+        if editControlSize != nil || indents { start += leadingMargin + editingIndent }
         parts.content = CGRect(x: start, y: bounds.minY, width: max(0, contentEnd - start), height: bounds.height)
         return parts
     }
