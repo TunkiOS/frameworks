@@ -213,7 +213,8 @@ extension UITraitCollection {
     @objc(traitCollectionWithHDRHeadroomUsageLimit:) class func traitCollection(hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit) -> UITraitCollection { UITraitCollection(hdrHeadroomUsageLimit: hdrHeadroomUsageLimit) }
 
     @objc(traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:) class func __traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) -> UITraitCollection { UITraitCollection(__resolvesNaturalAlignmentWithBaseWritingDirection: value) }
-    @objc(resolvesNaturalAlignmentWithBaseWritingDirection) var __resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (record.values.object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? false }
+    /// Whether natural alignment follows the text's own direction; it does unless the collection says otherwise.
+    @objc(resolvesNaturalAlignmentWithBaseWritingDirection) var __resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (record.values.object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? true }
 
     @objc(traitCollectionWithSystemPrefersReducedResourceUsage:) class func __traitCollection(systemPrefersReducedResourceUsage value: Bool) -> UITraitCollection { UITraitCollection(__systemPrefersReducedResourceUsage: value) }
     @objc(systemPrefersReducedResourceUsage) var __systemPrefersReducedResourceUsage: Bool { record.values.integer(TraitID.reducedResources) != 0 }
