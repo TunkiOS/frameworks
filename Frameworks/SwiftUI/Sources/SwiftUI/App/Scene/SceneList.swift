@@ -39,9 +39,13 @@ extension SceneList {
         var options: SceneList.Item.Options = []
         var accessibilityProperties: AccessibilityProperties?
         var activationConditions: Set<String>?
-        // var resizability: WindowResizability.Role
         var defaultPosition: UnitPoint?
         var defaultSize: CGSize?
+        #if os(macOS)
+        var resizability: WindowResizability = .automatic
+        var windowBehavior = WindowBehavior()
+        var hidesTitleBar = false
+        #endif
         // var restorationBehavior: SceneRestorationBehavior.Role
         // var windowManagerRole: WindowManagerRole
         #if os(iOS) || os(visionOS)
@@ -71,9 +75,8 @@ extension SceneList {
                 configuration.title
             case .settings:
                 nil
-            case .singleWindow:
-                // TODO: Implement SingleWindowConfiguration.title
-                nil
+            case let .singleWindow(configuration):
+                configuration.title
             }
         }
 
@@ -107,9 +110,8 @@ extension SceneList {
                     return config.mainContent
                 case let .settings(view):
                     return view
-                case .singleWindow:
-                    // TODO: Implement SingleWindowConfiguration.view
-                    return AnyView(EmptyView())
+                case let .singleWindow(configuration):
+                    return configuration.content
                 }
             }
         }
@@ -179,5 +181,7 @@ extension PreferencesOutputs {
     }
 }
 
-// TODO
-struct SingleWindowConfiguration {}
+struct SingleWindowConfiguration {
+    var title: Text?
+    var content: AnyView
+}
