@@ -336,17 +336,17 @@ public struct Builder<Arguments: BuildArguments> {
         func bytes<Value>(_ value: Value) -> [UInt8] { withUnsafeBytes(of: value, Array.init) }
         switch type {
         case Code.int32, Code.uint32, Code.type, Code.enumerated:
-            return Descriptor(type: type, bytes: bytes(arguments.nextInt32().littleEndian))
+            return Descriptor(type: type, bytes: bytes(arguments.nextInt32()))
         case Code.int16, Code.uint16:
-            return Descriptor(type: type, bytes: bytes(Int16(truncatingIfNeeded: arguments.nextInt32()).littleEndian))
+            return Descriptor(type: type, bytes: bytes(Int16(truncatingIfNeeded: arguments.nextInt32())))
         case Code.boolean:
             return Descriptor(type: type, bytes: [arguments.nextInt32() != 0 ? 1 : 0])
         case Code.int64, Code.uint64:
-            return Descriptor(type: type, bytes: bytes(arguments.nextInt64().littleEndian))
+            return Descriptor(type: type, bytes: bytes(arguments.nextInt64()))
         case Code.double:
-            return Descriptor(type: type, bytes: bytes(arguments.nextDouble().bitPattern.littleEndian))
+            return Descriptor(type: type, bytes: bytes(arguments.nextDouble().bitPattern))
         case Code.float:
-            return Descriptor(type: type, bytes: bytes(Float(arguments.nextDouble()).bitPattern.littleEndian))
+            return Descriptor(type: type, bytes: bytes(Float(arguments.nextDouble()).bitPattern))
         case Code.text:
             guard let text = arguments.nextText() else { throw error(.badData) }
             return Descriptor(type: type, bytes: text)
