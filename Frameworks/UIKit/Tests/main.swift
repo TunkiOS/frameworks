@@ -248,6 +248,21 @@ MainActor.assumeIsolated { runItemMenuTests() }
 MainActor.assumeIsolated { runBarHidingTests() }
 MainActor.assumeIsolated { runTextPasteTests() }
 MainActor.assumeIsolated { runSelectionPartTests() }
+MainActor.assumeIsolated {
+    runTabStopTests()
+    runTurnedTabTests()
+    runManyTabsTests()
+    runEndlessContainerTests()
+    runTableRowSpanTests()
+    runTurnedLineEndTests()
+    runStandInLineTests()
+    runScrollingTextUsedRectTests()
+    runCellTruncationTests()
+    runStyledLineTests()
+    runLabelLineBreakTests()
+    runVerticalTextTests()
+    runLeadingStyleTests()
+}
 runLineRoomTests()
 runControlCharacterTests()
 MainActor.assumeIsolated { runTextFieldLineTests() }
@@ -269,6 +284,18 @@ MainActor.assumeIsolated { runValueArchivingTests() }
 MainActor.assumeIsolated { runGestureArchivingTests() }
 MainActor.assumeIsolated { runObjectDefaultTests() }
 MainActor.assumeIsolated { runObjectDescriptionTests() }
+MainActor.assumeIsolated {
+    runTextObjectDescriptionTests()
+    runSceneGeometryDescriptionTests()
+    runBlankContentsTests()
+    runResizedControlTests()
+    runBlankDrawingTests()
+    runViewStyleArchiveTests()
+    runShapeInsetTests()
+    runColorSubclassTests()
+    runValueOddityTests()
+    runConfiguredImageTests()
+}
 MainActor.assumeIsolated { runGestureDescriptionTests() }
 MainActor.assumeIsolated { runContentScaleTests() }
 MainActor.assumeIsolated { runGetterNameTests() }
