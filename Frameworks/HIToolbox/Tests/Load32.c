@@ -582,6 +582,10 @@ static OSStatus ArchivedHandler(EventHandlerCallRef call, EventRef event, void *
 extern OSStatus FSPathMakeRef(const UInt8 *path, void *ref, Boolean *isDirectory);
 extern OSErr FSGetCatalogInfo(const void *ref, UInt32 which, void *info, void *name, FSSpec *spec, void *parent);
 extern void FSpCreateResFile(const FSSpec *spec, OSType creator, OSType type, SInt16 script);
+// HIServices' shapes.
+extern HIShapeRef HIShapeCreateWithRect(const HIRect *rect);
+extern HIRect *HIShapeGetBounds(HIShapeRef shape, HIRect *bounds);
+extern Boolean HIShapeIsEmpty(HIShapeRef shape);
 extern OSErr SetFPos(short refNum, short mode, long offset);
 
 /// Writes the controls of a window with a root control in a file, twice: the second description replaces the first.
@@ -5143,6 +5147,110 @@ int main(int argc, char **argv) {
             printf("HIViewNewTrackingArea: the view was told %s at %g %g\n", viewEvents, (double)viewMouse.x, (double)viewMouse.y);
             failures++;
         }
+        // The same with shapes: a corner of b.
+        HIRect cornerOfB = { { 0, 0 }, { 10, 10 } }, shapeBounds = { { -1, -1 }, { -1, -1 } }, windowFrame = cornerOfB, positions = cornerOfB;
+        HIShapeRef cornerShape = HIShapeCreateWithRect(&cornerOfB), copiedShape = NULL;
+        EventRef insideB = NULL;
+        HIPoint placeInside = { 160, 180 };
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &insideB);
+        SetEventParameter(insideB, kEventParamMouseLocation, typeHIPoint, sizeof placeInside, &placeInside);
+        viewEvents[0] = 0;
+        tracked = HIViewNewTrackingArea(under[1], cornerShape, 43, &areaOfB);
+        SendEventToEventTarget(overB, GetEventDispatcherTarget());
+        SendEventToEventTarget(insideB, GetEventDispatcherTarget());
+        HIViewChangeTrackingArea(areaOfB, NULL);
+        SendEventToEventTarget(insideB, GetEventDispatcherTarget());
+        HIViewDisposeTrackingArea(areaOfB);
+        if (tracked != noError || strcmp(viewEvents, "23b 24b 23b ")) {
+            printf("HIViewNewTrackingArea: %d, for a corner of it the view was told %s\n", (int)tracked, viewEvents);
+            failures++;
+        }
+        OSStatus wholeShape = HIViewCopyShape(under[1], kControlStructureMetaPart, &copiedShape);
+        if (copiedShape) HIShapeGetBounds(copiedShape, &shapeBounds);
+        if (wholeShape != noError || shapeBounds.origin.x != 0 || shapeBounds.origin.y != 0 || shapeBounds.size.width != 50 || shapeBounds.size.height != 60
+            || HIViewCopyShape(NULL, kControlStructureMetaPart, &copiedShape) != -30599) {
+            printf("HIViewCopyShape: %d, %g %g %g %g\n", (int)wholeShape, (double)shapeBounds.origin.x, (double)shapeBounds.origin.y,
+                   (double)shapeBounds.size.width, (double)shapeBounds.size.height);
+            failures++;
+        }
+        if (copiedShape) CFRelease(copiedShape);
+        copiedShape = cornerShape;
+        OSStatus noPart = HIViewCopyShape(under[1], 0, &copiedShape);
+        if (noPart != -30588 || copiedShape != NULL || HIViewCopyShape(under[1], -5, &copiedShape) != -30588
+            || HIViewCopyShape(under[1], kControlOpaqueMetaPart, &copiedShape) != noError || copiedShape == NULL || !HIShapeIsEmpty(copiedShape)) {
+            printf("HIViewCopyShape: %d for a part there isn't\n", (int)noPart);
+            failures++;
+        }
+        if (copiedShape) CFRelease(copiedShape);
+        HIViewRender(HIViewGetRoot(mouseWindow));
+        Boolean cleanB = !HIViewGetNeedsDisplay(under[1]);
+        OSStatus marked = HIViewSetNeedsDisplayInShape(under[1], cornerShape, true);
+        Boolean dirtyB = HIViewGetNeedsDisplay(under[1]);
+        HIViewRender(HIViewGetRoot(mouseWindow));
+        HIRect overCorner = { { 30, 40 }, { 5, 5 } };
+        HIShapeRef inA = HIShapeCreateWithRect(&overCorner);
+        HIViewSetSubviewsNeedDisplayInShape(under[0], inA, true);
+        if (!cleanB || marked != noError || !dirtyB || !HIViewGetNeedsDisplay(under[1])
+            || HIViewSetNeedsDisplayInShape(under[1], NULL, true) != parameterError
+            || HIViewSetNeedsDisplayInShape(NULL, cornerShape, true) != -30599) {
+            printf("HIViewSetNeedsDisplayInShape: %d, %d %d\n", (int)marked, cleanB, dirtyB);
+            failures++;
+        }
+        CFRelease(inA);
+        // The mouse goes into the corner, then there is nothing more to wait for.
+        const EventTypeSpec shapeKinds[] = { { kEventClassMouse, kEventMouseDown }, { kEventClassMouse, kEventMouseUp }, { kEventClassMouse, kEventMouseMoved },
+                                             { kEventClassMouse, kEventMouseDragged }, { kEventClassKeyboard, kEventRawKeyModifiersChanged } };
+        FlushEventsMatchingListFromQueue(GetMainEventQueue(), 5, shapeKinds);
+        EventRef goesIn = NULL;
+        CreateEvent(NULL, kEventClassMouse, kEventMouseMoved, 0, 0, &goesIn);
+        SetEventParameter(goesIn, kEventParamMouseLocation, typeHIPoint, sizeof placeB, &placeB);
+        PostEventToQueue(GetMainEventQueue(), insideB, kEventPriorityStandard);
+        PostEventToQueue(GetMainEventQueue(), goesIn, kEventPriorityStandard);
+        Boolean wasInCorner = false;
+        MouseTrackingResult wentIn = 0, nothingMore = 0;
+        OSStatus followed = HIViewTrackMouseShape(under[1], cornerShape, &wasInCorner, 0, 1, 0, NULL, NULL, NULL, &wentIn);
+        HIViewTrackMouseShape(under[1], cornerShape, &wasInCorner, 0, 0, 0, NULL, NULL, NULL, &nothingMore);
+        if (followed != noError || wentIn != kMouseTrackingMouseEntered || !wasInCorner || nothingMore != kMouseTrackingTimedOut
+            || HIViewTrackMouseShape(under[1], NULL, &wasInCorner, 0, 0, 0, NULL, NULL, NULL, &nothingMore) != parameterError
+            || HIViewTrackMouseShape(NULL, cornerShape, &wasInCorner, 0, 0, 0, NULL, NULL, NULL, &nothingMore) != -30599) {
+            printf("HIViewTrackMouseShape: %d, %d, then %d\n", (int)followed, wentIn, nothingMore);
+            failures++;
+        }
+        ReleaseEvent(goesIn);
+        ReleaseEvent(insideB);
+        CFRelease(cornerShape);
+        // Windows' shapes, from the screen's corner and the window's own.
+        Rect mouseStructure;
+        GetWindowBounds(mouseWindow, kWindowStructureRgn, &mouseStructure);
+        copiedShape = NULL;
+        OSStatus windowShape = HIWindowCopyShape(mouseWindow, kWindowContentRgn, kHICoordSpace72DPIGlobal, &copiedShape);
+        if (copiedShape) { HIShapeGetBounds(copiedShape, &shapeBounds); CFRelease(copiedShape); }
+        copiedShape = NULL;
+        HIWindowCopyShape(mouseWindow, kWindowContentRgn, kHICoordSpaceWindow, &copiedShape);
+        if (copiedShape) { HIShapeGetBounds(copiedShape, &windowFrame); CFRelease(copiedShape); }
+        if (windowShape != noError || shapeBounds.origin.x != 100 || shapeBounds.origin.y != 100 || shapeBounds.size.width != 400 || shapeBounds.size.height != 300
+            || windowFrame.origin.y != 100 - mouseStructure.top || windowFrame.size.height != 300
+            || HIWindowCopyShape(mouseWindow, 99, kHICoordSpaceWindow, &copiedShape) != -30593 || copiedShape != NULL
+            || HIWindowCopyShape(mouseWindow, kWindowContentRgn, 4, &copiedShape) != parameterError) {
+            printf("HIWindowCopyShape: %d, %g %g %g %g\n", (int)windowShape, (double)shapeBounds.origin.x, (double)shapeBounds.origin.y,
+                   (double)shapeBounds.size.width, (double)shapeBounds.size.height);
+            failures++;
+        }
+        HIWindowGetAvailablePositioningBounds(0, kHICoordSpace72DPIGlobal, &positions);
+        copiedShape = NULL;
+        HIWindowCopyAvailablePositioningShape(0, kHICoordSpace72DPIGlobal, &copiedShape);
+        if (copiedShape) { HIShapeGetBounds(copiedShape, &shapeBounds); CFRelease(copiedShape); }
+        HIThemeButtonDrawInfo buttonLook;
+        memset(&buttonLook, 0, sizeof buttonLook);
+        buttonLook.kind = kThemePushButton;
+        HIRect buttonBox = { { 10, 10 }, { 80, 20 } };
+        HIShapeRef buttonShape = NULL;
+        OSStatus themed = HIThemeGetButtonShape(&buttonBox, &buttonLook, &buttonShape);
+        if (copiedShape == NULL || memcmp(&positions, &shapeBounds, sizeof positions) || themed != noError || buttonShape == NULL || HIShapeIsEmpty(buttonShape)) {
+            printf("HIWindowCopyAvailablePositioningShape, HIThemeGetButtonShape: %d\n", (int)themed);
+            failures++;
+        }
+        if (buttonShape) CFRelease(buttonShape);
         ReleaseEvent(overB);
         ReleaseEvent(away);
         DisposeWindow(mouseWindow);

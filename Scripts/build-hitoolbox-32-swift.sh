@@ -5,8 +5,8 @@
 # libHIToolboxPrivate.so, and the HIToolbox targets (the C sources and the
 # Swift sources that export the C functions), whose objects are then linked
 # into .build/hitoolbox-32-swift/<arch>/libHIToolbox.so, which needs the
-# libCarbonCore.so that Scripts/build-carboncore-32.sh builds beside it
-# first. Scripts/build-qd-32.sh
+# libCarbonCore.so, libCoreGraphics.so and libHIServices.so that the scripts
+# of theirs build beside it first. Scripts/build-qd-32.sh
 # builds the 32-bit QD over the same libGraphiteToolbox.so.
 #
 # Usage: Scripts/build-hitoolbox-32-swift.sh i386|ppc [output directory]
@@ -82,9 +82,12 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 # CarbonCore, whose Resource Manager the Window Manager reads windows'
 # resources through, over the same Graphite library.
 "$root/Scripts/build-carboncore-32.sh" "$arch" "$out"
+# HIServices, whose shapes views and windows give and take, over Core Graphics.
+"$root/Scripts/build-coregraphics-32.sh" "$arch" "$out"
+"$root/Scripts/build-hiservices-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
-    -L "$out" -lHIToolboxPrivate -lCarbonCore -lGraphiteToolbox -lFoundation -latomic \
+    -L "$out" -lHIToolboxPrivate -lCarbonCore -lHIServices -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libHIToolbox.so"

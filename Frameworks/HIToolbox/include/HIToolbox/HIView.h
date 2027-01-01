@@ -760,6 +760,18 @@ extern void HIViewReleaseImageContent(HIViewContentInfo *ioContent);
 /// Waits, up to a time, for the mouse, a modifier key or one of the program's own events, and gives what happened and where in the view. The caller releases the event.
 extern OSStatus HIViewTrackMouseLocation(HIViewRef inView, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, HIPoint *outWhere, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
 
+/// Gives the shape of a part of a view in its coordinates, which the caller releases.
+extern OSStatus HIViewCopyShape(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape);
+
+/// Waits, up to a time, for the mouse to go into or out of a shape of a view, or for a button, a modifier key or one of the program's own events. The caller releases the event.
+extern OSStatus HIViewTrackMouseShape(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
+
+/// Marks a shape of a view as needing to be drawn, or as not needing it.
+extern OSStatus HIViewSetNeedsDisplayInShape(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
+
+/// Marks a shape of a view and of all the views in it, as HIViewSetNeedsDisplayInShape does.
+extern OSStatus HIViewSetSubviewsNeedDisplayInShape(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

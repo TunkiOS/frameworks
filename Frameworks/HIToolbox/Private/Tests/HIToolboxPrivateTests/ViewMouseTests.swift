@@ -1,4 +1,5 @@
 import GraphiteCore
+import Graphite2D
 import GraphiteControls
 import GraphiteViews
 import Testing
@@ -69,7 +70,7 @@ import Testing
         let areas = ViewTrackingAreas()
         let first = areas.add(view: 100, identifier: 42), second = areas.add(view: 102, identifier: 1 << 40)
         #expect(areas.area(at: first.reference)?.identifier == 42 && areas.area(at: second.reference)?.identifier == 1 << 40)
-        func move(over view: UInt?) -> [String] { areas.mouseMoved { $0 == view }.map { "\($0.area.view)\($0.entered ? "in" : "out")" } }
+        func move(over view: UInt?) -> [String] { areas.mouseMoved { $0.view == view }.map { "\($0.area.view)\($0.entered ? "in" : "out")" } }
         #expect(move(over: 102) == ["102in"])
         #expect(move(over: 102) == [])
         #expect(move(over: 100) == ["102out", "100in"])
@@ -78,5 +79,14 @@ import Testing
         #expect(move(over: nil) == [])
         areas.removeAll(of: 102)
         #expect(move(over: 102) == [])
+    }
+
+    @Test func areasOfPartOfAView() {
+        let areas = ViewTrackingAreas()
+        let part = areas.add(view: 100, identifier: 1, region: Region(rect: Rect(top: 0, left: 0, bottom: 10, right: 20)))
+        func move(to point: Point) -> [Bool] { areas.mouseMoved { $0.contains(point) }.map(\.entered) }
+        #expect(move(to: Point(v: 5, h: 25)) == [] && move(to: Point(v: 5, h: 15)) == [true] && move(to: Point(v: 10, h: 15)) == [false])
+        part.region = nil
+        #expect(move(to: Point(v: 10, h: 15)) == [true])
     }
 }

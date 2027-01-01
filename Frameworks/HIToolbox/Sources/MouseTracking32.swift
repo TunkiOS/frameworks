@@ -109,6 +109,21 @@ public func trackMouseRegion(_ port: UnsafeMutableRawPointer?, _ region: RgnHand
     }
 }
 
+/// The events of a program's list.
+private func eventTypes(_ list: UnsafeMutablePointer<EventTypeSpec>?, _ count: UInt) -> Set<GraphiteEvents.EventType> {
+    Set(UnsafeBufferPointer(start: list, count: list == nil ? 0 : Int(count)).map {
+        GraphiteEvents.EventType(eventClass: GraphiteCore.FourCharCode(rawValue: $0.eventClass), kind: $0.eventKind)
+    })
+}
+
+/// A global point in a view's own coordinates; global still for a view in no window.
+private func local(_ point: GraphiteCore.Point, in view: ControlModel) -> GraphiteCore.Point {
+    guard let owner = windowModel(OpaquePointer(bitPattern: view.window)) else { return point }
+    let origin = owner.window.uncollapsedContentBounds
+    let corner = ControlRegistry.shared.contentPoint(.zero, of: view)
+    return GraphiteCore.Point(v: point.v &- origin.top &- corner.v, h: point.h &- origin.left &- corner.h)
+}
+
 /// HIViewTrackMouseLocation: TrackMouseLocationWithOptions for a view, whose
 /// own coordinates the place is in. Option bit 3 ends the wait at the scroll
 /// wheel too, as any event the program lists does.
@@ -119,25 +134,49 @@ public func trackMouseInView(_ view: OpaquePointer?, _ options: UInt32, _ timeou
                              _ result: UnsafeMutablePointer<UInt16>?) -> Int32 {
     guard let found = controlModel(view) else { return ViewStatus.noView }
     guard let result, count == 0 || list != nil, !timeout.isNaN else { return parameterError }
-    let others = UnsafeBufferPointer(start: list, count: list == nil ? 0 : Int(count)).map {
-        GraphiteEvents.EventType(eventClass: GraphiteCore.FourCharCode(rawValue: $0.eventClass), kind: $0.eventKind)
-    }
     event?.pointee = nil
-    guard let tracked = track(timeout: timeout, leaveMouseUp: options & 1 != 0, others: Set(others), includingWheel: options & 1 << 3 != 0)
-    else { return eventLoopQuit }
+    guard let tracked = track(timeout: timeout, leaveMouseUp: options & 1 != 0, others: eventTypes(list, count),
+                              includingWheel: options & 1 << 3 != 0) else { return eventLoopQuit }
     placeViews(ofWindow: found.window)
-    if let owner = windowModel(OpaquePointer(bitPattern: found.window)) {
-        let origin = owner.window.uncollapsedContentBounds
-        let corner = ControlRegistry.shared.contentPoint(.zero, of: found)
-        output?.pointee.x = .init(Int(tracked.point.h) - Int(origin.left) - Int(corner.h))
-        output?.pointee.y = .init(Int(tracked.point.v) - Int(origin.top) - Int(corner.v))
-    } else {
-        output?.pointee.x = .init(Int(tracked.point.h))
-        output?.pointee.y = .init(Int(tracked.point.v))
-    }
+    let place = local(tracked.point, in: found)
+    output?.pointee.x = .init(Int(place.h))
+    output?.pointee.y = .init(Int(place.v))
     modifiers?.pointee = tracked.modifiers
     if let ending = tracked.event { event?.pointee = owned(ending) }
     result.pointee = tracked.result
     return noError
+}
+
+/// HIViewTrackMouseShape: TrackMouseRegion for a view, whose own coordinates
+/// the shape is in, with HIViewTrackMouseLocation's options, time and events.
+/// The mouse moving ends the wait only as it crosses the shape's edge, unless
+/// the program lists that event.
+@c(HIViewTrackMouseShape)
+public func trackMouseInView(_ view: OpaquePointer?, _ shape: UnsafeRawPointer?, _ wasInside: UnsafeMutablePointer<UInt8>?, _ options: UInt32,
+                             _ timeout: Double, _ count: UInt, _ list: UnsafeMutablePointer<EventTypeSpec>?,
+                             _ modifiers: UnsafeMutablePointer<UInt32>?, _ event: UnsafeMutablePointer<OpaquePointer?>?,
+                             _ result: UnsafeMutablePointer<UInt16>?) -> Int32 {
+    guard controlModel(view) != nil else { return ViewStatus.noView }
+    guard let wasInside, let result, let area = region(ofShape: shape), count == 0 || list != nil, !timeout.isNaN else { return parameterError }
+    event?.pointee = nil
+    let others = eventTypes(list, count), end = currentEventTime() + timeout
+    while true {
+        guard let tracked = track(timeout: timeout < 0 ? timeout : max(end - currentEventTime(), 0), leaveMouseUp: options & 1 != 0, others: others,
+                                  includingWheel: options & 1 << 3 != 0) else { return eventLoopQuit }
+        // A timer may have disposed of the view meanwhile.
+        guard let found = controlModel(view) else { return ViewStatus.noView }
+        var ending = tracked.result
+        if let type = tracked.type, MouseWaiting.isMotion(type), !others.contains(type) {
+            placeViews(ofWindow: found.window)
+            let isInside = area.contains(local(tracked.point, in: found))
+            guard let crossed = MouseWaiting.crossing(wasInside: wasInside.pointee != 0, isInside: isInside) else { continue }
+            wasInside.pointee = isInside ? 1 : 0
+            ending = crossed
+        }
+        modifiers?.pointee = tracked.modifiers
+        if let last = tracked.event { event?.pointee = owned(last) }
+        result.pointee = ending
+        return noError
+    }
 }
 #endif

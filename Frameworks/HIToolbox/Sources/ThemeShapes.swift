@@ -1,13 +1,15 @@
-#if os(macOS)
+#if os(macOS) || !canImport(Darwin) && !_pointerBitWidth(_64)
+#if canImport(Darwin)
 import ApplicationServices
+#endif
 import HIToolboxPrivate
 #if canImport(HIToolboxHeaders)
 import HIToolboxHeaders
 #endif
 
-// HITheme's shapes, as HIShapeRefs from the system's HIServices: thin
-// bindings over ThemeControls, ThemeWindows and ThemeTrack. HIShape has no
-// implementation off Apple platforms yet, so these are built on macOS only.
+// HITheme's shapes, as HIShapeRefs from HIServices: thin bindings over
+// ThemeControls, ThemeWindows and ThemeTrack. Off Apple platforms only the
+// 32-bit HIServices has HIShape, so these aren't built for 64 bits there.
 
 private let paramErr = ThemeStatus.parameter.rawValue
 private let noErr = ThemeStatus.noError.rawValue
@@ -15,13 +17,17 @@ private let noErr = ThemeStatus.noError.rawValue
 private let invalidRegionCode: Int32 = -30593
 
 /// A new shape covering the rectangles, the caller's to release.
-private func shape(_ rects: [ThemeRect]) -> UnsafeRawPointer {
+private func shape(_ rects: [ThemeRect]) -> UnsafeRawPointer? {
+    #if canImport(Darwin)
     if rects.count == 1, let made = HIShapeCreateWithRect([rects[0].hiRect]) {
         return UnsafeRawPointer(made.toOpaque())
     }
     let mutable = HIShapeCreateMutable()!.takeRetainedValue()
     for rect in rects where !rect.isEmpty { HIShapeUnionWithRect(mutable, [rect.hiRect]) }
     return UnsafeRawPointer(Unmanaged.passRetained(mutable).toOpaque())
+    #else
+    return makeShape(covering: rects.count == 1 ? [rects[0].hiRect] : rects.filter { !$0.isEmpty }.map(\.hiRect))
+    #endif
 }
 
 private func write(_ rects: [ThemeRect], to output: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {

@@ -13,8 +13,6 @@ import HIToolboxHeaders
 
 private let noError: Int32 = 0
 private let parameterError: Int32 = -50
-/// unimpErr: there is no HIShape on 32-bit yet to read.
-private let unimplemented: Int32 = -4
 
 private var registry: ControlRegistry { .shared }
 
@@ -121,9 +119,10 @@ enum ViewTrackingDispatch {
     static func mouseMoved(_ event: CarbonEvent) {
         guard let location = MouseFollowing.location(of: event) else { return }
         let over = WindowList.shared.manager.findWindow(at: location).window.flatMap { WindowList.shared.model(of: $0)?.address }
-        let crossings = ViewTrackingAreas.shared.mouseMoved { address in
-            guard let view = controlModel(at: address), view.window == over, let place = contentPlace(location, in: view) else { return false }
-            return registry.isSeen(view, at: place)
+        let crossings = ViewTrackingAreas.shared.mouseMoved { area in
+            guard let view = controlModel(at: area.view), view.window == over, let place = contentPlace(location, in: view) else { return false }
+            let corner = registry.contentPoint(.zero, of: view)
+            return registry.isSeen(view, at: place) && area.contains(GraphiteCore.Point(v: place.v &- corner.v, h: place.h &- corner.h))
         }
         for crossing in crossings {
             // One told before may have disposed of it.
@@ -146,15 +145,16 @@ private func area(_ reference: OpaquePointer?) -> ViewTrackingArea? {
     reference.flatMap { ViewTrackingAreas.shared.area(at: UInt(bitPattern: UnsafeRawPointer($0))) }
 }
 
-/// HIViewNewTrackingArea: an area that is all of its view, for NULL. Any
-/// other shape is an HIShape, which there is none of here yet.
+/// HIViewNewTrackingArea: an area that is a shape in its view's coordinates,
+/// or all of its view for NULL.
 @c(HIViewNewTrackingArea)
 public func newViewTrackingArea(_ view: OpaquePointer?, _ shape: UnsafeRawPointer?, _ identifier: UInt64,
                                 _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     with(view) { found in
-        guard shape == nil else { return unimplemented }
+        let part = region(ofShape: shape)
+        guard shape == nil || part != nil else { return parameterError }
         _ = ViewTrackingDispatch.setUp
-        let made = ViewTrackingAreas.shared.add(view: found.address, identifier: identifier)
+        let made = ViewTrackingAreas.shared.add(view: found.address, identifier: identifier, region: part)
         output?.pointee = OpaquePointer(bitPattern: made.reference)
         return noError
     }
@@ -162,8 +162,11 @@ public func newViewTrackingArea(_ view: OpaquePointer?, _ shape: UnsafeRawPointe
 
 @c(HIViewChangeTrackingArea)
 public func changeViewTrackingArea(_ reference: OpaquePointer?, _ shape: UnsafeRawPointer?) -> Int32 {
-    guard area(reference) != nil else { return parameterError }
-    return shape == nil ? noError : unimplemented
+    guard let found = area(reference) else { return parameterError }
+    let part = region(ofShape: shape)
+    guard shape == nil || part != nil else { return parameterError }
+    found.region = part
+    return noError
 }
 
 @c(HIViewGetTrackingAreaID)

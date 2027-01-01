@@ -103,9 +103,9 @@ headers target. `swift build --product HIToolbox` and
 ## Still placeholders
 
 On macOS every documented function has a body; `Sources/Placeholders.c` has
-none left there. On Linux, the nine HITheme functions that answer a shape or
+none left there. On 64-bit Linux, the nine HITheme functions that answer a shape or
 measure text return `unimpErr`, until HIShape and Core Text are available
-there (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
+there; on 32-bit Linux only the one that measures text does (see [HITheme metrics and shapes](#hitheme-metrics-and-shapes)).
 
 Windows, dialogs, menus, controls and the other parts of the 32-bit Toolbox
 are not in today's 64-bit HIToolbox, so the 64-bit library does not export
@@ -184,11 +184,12 @@ Known differences from the system:
 - `HIThemeGetTextDimensions` measures with Core Text's UI fonts and
   matches the system for the fixture's strings; other strings may break or
   truncate differently.
-- On Linux there is no HIShape or Core Text yet: `HIThemeGetButtonShape`,
+- On 64-bit Linux there is no HIShape or Core Text yet: `HIThemeGetButtonShape`,
   `HIThemeGetMenuBackgroundShape`, the tab and tab pane shapes,
   `HIThemeGetTrackThumbShape`, `HIThemeGetWindowShape` and
   `HIThemeGetTextDimensions` return `unimpErr` there. Every rectangle,
-  position, value and hit test works on Linux.
+  position, value and hit test works on Linux. The 32-bit library has the
+  shapes, from our 32-bit HIServices.
 
 ## HITheme drawing
 
@@ -612,8 +613,8 @@ Graphite. `Sources/ViewDisplay32.swift` marks what is to be drawn of a
 compositing window, recorded in `ViewDisplayTests`, and draws it as the event
 loop is about to wait; a program gets no update events for such a window. The
 calls that change a view still draw it at once. `Sources/ViewMouse32.swift` has
-clicks and tracking areas, which are always all of their view: there is no
-HIShape on 32-bit, and the other calls that take one aren't written.
+clicks and tracking areas. `Sources/Shapes32.swift` has the calls that give or take
+HIServices' shapes, which it reads as regions and makes from them.
 `Sources/ViewContent32.swift` has views' best sizes, text layout and images. Of the
 standard controls only the segmented view works out a best size, a text's vertical flush and truncation
 are taken but not drawn, `HIViewSetTextFont` takes only NULL, and an IconRef is
@@ -678,7 +679,7 @@ events to initialize, draw, hit test, track, focus, reach data and give regions.
 It also sends the handlers of any control the events about its changes: its value, title, highlighting, state, frame, window and
 subviews. A view draws in the current port, whose coordinates are its own in a
 compositing window: there is no Core Graphics context here, so the drawing event
-has none, and no `HIShapeRef`, so it isn't asked for its opaque shape. A view
+has none, and it is asked for its parts as regions, not shapes. A view
 that doesn't answer a hit test has no part there.
 
 `Sources/MenuItemViews32.swift` keeps a menu's fonts, its items' attributed text

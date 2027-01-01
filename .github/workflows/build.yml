@@ -716,11 +716,10 @@ jobs:
       # placeholders for the rest.
       - run: Scripts/build-qd-32.sh ${{ matrix.arch }}
       - run: Scripts/test-qd-32.sh ${{ matrix.arch }}
-      # Core Graphics, over Silica's C library of its functions.
-      - run: Scripts/build-coregraphics-32.sh ${{ matrix.arch }}
+      # Core Graphics, over Silica's C library of its functions, and HIServices'
+      # shapes, over Graphite's and Core Graphics' paths: HIToolbox's build made
+      # both, which it links.
       - run: Scripts/test-coregraphics-32.sh ${{ matrix.arch }}
-      # HIServices' shapes, over Graphite's and Core Graphics' paths.
-      - run: Scripts/build-hiservices-32.sh ${{ matrix.arch }}
       - run: Scripts/test-hiservices-32.sh ${{ matrix.arch }}
       # CarbonCore's Memory Manager and Resource Manager, over Graphite's
       # resource files, which build-hitoolbox-32-swift.sh built for
