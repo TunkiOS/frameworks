@@ -388,6 +388,7 @@ extension UIViewPropertyAnimator {
     /// Runs a block with animations off, noting each property it changes with its old and new values.
     @nonobjc private func capture(_ block: () -> Void, delayFactor: CGFloat) {
         let context = AnimationContext(duration: durationValue, delay: 0, timing: .curve(.systemDefault), options: 0)
+        context.ownClock = true
         var noted: [(CALayer, String, Any?)] = []
         context.onAnimation = { layer, key, from, _ in
             layer.removeAnimation(forKey: key)
@@ -424,6 +425,7 @@ extension UIViewPropertyAnimator {
             timing = .curve(parameters?.cubicTimingParameters?.curve ?? .systemDefault)
         }
         let context = AnimationContext(duration: length, delay: delay, timing: timing, options: 0)
+        context.ownClock = true
         ViewAnimation.run(context) {
             for property in properties {
                 let value = interpolate(property.from, property.to, Double(target))
