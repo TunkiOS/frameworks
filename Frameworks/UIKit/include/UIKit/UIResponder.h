@@ -22,9 +22,6 @@ NS_SWIFT_UI_ACTOR
 API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 @interface UIResponder : NSObject
 
-/// Makes a responder that is on no chain and is not first responder.
-- (instancetype)init NS_DESIGNATED_INITIALIZER;
-
 /// The next object up the chain; nil for a plain responder.
 @property (nonatomic, readonly, nullable) UIResponder *nextResponder NS_SWIFT_NAME(next) API_AVAILABLE(ios(2.0), macCatalyst(13.1));
 
