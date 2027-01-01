@@ -11,6 +11,7 @@ extension UINavigationController {
     /// flags, on top of a controller's own values.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpAsContainer(from: coder)
         decodeNavigation(from: coder)
     }
 
@@ -24,6 +25,7 @@ extension UINavigationController {
     /// A navigation controller with an empty stack; the nib is not read.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        setUpAsContainer()
     }
 
     /// A navigation controller with an empty stack whose bars are of the classes given.
@@ -31,11 +33,13 @@ extension UINavigationController {
         nav.barClass = navigationBarClass
         nav.toolbarClass = toolbarClass
         super.init(nibName: nil, bundle: nil)
+        setUpAsContainer()
     }
 
     /// A navigation controller whose stack is the root controller alone.
     @objc(initWithRootViewController:) init(rootViewController: UIViewController) {
         super.init(nibName: nil, bundle: nil)
+        setUpAsContainer()
         nav.stack = [rootViewController]
         addChild(rootViewController)
         nav.owedMove.append(rootViewController)
@@ -178,10 +182,64 @@ extension UINavigationController {
         return toolbar
     }
 
-    /// The pan from the leading edge that pops the top controller.
-    @objc var interactivePopGestureRecognizer: UIGestureRecognizer? { gestures.pop }
-    /// The pan over the content that pops the top controller.
-    @objc var interactiveContentPopGestureRecognizer: UIGestureRecognizer? { gestures.contentPop }
+    /// The pan from the leading edge that pops the top controller, in the view from when that is loaded.
+    ///
+    /// QUIRK: there is none before, nor of the other pan; observed on Mac Catalyst 27.0, pinned by
+    /// runControllerDefaultTests.
+    @objc var interactivePopGestureRecognizer: UIGestureRecognizer? { isViewLoaded ? gestures.pop : nil }
+    /// The pan over the content that pops the top controller, in the view from when that is loaded.
+    @objc var interactiveContentPopGestureRecognizer: UIGestureRecognizer? { isViewLoaded ? gestures.contentPop : nil }
+
+    /// Makes the view, with the pans that pop in it.
+    @objc public override func loadView() {
+        super.loadView()
+        attachPops()
+    }
+
+    /// The bar's command to go back, Command-[, once the view is loaded, before those a program added.
+    ///
+    /// QUIRK: it is there whatever the stack holds; observed on Mac Catalyst 27.0, pinned by runControllerDefaultTests.
+    /// There its action is private and was not seen to do anything when sent by hand; here it goes back.
+    @objc public override var keyCommands: [UIKeyCommand]? {
+        guard isViewLoaded else { return super.keyCommands }
+        let back = nav.backCommand ?? UIKeyCommand(input: "[", modifierFlags: .command, action: #selector(goBack(_:)))
+        nav.backCommand = back
+        return [back] + (super.keyCommands ?? [])
+    }
+
+    /// Going back needs something to go back to.
+    @objc(canPerformAction:withSender:) public override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(goBack(_:)) { return nav.stack.count > 1 }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// The controller on top, the bar while it shows, then the view.
+    ///
+    /// QUIRK: before the view is loaded only the bar; observed on Mac Catalyst 27.0, pinned by runControllerDefaultTests.
+    @objc public override var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        let bar: [any UIFocusEnvironment] = nav.barHidden ? [] : [navigationBar]
+        guard let view = viewIfLoaded else { return bar }
+        let top: [any UIFocusEnvironment] = topViewController.map { [$0] } ?? []
+        return top + bar + [view]
+    }
+
+    /// The controllers in the stack get their appearance callbacks from this one, not from their parent's rule.
+    @objc public override var shouldAutomaticallyForwardAppearanceMethods: Bool { false }
+
+    // QUIRK: the top controller decides whether the status bar and the home indicator show and whether the pointer is
+    // locked, but the status bar's style only while the navigation bar is hidden, and the screen edges never; observed on
+    // Mac Catalyst 27.0, pinned by runControllerDefaultTests.
+
+    /// The top controller while the bar is hidden: over a bar, its look decides.
+    @objc(childViewControllerForStatusBarStyle) public override var childForStatusBarStyle: UIViewController? {
+        nav.barHidden ? topViewController : nil
+    }
+    /// The top controller.
+    @objc(childViewControllerForStatusBarHidden) public override var childForStatusBarHidden: UIViewController? { topViewController }
+    /// The top controller.
+    @objc(childViewControllerForHomeIndicatorAutoHidden) public override var childForHomeIndicatorAutoHidden: UIViewController? { topViewController }
+    /// The top controller.
+    @objc public override var childViewControllerForPointerLock: UIViewController? { topViewController }
 
     /// Pushes the controller.
     @objc(showViewController:sender:) public override func show(_ vc: UIViewController, sender: Any?) {
@@ -327,8 +385,7 @@ extension UINavigationController {
         if nav.transition == nil, content.superview !== container { container.addSubview(content) }
         container.addSubview(navigationBar)
         container.addSubview(toolbar)
-        if gestures.pop.view !== container { container.addGestureRecognizer(gestures.pop) }
-        if gestures.contentPop.view !== container { container.addGestureRecognizer(gestures.contentPop) }
+        attachPops()
         attach(gestures.swipe, nav.hidesOnSwipe)
         attach(gestures.tap, nav.hidesOnTap)
     }
@@ -344,6 +401,18 @@ extension UINavigationController {
         let made = NavigationGestures(owner: self)
         nav.gestures = made
         return made
+    }
+
+    /// Puts the pans that pop in the view.
+    @nonobjc fileprivate func attachPops() {
+        attach(gestures.pop, true)
+        attach(gestures.contentPop, true)
+    }
+
+    /// Goes back as the bar's button does.
+    @objc(_compatGoBack:) fileprivate func goBack(_ sender: Any?) {
+        guard nav.stack.count > 1 else { return }
+        if nav.bar?._compatTapBackButton() != true { _ = popViewController(animated: true) }
     }
 
     /// Puts a gesture in the view, or takes it out.
@@ -452,9 +521,9 @@ extension UIViewController {
         set { barItems.hidesBottomBar = newValue }
     }
 
-    /// The nearest navigation controller above this one, itself if it is one.
+    /// The nearest navigation controller above this one; a navigation controller is not its own.
     @objc var navigationController: UINavigationController? {
-        var current: UIViewController? = self
+        var current = parent
         while let controller = current {
             if let found = controller as? UINavigationController { return found }
             current = controller.parent
@@ -510,6 +579,7 @@ extension UINavigationController {
         nav.hidesOnSwipe = coder.decodeBool(forKey: "UINavigationControllerCondensesBarsOnSwipe")
         hidesBarsWhenVerticallyCompact = coder.decodeBool(forKey: "UINavigationControllerHidesBarsWhenVerticallyCompact")
         nav.hidesOnTap = coder.decodeBool(forKey: "UINavigationControllerHidesBarsOnTap")
+        if isViewLoaded { attachPops() }
         syncBars(animated: false)
     }
 
@@ -662,6 +732,8 @@ final class NavigationRecord {
     var bar: UINavigationBar?
     var toolbar: UIToolbar?
     var gestures: NavigationGestures?
+    /// The command to go back, once it is made.
+    var backCommand: UIKeyCommand?
     var hidesOnSwipe = false
     var hidesOnTap = false
     /// What hides the bars by itself.
