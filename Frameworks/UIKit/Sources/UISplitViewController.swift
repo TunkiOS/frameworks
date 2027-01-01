@@ -94,6 +94,7 @@ extension UISplitViewController {
         // The controller there was leaves the navigation controller made for it, and hears that it does.
         if let old = split.given[key], old !== vc, let made = split.shown[key] as? UINavigationController, made !== old {
             made.setViewControllers([], animated: false)
+            made.settleStack()
         }
         split.given[key] = vc
         let before = split.shown[key]
@@ -104,7 +105,7 @@ extension UISplitViewController {
             split.shown[key] = vc
         }
         if split.collapsed, key != .inspector { restack(key, in: before) }
-        if hadSheet, vc != nil, let controller = split.shown[key] { presentSheet(controller) } else { syncChildren() }
+        if hadSheet, vc != nil, let controller = split.shown[key] { presentSheet(controller) } else { atOnce { syncChildren() } }
         if hidesInspector, #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
     }
 
@@ -609,14 +610,32 @@ extension UISplitViewController {
         let wanted = controllers().filter { (showing?.contains($0.key) ?? ($0.key != .compact)) && $0.value !== split.sheet }.map(\.value)
         for child in children where !wanted.contains(where: { $0 === child }) {
             child.willMove(toParent: nil)
+            child.presentationRecord.containerSendsAppearance = true
+            defer { child.presentationRecord.containerSendsAppearance = false }
+            if child.isShown, !child.state.stays { child._compatDisappear(animated: false) }
             child.viewIfLoaded?.removeFromSuperview()
             child.removeFromParent()
         }
         for controller in wanted where controller.parent !== self {
             addChild(controller)
-            controller.didMove(toParent: self)
+            // One that appears with the change hears that it did move once it has.
+            if isShown, !controller.isShown { split.arriving.append(controller) } else { controller.didMove(toParent: self) }
         }
         layoutColumns()
+        for controller in split.arriving { controller.didMove(toParent: self) }
+        split.arriving = []
+    }
+
+    /// Has columns that come or go with a change hear of it at once, and not as the run loop goes on.
+    ///
+    /// QUIRK: another controller for a column takes its place in the call, and a column that leaves or comes back as the
+    /// split view collapses or expands does with that; one that is shown or hidden has appeared or disappeared later.
+    /// Observed on Mac Catalyst 27.0, pinned by runDeferredChangeTests and runSplitCollapseTests.
+    @nonobjc func atOnce(_ change: () -> Void) {
+        let outer = split.changesAtOnce
+        split.changesAtOnce = true
+        change()
+        split.changesAtOnce = outer
     }
 
     /// Lays the columns out after one was shown or hidden: side columns slide over their edge, and the others take the
@@ -674,6 +693,8 @@ extension UISplitViewController {
         if atRight { frames = frames.mapValues { mirrored($0, in: bounds) } }
         split.edgeSwipe?.setEdge(atRight ? .right : .left)
         var shown: [UIViewController] = []
+        for controller in present.values { controller.presentationRecord.containerSendsAppearance = true }
+        defer { for controller in present.values { controller.presentationRecord.containerSendsAppearance = false } }
         for (column, controller) in present {
             if controller === split.sheet { continue }
             guard let frame = frames[column] else {
@@ -695,10 +716,24 @@ extension UISplitViewController {
         placeShade(under: over.reversed().compactMap { present[$0]?.viewIfLoaded }, in: container)
         let old = split.displayed
         split.displayed = shown
-        guard isViewAppeared else { return }
-        for controller in shown where !controller.isViewAppeared && !old.contains(where: { $0 === controller }) { controller._compatAppear(animated: false) }
-        for controller in old where controller.isViewAppeared && !shown.contains(where: { $0 === controller }) && controller.parent === self {
-            controller._compatDisappear(animated: false)
+        guard isShown else { return }
+        let comes = shown.filter { !$0.isShown }, goes = old.filter { one in one.isShown && !shown.contains { $0 === one } && one.parent === self }
+        for controller in goes { controller.beginDisappearance(false) }
+        for controller in comes { controller.beginAppearance(false) }
+        for controller in comes { controller.announceWhenPlaced() }
+        func moved(_ controller: UIViewController) -> Bool {
+            guard let index = split.arriving.firstIndex(where: { $0 === controller }) else { return false }
+            split.arriving.remove(at: index)
+            return true
+        }
+        guard split.changesAtOnce, state.appeared else {
+            for controller in comes where moved(controller) { controller.state.movesAgain = true }
+            return ChangeTurn.settle(goes + comes)
+        }
+        for controller in goes { controller.endDisappearance(false) }
+        for controller in comes {
+            controller.endAppearance(false)
+            if moved(controller) { controller.didMove(toParent: self) }
         }
     }
 
@@ -997,6 +1032,10 @@ final class SplitRecord {
     /// The secondary controller a split view in the classic style had before it collapsed.
     var separated: UIViewController?
     var attached = false
+    /// Whether the columns of the change that goes on come and go at once.
+    var changesAtOnce = false
+    /// The children that have not heard yet that they did move here.
+    var arriving: [UIViewController] = []
     var displayed: [UIViewController] = []
 }
 
