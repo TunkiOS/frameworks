@@ -22,6 +22,8 @@ public struct SizedFont: Hashable, Sendable {
     public var fixedAdvance: Double?
     /// Whether its face goes with its size on an axis for that, and not where a program put it.
     public internal(set) var isSetForSize = false
+    /// The size it was asked to be drawn for, where a program said; nil where it goes by its own size.
+    public internal(set) var opticalSize: OpticalSize?
     /// Whether it is for text set from top to bottom.
     public var isVertical = false
     /// How far apart its lines are, as a part of its size, in a font of a style of text.
