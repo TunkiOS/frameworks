@@ -20,7 +20,7 @@ every function and method stops the program when it is called.
 `Scripts/build-hiservices-32.sh` builds HIServices for Linux, for 32-bit i386 and
 ppc and for the machine's own x86_64 or aarch64,
 with HIView's shapes (`HIShape.h`) and the Pasteboard Manager (`Pasteboard.h`),
-and nothing else so far. A shape is a Core
+and for the 32-bit processors the Icon Utilities, and nothing else so far. A shape is a Core
 Foundation object over Graphite's `Shape`; `HIShapeGetAsQDRgn`, `HIShapeCreateWithQDRgn`
 and `HIShapeSetQDClip` use QuickDraw's regions in the same Graphite library, and
 `HIShapeReplacePathInCGContext` our Core Graphics for Linux.
@@ -43,6 +43,24 @@ last owns it and may put flavors; another reference is answered
 `PasteboardSynchronize`. Which calls answer that, and `paramErr` from
 `PasteboardCopyPasteLocation` with no location set, are ours: Apple's reference
 doesn't say.
+
+The 32-bit library has the Icon Utilities of `Icons.h` that the current SDK no
+longer declares (`Sources32/Icons.swift`): icon suites and icon caches,
+plotting them and the icons of resources in the current port
+(`PlotIconSuite`, `PlotIconID`, `PlotIconMethod`, `PlotIconHandle`,
+`PlotIcon`), hit testing and regions (`PtInIconSuite`, `RectInIconSuite`,
+`IconSuiteToRgn` and those for an ID and a getter), the labels, and the data of
+icon families. Which member is plotted, how it is aligned, transformed,
+labelled and blended, and what is in an icon family, are Graphite's
+(`IconDrawing`, `IconSuite`, `IconFamily`, `IconLabel`), which follows Mac OS X
+10.5.8. An icon suite is a handle of CarbonCore's Memory Manager, whose members
+are the program's handles; the resources are CarbonCore's Resource Manager's.
+The labels are the seven of that system, with its names in English: there are
+no preferences for them here. `PlotSICNHandle` draws nothing, as that system
+drew nothing. The three calls that take a point are in `Sources32/Icons.c`,
+since Swift can't spell a structure passed by value. Color icons (`GetCIcon`,
+`PlotCIcon`, `PlotCIconHandle`, `DisposeCIcon`) and Icon Services' `IconRef`
+calls aren't written.
 
 ```sh
 Scripts/build-hitoolbox-32-swift.sh i386
