@@ -6691,6 +6691,42 @@ int main(int argc, char **argv) {
                 printf("GetDragPasteboard: %d, %d, %d, count %d and %d items\n", (int)ownResult, (int)made, (int)got, (int)counted, (int)carried);
                 failures++;
             }
+            // The pasteboard's items are the drag's, and the drag's the pasteboard's, for the types with an identifier.
+            if (made == noError && held) {
+                extern UInt32 PasteboardSynchronize(PasteboardRef pasteboard);
+                extern OSStatus PasteboardCopyItemFlavorData(PasteboardRef pasteboard, void *item, CFStringRef flavor, CFDataRef *data);
+                CFStringRef textFlavor = CFStringCreateWithCString(NULL, "com.apple.traditional-mac-plain-text", kCFStringEncodingUTF8);
+                CFStringRef pictureFlavor = CFStringCreateWithCString(NULL, "com.apple.pict", kCFStringEncodingUTF8);
+                CFDataRef words = CFDataCreate(NULL, (const UInt8 *)"drag", 4);
+                UInt16 before = 99, after = 0, flavorsOfItem = 0;
+                CountDragItems(carrying, &before);
+                OSStatus putText = PasteboardPutItemFlavor(held, (void *)1, textFlavor, words, 0);
+                CountDragItems(carrying, &after);
+                CountDragItemFlavors(carrying, (DragItemRef)1, &flavorsOfItem);
+                char dragged[8] = { 0 };
+                Size draggedSize = sizeof dragged;
+                OSErr gotDragged = GetFlavorData(carrying, (DragItemRef)1, 'TEXT', dragged, &draggedSize, 0);
+                // The other way, in two pieces as a sender may give a promise's data.
+                OSErr added = AddDragItemFlavor(carrying, (DragItemRef)2, 'PICT', NULL, 0, 0);
+                SetDragItemFlavorData(carrying, (DragItemRef)2, 'PICT', "ab", 2, 0);
+                SetDragItemFlavorData(carrying, (DragItemRef)2, 'PICT', "cd", 2, 2);
+                ItemCount onBoard = 0;
+                CFDataRef picture = NULL;
+                UInt32 changed = PasteboardSynchronize(held);
+                PasteboardGetItemCount(held, &onBoard);
+                OSStatus gotPicture = PasteboardCopyItemFlavorData(held, (void *)2, pictureFlavor, &picture);
+                if (before != 0 || putText != noError || after != 1 || flavorsOfItem != 1 || gotDragged != noError || draggedSize != 4
+                    || memcmp(dragged, "drag", 4) != 0 || added != noError || (changed & 1) == 0 || onBoard != 2 || gotPicture != noError
+                    || picture == NULL || CFDataGetLength(picture) != 4 || memcmp(CFDataGetBytePtr(picture), "abcd", 4) != 0) {
+                    printf("NewDragWithPasteboard: items %d then %d, %d flavors, text %d of %d bytes; the pasteboard has %d items, picture %d\n",
+                           before, after, flavorsOfItem, gotDragged, (int)draggedSize, (int)onBoard, (int)gotPicture);
+                    failures++;
+                }
+                if (picture) CFRelease(picture);
+                CFRelease(words);
+                CFRelease(pictureFlavor);
+                CFRelease(textFlavor);
+            }
             if (made == noError) DisposeDrag(carrying);
             CFRelease(bytes);
             CFRelease(flavor);

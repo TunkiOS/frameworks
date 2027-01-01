@@ -8,6 +8,7 @@
 import Foundation
 import GraphiteCore
 import GraphiteEvents
+import GraphiteScrap
 import HIToolboxPrivate
 import HIToolboxHeaders
 
@@ -50,6 +51,8 @@ private final class DragState {
     var location = AEDesc(descriptorType: nullType, dataHandle: nil)
     /// The pasteboard the drag holds a reference to: the one it was made with, or its own, made when first asked for.
     var pasteboard: OpaquePointer?
+    /// What keeps the pasteboard's items and the drag's the same.
+    var mirror: PasteboardMirror?
 }
 
 // HIServices' and Core Foundation's.
@@ -57,6 +60,8 @@ private final class DragState {
 private func createPasteboard(_ name: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>) -> Int32
 @_silgen_name("PasteboardGetTypeID")
 private func pasteboardType() -> UInt
+@_silgen_name("PasteboardCopyName")
+private func copyName(_ pasteboard: OpaquePointer, _ output: UnsafeMutablePointer<UnsafeRawPointer?>) -> Int32
 @_silgen_name("CFGetTypeID")
 private func type(of object: OpaquePointer) -> UInt
 @_silgen_name("CFRetain")
@@ -120,8 +125,49 @@ public func newDrag(_ output: UnsafeMutablePointer<DragRef?>?) -> Int16 {
 public func disposeDrag(_ drag: DragRef?) -> Int16 {
     guard let found = drags.removeValue(forKey: UInt(bitPattern: drag)) else { return badDrag }
     _ = AEDisposeDesc(&found.location)
+    found.mirror?.unlink()
     if let pasteboard = found.pasteboard { release(pasteboard) }
     return noError
+}
+
+/// kPasteboardFlavorPromised and flavorDataPromised, which the models set themselves.
+private let promisedFlag: UInt32 = 1 << 9
+
+/// Makes a drag's items and its pasteboard's the same from now on: what the pasteboard has already the drag gets,
+/// then what the drag has the pasteboard gets, and after that what either is given. A pasteboard that is joined to
+/// something already, as the clipboard is to the scrap, is only held.
+private func join(_ found: DragState, _ drag: DragRef?, to pasteboard: OpaquePointer) {
+    var name: UnsafeRawPointer?
+    guard found.mirror == nil, copyName(pasteboard, &name) == 0, let name else { return }
+    defer { release(OpaquePointer(name)) }
+    guard let text = swiftString(name) else { return }
+    // What the drag had before the pasteboard's items came.
+    var own: [(item: UInt, type: UInt32, bytes: [UInt8]?, flags: UInt32)] = []
+    for index in 1 ..< found.model.itemCount + 1 {
+        guard let item = try? found.model.itemReference(at: index), let count = try? found.model.flavorCount(item: item) else { continue }
+        for place in 1 ..< count + 1 {
+            guard let type = try? found.model.flavorType(item: item, at: place), let flags = try? found.model.flavorFlags(item: item, type: type),
+                  let waiting = try? found.model.isAwaitingData(item: item, type: type) else { continue }
+            let bytes = waiting ? nil : try? found.model.flavorData(item: item, type: type, offset: 0, count: .max)
+            own.append((item, type.rawValue, bytes, flags.rawValue & ~promisedFlag))
+        }
+    }
+    found.mirror = PasteboardMirror(pasteboard: text, put: { [unowned found] item, type, bytes, flags in
+        let code = FourCharCode(rawValue: type)
+        if (try? found.model.flavorFlags(item: item, type: code)) == nil {
+            try? found.model.addFlavor(item: item, type: code, data: bytes, flags: DragFlavorFlags(rawValue: flags & ~promisedFlag))
+        } else if let bytes, (try? found.model.isAwaitingData(item: item, type: code)) == true {
+            try? found.model.setFlavorData(item: item, type: code, bytes: bytes, offset: 0)
+        }
+    }, clear: { [unowned found] in
+        found.model.removeItems()
+    }, keep: { [unowned found] item, type in
+        // The sender's procedure gives the data with SetDragItemFlavorData.
+        guard let send = found.send, send(type, found.sendRefCon, DragItemRef(bitPattern: item), drag) == noError,
+              (try? found.model.isAwaitingData(item: item, type: FourCharCode(rawValue: type))) == false else { return nil }
+        return try? found.model.flavorData(item: item, type: FourCharCode(rawValue: type), offset: 0, count: .max)
+    })
+    for flavor in own { found.mirror?.put(item: flavor.item, type: flavor.type, bytes: flavor.bytes, flags: flavor.flags) }
 }
 
 // MARK: Where the drop landed
@@ -135,6 +181,7 @@ public func newDragWithPasteboard(_ pasteboard: OpaquePointer?, _ output: Unsafe
     let result = newDrag(output)
     guard result == noError, let made = state(output.pointee) else { return Int32(result) }
     made.pasteboard = retain(pasteboard)
+    join(made, output.pointee, to: pasteboard)
     return 0
 }
 
@@ -150,6 +197,7 @@ public func getDragPasteboard(_ drag: DragRef?, _ output: UnsafeMutablePointer<O
         let result = createPasteboard(nil, &made)
         guard result == 0 else { return result }
         found.pasteboard = made
+        if let made { join(found, drag, to: made) }
     }
     output.pointee = found.pasteboard
     return 0
@@ -221,6 +269,7 @@ public func addDragItemFlavor(_ drag: DragRef?, _ item: DragItemRef?, _ type: UI
     return with(drag) { found throws(DragError) in
         try found.model.addFlavor(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), data: bytes,
                                   flags: DragFlavorFlags(rawValue: flags))
+        found.mirror?.put(item: UInt(bitPattern: item), type: type, bytes: bytes, flags: flags & ~promisedFlag)
     }
 }
 
@@ -232,6 +281,9 @@ public func setDragItemFlavorData(_ drag: DragRef?, _ item: DragItemRef?, _ type
     let bytes = [UInt8](UnsafeRawBufferPointer(start: data, count: size))
     return with(drag) { found throws(DragError) in
         try found.model.setFlavorData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), bytes: bytes, offset: Int(offset))
+        // The pasteboard gets the data as it stands, each time more of it is given.
+        let whole = try found.model.flavorData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), offset: 0, count: .max)
+        found.mirror?.put(item: UInt(bitPattern: item), type: type, bytes: whole, flags: 0)
     }
 }
 
@@ -283,6 +335,11 @@ public func getFlavorFlags(_ drag: DragRef?, _ item: DragItemRef?, _ type: UInt3
 /// it hasn't been supplied yet.
 private func fulfil(_ found: DragState, _ drag: DragRef?, _ item: DragItemRef?, _ type: UInt32) throws(DragError) {
     guard try found.model.isAwaitingData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type)) else { return }
+    // A flavor the pasteboard's owner promised is its keeper's to give.
+    if let bytes = found.mirror?.keep(item: UInt(bitPattern: item), type: type) {
+        try found.model.setFlavorData(item: UInt(bitPattern: item), type: FourCharCode(rawValue: type), bytes: bytes, offset: 0)
+        return
+    }
     guard let send = found.send, send(type, found.sendRefCon, item, drag) == noError else { throw .cannotGetFlavor }
 }
 
