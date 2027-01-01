@@ -139,6 +139,26 @@ func runTextDragTests() {
         check(!log.lines.contains { $0.hasPrefix("should") || $0.hasPrefix("changed") } && log.lines.contains("drag ended 3 true") && !view.isTextDragActive, "but not about the change: \(log.lines)")
     }
 
+    // QUIRK: a move within the text is no change to take back: the undo manager has what was typed before it, which goes by
+    // places in the text. Observed on Mac Catalyst 27.0 with the same calls, pinned here.
+    view.text = "hello wide world"
+    view.undoManager?.removeAllActions()
+    view.selectedRange = NSRange(location: 6, length: 4)
+    drag(window, from: middle, through: [place(view, 4), place(view, 0)])
+    check(view.text == "widehello  world" && view.undoManager?.canUndo == false, "there is nothing to take back after a move: \(view.text!)")
+    view.text = "hello wide world"
+    view.selectedRange = NSRange(location: 16, length: 0)
+    view.insertText("!")
+    settle(0.1)
+    view.selectedRange = NSRange(location: 6, length: 4)
+    drag(window, from: middle, through: [place(view, 4), place(view, 12)])
+    check(view.text == "hello  wwideorld!" && view.undoManager?.undoActionName == "Typing", "a move after typing: \(view.text!)")
+    view.undoManager?.undo()
+    check(view.text == "hello  wwideorld" && view.undoManager?.canUndo == false && view.selectedRange == NSRange(location: 16, length: 0), "only the typing is taken back: \(view.text!) \(view.selectedRange)")
+    view.undoManager?.redo()
+    check(view.text == "hello  wwideorld!", "and put back: \(view.text!)")
+    view.undoManager?.removeAllActions()
+
     // Its picture is not made smaller, however wide.
     view.text = String(repeating: "wide ", count: 7)
     view.selectedRange = NSRange(location: 0, length: 34)
