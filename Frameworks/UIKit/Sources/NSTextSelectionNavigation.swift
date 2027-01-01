@@ -100,7 +100,7 @@ struct NavigationText {
         }
         let before = NSRange(location: line.range.location, length: max(min(offset, NSMaxRange(line.range) - line.breakLength) - line.range.location, 0))
         if before.length == 0 { return line.rect.minX + container.lineFragmentPadding }
-        return layout.boundingRect(forGlyphRange: before, in: container).maxX
+        return layout.lineRect(forGlyphRange: before, in: container).maxX
     }
 
     /// The edge between characters on the line nearest the distance.
