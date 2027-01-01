@@ -123,15 +123,22 @@
 
 - (instancetype)init { return [self initWithConfiguration:[UIFontPickerViewControllerConfiguration new]]; }
 
-// QUIRK: a font picker keeps its own copy of the configuration and is shown as a popover; observed on Mac
-// Catalyst 27.0, pinned by testSystemPickers.
+// QUIRK: a font picker keeps its own copy of the configuration and is shown as a popover of 480 by 640
+// points; observed on Mac Catalyst 27.0, pinned by testSystemPickers and runSystemControllerDefaultTests.
 - (instancetype)initWithConfiguration:(UIFontPickerViewControllerConfiguration *)configuration {
     self = [super initWithNibName:nil bundle:nil];
     if (self) {
         _configuration = [configuration copy];
         self.modalPresentationStyle = UIModalPresentationPopover;
+        self.preferredContentSize = CGSizeMake(480, 640);
     }
     return self;
+}
+
+// QUIRK: the configuration's description is part of the picker's, in quotation marks; observed on Mac Catalyst 27.0,
+// pinned by runSystemControllerDefaultTests.
+- (NSString *)description {
+    return [NSString stringWithFormat:@"<%@: %p; configuration: \"%@\">", self.class, self, _configuration];
 }
 
 @end
@@ -174,6 +181,14 @@
         _container = container;
         self.modalPresentationStyle = UIModalPresentationOverFullScreen;
     }
+    return self;
+}
+
+// QUIRK: made with neither a share nor a handler, it is shown over the full screen too; observed on Mac Catalyst 27.0,
+// pinned by runSystemControllerDefaultTests.
+- (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
+    self = [super initWithNibName:nibNameOrNil bundle:nibBundleOrNil];
+    if (self) self.modalPresentationStyle = UIModalPresentationOverFullScreen;
     return self;
 }
 
