@@ -93,11 +93,9 @@ extension UIScrollView {
 
     // MARK: Behavior
 
-    /// The getter of `directionalLockEnabled`, under the name the header gives it.
-    @objc(isDirectionalLockEnabled) final func directionalLockGetter() -> Bool { scroll.directionalLock }
     /// Whether a drag keeps to the axis it starts along.
     @objc(directionalLockEnabled) var isDirectionalLockEnabled: Bool {
-        get { scroll.directionalLock }
+        @objc(isDirectionalLockEnabled) get { scroll.directionalLock }
         set { scroll.directionalLock = newValue }
     }
 
@@ -140,19 +138,15 @@ extension UIScrollView {
         }
     }
 
-    /// The getter of `pagingEnabled`, under the name the header gives it.
-    @objc(isPagingEnabled) final func pagingGetter() -> Bool { scroll.paging }
     /// Whether drags settle on whole pages, a page being the size of the view.
     @objc(pagingEnabled) var isPagingEnabled: Bool {
-        get { scroll.paging }
+        @objc(isPagingEnabled) get { scroll.paging }
         set { scroll.paging = newValue }
     }
 
-    /// The getter of `scrollEnabled`, under the name the header gives it.
-    @objc(isScrollEnabled) final func scrollEnabledGetter() -> Bool { scroll.enabled }
     /// Whether the user can drag the content; turning it off turns off the pan recognizer.
     @objc(scrollEnabled) var isScrollEnabled: Bool {
-        get { scroll.enabled }
+        @objc(isScrollEnabled) get { scroll.enabled }
         set {
             scroll.enabled = newValue
             panGestureRecognizer.isEnabled = newValue
@@ -250,25 +244,17 @@ extension UIScrollView {
 
     // MARK: Tracking
 
-    /// The getter of `tracking`, under the name the header gives it.
-    @objc(isTracking) final func trackingGetter() -> Bool { scroll.tracking }
     /// Whether a finger is down on the content.
-    @objc(tracking) var isTracking: Bool { scroll.tracking }
+    @objc(tracking) var isTracking: Bool { @objc(isTracking) get { scroll.tracking } }
 
-    /// The getter of `dragging`, under the name the header gives it.
-    @objc(isDragging) final func draggingGetter() -> Bool { scroll.phase == .dragging }
     /// Whether the user is dragging the content.
-    @objc(dragging) var isDragging: Bool { scroll.phase == .dragging }
+    @objc(dragging) var isDragging: Bool { @objc(isDragging) get { scroll.phase == .dragging } }
 
-    /// The getter of `decelerating`, under the name the header gives it.
-    @objc(isDecelerating) final func deceleratingGetter() -> Bool { scroll.phase == .decelerating }
     /// Whether the content coasts after a drag.
-    @objc(decelerating) var isDecelerating: Bool { scroll.phase == .decelerating }
+    @objc(decelerating) var isDecelerating: Bool { @objc(isDecelerating) get { scroll.phase == .decelerating } }
 
-    /// The getter of `scrollAnimating`, under the name the header gives it.
-    @objc(isScrollAnimating) final func scrollAnimatingGetter() -> Bool { scroll.phase == .animating }
     /// Whether an animated change of offset is under way.
-    @objc(scrollAnimating) var isScrollAnimating: Bool { scroll.phase == .animating }
+    @objc(scrollAnimating) var isScrollAnimating: Bool { @objc(isScrollAnimating) get { scroll.phase == .animating } }
 
     /// Whether touches on the content wait a moment to see if they become a drag; kept as given.
     @objc var delaysContentTouches: Bool {
@@ -346,20 +332,14 @@ extension UIScrollView {
         set { scroll.bouncesZoom = newValue }
     }
 
-    /// The getter of `zooming`, under the name the header gives it.
-    @objc(isZooming) final func zoomingGetter() -> Bool { scroll.zooming }
     /// Whether the user is zooming.
-    @objc(zooming) var isZooming: Bool { scroll.zooming }
+    @objc(zooming) var isZooming: Bool { @objc(isZooming) get { scroll.zooming } }
 
-    /// The getter of `zoomBouncing`, under the name the header gives it.
-    @objc(isZoomBouncing) final func zoomBouncingGetter() -> Bool { false }
     /// Never: the scale goes back inside its limits at once.
-    @objc(zoomBouncing) var isZoomBouncing: Bool { false }
+    @objc(zoomBouncing) var isZoomBouncing: Bool { @objc(isZoomBouncing) get { false } }
 
-    /// The getter of `zoomAnimating`, under the name the header gives it.
-    @objc(isZoomAnimating) final func zoomAnimatingGetter() -> Bool { false }
     /// Never: zooming is not animated.
-    @objc(zoomAnimating) var isZoomAnimating: Bool { false }
+    @objc(zoomAnimating) var isZoomAnimating: Bool { @objc(isZoomAnimating) get { false } }
 
     /// Whether a tap on the status bar scrolls to the top; kept as given, as there is no status bar.
     @objc var scrollsToTop: Bool {
@@ -800,6 +780,9 @@ final class ScrollGestureHandler: NSObject {
 }
 
 /// The pan recognizer of a scroll view, which remembers when its touches last moved.
+///
+/// QUIRK: this and the pinch recognizer do not hold back the end of a touch from the view; observed on Mac Catalyst 27.0,
+/// pinned by runGestureDescriptionTests.
 @objc(UIScrollViewPanGestureRecognizer)
 final class ScrollViewPanGestureRecognizer: UIPanGestureRecognizer {
     var latestTime: TimeInterval = 0
@@ -807,6 +790,7 @@ final class ScrollViewPanGestureRecognizer: UIPanGestureRecognizer {
     init(handler: ScrollGestureHandler) {
         super.init(target: handler, action: #selector(ScrollGestureHandler.pan(_:)))
         allowedScrollTypesMask = .all
+        delaysTouchesEnded = false
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -837,6 +821,7 @@ final class ScrollViewPanGestureRecognizer: UIPanGestureRecognizer {
 final class ScrollViewPinchGestureRecognizer: UIPinchGestureRecognizer {
     init(handler: ScrollGestureHandler) {
         super.init(target: handler, action: #selector(ScrollGestureHandler.pinch(_:)))
+        delaysTouchesEnded = false
     }
 }
 
