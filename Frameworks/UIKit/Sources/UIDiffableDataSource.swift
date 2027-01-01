@@ -240,10 +240,11 @@ extension UITableViewDiffableDataSourceReference {
     @objc(applySnapshot:animatingDifferences:completion:)
     func applySnapshot(_ snapshot: NSDiffableDataSourceSnapshotReference, animatingDifferences: Bool, completion: (() -> Void)?) {
         let new = snapshot.model
-        // QUIRK: applying a snapshot to a table without animation asks for every visible cell again, as
-        // reloading does; with animation only new and reloaded items are asked for. Observed on Mac Catalyst
-        // 27.0 by logging the cell provider's calls, pinned by runTableDiffableTests.
-        if animatingDifferences, let table = diffable.view as? UITableView, table.table.layout != nil {
+        // QUIRK: applying a snapshot without animation to a table in no window asks for every visible cell again, as
+        // reloading does, and forgets the selection; in a window, or with animation, only new and reloaded items are asked
+        // for. Observed on Mac Catalyst 27.0 by logging the cell provider's calls, pinned by runTableDiffableTests and
+        // runDiffableSelectionTests.
+        if let table = diffable.view as? UITableView, animatingDifferences || table.window != nil, table.table.layout != nil {
             let update = new.update(from: diffable.model)
             table.update { pending in
                 diffable.model = new.clearingMarks
@@ -353,10 +354,18 @@ extension UICollectionViewDiffableDataSourceReference {
         let new = snapshot.model
         if let collection = diffable.view as? UICollectionView, collection.collection.counts != nil {
             let update = new.update(from: diffable.model)
+            let selected = (collection.indexPathsForSelectedItems ?? []).compactMap { diffable.model.item(section: $0[0], item: $0[1]) }
             collection.update { pending in
                 diffable.model = new.clearingMarks
                 pending = update
             }
+            // QUIRK: an item loaded again stays selected, which it does not where the program reloads it; and the new cells of a
+            // collection view in a window are asked for at once. Observed on Mac Catalyst 27.0, pinned by
+            // runDiffableSelectionTests.
+            for path in selected.compactMap(diffable.indexPath(of:)) where collection.indexPathsForSelectedItems?.contains(path) != true {
+                collection.selectItem(at: path, animated: false, scrollPosition: [])
+            }
+            if collection.window != nil { collection.layoutIfNeeded() }
             collection.reconfigureItems(at: new.reconfiguredItems.compactMap(diffable.indexPath(of:)))
         } else {
             diffable.model = new.clearingMarks
