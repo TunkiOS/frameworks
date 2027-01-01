@@ -215,13 +215,14 @@ extension UICommand {
     /// QUIRK: the description names the title when there is one and the
     /// action, and a key command's key and modifier keys after them;
     /// observed on Mac Catalyst 27.0 through -[UICommand description],
-    /// pinned by runMenuTests.
+    /// pinned by runMenuTests. An empty key is `<none>` and a space `<space>`; pinned by runMenuWordingTests.
     @objc public override var description: String {
         var parts = ["<\(String(describing: type(of: self))): \(MenuLeaves.address(self))"]
         if !title.isEmpty { parts.append("title = \(title)") }
         parts.append("action: \(NSStringFromSelector(commandRecord.action))")
         if let key = self as? UIKeyCommand {
-            parts.append("input: \(key.input ?? "<none>")")
+            let input = key.input ?? ""
+            parts.append("input: \(input.isEmpty ? "<none>" : input == " " ? "<space>" : input)")
             if let names = MenuValues.modifierDescription(key.modifierFlags.rawValue) { parts.append("modifierFlags: \(names)") }
         }
         return parts.joined(separator: "; ") + ">"
