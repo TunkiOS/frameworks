@@ -91,6 +91,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-osservices-32.sh" "$arch" "$out"
 # CarbonSound's Sound Manager, over the same Graphite library and CarbonCore's handles.
 "$root/Scripts/build-carbonsound-32.sh" "$arch" "$out"
+# CommonPanels' color picker and Fonts panel calls, which link nothing of ours.
+"$root/Scripts/build-commonpanels-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
