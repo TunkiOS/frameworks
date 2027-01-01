@@ -73,7 +73,29 @@ extension UIView: TraitNode {
         traitCollectionDidChange(previous)
         (self as? UIVisualEffectView)?.effectTraitsChanged()
         if traitCollection.preferredContentSizeCategory != previous.preferredContentSizeCategory { imageSizeMayHaveChanged() }
-        if traitCollection.hasDifferentColorAppearance(comparedTo: previous) { setNeedsDisplay() }
+        if traitCollection.hasDifferentColorAppearance(comparedTo: previous) {
+            refreshBackgroundColor()
+            setNeedsDisplay()
+        }
+        (self as? UITableView)?.textMayHaveChanged(from: previous)
+        if semanticContentAttribute == .unspecified, traitCollection.layoutDirection != previous.layoutDirection { layoutDirectionChanged() }
+    }
+
+    /// Gives the layer the background color, as the view's own style shows it.
+    @nonobjc func showBackgroundColor() {
+        let shown = record.background.map { ($0.parts.provider == nil ? $0 : $0.resolvedColor(with: traitCollection)).cgColor }
+        record.shownBackground = shown
+        layer.backgroundColor = shown
+    }
+
+    /// Shows a dynamic background color in the view's new style.
+    /// QUIRK: a color the program gave the layer itself stays, with a background of the view or without one; only a layer
+    /// that has the view's color still, or none, takes the new one. Observed by changing the style of a view in a window on
+    /// Mac Catalyst 27.0, pinned by runLayerColorTests.
+    @nonobjc func refreshBackgroundColor() {
+        guard record.background?.parts.provider != nil else { return }
+        if let held = layer.backgroundColor, held != record.shownBackground { return }
+        showBackgroundColor()
     }
 
     /// A view in a window is updated in its next layout pass.
