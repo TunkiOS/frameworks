@@ -6921,6 +6921,74 @@ int main(int argc, char **argv) {
         }
     }
     {
+        // Font menus. The fonts there are differ, but each item has its family.
+        MenuRef fontMenu = NULL, notFonts = NULL;
+        ItemCount fontSubmenus = 99, fontSubmenusAgain = 99;
+        FMFontFamily fontFamily = -1;
+        FMFontStyle fontStyle = -1;
+        CreateNewMenu(730, 0, &fontMenu);
+        CreateNewMenu(731, 0, &notFonts);
+        AppendMenuItemText(fontMenu, (const unsigned char *)"\005Times");
+        AppendMenuItemText(fontMenu, (const unsigned char *)"\014No Such Font");
+        OSStatus fontsMade = CreateStandardFontMenu(fontMenu, 1, 740, kHierarchicalFontMenuOption, &fontSubmenus);
+        MenuItemIndex fontItems = CountMenuItems(fontMenu);
+        OSStatus fontsUpdated = UpdateStandardFontMenu(fontMenu, &fontSubmenusAgain);
+        if (fontsMade != noError || fontsUpdated != noError || fontSubmenus != fontSubmenusAgain || CountMenuItems(fontMenu) != fontItems
+            || UpdateStandardFontMenu(notFonts, NULL) != -50 || CreateStandardFontMenu(NULL, 0, 0, 0, NULL) != -5623) {
+            printf("CreateStandardFontMenu: %d, %d; %lu submenus then %lu\n", (int)fontsMade, (int)fontsUpdated,
+                   (unsigned long)fontSubmenus, (unsigned long)fontSubmenusAgain);
+            failures++;
+        }
+        if (GetFontFamilyFromMenuSelection(fontMenu, 1, &fontFamily, &fontStyle) != noError || fontFamily != 20 || fontStyle != 0
+            || GetFontFamilyFromMenuSelection(fontMenu, fontItems, &fontFamily, &fontStyle) != -5622
+            || GetFontFamilyFromMenuSelection(fontMenu, fontItems + 1, &fontFamily, &fontStyle) != -5622) {
+            printf("GetFontFamilyFromMenuSelection: %d, %d\n", fontFamily, fontStyle);
+            failures++;
+        }
+        for (MenuItemIndex item = 2; item < fontItems; item++) {
+            if (GetFontFamilyFromMenuSelection(fontMenu, item, &fontFamily, &fontStyle) != noError || fontStyle != 0) {
+                printf("GetFontFamilyFromMenuSelection: item %d has no family\n", item);
+                failures++;
+            }
+        }
+        for (ItemCount submenu = 0; submenu < fontSubmenus; submenu++) DeleteMenu((MenuID)(740 + submenu));
+        DisposeMenu(fontMenu);
+        DisposeMenu(notFonts);
+
+        // MLTE's, over a menu with one item of the program's own.
+        MenuRef textFonts = NULL, sameFonts = NULL;
+        TXNFontMenuObject textFontMenu = NULL;
+        TXNObject fontText = NULL;
+        CreateNewMenu(732, 0, &textFonts);
+        AppendMenuItemText(textFonts, (const unsigned char *)"\005Times");
+        TXNCreateObject(NULL, 0, &fontText);
+        TXNSetData(fontText, kTXNTextData, "fonts", 5, kTXNStartOffset, kTXNEndOffset);
+        TXNSelectAll(fontText);
+        if (TXNNewFontMenuObject(textFonts, 732, 750, &textFontMenu) != noError || TXNGetFontMenuHandle(textFontMenu, &sameFonts) != noError
+            || sameFonts != textFonts || TXNPrepareFontMenu(NULL, textFontMenu) != noError || IsMenuItemEnabled(textFonts, 0)
+            || TXNPrepareFontMenu(fontText, textFontMenu) != noError || !IsMenuItemEnabled(textFonts, 0)) {
+            printf("TXNNewFontMenuObject: %p, menu %p\n", (void *)textFontMenu, (void *)sameFonts);
+            failures++;
+        }
+        OSStatus unfocused = TXNDoFontMenuSelection(fontText, textFontMenu, 732, 1);
+        TXNFocus(fontText, true);
+        OSStatus chosen = TXNDoFontMenuSelection(fontText, textFontMenu, 732, 1);
+        OSStatus otherMenu = TXNDoFontMenuSelection(fontText, textFontMenu, 7, 1);
+        TXNContinuousFlags sameFont = 0;
+        TXNTypeAttributes chosenFont = { kTXNQDFontFamilyIDAttribute, kTXNQDFontFamilyIDAttributeSize, { 0 } };
+        TXNGetContinuousTypeAttributes(fontText, &sameFont, 1, &chosenFont);
+        if (unfocused != -50 || chosen != noError || otherMenu != -50 || chosenFont.data.dataValue != 20) {
+            printf("TXNDoFontMenuSelection: %d, %d, %d; font %u\n", (int)unfocused, (int)chosen, (int)otherMenu,
+                   (unsigned)chosenFont.data.dataValue);
+            failures++;
+        }
+        TXNDeleteObject(fontText);
+        if (TXNDisposeFontMenuObject(textFontMenu) != noError || TXNDisposeFontMenuObject(textFontMenu) != -50) {
+            printf("TXNDisposeFontMenuObject\n");
+            failures++;
+        }
+    }
+    {
         // A window and a menu bar from a nib.
         CFBundleRef nibBundle = makeNibBundle(argv[0]);
         IBNibRef nib = NULL, noNib = NULL;

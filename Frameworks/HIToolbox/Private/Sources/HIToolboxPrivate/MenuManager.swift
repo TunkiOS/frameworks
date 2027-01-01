@@ -41,6 +41,8 @@ public struct MenuItemReferences: Equatable, Sendable {
     public var views: [UInt16: UInt] = [:]
     /// HMSetMenuItemHelpContent's help tag.
     public var help = HelpTag()
+    /// The font the item of a font menu stands for.
+    public var fontChoice: FontChoice?
 
     public init() {}
 
@@ -75,6 +77,8 @@ public final class MenuModel {
     public var ownProperties: [MenuPropertyKey: MenuProperty] = [:]
     /// Whether CreateStandardWindowMenu made it, so that it lists windows.
     public var isWindowMenu = false
+    /// What CreateStandardFontMenu put in the menu, if it did.
+    public var standardFonts: StandardFontMenu?
     /// SetMenuTitleIcon's icon and its kind.
     public var titleIcon: (type: UInt32, icon: UInt) = (0, 0)
     /// HIMenuSetFont's font for the whole menu, retained.

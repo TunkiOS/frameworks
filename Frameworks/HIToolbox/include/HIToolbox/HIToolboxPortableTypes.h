@@ -567,6 +567,32 @@ extern short NewGWorld(GWorldPtr *offscreenGWorld, short pixelDepth, const Rect 
 extern void DisposeGWorld(GWorldPtr offscreenGWorld);
 /// Makes a port the current port.
 extern void SetPort(GrafPtr port);
+/// A font family's number.
+typedef SInt16 FMFontFamily;
+/// A font's style, as QuickDraw's bits.
+typedef SInt16 FMFontStyle;
+/// A walk through the font families.
+typedef struct FMFontFamilyIterator { UInt32 reserved[16]; } FMFontFamilyIterator;
+/// A walk through a font family's fonts.
+typedef struct FMFontFamilyInstanceIterator { UInt32 reserved[16]; } FMFontFamilyInstanceIterator;
+/// Starts a walk through the font families, all of them with no filter.
+extern OSStatus FMCreateFontFamilyIterator(const void *filter, void *refCon, OptionBits options, FMFontFamilyIterator *iterator);
+/// Ends a walk through the font families.
+extern OSStatus FMDisposeFontFamilyIterator(FMFontFamilyIterator *iterator);
+/// Gets the next font family; an error after the last.
+extern OSStatus FMGetNextFontFamily(FMFontFamilyIterator *iterator, FMFontFamily *family);
+/// Starts a walk through a family's fonts.
+extern OSStatus FMCreateFontFamilyInstanceIterator(FMFontFamily family, FMFontFamilyInstanceIterator *iterator);
+/// Ends a walk through a family's fonts.
+extern OSStatus FMDisposeFontFamilyInstanceIterator(FMFontFamilyInstanceIterator *iterator);
+/// Gets a family's next font, its style and its size; an error after the last.
+extern OSStatus FMGetNextFontFamilyInstance(FMFontFamilyInstanceIterator *iterator, UInt32 *font, FMFontStyle *style, SInt16 *size);
+/// Gets a font family's name, a Pascal string.
+extern OSStatus FMGetFontFamilyName(FMFontFamily family, unsigned char *name);
+/// The font family with a name, or -1.
+extern FMFontFamily FMGetFontFamilyFromName(const unsigned char *name);
+/// A count that changes when the installed fonts do.
+extern UInt32 FMGetGeneration(void);
 /// Makes an empty region.
 extern RgnHandle NewRgn(void);
 /// Fills a region with a pattern in the port's colors.

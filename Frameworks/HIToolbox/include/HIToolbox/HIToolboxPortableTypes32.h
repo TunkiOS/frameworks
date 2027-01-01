@@ -14,9 +14,6 @@ extern "C" {
 #endif
 
 typedef unsigned char Str31[32];
-typedef SInt16 FMFontFamily;
-typedef SInt16 FMFontStyle;
-typedef uint32_t CGDirectDisplayID;
 struct Picture {
     short picSize;
     Rect picFrame;

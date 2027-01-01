@@ -606,6 +606,9 @@ public func txnFocus(_ object: HIToolboxHeaders.TXNObject?, _ focused: UInt8) {
     draw(found)
 }
 
+/// Whether a text object has the focus; nil for no object.
+func isTextObjectFocused(_ object: HIToolboxHeaders.TXNObject?) -> Bool? { frame(object)?.focused }
+
 /// TXNActivate: there are no scroll bars to show active.
 @c(TXNActivate)
 public func txnActivate(_ object: HIToolboxHeaders.TXNObject?, _ frameID: UInt32, _ state: UInt8) -> Int32 {
