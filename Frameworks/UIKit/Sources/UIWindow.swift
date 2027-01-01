@@ -61,55 +61,43 @@ extension UIWindow {
     /// Shows the window and makes it the key one. The root controller appears when this is what shows the
     /// window, or what first puts its view in.
     @objc func makeKeyAndVisible() {
-        let wasPending = installArchivedRootView()
-        let wasHidden = isHidden
         isHidden = false
         makeKeyWindow()
-        if wasHidden || wasPending { windowRecord.root?._compatAppear(animated: false) }
     }
 
-    /// Whether the window is left out. Showing a window read from an archive puts its root controller's
-    /// view in, if it is not in yet, and the controller appears.
+    /// Whether the window is left out. Showing a window puts its root controller's view in, if it is not in yet, and the
+    /// controller appears.
     @objc(hidden) public override var isHidden: Bool {
         get { super.isHidden }
         set {
             super.isHidden = newValue
-            if !newValue { showArchivedRoot() }
+            if !newValue { showPendingRoot() }
         }
     }
 
-    /// Lays out the window; a shown window read from an archive first takes its root controller's view.
+    /// Lays out the window; a shown window first takes its root controller's view, if it has not.
     @objc public override func layoutSubviews() {
-        if !isHidden { showArchivedRoot() }
+        if !isHidden { showPendingRoot() }
         super.layoutSubviews()
     }
 
-    /// The controller whose view fills the window. A new one takes the old one's view out (the old one
-    /// disappears if the window is shown), puts its own view in, sized to the window, and appears if the
-    /// window is shown.
+    /// The controller whose view fills the window. A new one takes the old one's view out, which disappears, with all that
+    /// it presented, and has its own put in, sized to the window, and appears.
+    ///
+    /// QUIRK: in a hidden window its view is neither loaded nor put in until the window is shown. Both controllers hear that
+    /// they did disappear and appear in the run loop, the old one first. Observed on Mac Catalyst 27.0, pinned by
+    /// runDeferredChangeTests and runControllerCallbackTests.
     @objc var rootViewController: UIViewController? {
         get { windowRecord.root }
         set {
             let old = windowRecord.root
             guard old !== newValue else { return }
-            let shown = !isHidden, leaves = shown && old?.isViewAppeared == true
-            // QUIRK: the old one is gone only after the new one heard that it appears; observed on Mac Catalyst 27.0, pinned
-            // by runControllerCallbackTests.
-            if leaves { old?.beginDisappearance(false) }
+            old?.dismissNow()
+            if let old, old.isShown { old.beginDisappearance(false) }
             old?.viewIfLoaded?.removeFromSuperview()
             windowRecord.root = newValue
-            windowRecord.rootViewPending = false
-            guard let controller = newValue, let content = controller.view else {
-                if leaves { old?.endDisappearance(false) }
-                return
-            }
-            content.frame = bounds
-            content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            addSubview(content)
-            let arrives = shown && !controller.isViewAppeared
-            if arrives { controller.beginAppearance(false); controller.announceAppearance(false) }
-            if leaves { old?.endDisappearance(false) }
-            if arrives { controller.endAppearance(false) }
+            windowRecord.rootViewPending = newValue != nil
+            if !isHidden { showPendingRoot(after: old) } else if let old { ChangeTurn.settle([old]) }
         }
     }
 
@@ -183,15 +171,15 @@ final class WindowRecord {
     /// The window's first responder; not retained.
     weak var firstResponder: UIResponder?
     var root: UIViewController?
-    /// Whether the root controller came from an archive and its view is not in the window yet.
+    /// Whether the root controller's view is not in the window yet, which was not shown since it came.
     var rootViewPending = false
     /// Whether the archive asked for the window to fill the screen; kept and written back.
     var resizesToFullScreen = false
 }
 
 extension UIWindow {
-    /// Puts the view of a root controller read from an archive in the window, sized to it; whether it did.
-    @nonobjc func installArchivedRootView() -> Bool {
+    /// Puts the view of a root controller that waited for the window to be shown in it, sized to it; whether it did.
+    @nonobjc func installPendingRootView() -> Bool {
         guard windowRecord.rootViewPending, let controller = windowRecord.root else { return false }
         windowRecord.rootViewPending = false
         guard let content = controller.view else { return true }
@@ -201,9 +189,14 @@ extension UIWindow {
         return true
     }
 
-    /// Puts the archived root controller's view in a window that is shown, and the controller appears.
-    @nonobjc fileprivate func showArchivedRoot() {
-        if installArchivedRootView() { windowRecord.root?._compatAppear(animated: false) }
+    /// Puts the root controller's view in the window, which is shown, and the controller appears, after the one it replaces
+    /// has disappeared.
+    @nonobjc fileprivate func showPendingRoot(after old: UIViewController? = nil) {
+        guard let root = windowRecord.root, windowRecord.rootViewPending else { old.map { ChangeTurn.settle([$0]) }; return }
+        if !root.isShown { root.beginAppearance(false) }
+        _ = installPendingRootView()
+        root.announceWhenPlaced()
+        ChangeTurn.settle([old, root].compactMap { $0 })
     }
 }
 
