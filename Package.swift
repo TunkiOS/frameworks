@@ -413,6 +413,10 @@ targets.append(.target(name: "SpeechRecognition32", path: "Frameworks/SpeechReco
 // (Scripts/build-openscripting-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "OpenScripting32", type: .dynamic, targets: ["OpenScripting32"]))
 targets.append(.target(name: "OpenScripting32", path: "Frameworks/OpenScripting/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// Help on Linux has Apple Help's calls, with no Help Viewer, for the 32-bit processors (Scripts/build-help-32.sh). On Apple
+// platforms it is the framework's placeholders.
+products.append(.library(name: "Help32", type: .dynamic, targets: ["Help32"]))
+targets.append(.target(name: "Help32", path: "Frameworks/Help/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
