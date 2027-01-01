@@ -17,15 +17,6 @@ private func offsetsDiffer(_ a: UIOffset, _ b: UIOffset) -> Bool {
     a.horizontal != b.horizontal || a.vertical != b.vertical
 }
 
-/// Whether two optional objects are not equal.
-private func objectsDiffer(_ a: NSObject?, _ b: NSObject?) -> Bool {
-    switch (a, b) {
-    case (nil, nil): return false
-    case let (a?, b?): return !a.isEqual(b)
-    default: return true
-    }
-}
-
 @objc(UIBarItemCoding) @implementation
 extension UIBarItem {
     /// Writes the values that differ from a new item's.
@@ -226,32 +217,27 @@ private func decodeAttributes(_ coder: NSCoder, _ key: String) -> [NSAttributedS
     return carrier.attributes(at: 0, effectiveRange: nil)
 }
 
-private func background(_ kind: Int) -> BarBackground {
-    switch kind {
-    case 1: return .opaque
-    case 2: return .transparent
-    default: return .default
-    }
-}
-
 @objc(UIBarAppearanceCoding) @implementation
 extension UIBarAppearance {
     /// Appearances can be read from secure archives.
     @objc class var supportsSecureCoding: Bool { true }
 
-    /// Writes the idiom, the background style, the background values that
-    /// differ from the style's, and the subclass's values.
+    /// Writes the idiom, the background and the subclass's values: the style
+    /// of a background as it was configured, else each value it has.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        let isNavigation = self is UINavigationBarAppearance
         coder.encode(idiom.rawValue, forKey: Keys.idiom)
         if #available(iOS 27.0, macCatalyst 27.0, *) { coder.encode(overrideUserInterfaceStyle.rawValue, forKey: Keys.overrideStyle) }
-        coder.encode(Keys.backgroundStyleValue(backgroundKind, navigationBar: isNavigation), forKey: Keys.backgroundStyle)
-        let preset = UIBarAppearance(idiom: idiom)
-        preset.apply(background(backgroundKind))
-        if objectsDiffer(backgroundColor, preset.backgroundColor), let backgroundColor { coder.encode(backgroundColor, forKey: Keys.backgroundColor) }
-        if let backgroundEffect { coder.encode(backgroundEffect, forKey: Keys.backgroundEffect) }
-        if objectsDiffer(shadowColor, preset.shadowColor), let shadowColor { coder.encode(shadowColor, forKey: Keys.shadowColor) }
-        if backgroundImageContentMode != .scaleToFill { coder.encode(backgroundImageContentMode.rawValue, forKey: Keys.backgroundContentMode) }
+        if let untouchedBackground {
+            coder.encode(Keys.style(of: untouchedBackground), forKey: Keys.backgroundStyle)
+        } else {
+            if backgroundVisibility != 0 { coder.encode(backgroundVisibility, forKey: Keys.backgroundVisibility) }
+            if let backgroundColor { coder.encode(backgroundColor, forKey: Keys.backgroundColor) }
+            if let backgroundEffect { coder.encode(backgroundEffect, forKey: Keys.backgroundEffect) }
+            if let backgroundImage { coder.encode(backgroundImage, forKey: Keys.backgroundImage) }
+            if backgroundImageContentMode != .scaleToFill { coder.encode(backgroundImageContentMode.rawValue, forKey: Keys.backgroundContentMode) }
+            if let shadowColor { coder.encode(shadowColor, forKey: Keys.shadowColor) }
+            if let shadowImage { coder.encode(shadowImage, forKey: Keys.shadowImage) }
+        }
 
         let fresh = BarAppearanceExtras()
         if let navigation = self as? UINavigationBarAppearance {
@@ -279,16 +265,21 @@ extension UIBarAppearance {
 }
 
 extension UIBarAppearance {
-    /// Takes the values an appearance writes.
+    /// Takes the values an appearance writes. With a style the background's values are not read; without one, those
+    /// missing are nil.
     @nonobjc final func readAppearanceArchive(_ coder: NSCoder) {
-        let isNavigation = self is UINavigationBarAppearance
         if #available(iOS 27.0, macCatalyst 27.0, *) { overrideUserInterfaceStyle = UIUserInterfaceStyle(rawValue: coder.decodeInteger(forKey: Keys.overrideStyle)) ?? .unspecified }
-        let style = coder.containsValue(forKey: Keys.backgroundStyle) ? coder.decodeInteger(forKey: Keys.backgroundStyle) : 1
-        apply(background(Keys.background(fromStyle: style, navigationBar: isNavigation)))
-        if let color = coder.decodeObject(of: UIColor.self, forKey: Keys.backgroundColor) { backgroundColor = color }
-        if let effect = coder.decodeObject(of: UIBlurEffect.self, forKey: Keys.backgroundEffect) { backgroundEffect = effect }
-        if let color = coder.decodeObject(of: UIColor.self, forKey: Keys.shadowColor) { shadowColor = color }
-        backgroundImageContentMode = UIView.ContentMode(rawValue: coder.decodeInteger(forKey: Keys.backgroundContentMode)) ?? .scaleToFill
+        if coder.containsValue(forKey: Keys.backgroundStyle) {
+            if let background = Keys.background(ofStyle: coder.decodeInteger(forKey: Keys.backgroundStyle)) { apply(background) } else { applyStart() }
+        } else {
+            backgroundVisibility = coder.decodeInteger(forKey: Keys.backgroundVisibility)
+            backgroundColor = coder.decodeObject(of: UIColor.self, forKey: Keys.backgroundColor)
+            backgroundEffect = coder.decodeObject(of: UIBlurEffect.self, forKey: Keys.backgroundEffect)
+            backgroundImage = coder.decodeObject(of: UIImage.self, forKey: Keys.backgroundImage)
+            backgroundImageContentMode = UIView.ContentMode(rawValue: coder.decodeInteger(forKey: Keys.backgroundContentMode)) ?? .scaleToFill
+            shadowColor = coder.decodeObject(of: UIColor.self, forKey: Keys.shadowColor)
+            shadowImage = coder.decodeObject(of: UIImage.self, forKey: Keys.shadowImage)
+        }
 
         let button = coder.decodeObject(of: UIBarButtonItemAppearance.self, forKey: Keys.plainButtons)
         let done = coder.decodeObject(of: UIBarButtonItemAppearance.self, forKey: Keys.doneButtons)
