@@ -88,14 +88,11 @@ extension __UIShape {
     /// What the shape comes to for the context's content.
     @objc(resolvedShapeInContext:) func resolvedShape(in context: __UIShapeResolutionContext) -> __UIResolvedShape {
         if let provider {
-            let given = provider.resolvedShape(in: context)
-            let insets = geometry.insets
-            guard insets != .zero else { return given }
-            return given.applying(UIEdgeInsets(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right))
+            return geometry.insets.reduce(provider.resolvedShape(in: context)) { $0.applying(UIEdgeInsets(shapeInsets: $1)) }
         }
         let bounds = LayoutRect(shapeRect: context.contentShape.boundingRect)
         let resolved = __UIResolvedShape.make(shape: self, geometry: geometry.resolve(in: bounds))
-        if let fixedPath, geometry.insets == .zero { resolved.resolvedRecord.path = fixedPath.copy() as? UIBezierPath }
+        if let fixedPath { resolved.resolvedRecord.path = fixedPath.copy() as? UIBezierPath }
         return resolved
     }
 
@@ -112,19 +109,19 @@ extension __UIShape {
     /// The same for equal shapes.
     @objc public override var hash: Int {
         var hasher = Hasher()
-        hasher.combine("\(geometry.kind)")
+        hasher.combine("\(geometry)")
         return hasher.finalize()
     }
 
-    /// How the shape was made.
+    /// How the shape was made, a shape inset twice as one inset shape inside the other.
     ///
     /// QUIRK: the text of a shape with insets lacks its closing parenthesis;
     /// observed on Mac Catalyst 27.0, pinned by runNewValueTests.
     @objc(_compatDescription) private func compatDescription() -> String {
         let own = provider.map { "UIShape.provider(\($0))" } ?? fixedPath.map { "UIShape.path(\($0))" } ?? "UIShape." + geometry.kind.text
-        let insets = geometry.insets
-        guard insets != .zero else { return own }
-        return "UIShape.inset(UIEdgeInsets(top: \(insets.top), left: \(insets.left), bottom: \(insets.bottom), right: \(insets.right)), \(own)"
+        return geometry.insets.reduce(own) { shape, insets in
+            "UIShape.inset(UIEdgeInsets(top: \(insets.top), left: \(insets.left), bottom: \(insets.bottom), right: \(insets.right)), \(shape)"
+        }
     }
 }
 
@@ -150,23 +147,26 @@ extension __UIResolvedShape {
 
     /// The shape this was made from; a rectangle for one made with `init`.
     @objc var shape: __UIShape { resolvedRecord.shape ?? ShapeSingletons.rect }
-    /// The rectangle that holds the path.
-    @objc var boundingRect: CGRect {
-        resolvedRecord.path.map { $0.bounds } ?? CGRect(shapeRect: resolvedRecord.geometry.rect)
-    }
+    /// The rectangle that holds the path, with its edges moved by the insets; of less than no size when they pass one another.
+    @objc var boundingRect: CGRect { CGRect(shapeRect: resolvedRecord.geometry.rect) }
     /// The outline: a rectangle rounding the shape's corners, or the path it was made with.
+    ///
+    /// QUIRK: insets move the bounding rectangle of a shape made with a path and leave its outline as it was; observed on
+    /// Mac Catalyst 27.0, pinned by runShapeInsetTests.
     @objc var path: UIBezierPath {
         if let path = resolvedRecord.path { return path }
         let geometry = resolvedRecord.geometry
-        let path = UIBezierPath._compatPath(roundedRect: CGRect(shapeRect: geometry.rect), byRoundingCorners: UIRectCorner(rawValue: geometry.corners),
-                                            cornerRadii: CGSize(width: geometry.cornerRadius, height: geometry.cornerRadius))
+        let path = UIBezierPath._compatPath(roundedRect: CGRect(shapeRect: geometry.rect).standardized, byRoundingCorners: UIRectCorner(rawValue: geometry.corners),
+                                            cornerRadii: CGSize(width: geometry.drawnCornerRadius, height: geometry.drawnCornerRadius))
         resolvedRecord.path = path
         return path
     }
 
     /// The same shape with its edges moved in by the insets.
     @objc(shapeByApplyingInsets:) func applying(_ insets: UIEdgeInsets) -> __UIResolvedShape {
-        __UIResolvedShape.make(shape: shape, geometry: resolvedRecord.geometry.inset(by: ShapeInsets(shapeInsets: insets)))
+        let moved = __UIResolvedShape.make(shape: shape, geometry: resolvedRecord.geometry.inset(by: ShapeInsets(shapeInsets: insets)))
+        if resolvedRecord.shape?.fixedPath != nil { moved.resolvedRecord.path = path }
+        return moved
     }
 
     /// The same shape with every edge moved in by the amount.
@@ -177,8 +177,8 @@ extension __UIResolvedShape {
     /// The shape's place, and its corners where they are not plain.
     @objc(_compatDescription) private func compatDescription() -> String {
         if resolvedRecord.shape?.fixedPath != nil { return "UIShape.Resolved.path(\(path))" }
-        let rect = boundingRect, geometry = resolvedRecord.geometry
-        var text = "UIShape.Resolved.rect(frame: (\(Double(rect.minX)), \(Double(rect.minY)), \(Double(rect.width)), \(Double(rect.height)))"
+        let geometry = resolvedRecord.geometry, rect = geometry.rect
+        var text = "UIShape.Resolved.rect(frame: (\(rect.x), \(rect.y), \(rect.width), \(rect.height))"
         if geometry.cornerRadius != 0 { text += ", cornerRadius: \(geometry.cornerRadius)" }
         text += resolvedRecord.shape?.geometry.kind.resolvedCornerText ?? ""
         return text + ")"
@@ -240,5 +240,11 @@ extension CGRect {
 extension ShapeInsets {
     init(shapeInsets insets: UIEdgeInsets) {
         self.init(top: Double(insets.top), left: Double(insets.left), bottom: Double(insets.bottom), right: Double(insets.right))
+    }
+}
+
+extension UIEdgeInsets {
+    init(shapeInsets insets: ShapeInsets) {
+        self.init(top: insets.top, left: insets.left, bottom: insets.bottom, right: insets.right)
     }
 }
