@@ -20,7 +20,10 @@ protocol SwipeActionsHost: UIScrollView {
 final class SwipedRow {
     let cell: UIView
     let path: IndexPath
+    /// The side of the row the buttons are at: trailing is the right one, whichever way the row runs.
     let edge: SwipeActionsLayout.Edge
+    /// Whether the buttons are those the delegate gives for the end of the row, the left side of one that runs from right to left.
+    let isTrailing: Bool
     let actions: [UIContextualAction]
     let layout: SwipeActionsLayout
     let strip = UIView(frame: .zero)
@@ -34,6 +37,7 @@ final class SwipedRow {
         self.cell = cell
         self.path = path
         self.edge = edge
+        isTrailing = (edge == .trailing) != cell.runsRightToLeft
         actions = configuration.actions
         buttons = actions.map(SwipeActionButton.init)
         layout = SwipeActionsLayout(edge: edge, contentWidths: buttons.map(\.contentWidth), rowWidth: cell.bounds.width,
@@ -144,7 +148,8 @@ final class SwipeActionsController: NSObject, UIGestureRecognizerDelegate {
         }
         let rightToLeft = host.effectiveUserInterfaceLayoutDirection == .rightToLeft
         // The edges are the row's left and right; leading and trailing change sides with the layout direction.
-        let edge: SwipeActionsLayout.Edge = translation.x < 0 ? .trailing : .leading
+        // A collection view that counts from its right edge turns distances around, and its cells turn them back.
+        let edge: SwipeActionsLayout.Edge = recognizer.translation(in: cell).x < 0 ? .trailing : .leading
         let asked: SwipeActionsLayout.Edge = rightToLeft ? (edge == .trailing ? .leading : .trailing) : edge
         guard let configuration = host.swipeActions(for: path, edge: asked), !configuration.actions.isEmpty else { return false }
         next = make(cell, path, edge, configuration)
@@ -156,7 +161,6 @@ final class SwipeActionsController: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func pan(_ recognizer: UIPanGestureRecognizer) {
-        guard let host else { return }
         switch recognizer.state {
         case .began:
             guard let next else { return }
@@ -165,10 +169,10 @@ final class SwipeActionsController: NSObject, UIGestureRecognizerDelegate {
             fallthrough
         case .changed:
             guard let row else { return }
-            row.uncover(row.layout.uncovered(from: row.start, translation: recognizer.translation(in: host).x))
+            row.uncover(row.layout.uncovered(from: row.start, translation: recognizer.translation(in: row.cell).x))
         case .ended:
             guard let row else { return }
-            switch row.layout.outcome(uncovered: row.uncovered, velocity: recognizer.velocity(in: host).x) {
+            switch row.layout.outcome(uncovered: row.uncovered, velocity: recognizer.velocity(in: row.cell).x) {
             case .close: close(animated: true)
             case .open: settle(row, at: row.layout.openWidth)
             case .performFirst:
@@ -201,7 +205,7 @@ final class SwipeActionsController: NSObject, UIGestureRecognizerDelegate {
     /// Opens a row at its trailing edge, as tapping its delete control does.
     func open(_ cell: UIView, at path: IndexPath) {
         guard row?.cell !== cell, let configuration = host?.swipeActions(for: path, edge: .trailing), !configuration.actions.isEmpty else { return }
-        let swiped = make(cell, path, .trailing, configuration)
+        let swiped = make(cell, path, cell.runsRightToLeft ? .leading : .trailing, configuration)
         begin(swiped)
         settle(swiped, at: swiped.layout.openWidth)
     }
@@ -232,7 +236,7 @@ final class SwipeActionsController: NSObject, UIGestureRecognizerDelegate {
 extension UITableViewCell {
     /// Keeps the open row the cell is, telling the cell that its delete confirmation shows or hides.
     @nonobjc func show(_ row: SwipedRow?) {
-        let confirms = row?.edge == .trailing
+        let confirms = row?.isTrailing == true
         guard confirms != showingDeleteConfirmation else {
             cell.swipe = row
             return
