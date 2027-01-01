@@ -408,6 +408,16 @@ private func changed(_ found: TextFrame) {
     draw(found)
 }
 
+// MARK: The version
+
+/// TXNVersionInformation: the engine's version as a NumVersion's four bytes, with the features it has by default
+/// put where the pointer says, if there is one: Unicode text and Carbon events.
+@c(TXNVersionInformation)
+public func txnVersionInformation(_ features: UnsafeMutablePointer<UInt32>?) -> UInt32 {
+    features?.pointee = TextEngineVersion.features
+    return TextEngineVersion.current.value
+}
+
 // MARK: Making objects
 
 private func makeFrame(_ box: GraphiteText.TXNLongRect?, options: UInt32, window: WindowRef?) -> TextFrame {
