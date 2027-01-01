@@ -1632,10 +1632,15 @@ is set.
 A drag holds a pasteboard of HIServices' Pasteboard Manager:
 `NewDragWithPasteboard` keeps the sender's until the drag is disposed of, and
 `GetDragPasteboard` gives it, or for a drag made with `NewDrag` a pasteboard
-of the drag's own, made the first time. The pasteboard's items and the
-items and flavors added through the Drag Manager are kept apart: what is put
-one way isn't seen the other way, since nothing here maps four-character
-flavor types to the pasteboard's type identifiers.
+of the drag's own, made the first time. From then on the pasteboard's items
+are the drag's and the drag's the pasteboard's, item for item, through
+Graphite's `PasteboardMirror`: for the flavor types that Apple's list of
+system-declared identifiers gives an identifier, with the same flags, a
+promise being kept by the side that made it. Other types stay on the side
+that added them, and clearing the pasteboard empties the drag. A pasteboard
+that is joined to something already, as the clipboard is to the scrap, is
+only held. These rules are ours: the Drag Manager's header says only that
+such a drag contains the pasteboard.
 
 ### Scrap Manager
 
