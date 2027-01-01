@@ -33,6 +33,8 @@ final class ImageRecord: @unchecked Sendable {
     /// The system symbol the image draws, so that a new configuration can
     /// draw it again.
     var symbolName: String?
+    /// The name the image was found by in a bundle, for its description.
+    var fileName: String?
     var flipsForRightToLeft = false
     /// Guards the assets of all images.
     private static let assetLock = NSLock()
@@ -72,6 +74,7 @@ final class ImageRecord: @unchecked Sendable {
         configuration = other.configuration
         isSymbol = other.isSymbol
         symbolName = other.symbolName
+        fileName = other.fileName
         flipsForRightToLeft = other.flipsForRightToLeft
         asset = other.asset
         ciImage = other.ciImage
@@ -97,6 +100,9 @@ enum ImageRegistry {
 @objc @implementation
 extension UIImage {
     @nonobjc final let record = ImageRecord()
+
+    /// Where the image is from, its size and how it is drawn, as `ViewDescriptions.swift` writes it.
+    @objc(_compatDescription) private func compatDescription() -> String { describedInFull }
 
     /// An image with no pixels, of no size.
     @objc override init() { super.init() }
