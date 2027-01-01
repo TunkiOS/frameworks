@@ -87,6 +87,7 @@ private enum FontRegistry {
 
     static func setEnabled(_ descriptors: [NativeFontDescriptor], _ isEnabled: Bool) {
         for name in descriptors.compactMap({ $0.registrable?.name }) { FontCatalog.shared.setEnabled(name, isEnabled) }
+        NativeFontDescriptor.forgetMatches()
     }
 
     static func set(_ descriptors: OpaquePointer?, isRegistered: Bool, scope: UInt32, isEnabled: Bool, _ handler: Handler?) {
