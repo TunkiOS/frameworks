@@ -335,6 +335,7 @@ extension __UIContentUnavailableConfiguration {
     @nonobjc final var preservedAxes = UIAxis.horizontal
     @nonobjc final var margins = NSDirectionalEdgeInsets(top: 16, leading: 32, bottom: 16, trailing: 32)
     @nonobjc final var paddings = ContentUnavailablePaddings()
+    @nonobjc final var unsetMeasures: ContentUnavailableMeasures = []
     @nonobjc final var backgroundStore = __UIBackgroundConfiguration.clear()
 
     // The image, the texts, their alignment and the buttons are kept with their properties, where archives have them too.
@@ -396,6 +397,7 @@ extension __UIContentUnavailableConfiguration {
         preservedAxes = []
         margins = NSDirectionalEdgeInsets()
         paddings = ContentUnavailablePaddings(imageToText: 0, textToSecondaryText: 0, textToButton: 0, buttonToSecondaryButton: 0)
+        unsetMeasures = .all
     }
 
     /// Makes a configuration with the values of a style, as observed on Mac Catalyst 27.0: the text
@@ -473,6 +475,7 @@ extension __UIContentUnavailableConfiguration {
         made.buttonPropertiesStore = buttonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties
         made.secondaryButtonPropertiesStore = secondaryButtonPropertiesStore.copy() as! __UIContentUnavailableButtonProperties
         made.preservedAxes = preservedAxes
+        made.unsetMeasures = unsetMeasures
         made.margins = margins
         made.paddings = paddings
         made.backgroundStore = backgroundStore.copy() as! __UIBackgroundConfiguration
@@ -503,8 +506,20 @@ extension __UIContentUnavailableConfiguration {
     }
 
     /// A copy for a state; the values do not change with the state.
+    ///
+    /// QUIRK: one made with `init` gets an empty configuration's margins, axes and paddings in place of its zeros, but for
+    /// those it was given, zero too; observed by setting each of them on Mac Catalyst 27.0, pinned by
+    /// runUpdatedConfigurationTests. The system's then has none of the texts and no alignment it was given either, as it
+    /// forgets them from the start.
     @objc(updatedConfigurationForState:) func updatedConfiguration(for state: any __UIConfigurationState) -> Self {
-        copy() as! Self
+        let made = copy() as! Self, unset = unsetMeasures, usual = ContentUnavailablePaddings()
+        if unset.contains(.axes) { made.axesPreservingSuperviewLayoutMargins = .horizontal }
+        if unset.contains(.margins) { made.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 16, leading: 32, bottom: 16, trailing: 32) }
+        if unset.contains(.imageToText) { made.imageToTextPadding = usual.imageToText }
+        if unset.contains(.textToSecondaryText) { made.textToSecondaryTextPadding = usual.textToSecondaryText }
+        if unset.contains(.textToButton) { made.textToButtonPadding = usual.textToButton }
+        if unset.contains(.buttonToSecondaryButton) { made.buttonToSecondaryButtonPadding = usual.buttonToSecondaryButton }
+        return made
     }
 
     /// The image shown above the text.
@@ -573,37 +588,37 @@ extension __UIContentUnavailableConfiguration {
     /// The axes along which the superview's larger margins are kept; horizontal at first.
     @objc var axesPreservingSuperviewLayoutMargins: UIAxis {
         get { preservedAxes }
-        set { preservedAxes = newValue }
+        set { preservedAxes = newValue; unsetMeasures.remove(.axes) }
     }
 
     /// The margins around the parts; 16 above and below and 32 at the sides at first.
     @objc var directionalLayoutMargins: NSDirectionalEdgeInsets {
         get { margins }
-        set { margins = newValue }
+        set { margins = newValue; unsetMeasures.remove(.margins) }
     }
 
     /// The space between the image and the text; 15 at first, 8 for loading.
     @objc var imageToTextPadding: CGFloat {
         get { paddings.imageToText }
-        set { paddings.imageToText = newValue }
+        set { paddings.imageToText = newValue; unsetMeasures.remove(.imageToText) }
     }
 
     /// The space between the text and the secondary text; 3 at first.
     @objc var textToSecondaryTextPadding: CGFloat {
         get { paddings.textToSecondaryText }
-        set { paddings.textToSecondaryText = newValue }
+        set { paddings.textToSecondaryText = newValue; unsetMeasures.remove(.textToSecondaryText) }
     }
 
     /// The space between the texts and the first button; 20 at first.
     @objc var textToButtonPadding: CGFloat {
         get { paddings.textToButton }
-        set { paddings.textToButton = newValue }
+        set { paddings.textToButton = newValue; unsetMeasures.remove(.textToButton) }
     }
 
     /// The space between the two buttons; 15 at first.
     @objc var buttonToSecondaryButtonPadding: CGFloat {
         get { paddings.buttonToSecondaryButton }
-        set { paddings.buttonToSecondaryButton = newValue }
+        set { paddings.buttonToSecondaryButton = newValue; unsetMeasures.remove(.buttonToSecondaryButton) }
     }
 
     /// The background behind the parts; clear at first.
@@ -611,6 +626,14 @@ extension __UIContentUnavailableConfiguration {
         get { backgroundStore }
         set { backgroundStore = newValue }
     }
+}
+
+/// The measures of a content-unavailable configuration made with `init` that it was not given.
+struct ContentUnavailableMeasures: OptionSet {
+    let rawValue: Int
+    static let axes = Self(rawValue: 1), margins = Self(rawValue: 2), imageToText = Self(rawValue: 4)
+    static let textToSecondaryText = Self(rawValue: 8), textToButton = Self(rawValue: 16), buttonToSecondaryButton = Self(rawValue: 32)
+    static let all = Self(rawValue: 63)
 }
 
 /// The spaces of a content-unavailable configuration, as observed on Mac Catalyst 27.0.
