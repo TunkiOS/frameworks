@@ -107,6 +107,31 @@ public struct SymbolConfigurationValues: Hashable {
     }
 }
 
+/// The words a symbol configuration is described by.
+public enum SymbolConfigurationDescription {
+    static let weights = ["", "Ultra Light", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
+    static let scales = [-1: "Default", 1: "Small", 2: "Medium", 3: "Large"]
+
+    /// Each value set as a name and what it is, in the order they are printed; `color` prints a color.
+    public static func parts(of values: SymbolConfigurationValues, color: (AnyHashable) -> String) -> [String] {
+        var parts: [String] = []
+        if let style = values.textStyle { parts.append("textStyle=\(style)") }
+        if values.pointSize != 0 { parts.append("pointSize=\(String(format: "%g", values.pointSize))") }
+        if values.weight != 0 { parts.append("weight=\(weights.indices.contains(values.weight) ? weights[values.weight] : "\(values.weight)")") }
+        if values.scale != 0 { parts.append("scale=\(scales[values.scale] ?? "\(values.scale)")") }
+        switch values.coloring {
+        case nil: break
+        case .monochrome: parts.append("prefers monochrome")
+        case .multicolor: parts.append("prefers multicolor")
+        case .hierarchical(let one): parts.append("hierarchical color (\(color(one)))")
+        case .palette(let all): parts.append("palette colors (\(all.map(color).joined(separator: ",")))")
+        }
+        if values.variableValueMode != 0 { parts.append("variableValueMode=\(values.variableValueMode == 1 ? "Color" : "Draw")") }
+        if values.colorRenderingMode != 0 { parts.append("colorRenderingMode=\(values.colorRenderingMode == 1 ? "Flat" : "Gradient")") }
+        return parts
+    }
+}
+
 /// How a symbol's layers are colored.
 public enum SymbolColoring: Hashable {
     /// All in one color.
