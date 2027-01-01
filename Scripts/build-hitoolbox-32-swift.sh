@@ -85,9 +85,11 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 # HIServices, whose shapes views and windows give and take, over Core Graphics.
 "$root/Scripts/build-coregraphics-32.sh" "$arch" "$out"
 "$root/Scripts/build-hiservices-32.sh" "$arch" "$out"
+# The Apple Event Manager, whose descriptors a drag keeps for where it landed.
+"$root/Scripts/build-ae-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
-    -L "$out" -lHIToolboxPrivate -lCarbonCore -lHIServices -lCoreGraphics -lGraphiteToolbox -lFoundation -latomic \
+    -L "$out" -lHIToolboxPrivate -lCarbonCore -lAE -lHIServices -lCoreGraphics -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libHIToolbox.so"
