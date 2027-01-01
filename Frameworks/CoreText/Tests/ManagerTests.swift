@@ -105,14 +105,14 @@ func checkRegistering() {
         return failure.map { (CFErrorGetDomain($0) as String, CFErrorGetCode($0)) }
     }
     // What a family matches is the same asked again, and as before once a copy of its file was registered and taken away. With the
-    // copy the system matches both files, and ours one of them (see the README).
+    // copy both files are matched, the copy first.
     func matched() -> [String] {
         let found = CTFontDescriptorCreateMatchingFontDescriptors(descriptor([kCTFontFamilyNameAttribute: "Geneva"]), nil) as? [CTFontDescriptor] ?? []
         return found.compactMap { (CTFontDescriptorCopyAttribute($0, kCTFontURLAttribute) as? URL)?.lastPathComponent }
     }
     let before = matched()
     check(before == ["Geneva.ttf"] && matched() == before, "\(before)")
-    check(set(good, true) == nil && !matched().isEmpty && Set(matched()).isSubset(of: ["good.ttf", "Geneva.ttf"]) && matched() == matched(), "\(matched())")
+    check(set(good, true) == nil && matched() == ["good.ttf", "Geneva.ttf"] && matched() == matched(), "\(matched())")
     check(set(good, false) == nil && matched() == before, "\(matched())")
     check(set(good, true) == nil && CTFontManagerGetScopeForURL(good as CFURL) == .process)
     check(set(good, true)?.code == CTFontManagerError.alreadyRegistered.rawValue && set(good, true)?.domain == kCTFontManagerErrorDomain as String)
