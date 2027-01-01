@@ -1,7 +1,8 @@
 // Navigation.h's older calls in the 32-bit NavigationServices on Linux: the
 // ones that show a dialog and come back with a reply, the defaults for a
 // dialog's options, and a reply's upkeep. The alerts are shown, and so are
-// the file dialogs, in FilePanel.swift's window.
+// the file dialogs, in FilePanel.swift's window, whose events a call's
+// event procedure hears of.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import GraphiteCore
 import GraphiteNavigation
@@ -72,9 +73,11 @@ private func startFolder(_ location: UnsafeMutableRawPointer?) -> String? {
 
 /// Shows a file dialog for one of the older calls and fills the reply in, its selection as FSSpecs: noErr, or
 /// userCanceledErr with a reply that isn't valid. paramErr with no reply.
-private func run(_ request: FilePanelRequest, _ reply: UnsafeMutableRawPointer?) -> Int16 {
+private func run(_ request: FilePanelRequest, _ reply: UnsafeMutableRawPointer?, _ eventProcedure: UnsafeMutableRawPointer?,
+                 _ clientData: UnsafeMutableRawPointer?) -> Int16 {
     guard let reply else { return parameterError }
-    return fillReply(reply, with: FilePanel(request).run(), asSpecs: true) ? 0 : userCanceled
+    let ended = runFileDialog(request, eventProcedure: eventProcedure, clientData: clientData)
+    return fillReply(reply, with: ended, asSpecs: true) ? 0 : userCanceled
 }
 
 // MARK: Versions and defaults
@@ -120,7 +123,7 @@ public func navGetFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: Uns
                        _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .open, options: options(dialogOptions), types: types(ofList: typeList),
                          folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
 }
 
 /// NavPutFile: shows the Save dialog, whose name field starts as the options' saved file name. The reply's
@@ -134,7 +137,7 @@ public func navPutFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: Uns
     let asked = options(dialogOptions)
     guard asked.flags.rawValue & dontResolveAliases == 0 else { return parameterError }
     return run(FilePanelRequest(kind: .save, options: asked, folder: startFolder(defaultLocation),
-                                fileType: FourCharCode(fileType), fileCreator: FourCharCode(fileCreator)), reply)
+                                fileType: FourCharCode(fileType), fileCreator: FourCharCode(fileCreator)), reply, eventProc, callBackUD)
 }
 
 /// NavChooseFile: shows the dialog that picks one file, an Open dialog whose button is Choose and whose list
@@ -145,7 +148,7 @@ public func navChooseFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: 
                           _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .chooseFile, options: options(dialogOptions), types: types(ofList: typeList),
                          folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
 }
 
 /// NavChooseFolder: shows the dialog that picks a folder: the reply's selection is the FSSpec of the folder
@@ -155,7 +158,7 @@ public func navChooseFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .chooseFolder, options: options(dialogOptions), folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
 }
 
 /// NavChooseVolume: shows the dialog that picks a volume, which lists the volumes alone, the one the default
@@ -165,7 +168,7 @@ public func navChooseFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply
 public func navChooseVolume(_ defaultSelection: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    run(FilePanelRequest(kind: .chooseVolume, options: options(dialogOptions), folder: startFolder(defaultSelection)), reply)
+    run(FilePanelRequest(kind: .chooseVolume, options: options(dialogOptions), folder: startFolder(defaultSelection)), reply, eventProc, callBackUD)
 }
 
 /// NavChooseObject: shows the dialog that picks a file, a folder or a volume: the reply's selection is the
@@ -175,7 +178,7 @@ public func navChooseObject(_ defaultLocation: UnsafeMutableRawPointer?, _ reply
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .chooseObject, options: options(dialogOptions), folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
 }
 
 /// NavNewFolder: shows the dialog that makes a folder, whose name field starts as the options' saved file name:
@@ -184,7 +187,7 @@ public func navChooseObject(_ defaultLocation: UnsafeMutableRawPointer?, _ reply
 @c(NavNewFolder)
 public func navNewFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                          _ eventProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    run(FilePanelRequest(kind: .newFolder, options: options(dialogOptions), folder: startFolder(defaultLocation)), reply)
+    run(FilePanelRequest(kind: .newFolder, options: options(dialogOptions), folder: startFolder(defaultLocation)), reply, eventProc, callBackUD)
 }
 
 // MARK: Alerts
