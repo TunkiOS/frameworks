@@ -134,10 +134,19 @@ public func resetAppleEventTimer(_ reply: UnsafePointer<AppleEvent>?) -> Int16 {
 }
 
 /// AEProcessAppleEvent: Apple events reach the application through the
-/// Apple Event Manager's own source here, so no high-level event is waiting.
+/// Apple Event Manager's own source here, so no high-level event is waiting,
+/// but for the one the 32-bit library's event queue gives as the program
+/// launches: its record sends the open application event to its handler.
 @c(AEProcessAppleEvent)
 public func processAppleEvent(_ record: UnsafeRawPointer?) -> Int16 {
-    record == nil ? Int16(parameterError) : noOutstandingHighLevelEvent
+    guard let record else { return Int16(parameterError) }
+    #if !canImport(Darwin) && !_pointerBitWidth(_64)
+    let given = record.assumingMemoryBound(to: EventRecord.self).pointee
+    if given.what == 23, given.message == UInt(coreEventClass), ApplicationRun.shared.takeLaunchSend() {  // kHighLevelEvent
+        return sendRequiredAppleEvent(openApplicationID) ? 0 : eventNotHandled
+    }
+    #endif
+    return noOutstandingHighLevelEvent
 }
 
 /// AEProcessEvent: dispatches the Apple event a kEventAppleEvent Carbon
@@ -156,7 +165,7 @@ private func standardDispatch(_ event: UnsafePointer<AppleEvent>, _ reply: Unsaf
     for (eventClass, eventID) in [(identity.eventClass, identity.eventID), (identity.eventClass, wildcard),
                                   (wildcard, identity.eventID), (wildcard, wildcard)] {
         var handler: AEEventHandlerUPP?
-        var refcon: SRefCon?
+        var refcon: UnsafeMutableRawPointer?
         if AEGetEventHandler(eventClass, eventID, &handler, &refcon, false) == 0, let handler {
             return handler(event, reply, refcon)
         }
@@ -181,6 +190,29 @@ private func isAddressedToSelf(_ event: UnsafePointer<AppleEvent>) -> Bool {
         return false
     }
 }
+
+#if !canImport(Darwin) && !_pointerBitWidth(_64)
+/// kAEOpenApplication, 'oapp'.
+let openApplicationID: UInt32 = 0x6F61_7070
+/// kAEQuitApplication, 'quit'.
+let quitApplicationID: UInt32 = 0x7175_6974
+
+/// Sends the process one of the required Apple events, with no reply
+/// asked for, if a handler is installed for it; false with none.
+func sendRequiredAppleEvent(_ eventID: UInt32) -> Bool {
+    var handler: AEEventHandlerUPP?
+    var refcon: UnsafeMutableRawPointer?
+    guard AEGetEventHandler(coreEventClass, eventID, &handler, &refcon, false) == 0, handler != nil else { return false }
+    var serial: (UInt32, UInt32) = (0, 2)  // kCurrentProcess
+    var target = nullDescriptor, event = nullDescriptor
+    guard AECreateDesc(serialNumberType, &serial, 8, &target) == 0 else { return false }
+    defer { _ = AEDisposeDesc(&target) }
+    guard AECreateAppleEvent(coreEventClass, eventID, &target, -1, 0, &event) == 0 else { return false }  // kAutoGenerateReturnID
+    defer { _ = AEDisposeDesc(&event) }
+    _ = sendAppleEvent(&event, nil, 1, 0, -1, nil, nil)  // kAENoReply, kAEDefaultTimeout
+    return true
+}
+#endif
 
 /// AESend: an event to this process is handled at once, with the reply
 /// made for it; any other goes through the Apple Event Manager.
