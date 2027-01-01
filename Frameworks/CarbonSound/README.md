@@ -1,0 +1,81 @@
+# CarbonSound
+
+Carbon's Sound Manager, which was a subframework of the 32-bit Carbon and is
+not in the SDK for 64-bit macOS. It is built only as a Linux library for
+32-bit i386 and ppc, `libCarbonSound.so`, for loaders that run 32-bit Mac
+programs on Linux. There is no Mach-O build, and there are no headers here.
+
+## What is here
+
+`Sources32/Sound.swift` exports these functions of the 32-bit `Sound.h`, as
+thin calls into the sound engine of
+[Graphite](https://github.com/PureSwift/Graphite) (`GraphiteSound`), which
+mixes channels' sampled sounds:
+
+- Channels: `SndNewChannel`, `SndDisposeChannel`, `SndDoCommand`,
+  `SndDoImmediate`, `SndChannelStatus`, `SndManagerStatus`,
+  `SndSoundManagerVersion`.
+- Sounds: `SndPlay`, `GetSoundHeaderOffset`.
+- The alert sound and the volumes: `SysBeep`, `SndGetSysBeepState`,
+  `SndSetSysBeepState`, `GetSysBeepVolume`, `SetSysBeepVolume`,
+  `GetDefaultOutputVolume`, `SetDefaultOutputVolume`.
+- `NewSndCallBackUPP`, `DisposeSndCallBackUPP`, `InvokeSndCallBackUPP`: a
+  universal procedure pointer is its procedure.
+
+A channel is found by where its `SndChannel` record is in the program's
+memory. Of the record only `callBack` is written, and `qLength` in a record
+made here; the queue is Graphite's, of 128 commands whatever `qLength` says.
+
+## The sound device
+
+This library opens no audio device. A host (the loader) attaches one to
+Graphite's `SoundSystem.shared`, through the `libGraphiteToolbox.so` both
+link. Until it does there is no sound hardware: `SndNewChannel` answers
+`notEnoughHardwareErr` and a program goes on without sound. That rule, and
+these below, are our own:
+
+- `SysBeep` does nothing: there is no alert sound here to play. Its state and
+  volume are kept and given back.
+- The default output volume is kept while there is no device, for the one
+  that comes.
+- `SndNewChannel` takes a synth of 0 or `kUseOptionalOutputDevice` as sampled
+  sound on the device there is. Square-wave and wave-table channels are
+  `unimpErr`.
+- `SndDisposeChannel` without `quietNow`, `SndPlay` when it isn't
+  asynchronous, and `SndDoCommand` with a full queue and `noWait` false wait
+  for the device to play. Called from a channel's callback, which the device's
+  thread runs, they don't wait, since nothing plays until the callback
+  returns.
+- `SndPlay` plays the first sampled sound of the resource, not its other
+  commands.
+- A `bufferCmd` and a `soundCmd` both play the sound header they point at,
+  whose samples are copied when the command is sent. Commands Graphite
+  doesn't have (`availableCmd`, `versionCmd`, `getVolumeCmd`, `getRateCmd`
+  and the like, which answer in the command) are passed over with `noErr`
+  and answer nothing.
+- `SndChannelStatus` gives `scChannelBusy` and `scChannelPaused`; the rest of
+  the record is 0.
+- `SndSoundManagerVersion` is Graphite's, 3.0.9.
+
+## What is not
+
+The rest of `Sound.h`: `UnsignedFixedMulDiv`, `GetCompressionInfo`,
+`GetCompressionName`, `SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`,
+`SoundManagerSetInfo`, the sound preferences, the sound converter, the sound
+components, sound input (`SPB…`, `SndRecord`, `SndInput…`), and the `'snd '`
+and AIFF header calls (`SetupSndHeader`, `ParseSndHeader`, `SetupAIFFHeader`,
+`ParseAIFFHeader`), with their universal procedure pointers.
+
+## Building and checking
+
+`Scripts/build-hitoolbox-32-swift.sh` builds it after CarbonCore, whose
+handles `'snd '` resources are in:
+
+```sh
+Scripts/build-hitoolbox-32-swift.sh i386
+Scripts/test-carbonsound-32.sh i386
+```
+
+`Tests/Load32.c` opens the library by its path and calls it with no device
+attached. Channels that play are tested in Graphite, where a test can pull
+the mixer's frames.
