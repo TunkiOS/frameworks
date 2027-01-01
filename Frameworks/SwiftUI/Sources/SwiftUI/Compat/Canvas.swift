@@ -4,14 +4,18 @@
 //
 //  Status: Implemented
 //
-//  A view drawn by a closure: a UIKit view whose drawRect: hands the
+//  A view drawn by a closure: a platform view whose draw method hands the
 //  renderer a graphics context on the current Core Graphics context, and
 //  redraws whenever the canvas is updated. Symbols aren't resolved here.
 
-#if os(iOS) || os(visionOS)
+#if os(iOS) || os(visionOS) || os(macOS)
 public import CoreGraphics
 public import SwiftUICore
+#if os(macOS)
+import AppKit
+#else
 public import UIKit
+#endif
 
 /// A view type that supports immediate mode drawing.
 @available(SwiftUI_v3_0, *)
@@ -55,6 +59,47 @@ extension Canvas where Symbols == EmptyView {
     }
 }
 
+#if os(macOS)
+struct CanvasRepresentable: NSViewRepresentable {
+    var renderer: (inout GraphicsContext, CGSize) -> Void
+    var isOpaque: Bool
+
+    func makeNSView(context: Context) -> CanvasView {
+        CanvasView(frame: .zero)
+    }
+
+    func updateNSView(_ view: CanvasView, context: Context) {
+        view.renderer = renderer
+        view.environment = context.environment
+        view.opaqueBackground = isOpaque
+        view.needsDisplay = true
+    }
+}
+
+final class CanvasView: NSView {
+    var renderer: ((inout GraphicsContext, CGSize) -> Void)?
+    var environment = EnvironmentValues()
+    var opaqueBackground = false
+
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool {
+        get { opaqueBackground }
+        set { opaqueBackground = newValue }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard let renderer, let cgContext = NSGraphicsContext.current?.cgContext else { return }
+        cgContext.saveGState()
+        defer { cgContext.restoreGState() }
+        if opaqueBackground {
+            cgContext.setFillColor(NSColor.black.cgColor)
+            cgContext.fill(dirtyRect)
+        }
+        var context = GraphicsContext(cgContext: cgContext, environment: environment)
+        renderer(&context, bounds.size)
+    }
+}
+#else
 struct CanvasRepresentable: UIViewRepresentable {
     var renderer: (inout GraphicsContext, CGSize) -> Void
     var isOpaque: Bool
@@ -85,4 +130,5 @@ final class CanvasView: UIView {
         renderer(&context, bounds.size)
     }
 }
+#endif
 #endif
