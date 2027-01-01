@@ -815,7 +815,8 @@ What the library must keep to:
   loading the view from the controller's nib, its storyboard's nib or the nib
   named after its class.
 - Kinds of presentation: `UIPopoverPresentationController` (made at once for
-  the popover style; it adapts to a form sheet), `UISheetPresentationController`
+  the popover style; in a compact width it becomes a form sheet, or what its
+  delegate says, and back when the width grows), `UISheetPresentationController`
   and its detents (medium, large and custom ones with generated names),
   `UIViewControllerTransition`'s system transitions, and
   `UIPercentDrivenInteractiveTransition`, which an interaction controller
@@ -1414,12 +1415,16 @@ What bars and presentations do with the members that say how they look and act.
 - Bar items: images, badges and tints drawn as the item says;
   `paddingRemoved`; a drag of the
   program held over an item with `springLoaded` does its action. The highlight
-  the system shows meanwhile is not drawn.
-- Navigation items: item groups, of which only one is shown where the bar has
-  no room, center groups, the overflow button with the items that do not fit
-  and `additionalOverflowItems`, `overflowPresentationSource` and the title
-  menu. The bar hides for a swipe, a tap, the
-  keyboard or a compact height when the navigation controller says so, and
+  the system shows meanwhile is not drawn: a program cannot observe it.
+- Navigation items: item groups, which are shown by their `representativeItem`
+  where the bar has no room, the last first; center groups, the overflow button
+  with the items that do not fit and `additionalOverflowItems`,
+  `overflowPresentationSource` and the title menu, with a header and commands
+  for the `documentProperties`, and renaming in the title through the
+  `renameDelegate` (`BarRenamingTests`). Between 200 and 240 points the
+  system's bar for two groups of two items showed neither representative, and
+  here it does: no rule for that was found. The bar hides for a swipe, a tap,
+  the keyboard or a compact height when the navigation controller says so, and
   again after the program showed it.
 - Sheets have their detents, grabber, corners, dimming, drags and delegate
   calls; popovers their size, arrow side and passthrough views. Both, and a
@@ -1428,7 +1433,22 @@ What bars and presentations do with the members that say how they look and act.
   `backgroundEffect` of a presentation and of a detent is drawn behind the
   content. A popover points at its source item, or bar button item, before
   its source view. An animator of the program has the content until it
-  completes the transition; the sheet or popover then has it back.
+  completes the transition; the sheet or popover then has it back, until the
+  dismissal's animator takes it (`DismissalAnimatorTests`).
+- Popovers and sheets ask their delegate for the style and the controller to
+  adapt to as the width changes (`AdaptationTests`). A sheet has a page's size
+  or a form's as `prefersPageSizing` says, is over its `sourceView`, and grows
+  as its content is scrolled past the top when
+  `prefersScrollingExpandsWhenScrolledToEdge` says so, as documented. A
+  popover is drawn by its `popoverBackgroundViewClass` (`SheetSizingTests`).
+  How near the top and bottom a form sheet over its source may come was seen
+  in one window only.
+- The user arranges a tab bar controller's tabs in the sidebar, after its Edit
+  button: he hides the tabs that have `allowsHiding`, and moves those of a
+  group with `allowsReordering`. The delegate hears of it when he is done, and
+  it is kept in the user defaults under the `customizationIdentifier`
+  (`SidebarActionTests`). A program cannot make the system's sidebar edit, so
+  its look, when the delegate is told and the saved form are ours.
 - `UIMainMenuSystem.Configuration`: see "`UIMainMenuSystem`" above.
 
 Kept, and why nothing reads them:
@@ -1443,18 +1463,9 @@ Kept, and why nothing reads them:
   (observed).
 - `UISplitViewController.preferredSecondaryColumnWidth` and its fraction: they
   do not change the columns beside each other on the system either (observed).
-- `UITabBarController.customizationIdentifier`: names where the user's
-  arrangement is kept between launches, which nothing here writes.
-  `UITab.allowsHiding` and `UITabGroup.allowsReordering` say what the user may
-  do while editing the sidebar, which has no editing here.
-- A sheet's `prefersScrollingExpandsWhenScrolledToEdge`, `sourceView` and
-  `prefersPageSizing`, and a popover's `popoverBackgroundViewClass`. A popover
-  does not become a sheet by itself in a compact width.
-- An item group's `representativeItem`: a group's items go to the overflow
-  menu instead. `UINavigationItem.documentProperties` and `renameDelegate`:
-  the header and the renaming of the title menu are not drawn.
-- `UIViewControllerTransitioningDelegate`'s dismissal animator is not asked for
-  a sheet or popover.
+- `UITab.isHiddenByDefault`: it hides nothing by itself on the system either
+  (observed), and is for taking the user's arrangement back, which the sidebar
+  here has no command for.
 - `UISceneConnectionOptions.cloudKitShareMetadata` is always nil: a program is
   opened from an iCloud share by a platform layer.
 - `UIWritingToolsCoordinatorAnimationParameters` are never made: the
@@ -2042,10 +2053,20 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   system shows the bar's items instead).
 - The sidebar of a controller made of tabs in a regular width: tabs, groups and
   their actions with the items its delegate makes, header, footer and bottom
-  bar. Its swipe actions, context menus, and drops are not asked for. While it
-  shows, the tab bar is out of the view, with `isHidden` as the program set it.
+  bar, and the delegates' swipe actions, context menus, drags and drops. The
+  tab bar takes no drops. While it shows, the tab bar is out of the view, with
+  `isHidden` as the program set it.
+- The split view controller's side columns over the secondary one, with a shade
+  that takes them away, where there is no room beside it: under 760 points for
+  two columns, 789 and 977 for three (`SplitOverlayTests`). The classic style
+  keeps its columns beside each other.
 - The split view controller's inspector column, which narrows or hides the side
-  columns when it needs their room, and a sheet when collapsed. The sheet could
+  columns when it needs their room, and a sheet when collapsed. A side column
+  asked for while it is hidden so comes over the secondary one
+  (`InspectorColumnTests`). With no widths set, the system hides the primary
+  column of two already under about 1080 points, where this one narrows it down
+  to 180 first; and with the overlay behavior it hides the inspector while a
+  column is over the secondary one, where this one shows both. The sheet could
   not be observed on Mac Catalyst 27.0, where presenting one from a collapsed
   split view stops the program: here a sheet dismissed in any way tells the
   delegate as `hide(_:)` does, and one whose controller is replaced stays up.
@@ -2351,16 +2372,9 @@ Where this differs from the system, on purpose:
   focus guides, constraints and subviews are not there to list, since what the
   bar shows is drawn. A status bar style of 3 is what the system's navigation
   controller answers only with no window.
-- A split view controller's supplementary column width is that column's alone,
-  where the system adds the primary's once both show; and in less than about
-  750 points the primary column stays beside the secondary one, where the
-  system lays it over. The text formatting panel, which has no
-  contents here, has no children and prefers no size, and a cloud sharing
-  controller does not load its view as it is made.
-- A curling page view controller that is not on screen tells its pages nothing
-  until it is, where the system tells a page that it appears as soon as it is
-  set. A page on its way out does not say that it is moving from its parent
-  while it disappears, which no controller's child does here.
+- The text formatting panel, which has no contents here, has no children and
+  prefers no size, and a cloud sharing controller does not load its view as it
+  is made.
 - A property declared as never nil never answers nil. The system's does in an
   object made with `init`: a tab's title and identifier, an accessory's text,
   font, menu or view, the parts of a content-unavailable configuration,
@@ -2384,9 +2398,6 @@ Not done:
   it was seen for `init` only, and not how it treats measures that were set.
 - `UIInputView`'s tint is the default one or the one set. The system's is a
   black or white of its own look, whatever is set; that look is not drawn here.
-- `UINavigationBarAppearance`, `UIToolbarAppearance`, `UITabBarAppearance` and
-  `UIDeferredMenuElement` cannot be in secure archives, and the system's can:
-  each needs its own `supportsSecureCoding`.
 - The parts of an accessory cell's or a configuration's description that are
   other objects read as those objects do here.
 
@@ -2418,9 +2429,6 @@ answering both. `Tests/GetterNameTests.swift` checks this.
 
 Still different:
 
-- View, navigation and tab bar controllers, a search bar and a tab bar
-  controller's sidebar still answer the property's own name as well (`editing`,
-  `viewLoaded` and the like).
 - A navigation bar's, toolbar's and tab bar's description leaves out the
   appearances the system lists after it, and a text field's leaves out the
   private object that draws its background. A symbol's leaves out the insets of
