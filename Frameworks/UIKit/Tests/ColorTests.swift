@@ -8,7 +8,7 @@ func runColorTests() {
     let teal = UIColor(red: 0.1, green: 0.2, blue: 0.3, alpha: 0.4)
     check(teal.getRed(&r, green: &g, blue: &b, alpha: &a) && (r, g, b, a) == (0.1, 0.2, 0.3, 0.4), "RGB components read back")
     var w: CGFloat = 0
-    check(!teal.getWhite(&w, alpha: &a), "a color made from RGB has no gray level")
+    check(teal.getWhite(&w, alpha: &a) && abs(w - 0.1911) < 0.0005 && a == 0.4, "a color made from RGB has the gray level of its luminance: \(w)")
     let gray = UIColor(white: 0.25, alpha: 0.5)
     check(gray.getWhite(&w, alpha: &a) && w == 0.25 && a == 0.5, "a gray reads back its level")
     check(gray.getRed(&r, green: &g, blue: &b, alpha: &a) && r == 0.25 && g == 0.25 && b == 0.25, "a gray has equal RGB components")
