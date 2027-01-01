@@ -26,12 +26,10 @@ void (BeginCGSContextForPortWithAlpha)(void) { QDPlaceholder(__func__); }
 void (CallDrawingNotifications)(void) { QDPlaceholder(__func__); }
 void (CheckColors)(void) { QDPlaceholder(__func__); }
 void (CheckPictureRecording)(void) { QDPlaceholder(__func__); }
-void (ClipCGContextToRegion)(void) { QDPlaceholder(__func__); }
 void (ClipCGSContextToQDClip)(void) { QDPlaceholder(__func__); }
 void (ConvertARGBToRGBA)(void) { QDPlaceholder(__func__); }
 void (ConvertCGSRectToQDRect)(void) { QDPlaceholder(__func__); }
 void (ConvertQDRectToCGSRect)(void) { QDPlaceholder(__func__); }
-void (CreateCGContextForPort)(void) { QDPlaceholder(__func__); }
 void (CreateCGImageRefFromPixMaps)(void) { QDPlaceholder(__func__); }
 void (CreateRGBA32FromPixMaps)(void) { QDPlaceholder(__func__); }
 void (CreateSubPort)(void) { QDPlaceholder(__func__); }
@@ -135,7 +133,6 @@ void (QDAnimatePalette)(void) { QDPlaceholder(__func__); }
 void (QDAssureCompatibleRegionFormat)(void) { QDPlaceholder(__func__); }
 void (QDAssureNativeRegionFormat)(void) { QDPlaceholder(__func__); }
 void (QDAssureNewRegionFormat)(void) { QDPlaceholder(__func__); }
-void (QDBeginCGContext)(void) { QDPlaceholder(__func__); }
 void (QDBindPortToNativeWindow)(void) { QDPlaceholder(__func__); }
 void (QDDebugDumpRegion)(void) { QDPlaceholder(__func__); }
 void (QDDebugFlashCGSDirtyRgn)(void) { QDPlaceholder(__func__); }
@@ -151,7 +148,6 @@ void (QDDebugPrintPortInfo)(void) { QDPlaceholder(__func__); }
 void (QDDetachDefaultPalette)(void) { QDPlaceholder(__func__); }
 void (QDDetachPalette)(void) { QDPlaceholder(__func__); }
 void (QDDisposePalette)(void) { QDPlaceholder(__func__); }
-void (QDEndCGContext)(void) { QDPlaceholder(__func__); }
 void (QDForceVisRgnSync)(void) { QDPlaceholder(__func__); }
 void (QDGetCGContextForAppearanceDrawing)(void) { QDPlaceholder(__func__); }
 void (QDGetDefaultPalette)(void) { QDPlaceholder(__func__); }
@@ -164,14 +160,7 @@ void (QDNativeDeviceLoop)(void) { QDPlaceholder(__func__); }
 void (QDNativeWindowDisposed)(void) { QDPlaceholder(__func__); }
 void (QDNativeWindowResized)(void) { QDPlaceholder(__func__); }
 void (QDNewCGPathFromQDRegion)(void) { QDPlaceholder(__func__); }
-void (QDPictCreateWithProvider)(void) { QDPlaceholder(__func__); }
-void (QDPictCreateWithURL)(void) { QDPlaceholder(__func__); }
-void (QDPictDrawToCGContext)(void) { QDPlaceholder(__func__); }
-void (QDPictGetBounds)(void) { QDPlaceholder(__func__); }
 void (QDPictGetPICTStartingByteOffset)(void) { QDPlaceholder(__func__); }
-void (QDPictGetResolution)(void) { QDPlaceholder(__func__); }
-void (QDPictRelease)(void) { QDPlaceholder(__func__); }
-void (QDPictRetain)(void) { QDPlaceholder(__func__); }
 void (QDPlatformFlushWindow)(void) { QDPlaceholder(__func__); }
 void (QDPlatformGlobalToLocal)(void) { QDPlaceholder(__func__); }
 void (QDPlatformInit)(void) { QDPlaceholder(__func__); }
@@ -213,7 +202,6 @@ void (SetPortPrintingReference)(void) { QDPlaceholder(__func__); }
 void (StandardGlyphs)(void) { QDPlaceholder(__func__); }
 void (Stretch)(void) { QDPlaceholder(__func__); }
 void (StretchBits)(void) { QDPlaceholder(__func__); }
-void (SyncCGContextOriginWithPort)(void) { QDPlaceholder(__func__); }
 void (TrimRect)(void) { QDPlaceholder(__func__); }
 void (UnprotectCursor)(void) { QDPlaceholder(__func__); }
 void (UnregisterDrawingNotification)(void) { QDPlaceholder(__func__); }
