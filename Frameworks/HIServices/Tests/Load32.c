@@ -184,6 +184,214 @@ static void expectShape(Shape shape, uint32_t options, const char *expected, con
     failures++;
 }
 
+#if !defined(__LP64__)
+// The Icon Utilities, which only the 32-bit library has: a suite with one
+// 'ICN#', black in its top left quarter and masked there.
+typedef struct { int16_t v, h; } Point;
+typedef struct { uint16_t red, green, blue; } RGBColor;
+typedef void **Handle;
+
+static int visits;
+static uint32_t visited[4];
+static Handle visitedWith[4];
+static int16_t visit(uint32_t type, Handle *icon, void *data) {
+    if (visits < 4) {
+        visited[visits] = type;
+        visitedWith[visits] = *icon;
+    }
+    visits++;
+    return data != NULL && visits == 1 ? -7 : 0;
+}
+
+static Handle cached;
+static int asked;
+static Handle give(uint32_t type, void *data) {
+    asked++;
+    return type == 'ICN#' && data == &cached ? cached : NULL;
+}
+
+static void icons(void) {
+    Handle (*newHandle)(long) = find("NewHandle");
+    void (*disposeHandle)(Handle) = find("DisposeHandle");
+    long (*handleSize)(Handle) = find("GetHandleSize");
+    int16_t (*newSuite)(Handle *) = find("NewIconSuite");
+    int16_t (*add)(Handle, Handle, uint32_t) = find("AddIconToSuite");
+    int16_t (*get)(Handle *, Handle, uint32_t) = find("GetIconFromSuite");
+    int16_t (*forEach)(Handle, uint32_t, void *, void *) = find("ForEachIconDo");
+    int16_t (*disposeSuite)(Handle, Boolean) = find("DisposeIconSuite");
+    int16_t (*suiteLabel)(Handle) = find("GetSuiteLabel");
+    int16_t (*setSuiteLabel)(Handle, int16_t) = find("SetSuiteLabel");
+    int16_t (*label)(int16_t, RGBColor *, unsigned char *) = find("GetLabel");
+    int16_t (*suiteOfID)(Handle *, int16_t, uint32_t) = find("GetIconSuite");
+    Handle (*icon)(int16_t) = find("GetIcon");
+    int16_t (*makeCache)(Handle *, void *, void *) = find("MakeIconCache");
+    int16_t (*loadCache)(const Rect *, int16_t, int16_t, Handle) = find("LoadIconCache");
+    int16_t (*cacheData)(Handle, void **) = find("GetIconCacheData");
+    int16_t (*setCacheData)(Handle, void *) = find("SetIconCacheData");
+    int16_t (*cacheProc)(Handle, void **) = find("GetIconCacheProc");
+    int16_t (*setCacheProc)(Handle, void *) = find("SetIconCacheProc");
+    void *(*newActionUPP)(void *) = find("NewIconActionUPP");
+    void *(*newGetterUPP)(void *) = find("NewIconGetterUPP");
+    int16_t (*invokeAction)(uint32_t, Handle *, void *, void *) = find("InvokeIconActionUPP");
+    Handle (*invokeGetter)(uint32_t, void *, void *) = find("InvokeIconGetterUPP");
+    int16_t (*plotSuite)(const Rect *, int16_t, int16_t, Handle) = find("PlotIconSuite");
+    int16_t (*plotMethod)(const Rect *, int16_t, int16_t, void *, void *) = find("PlotIconMethod");
+    int16_t (*plotID)(const Rect *, int16_t, int16_t, int16_t) = find("PlotIconID");
+    int16_t (*plotHandle)(const Rect *, int16_t, int16_t, Handle) = find("PlotIconHandle");
+    int16_t (*plotSmall)(const Rect *, int16_t, int16_t, Handle) = find("PlotSICNHandle");
+    void (*plotIcon)(const Rect *, Handle) = find("PlotIcon");
+    Boolean (*pointInSuite)(Point, const Rect *, int16_t, Handle) = find("PtInIconSuite");
+    Boolean (*pointInMethod)(Point, const Rect *, int16_t, void *, void *) = find("PtInIconMethod");
+    Boolean (*pointInID)(Point, const Rect *, int16_t, int16_t) = find("PtInIconID");
+    Boolean (*rectInSuite)(const Rect *, const Rect *, int16_t, Handle) = find("RectInIconSuite");
+    Boolean (*rectInMethod)(const Rect *, const Rect *, int16_t, void *, void *) = find("RectInIconMethod");
+    Boolean (*rectInID)(const Rect *, const Rect *, int16_t, int16_t) = find("RectInIconID");
+    int16_t (*suiteRegion)(void *, const Rect *, int16_t, Handle) = find("IconSuiteToRgn");
+    int16_t (*methodRegion)(void *, const Rect *, int16_t, void *, void *) = find("IconMethodToRgn");
+    int16_t (*idRegion)(void *, const Rect *, int16_t, int16_t) = find("IconIDToRgn");
+    int16_t (*suiteFamily)(Handle, uint32_t, Handle *) = find("IconSuiteToIconFamily");
+    int16_t (*familySuite)(Handle, uint32_t, Handle *) = find("IconFamilyToIconSuite");
+    int16_t (*familyData)(Handle, uint32_t, Handle) = find("GetIconFamilyData");
+    int16_t (*setFamilyData)(Handle, uint32_t, Handle) = find("SetIconFamilyData");
+    void *(*newRegion)(void) = find("NewRgn");
+    void (*disposeRegion)(void *) = find("DisposeRgn");
+    Rect *(*regionBounds)(void *, Rect *) = find("GetRegionBounds");
+    int16_t (*newWorld)(void **, int16_t, const Rect *, void *, void *, uint32_t) = find("NewGWorld");
+    void (*disposeWorld)(void *) = find("DisposeGWorld");
+    void (*getPort)(void **) = find("GetPort");
+    void (*setPort)(void *) = find("SetPort");
+    void (*eraseRect)(const Rect *) = find("EraseRect");
+    void (*pixel)(int16_t, int16_t, RGBColor *) = find("GetCPixel");
+    if (failures) return;
+
+    const Rect whole = { 0, 0, 32, 32 }, inside = { 4, 4, 8, 8 }, outside = { 20, 20, 30, 30 };
+    const Point in = { 5, 5 }, out = { 20, 20 };
+    Handle large = newHandle(256), suite = NULL, found = (Handle)&suite, none = NULL;
+    memset(*large, 0, 256);
+    for (int row = 0; row < 16; row++) {
+        memset((uint8_t *)*large + row * 4, 0xFF, 2);
+        memset((uint8_t *)*large + 128 + row * 4, 0xFF, 2);
+    }
+
+    // Suites: a handle of 76 bytes, which holds the types of icons and no other.
+    check(newSuite(&suite) == 0 && suite != NULL && handleSize(suite) == 76 && newSuite(NULL) == -50, "NewIconSuite");
+    check(suiteLabel(suite) == 0 && setSuiteLabel(suite, 8) == -50 && setSuiteLabel(suite, 3) == 0 && suiteLabel(suite) == 3
+          && setSuiteLabel(large, 1) == -50, "SetSuiteLabel");
+    check(add(large, suite, 'ICN#') == 0 && add(large, suite, 'junk') == -50 && add(large, large, 'ICN#') == -50, "AddIconToSuite");
+    check(get(&found, suite, 'ICN#') == 0 && found == large, "GetIconFromSuite");
+    check(get(&found, suite, 'icl8') == 0 && found == NULL, "GetIconFromSuite: a type the suite hasn't");
+    found = large;
+    check(get(&found, suite, 'junk') == -50 && found == NULL && get(&found, large, 'ICN#') == -50, "GetIconFromSuite: no such type");
+    // Each type of the selector in order, with NULL for what the suite hasn't; an error stops the walk.
+    check(forEach(suite, 0x00000003, visit, NULL) == 0 && visits == 2 && visited[0] == 'ICN#' && visitedWith[0] == large
+          && visited[1] == 'icl4' && visitedWith[1] == NULL, "ForEachIconDo");
+    visits = 0;
+    check(forEach(suite, 0x00000003, visit, &visits) == -7 && visits == 1 && forEach(suite, 3, NULL, NULL) == -50, "ForEachIconDo: an error stops it");
+    check(newActionUPP(visit) == (void *)visit && newGetterUPP(give) == (void *)give, "NewIconActionUPP");
+    visits = 0;
+    check(invokeAction('ICN#', &large, NULL, visit) == 0 && visits == 1 && invokeAction('ICN#', &large, NULL, NULL) == -50, "InvokeIconActionUPP");
+
+    // The labels.
+    RGBColor tint = { 1, 2, 3 };
+    unsigned char name[256] = { 0 };
+    check(label(8, &tint, name) == -50 && tint.red == 1 && name[0] == 0 && label(-1, &tint, name) == -50, "GetLabel: past the last");
+    check(label(1, &tint, name) == 0 && name[0] > 0 && (tint.red != 1 || tint.green != 2 || tint.blue != 3) && label(0, NULL, NULL) == 0, "GetLabel");
+
+    // The mask: the top left quarter of the icon where it is plotted.
+    void *region = newRegion();
+    Rect bounds = { 9, 9, 9, 9 };
+    check(suiteRegion(region, &whole, 0, suite) == 0, "IconSuiteToRgn");
+    regionBounds(region, &bounds);
+    check(bounds.top == 0 && bounds.left == 0 && bounds.bottom == 16 && bounds.right == 16, "IconSuiteToRgn: the mask");
+    check(pointInSuite(in, &whole, 0, suite) && !pointInSuite(out, &whole, 0, suite) && !pointInSuite(in, &whole, 0, large), "PtInIconSuite");
+    check(rectInSuite(&inside, &whole, 0, suite) && !rectInSuite(&outside, &whole, 0, suite), "RectInIconSuite");
+
+    // Plotting in the current port, which is white: black where the icon is, and nothing past its mask.
+    void *world = NULL, *before = NULL;
+    RGBColor at = { 1, 1, 1 }, past = { 1, 1, 1 };
+    getPort(&before);
+    check(newWorld(&world, 32, &whole, NULL, NULL, 0) == 0 && world != NULL, "NewGWorld");
+    setPort(world);
+    eraseRect(&whole);
+    check(plotSuite(&whole, 0, 0, suite) == 0 && plotSuite(NULL, 0, 0, suite) == -50 && plotSuite(&whole, 0, 0, large) == -50, "PlotIconSuite");
+    pixel(5, 5, &at);
+    pixel(20, 20, &past);
+    check(at.red == 0 && at.green == 0 && at.blue == 0 && past.red == 0xFFFF && past.green == 0xFFFF && past.blue == 0xFFFF, "PlotIconSuite: the pixels");
+    eraseRect(&whole);
+    check(plotHandle(&whole, 0, 0, large) == 0 && plotHandle(&whole, 0, 0, NULL) == -50, "PlotIconHandle");
+    pixel(5, 5, &at);
+    pixel(20, 20, &past);
+    check(at.red == 0 && past.red == 0xFFFF, "PlotIconHandle: the pixels");
+    // An 'ICON' has no mask: PlotIcon shows all of it, white too.
+    Handle plain = newHandle(128), scrap = newHandle(10);
+    memset(*plain, 0, 128);
+    memset(*plain, 0xFF, 2);
+    eraseRect(&whole);
+    plotIcon(&whole, plain);
+    pixel(5, 0, &at);
+    pixel(20, 20, &past);
+    check(at.red == 0 && past.red == 0xFFFF, "PlotIcon");
+    check(plotHandle(&whole, 0, 0, plain) == 0 && plotHandle(&whole, 0, 0, scrap) == 0, "PlotIconHandle: an 'ICON', and too little for one");
+    check(plotSmall(&whole, 0, 0, scrap) == 0 && plotSmall(&whole, 0, 0, NULL) == -50, "PlotSICNHandle");
+
+    // An icon cache asks its getter for what it hasn't, and LoadIconCache keeps what it gives.
+    Handle cache = NULL;
+    void *data = NULL, *procedure = NULL;
+    cached = large;
+    check(makeCache(&cache, give, &cached) == 0 && cache != NULL && makeCache(NULL, give, NULL) == -50, "MakeIconCache");
+    check(cacheData(cache, &data) == 0 && data == &cached && cacheProc(cache, &procedure) == 0 && procedure == (void *)give
+          && cacheData(suite, &data) == -50 && cacheProc(suite, &procedure) == -50, "GetIconCacheData");
+    check(get(&found, cache, 'ICN#') == 0 && found == NULL && asked == 0, "GetIconFromSuite: a cache's getter isn't asked");
+    check(pointInSuite(in, &whole, 0, cache) && asked > 0, "PtInIconSuite: a cache");
+    check(get(&found, cache, 'ICN#') == 0 && found == NULL, "PtInIconSuite: keeps nothing");
+    check(loadCache(&whole, 0, 0, cache) == 0 && get(&found, cache, 'ICN#') == 0 && found == large && loadCache(&whole, 0, 0, suite) == 0
+          && loadCache(NULL, 0, 0, cache) == -50, "LoadIconCache");
+    check(setCacheData(cache, NULL) == 0 && cacheData(cache, &data) == 0 && data == NULL && setCacheProc(cache, NULL) == 0
+          && cacheProc(cache, &procedure) == 0 && procedure == NULL && setCacheData(suite, NULL) == -50, "SetIconCacheData");
+    check(disposeSuite(cache, 0) == 0, "DisposeIconSuite: a cache");
+
+    // A getter alone.
+    check(plotMethod(&whole, 0, 0, give, &cached) == 0 && plotMethod(&whole, 0, 0, give, NULL) == -1000 && plotMethod(&whole, 0, 0, NULL, NULL) == -50,
+          "PlotIconMethod");
+    check(pointInMethod(in, &whole, 0, give, &cached) && !pointInMethod(out, &whole, 0, give, &cached) && !pointInMethod(in, &whole, 0, give, NULL),
+          "PtInIconMethod");
+    check(rectInMethod(&inside, &whole, 0, give, &cached) && !rectInMethod(&outside, &whole, 0, give, &cached), "RectInIconMethod");
+    check(methodRegion(region, &whole, 0, give, &cached) == 0 && methodRegion(region, &whole, 0, give, NULL) == -1000, "IconMethodToRgn");
+    check(invokeGetter('ICN#', &cached, give) == large && invokeGetter('ICN#', &cached, NULL) == NULL, "InvokeIconGetterUPP");
+
+    // Resources: there is no resource file here, so an ID has no icon.
+    Handle ofID = NULL;
+    check(icon(128) == NULL && suiteOfID(&ofID, 128, 0xFFFFFFFF) == 0 && ofID != NULL, "GetIconSuite: no resources");
+    check(get(&found, ofID, 'ICN#') == 0 && found == NULL && plotSuite(&whole, 0, 0, ofID) == -1000 && suiteRegion(region, &whole, 0, ofID) == -1000,
+          "PlotIconSuite: an empty suite");
+    check(disposeSuite(ofID, 1) == 0, "DisposeIconSuite: an empty suite");
+    check(plotID(&whole, 0, 0, 128) == -1000 && idRegion(region, &whole, 0, 128) == -1000 && !pointInID(in, &whole, 0, 128)
+          && !rectInID(&inside, &whole, 0, 128), "PlotIconID: no resources");
+    setPort(before);
+    disposeWorld(world);
+    disposeRegion(region);
+
+    // Icon families: the suite's members as an 'icns', and back as new handles.
+    Handle family = NULL, copy = newHandle(0), fromFamily = NULL, member = NULL;
+    check(suiteFamily(suite, 0xFFFFFFFF, &family) == 0 && family != NULL && handleSize(family) >= 8 + 8 + 256
+          && memcmp(*family, "icns", 4) == 0 && suiteFamily(large, 0xFFFFFFFF, &none) == -50, "IconSuiteToIconFamily");
+    check(familyData(family, 'ICN#', copy) == 0 && handleSize(copy) == 256 && memcmp(*copy, *large, 256) == 0, "GetIconFamilyData");
+    check(familyData(family, 'icl8', copy) == -50 && handleSize(copy) == 0 && familyData(large, 'ICN#', copy) == -50, "GetIconFamilyData: no such member");
+    check(familySuite(family, 0xFFFFFFFF, &fromFamily) == 0 && fromFamily != NULL && get(&member, fromFamily, 'ICN#') == 0 && member != NULL
+          && member != large && handleSize(member) == 256 && memcmp(*member, *large, 256) == 0 && familySuite(large, 0xFFFFFFFF, &none) == -50,
+          "IconFamilyToIconSuite");
+    check(setFamilyData(family, 'ICN#', NULL) == 0 && familyData(family, 'ICN#', copy) == -50 && setFamilyData(family, 'ICN#', large) == 0
+          && familyData(family, 'ICN#', copy) == 0 && handleSize(copy) == 256 && setFamilyData(large, 'ICN#', large) == -50, "SetIconFamilyData");
+    check(disposeSuite(fromFamily, 1) == 0 && disposeSuite(suite, 0) == 0 && disposeSuite(suite, 0) == -50 && disposeSuite(NULL, 0) == -50,
+          "DisposeIconSuite");
+    disposeHandle(family);
+    disposeHandle(copy);
+    disposeHandle(plain);
+    disposeHandle(scrap);
+    disposeHandle(large);
+}
+#endif
+
 int main(int argc, char **argv) {
     library = dlopen(argc > 1 ? argv[1] : "libHIServices.so", RTLD_NOW);
     if (library == NULL) {
@@ -280,6 +488,9 @@ int main(int argc, char **argv) {
     check(pixels[(19 - 2) * 80 + 2 * 4 + 3] == 255 && pixels[(19 - 7) * 80 + 7 * 4 + 3] == 0 && pixels[(19 - 12) * 80 + 12 * 4 + 3] == 255, "a shape filled");
 
     pasteboards();
+#if !defined(__LP64__)
+    icons();
+#endif
 
     printf(failures ? "%d failures\n" : "HIServices loads, makes shapes and keeps pasteboards\n", failures);
     return failures != 0;
