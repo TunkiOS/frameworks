@@ -94,6 +94,23 @@ struct ParagraphValues {
 
     init() {}
 
+    /// The values as a style's description gives them.
+    var text: String {
+        func number(_ value: CGFloat) -> String { String(format: "%g", Double(value)) }
+        let modes = ["WordWrapping", "CharWrapping", "Clipping", "TruncatingHead", "TruncatingTail", "TruncatingMiddle"]
+        let directions = [-1: "Natural", 0: "LeftToRight", 1: "RightToLeft"]
+        return "Alignment \(TextAlignmentNumber.name(alignment) ?? "\(alignment)"), LineSpacing \(number(lineSpacing)), "
+            + "ParagraphSpacing \(number(paragraphSpacing)), ParagraphSpacingBefore \(number(paragraphSpacingBefore)), HeadIndent \(number(headIndent)), "
+            + "TailIndent \(number(tailIndent)), FirstLineHeadIndent \(number(firstLineHeadIndent)), "
+            + "LineHeight \(number(minimumLineHeight))/\(number(maximumLineHeight)), LineHeightMultiple \(number(lineHeightMultiple)) "
+            + "LineBreakMode \(lineBreakMode < 6 ? modes[Int(lineBreakMode)] : "\(lineBreakMode)"), Tabs \((tabStops as NSArray).description), "
+            + "DefaultTabInterval \(number(defaultTabInterval)), Blocks \((textBlocks ?? NSArray()).description), Lists \((textLists ?? NSArray()).description), "
+            + "BaseWritingDirection \(directions[baseWritingDirection] ?? "\(baseWritingDirection)"), HyphenationFactor \(number(CGFloat(hyphenationFactor))), "
+            + "TighteningForTruncation \(allowsDefaultTighteningForTruncation ? "YES" : "NO"), HeaderLevel \(headerLevel) LineBreakStrategy \(lineBreakStrategy)"
+            + "\(usesDefaultHyphenation ? ", UsesDefaultHyphenation YES" : "") PresentationIntents \(NSArray().description) "
+            + "ListIntentOrdinal 0 CodeBlockIntentLanguageHint ''"
+    }
+
     /// Reads a style's values; what the archive leaves out is 0, or the value named here.
     init(archive coder: NSCoder) {
         alignment = TextAlignmentNumber.read(coder.decodeInteger(forKey: "NSAlignment"))
@@ -241,6 +258,13 @@ extension NSTextTab {
 
     /// A tab stop does not change, so it is its own copy.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
+
+    /// The location, the first letter of the alignment (or D for a decimal stop), and the options if there are any.
+    /// Observed on macOS 27.0 and Mac Catalyst 27.0, pinned by ParagraphStyleTests.
+    @objc public override var description: String {
+        let letter = tabDecimal ? "D" : TextAlignmentNumber.name(tabAlignment).map { String($0.prefix(1)) } ?? "\(tabAlignment)"
+        return String(format: "%g", Double(tabLocation)) + letter + (tabOptions.isEmpty ? "" : (tabOptions as NSDictionary).description)
+    }
 }
 
 @objc @implementation
@@ -320,6 +344,12 @@ extension NSParagraphStyle {
         guard let other = object as? NSParagraphStyle else { return false }
         return other === self || values.same(as: other.values)
     }
+
+    /// Every value, by name.
+    ///
+    /// QUIRK: the commas are not everywhere, and it ends in values no property has (presentation intents, a list's ordinal and a
+    /// code block's language), which are empty here; observed on macOS 27.0 and Mac Catalyst 27.0, pinned by ParagraphStyleTests.
+    @objc public override var description: String { values.text }
 
     @objc public override var hash: Int {
         var hasher = Hasher()
