@@ -1,7 +1,13 @@
 import AEPrivate
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 
-// An AEDesc is a type and a handle, packed so that the handle is 4 bytes in. The handle of a descriptor made
+// An AEDesc is a type and a handle, packed so that the handle is 4 bytes in, whatever a pointer's size. The handle of a descriptor made
 // here points to a Storage, and is nothing for a descriptor with no data of the type for no value. The functions
 // take the structure by its address and read and write the two parts themselves.
 
@@ -18,7 +24,7 @@ final class Lock: @unchecked Sendable {
     init() {
         var attributes = pthread_mutexattr_t()
         pthread_mutexattr_init(&attributes)
-        pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_RECURSIVE)
+        pthread_mutexattr_settype(&attributes, Int32(PTHREAD_MUTEX_RECURSIVE))
         pthread_mutex_init(&mutex, &attributes)
     }
 
@@ -30,7 +36,7 @@ final class Lock: @unchecked Sendable {
 }
 
 enum Desc {
-    static let size = 12
+    static let size = 4 + MemoryLayout<UnsafeRawPointer?>.size
 
     static func storage(_ pointer: UnsafeRawPointer) -> Storage? {
         pointer.loadUnaligned(fromByteOffset: 4, as: UnsafeRawPointer?.self).map { Unmanaged<Storage>.fromOpaque($0).takeUnretainedValue() }
