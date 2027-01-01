@@ -731,6 +731,8 @@ jobs:
       # The Apple Event Manager: the framework's own Swift sources over
       # AEPrivate, which HIToolbox's build made and links.
       - run: Scripts/test-ae-32.sh ${{ matrix.arch }}
+      # OSServices' Power Manager, which HIToolbox's build made too.
+      - run: Scripts/test-osservices-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,
