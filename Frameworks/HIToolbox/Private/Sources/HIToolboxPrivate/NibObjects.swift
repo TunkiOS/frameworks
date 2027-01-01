@@ -19,10 +19,16 @@ public struct NibMenu {
 
     public var id: Int16
     public var title: String
+    /// The name the nib gives the menu itself, empty for none.
+    public var name: String
     public var items: [Item]
+
+    /// The name of the menu whose items go in the application menu.
+    public static let applicationMenuName = "_NSAppleMenu"
 
     public init(_ element: NibElement, in document: NibDocument, depth: Int = 0) {
         id = Int16(truncatingIfNeeded: element.integer("menuID") ?? 0)
+        name = element.string("name") ?? ""
         title = element.string("title") ?? ""
         items = (element["items"]?.children ?? []).compactMap(document.resolve).filter { $0.className == "IBCarbonMenuItem" }.map { item in
             // A menu that is its own submenu's submenu would never end.
@@ -37,6 +43,19 @@ public struct NibMenu {
 
     /// The menus of a menu bar, which a nib keeps as a menu of submenus.
     public var bar: [NibMenu] { items.compactMap(\.submenu) }
+
+    /// The menu as it is made. The application menu ends with a separator
+    /// and a Quit item: the Quit command (`kHICommandQuit`) with the
+    /// application's name, if it has one, and Q for its key. Any other menu
+    /// is as the nib has it.
+    public func completed(forApplication application: String) -> NibMenu {
+        guard name == Self.applicationMenuName else { return self }
+        var menu = self
+        menu.items.append(Item(title: "", command: 0, key: 0, modifiers: [], isSeparator: true, submenu: nil))
+        menu.items.append(Item(title: application.isEmpty ? "Quit" : "Quit " + application, command: 0x7175_6974, key: 0x51, modifiers: [],
+                               isSeparator: false, submenu: nil))
+        return menu
+    }
 }
 
 /// A control of a nib, the controls in it with it.

@@ -84,8 +84,18 @@ private func with(_ nib: OpaquePointer?, _ name: UnsafeRawPointer?, _ className:
 
 // MARK: Menus
 
-/// A new menu, which the caller owns, with its items and their submenus.
+/// The application's name, from its bundle; empty for none.
+private func applicationName() -> String {
+    guard let information = CFBundleGetMainBundle().flatMap({ CFBundleGetInfoDictionary($0) }) else { return "" }
+    let key = makeCFString("CFBundleName")
+    return withExtendedLifetime(key) {
+        swiftString(CFDictionaryGetValue(information, UnsafeRawPointer(Unmanaged.passUnretained(key).toOpaque()))) ?? ""
+    }
+}
+
+/// A new menu, which the caller owns, with its items and their submenus. The application menu gets its Quit item.
 private func makeMenu(_ described: NibMenu) -> OpaquePointer? {
+    let described = described.completed(forApplication: applicationName())
     var made: OpaquePointer?
     guard createNewMenu(described.id, 0, &made) == noError, let model = menuModel(made) else { return nil }
     model.menu.setTitle(described.title)

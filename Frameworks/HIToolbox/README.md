@@ -1720,7 +1720,10 @@ and `NibObjects` what it describes. What to know:
 - a pop-up button's title isn't drawn, and bevel buttons and images have no
   picture;
 - help tags, the theme brush and the window's other options aren't read;
-- the application menu gets no Quit item.
+- the menu a nib names `_NSAppleMenu` is the application menu, and ends with
+  a separator and Quit with the application's name (`CFBundleName`), the Quit
+  command and Q for its key, as items of the menu like its others. The
+  system's other items there (Services, Hide, Preferences) aren't added.
 
 ### Universal procedure pointers
 
