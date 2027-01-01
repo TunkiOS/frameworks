@@ -196,21 +196,23 @@ extension UIViewController {
         let old = fromViewController.view!
         let new = toViewController.view!
         let tells = isViewAppeared && shouldAutomaticallyForwardAppearanceMethods && fromViewController.isViewAppeared && !toViewController.isViewAppeared
+        let animated = duration > 0
         if tells {
             for child in [fromViewController, toViewController] { child.presentationRecord.containerSendsAppearance = true }
-            fromViewController.beginDisappearance(true)
-            toViewController.beginAppearance(true)
+            fromViewController.beginDisappearance(animated)
+            toViewController.beginAppearance(animated)
         }
         if let host = old.superview {
             new.frame = old.frame
             host.insertSubview(new, aboveSubview: old)
         }
+        if tells { toViewController.announceWhenPlaced() }
         UIView.animate(withDuration: duration, delay: 0, options: options, animations: { animations?() }) { _ in
             old.removeFromSuperview()
             if tells {
-                toViewController.announceAppearance(true)
-                toViewController.endAppearance(true)
-                fromViewController.endDisappearance(true)
+                toViewController.announceAppearance(animated)
+                toViewController.endAppearance(animated)
+                fromViewController.endDisappearance(animated)
                 for child in [fromViewController, toViewController] { child.presentationRecord.containerSendsAppearance = false }
             }
             completion?(true)
