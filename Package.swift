@@ -405,6 +405,10 @@ targets.append(.target(name: "CarbonSound32",
 products.append(.library(name: "CommonPanels32", type: .dynamic, targets: ["CommonPanels32"]))
 targets.append(.target(name: "CommonPanels32", path: "Frameworks/CommonPanels/Sources32",
                        exclude: clangFiles(in: "Frameworks/CommonPanels/Sources32"), swiftSettings: [.swiftLanguageMode(.v5)]))
+// SpeechRecognition on Linux has the Speech Recognition Manager's calls, which all fail, for the 32-bit processors
+// (Scripts/build-speechrecognition-32.sh). On Apple platforms it is the framework's placeholders.
+products.append(.library(name: "SpeechRecognition32", type: .dynamic, targets: ["SpeechRecognition32"]))
+targets.append(.target(name: "SpeechRecognition32", path: "Frameworks/SpeechRecognition/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
