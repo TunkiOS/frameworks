@@ -64,3 +64,17 @@ import Testing
     let insets = EdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
     #expect(insets.inset(Box(x: 0, y: 0, width: 10, height: 10)) == Box(x: 2, y: 1, width: 4, height: 6))
 }
+
+/// From right to left the image is after the title, but not where the two fill the button, and the insets stay on their
+/// sides; an image of 20 and a title of 32 in 200 by 40, read on Mac Catalyst 27.0.
+@Test func buttonLayoutFromRightToLeft() {
+    let content = Box(x: 0, y: 0, width: 200, height: 40)
+    func places(_ alignment: Int, title: EdgeInsets = .zero, image: EdgeInsets = .zero) -> [Double] {
+        let layout = ButtonLayout(horizontalAlignment: alignment, titleInsets: title, imageInsets: image, rightToLeft: true)
+        return [layout.imageRect(content: content, imageWidth: 20, imageHeight: 20, titleWidth: 32).x,
+                layout.titleRect(content: content, titleWidth: 32, titleHeight: 20, imageWidth: 20).x]
+    }
+    #expect(places(0) == [106, 74] && places(1) == [32, 0] && places(2) == [180, 148])
+    #expect(places(3) == [0, 20])
+    #expect(places(1, title: EdgeInsets(left: 6)) == [32, 6])
+}
