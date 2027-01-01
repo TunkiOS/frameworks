@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds CarbonSound as a Linux library for 32-bit i386 or ppc, with what
 # Frameworks/CarbonSound/Sources32 has: the Sound Manager's channels, over
-# Graphite's, into libCarbonSound.so. It needs the build directory's
+# Graphite's, and the Sound Input Manager, into libCarbonSound.so. It needs the build directory's
 # libGraphiteToolbox.so, and the libCarbonCore.so of
 # Scripts/build-carboncore-32.sh for the handles of 'snd ' resources.
 #
@@ -15,8 +15,8 @@ set -eu
 root=$(cd "$(dirname "$0")/.." && pwd)
 arch=${1:?usage: build-carbonsound-32.sh i386|ppc [build directory]}
 case $arch in
-    i386) triple=i686-unknown-linux-gnu ;;
-    ppc) triple=powerpc-unknown-linux-gnu ;;
+    i386) triple=i686-unknown-linux-gnu flags="-march=i686 -msse2 -mfpmath=sse -freg-struct-return" ;;
+    ppc) triple=powerpc-unknown-linux-gnu flags="-fsigned-char" ;;
     *) echo "unknown architecture $arch: i386 or ppc" >&2; exit 1 ;;
 esac
 export FRAMEWORKS_WITHOUT_CORETEXT=1 FRAMEWORKS_WITHOUT_QTKIT=1 FRAMEWORKS_WITHOUT_MOBILEDEVICE=1
@@ -37,10 +37,17 @@ fi
 swift build "$@" --product CarbonSound32
 products=$(swift build "$@" --show-bin-path)
 swiftc=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}swiftc
+clang=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang
+# The calls that take a structure by value, which are C.
+for source in "$root"/Frameworks/CarbonSound/Sources32/*.c; do
+    # shellcheck disable=SC2086
+    "$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
+        -c "$source" -o "$out/CarbonSound32-$(basename "$source" .c).o"
+done
 objects=$(find "$products/CarbonSound32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
-    -emit-library -module-name CarbonSound32 -o "$out/libCarbonSound.so" $objects \
+    -emit-library -module-name CarbonSound32 -o "$out/libCarbonSound.so" $objects "$out"/CarbonSound32-*.o \
     -L "$out" -lGraphiteToolbox -lCarbonCore -lFoundation -latomic \
     -Xlinker -soname -Xlinker libCarbonSound.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libCarbonSound.so"
