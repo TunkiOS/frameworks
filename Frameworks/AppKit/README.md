@@ -255,7 +255,11 @@ What the library must keep to:
 - `NSTextStorage`, `NSTextContainer`, `NSLayoutManager`: editing with
   notifications and delegate calls, exclusion paths, line fragments from a
   CoreText typesetter, bounding rects, hit testing and drawing, and the
-  typesetter, attachment scaling, screen font and hyphenation settings.
+  typesetter, attachment scaling, screen font and hyphenation settings. Tabs go
+  to their paragraph's stops, one with no stop on its line starts the next, and a
+  container without a width or a height has no end there, in drawn strings too;
+  with no stops at all a drawn string still has those lines, where the system
+  measures the first alone.
   `NSTypesetter` and `NSATSTypesetter`: settings, the shared typesetter,
   paragraph-at-a-time layout with CoreText line breaks, tab stops, control
   character actions and the glyph storage calls handed to the layout manager.
