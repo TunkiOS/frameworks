@@ -1421,9 +1421,12 @@ What bars and presentations do with the members that say how they look and act.
   with the items that do not fit and `additionalOverflowItems`,
   `overflowPresentationSource` and the title menu, with a header and commands
   for the `documentProperties`, and renaming in the title through the
-  `renameDelegate` (`BarRenamingTests`). Between 200 and 240 points the
-  system's bar for two groups of two items showed neither representative, and
-  here it does: no rule for that was found. The bar hides for a swipe, a tap,
+  `renameDelegate` (`BarRenamingTests`). Short
+  of room, the last group is its representative and then nothing, before the
+  first one changes, as on the system (`BarOverflow.grouping`): with two groups
+  of two items there is a width where neither representative shows, and no
+  overflow button for what is missing. The widths of titles and the spaces
+  between items are this implementation's. The bar hides for a swipe, a tap,
   the keyboard or a compact height when the navigation controller says so, and
   again after the program showed it.
 - Sheets have their detents, grabber, corners, dimming, drags and delegate
@@ -2052,13 +2055,16 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
 - Large titles: `prefersLargeTitles`, each item's `largeTitleDisplayMode`, the
   attributes and subtitles, and the collapse with the scroll view the program
   names or the first one found. The scroll edge appearance shows while the
-  content is at its top. The system also moves the content by the 52 points when
-  the title appears or goes in the middle of a scroll; here it stays.
+  content is at its top. When a program's scrolling has the title appear or go, the
+  content moves along by its 52 points (`NavigationBarRuleTests`); not in an
+  animated scroll, and not under a finger, which public API cannot observe.
 - A search bar in the bar, under the title or in the row, hidden by scrolling
   when the item says so, and the search controller's presentation over the
   content with the results as its child. In a compact width an automatic
-  placement is under the title, where the system puts the search bar in a
-  toolbar.
+  or centered placement is under the title and an integrated one in the row, as
+  on the system. Where a toolbar shows and the item allows it, an integrated one
+  is in the toolbar, at `searchBarPlacementBarButtonItem` or at the end: that is
+  the iPhone's documented behavior and could not be observed on Mac Catalyst.
 - Animated tab changes, pushes and pops through the delegate's animator and
   interaction controller, undone when cancelled. Without one a push or pop
   slides, and the interactive pop gestures take a pop along with the finger; it
@@ -2072,8 +2078,9 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   size, which a trait override can give; the program's own category is always
   large, and `UILargeContentViewerInteraction.isEnabled` says no.
 - The More list of the tabs past the fourth in a compact width, and its Edit
-  button, which rearranges `customizableViewControllers` in the same list (the
-  system shows the bar's items instead).
+  button, which rearranges `customizableViewControllers` in the same list, in
+  the order of the tabs (the system shows the bar's items instead). The delegate
+  hears of every tab.
 - The sidebar of a controller made of tabs in a regular width: tabs, groups and
   their actions with the items its delegate makes, header, footer and bottom
   bar, and the delegates' swipe actions, context menus, drags and drops. The
@@ -2086,15 +2093,64 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
 - The split view controller's inspector column, which narrows or hides the side
   columns when it needs their room, and a sheet when collapsed. A side column
   asked for while it is hidden so comes over the secondary one
-  (`InspectorColumnTests`). With no widths set, the system hides the primary
-  column of two already under about 1080 points, where this one narrows it down
-  to 180 first; and with the overlay behavior it hides the inspector while a
-  column is over the secondary one, where this one shows both. The sheet could
+  (`InspectorColumnTests`). Under about 1080 points
+  the primary column of two goes for the inspector, and with the overlay
+  behavior the two take each other's place (`InspectorRoomTests`). The sheet could
   not be observed on Mac Catalyst 27.0, where presenting one from a collapsed
   split view stops the program: here a sheet dismissed in any way tells the
   delegate as `hide(_:)` does, and one whose controller is replaced stays up.
 - A bar item added to a bar in a window is styled by its appearance proxies as
   it is added.
+- In a compact size class the columns of a split view are on the navigation
+  controller of the first, up to the one the delegate chooses, under one bar
+  with the items of all; or the compact column shows alone
+  (`SplitCollapseTests`). A split view whose first column is to show alone, and a
+  classic one that has collapsed, stop the program on Mac Catalyst 27.0: here
+  they do what their documentation says. In a window the width tells too, as a
+  window here has the screen's size class whatever its width.
+- The calls controllers and delegates get for pushes, pops, new stacks, tabs,
+  presentations and dismissals, `viewIsAppearing(_:)` among them, in the
+  system's order and with what the controllers say of it meanwhile
+  (`ControllerCallbackTests`), and a transition coordinator for them
+  (`TransitionCoordinatorTests`). A presentation with an animator of the program
+  lasts until the animator completes it, and is undone when it was cancelled. A
+  finger that drives a change holds the animations of `UIView`'s blocks, those
+  given to the coordinator in any view among them; all else in the window goes on.
+  The margins of a controller's view follow the width and the safe area (`ControllerMarginTests`).
+
+What still differs there:
+
+- A change is made at once, where the system makes it at the next layout of the
+  window: two pushes in a row without an animation are two changes here and one
+  there, and an unanimated push shows its view before the call returns. A new
+  view that is not loaded yet hears `viewIsAppearing(_:)` before the old one is
+  gone, and there after.
+- An emptied navigation stack does not call the delegate's `didShow` with no
+  controller, as the system does.
+- As a split view collapses, the column that stays on top disappears and
+  appears again; on the system it hears nothing.
+- A navigation controller on screen does not defer the system's gestures at the
+  leading edge, and what is shown is not asked for its orientations.
+- Hiding the selected `UITab` selects another one; the system leaves it
+  selected.
+- A dismissal of several presentations at once takes them down one by one.
+- The completion of a presentation is called without a window too, and for a
+  sheet; the system did not call it for either in these tests.
+- Once a finger lifts, a percent-driven change runs on, or back, in the time that
+  is left at the completion speed; the system is quicker at first. A keyframe
+  animation it holds has no curve over its whole, as the system's has. Views that a
+  `UIView.transition(with:)` block changed keep that when the change is cancelled.
+- A plain full-screen presentation happens in the window: `containerView` is the
+  window, where the system makes a view of its own.
+- A presentation's coordinator has its duration from the start, where the
+  system's says 0 before the animation runs.
+- `viewWillTransition(to:with:)` is not sent: nothing here resizes a window by
+  itself, and the system did not send it for a frame that a program set either.
+- Not compared, as public API cannot send touches or reach them: a drag that a
+  nested scroll view leaves to the one around it (the system's
+  `gestureRecognizerShouldBegin(_:)` says yes whatever the content's size), a
+  drag along the tab bar, which the system follows with a recognizer of its
+  own, and the rotation of a device.
 
 ## Controls: wheels, fields and transformers
 
