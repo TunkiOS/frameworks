@@ -79,8 +79,7 @@ extension UIDynamicAnimator {
     }
 
     /// Whether items are moving.
-    @objc(isRunning) final func runningGetter() -> Bool { animatorRecord.running }
-    @objc(running) var isRunning: Bool { animatorRecord.running }
+    @objc(running) var isRunning: Bool { @objc(isRunning) get { animatorRecord.running } }
 
     /// Seconds of animation run.
     @objc var elapsedTime: TimeInterval { animatorRecord.elapsed }
