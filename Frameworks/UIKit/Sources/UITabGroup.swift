@@ -50,7 +50,9 @@ extension UITabGroup {
     @objc var allowsReordering = false
 
     /// The identifiers in the order the user chose; empty for the given order.
-    @objc var displayOrderIdentifiers: [String] = []
+    @objc var displayOrderIdentifiers: [String] = [] {
+        didSet { if displayOrderIdentifiers != oldValue { tabBarController?.record.sidebarView?.reload() } }
+    }
 
     /// The children in display order: those named by the display order first, then the rest.
     @objc var displayOrder: [UITab] {
