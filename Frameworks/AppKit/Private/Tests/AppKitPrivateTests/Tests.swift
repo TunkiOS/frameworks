@@ -138,6 +138,14 @@ private func units(_ s: String) -> [UInt16] { Array(s.utf16) }
     #expect(clear.fragment == CGRect(x: 0, y: 20, width: 50, height: 10))
 }
 
+@Test func lineFragmentsWithoutAnEnd() {
+    // A container of no height or no width goes on that way without an end.
+    let deep = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 5000, width: 100, height: 10), container: CGSize(width: 50, height: 0), exclusions: [])
+    #expect(deep.fragment == CGRect(x: 0, y: 5000, width: 50, height: 10))
+    let wide = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: 0, width: 5000, height: 10), container: CGSize(width: 0, height: 60), exclusions: [])
+    #expect(wide.fragment == CGRect(x: 0, y: 0, width: 5000, height: 10))
+}
+
 @Test func selectionMovement() {
     let text = units("one two\nthree")
     var s = TextSelection(location: 4, length: 0)
