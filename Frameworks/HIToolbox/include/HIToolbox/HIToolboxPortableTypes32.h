@@ -21,8 +21,6 @@ struct Picture {
 typedef struct Picture Picture;
 typedef Picture *PicPtr;
 typedef PicPtr *PicHandle;
-struct OpaquePasteboardRef;
-typedef struct OpaquePasteboardRef *PasteboardRef;
 struct __AXUIElement;
 typedef const struct __AXUIElement *AXUIElementRef;
 
