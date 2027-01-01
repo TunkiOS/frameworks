@@ -417,6 +417,11 @@ targets.append(.target(name: "OpenScripting32", path: "Frameworks/OpenScripting/
 // platforms it is the framework's placeholders.
 products.append(.library(name: "Help32", type: .dynamic, targets: ["Help32"]))
 targets.append(.target(name: "Help32", path: "Frameworks/Help/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// Ink on Linux has Ink Services' calls, with no recognizer, for the 32-bit processors (Scripts/build-ink-32.sh). On Apple
+// platforms and 64-bit processors there is nothing in it.
+products.append(.library(name: "Ink32", type: .dynamic, targets: ["Ink32"]))
+targets.append(.target(name: "Ink32", path: "Frameworks/Ink/Sources32", exclude: clangFiles(in: "Frameworks/Ink/Sources32"),
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
