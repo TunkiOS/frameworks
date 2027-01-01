@@ -4,8 +4,7 @@ import CoreGraphics
 /// What tells a program about the change of view controllers that goes on, and runs its animations with it.
 ///
 /// The one that runs the change makes it, begins it before the first appearance callback, has it run what the program gave
-/// it once the animation starts, and ends it after the last callback. A change that is animated without an animator is over
-/// for the controllers at once, and for the program's blocks when the animation would be.
+/// it once the animation starts, and ends it after the last callback.
 ///
 /// QUIRK: an animated push or pop, and any presentation or dismissal, has one from the call on, which the controllers of
 /// the change, those that run it and their children all answer; a change at once of a navigation or tab bar controller
@@ -19,7 +18,9 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
     private let from: UIViewController
     var to: UIViewController
     let isAnimated: Bool
-    private let duration: TimeInterval
+    private var duration: TimeInterval
+    /// Whether it is that of a presentation or a dismissal.
+    var isPresentation = false
     /// The container whose children change, when it is no presentation.
     private weak var host: UIViewController?
     var style = UIModalPresentationStyle.none
@@ -32,7 +33,6 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
     private var completions: [Block] = []
     private var interactionBlocks: [Block] = []
     private var animating = false
-    private let started = Date()
 
     init(from: UIViewController, to: UIViewController, in host: UIViewController? = nil, animated: Bool, duration: TimeInterval) {
         (self.from, self.to, self.host) = (from, to, host)
@@ -50,6 +50,20 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
         return nil
     }
 
+    /// Whether a change of a container that a controller is in, or that is in it, is animated just now.
+    static func isContainerChanging(in controller: UIViewController) -> Bool {
+        current.contains { one in
+            guard !one.isPresentation, let host = one.host, let window = host.viewIfLoaded?.window else { return false }
+            return window === controller.viewIfLoaded?.window
+        }
+    }
+
+    /// Has an animator's context tell of the change, and the time that takes.
+    func take(_ context: TransitionContext, duration: TimeInterval) {
+        self.context = context
+        self.duration = isAnimated && UIView.areAnimationsEnabled ? duration : 0
+    }
+
     func begin() { Self.current.append(self) }
 
     /// Runs the program's animations, and those it still gives, with the change's.
@@ -61,15 +75,9 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
         for block in blocks { run(block) }
     }
 
-    /// Ends it: now when an animator has taken its time, or when the animation that shows the change is over.
+    /// Ends it, as the change is over.
     func end() {
         runAlongside()
-        let left = context == nil ? duration - Date().timeIntervalSince(started) : 0
-        guard left > 0 else { return finish() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + left) { self.finish() }
-    }
-
-    private func finish() {
         let blocks = completions
         completions = []
         for block in blocks { block(self) }
@@ -110,7 +118,9 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
     var isInterruptible: Bool { false }
     var isInteractive: Bool { context?.isInteractive ?? false }
     var isCancelled: Bool { context?.transitionWasCancelled ?? false }
-    var transitionDuration: TimeInterval { duration }
+    /// QUIRK: nothing until a presentation's animation runs; observed on Mac Catalyst 27.0, pinned by
+    /// runDeferredPresentationTests.
+    var transitionDuration: TimeInterval { isPresentation && !animating ? 0 : duration }
     var percentComplete: CGFloat { context?.percentComplete ?? 0 }
     var completionVelocity: CGFloat { 1 }
     var completionCurve: UIView.AnimationCurve { .easeInOut }
