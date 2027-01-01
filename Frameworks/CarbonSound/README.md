@@ -19,8 +19,21 @@ mixes channels' sampled sounds:
 - The alert sound and the volumes: `SysBeep`, `SndGetSysBeepState`,
   `SndSetSysBeepState`, `GetSysBeepVolume`, `SetSysBeepVolume`,
   `GetDefaultOutputVolume`, `SetDefaultOutputVolume`.
+- `UnsignedFixedMulDiv`, worked in 64 bits.
 - `NewSndCallBackUPP`, `DisposeSndCallBackUPP`, `InvokeSndCallBackUPP`: a
   universal procedure pointer is its procedure.
+
+`Sources32/SoundInput.swift` and `SoundInput.c` have the Sound Input Manager
+of a machine with no sound input: `SPBVersion`, `SPBGetIndexedDevice`,
+`SPBOpenDevice`, `SPBCloseDevice`, `SPBSignInDevice`, `SPBSignOutDevice`,
+`SPBRecord`, `SPBPauseRecording`, `SPBResumeRecording`, `SPBStopRecording`,
+`SPBGetRecordingStatus`, `SPBGetDeviceInfo`, `SPBSetDeviceInfo`,
+`SPBMillisecondsToBytes`, `SPBBytesToMilliseconds`, `SndRecord`, and the
+interrupt and completion routines' universal procedure pointers. There are no
+devices to list and none to open, so no reference number is a device's, and
+each call answers with the Sound Input Manager's result code for that:
+`siBadSoundInDevice`, or `siBadDeviceName` for a device opened by name and
+`siBadRefNum` for one closed. `SndRecord` shows no dialog.
 
 A channel is found by where its `SndChannel` record is in the program's
 memory. Of the record only `callBack` is written, and `qLength` in a record
@@ -55,16 +68,20 @@ these below, are our own:
   and answer nothing.
 - `SndChannelStatus` gives `scChannelBusy` and `scChannelPaused`; the rest of
   the record is 0.
-- `SndSoundManagerVersion` is Graphite's, 3.0.9.
+- `SndSoundManagerVersion` is Graphite's, 3.0.9, and `SPBVersion` the same.
+- `SPBOpenDevice` with an empty name, which asks for the default input
+  device, answers `siNoSoundInHardware`.
+- `UnsignedFixedMulDiv` rounds to the nearest, holds at the largest value, and
+  gives that largest for a divisor of 0.
 
 ## What is not
 
-The rest of `Sound.h`: `UnsignedFixedMulDiv`, `GetCompressionInfo`,
-`GetCompressionName`, `SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`,
-`SoundManagerSetInfo`, the sound preferences, the sound converter, the sound
-components, sound input (`SPB…`, `SndRecord`, `SndInput…`), and the `'snd '`
-and AIFF header calls (`SetupSndHeader`, `ParseSndHeader`, `SetupAIFFHeader`,
-`ParseAIFFHeader`), with their universal procedure pointers.
+The rest of `Sound.h`: `GetCompressionInfo`, `GetCompressionName`,
+`SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`, `SoundManagerSetInfo`, the
+sound preferences, the sound converter, the sound components with the input
+ones (`SndInput…`), and the `'snd '` and AIFF header calls (`SetupSndHeader`,
+`ParseSndHeader`, `SetupAIFFHeader`, `ParseAIFFHeader`), with their universal
+procedure pointers.
 
 ## Building and checking
 
