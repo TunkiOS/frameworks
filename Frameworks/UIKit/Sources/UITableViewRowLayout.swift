@@ -8,6 +8,18 @@ import CoreGraphics
 // MARK: Margins
 
 extension UITableView {
+    /// Loads the rows again when their text may have another size; the selection, the offset and editing stay.
+    /// QUIRK: through the table's `reloadData`, for a new text size, bold text or scale, in a window or not, and a collection
+    /// view does nothing of the kind; observed on Mac Catalyst 27.0, pinned by runTextSizeReloadTests.
+    @nonobjc func textMayHaveChanged(from previous: UITraitCollection) {
+        let traits = traitCollection
+        guard table.layout != nil, traits.preferredContentSizeCategory != previous.preferredContentSizeCategory
+                || traits.legibilityWeight != previous.legibilityWeight || traits.displayScale != previous.displayScale else { return }
+        let selected = table.selection
+        reloadData()
+        table.selection = selected.filter { $0.section < numberOfSections && $0.row < numberOfRows(inSection: $0.section) }
+    }
+
     /// Gives a table that comes into a window without margins of its own those the system gives one there.
     ///
     /// QUIRK: 16 points at the sides, and 20 for a table wider than 402 then; they stay when its width changes or it
@@ -73,6 +85,9 @@ extension UITableView {
             table.pendingFooterViews[section] = view
             table.footerTitles[section] = title
         }
+        // QUIRK: the title the data source gives is the text of the delegate's own view too; observed on Mac Catalyst 27.0 with
+        // views whose label had a text or none, but not with a content configuration, pinned by runHeaderLabelTests.
+        if let title, let shown = view as? UITableViewHeaderFooterView, !shown.showsContentConfiguration { shown.textLabel?.text = title }
         if given >= 0 { return given }
         if let view { return fittingHeight(of: view, section: section, header: header, style: style) }
         if let title, !title.isEmpty {
@@ -95,8 +110,9 @@ extension UITableView {
                 return headerFooter.systemLayoutSizeFitting(target, withHorizontalFittingPriority: .required,
                                                             verticalFittingPriority: .fittingSizeLevel).height
             }
-            let hasLabels = headerFooter.headerFooter.textLabel != nil
-            return TableMetrics.viewHeight(style: style, section: section, header: header, hasLabels: hasLabels)
+            let record = headerFooter.headerFooter
+            return TableMetrics.viewHeight(style: style, section: section, header: header, hasLabels: record.textLabel?.text?.isEmpty == false,
+                                           hasDetail: record.detailTextLabel?.text?.isEmpty == false)
         }
         if view.hasConstrainedContent {
             return view.systemLayoutSizeFitting(target, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
@@ -325,7 +341,7 @@ extension UITableView {
             var headerRect = floats ? layout.floatingHeaderRect(in: section, visibleTop: visible.minY + adjustedContentInset.top) : resting
             headerRect.size.width = bounds.width
             if headerRect.height > 0 {
-                let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true)
+                let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true, frame: headerRect)
                 if let headerFooter = view as? UITableViewHeaderFooterView {
                     giveMargins(to: headerFooter)
                     headerFooter.headerFooter.floating = headerRect.minY != resting.minY
@@ -335,7 +351,7 @@ extension UITableView {
             }
             let footerRect = layout.rect(forFooterIn: section)
             if footerRect.height > 0 {
-                let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false)
+                let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false, frame: footerRect)
                 if let headerFooter = view as? UITableViewHeaderFooterView { giveMargins(to: headerFooter) }
                 view.frame = footerRect
                 if view.superview !== self { addSubview(view) }
@@ -348,9 +364,23 @@ extension UITableView {
     /// Catalyst 27.0 with titles, content configurations and constraints, pinned by runHeaderMarginTests.
     @nonobjc private func giveMargins(to view: UITableViewHeaderFooterView) {
         let record = view.headerFooter
+        let tableMargins: (left: CGFloat, right: CGFloat) = table.style == .insetGrouped ? (0, 0) : (layoutMargins.left, layoutMargins.right)
+        if record.tableIsMirrored != runsRightToLeft || record.tableMargins != tableMargins {
+            record.tableIsMirrored = runsRightToLeft
+            record.tableMargins = tableMargins
+            view.setNeedsLayout()
+        }
         if record.contentMargins != rowMargins {
             record.contentMargins = rowMargins
             view.setNeedsLayout()
+        }
+        // QUIRK: the margins of a header in an inset grouped table reach from the table's edge to 16 points into the rows, or
+        // 20 in a wide table, and a content configuration follows them, as it does those of a plain table, which the header
+        // takes over; observed on Mac Catalyst 27.0, pinned by runHeaderContentTests.
+        if let side = titleMargin, !view.layoutRecord.marginsAreSet || record.givenMargins.map({ insetsEqual($0, view.ownMargins) }) == true {
+            let own = view.ownMargins, margins = UIEdgeInsets(top: own.top, left: rowMargins.left + side, bottom: own.bottom, right: rowMargins.right + side)
+            if !insetsEqual(own, margins) { view.layoutMargins = margins }
+            record.givenMargins = margins
         }
         if let old = record.titleMargin, let new = titleMargin, old != new {
             view.moveTitle(from: old, to: new)
@@ -360,7 +390,7 @@ extension UITableView {
 
     /// The delegate's view for a header or footer, or a header and footer view showing the title, or an empty one
     /// between sections.
-    @nonobjc func makeHeaderFooter(section: Int, header: Bool) -> UIView {
+    @nonobjc func makeHeaderFooter(section: Int, header: Bool, frame: CGRect) -> UIView {
         let given = header ? table.pendingHeaderViews[section] : table.pendingFooterViews[section]
         let title = header ? table.headerTitles[section] : table.footerTitles[section]
         let view: UIView
@@ -373,6 +403,10 @@ extension UITableView {
                 made.showTitle(title, header: header, sideMargin: titleMargin)
                 made.headerFooter.titleMargin = titleMargin
             }
+            // QUIRK: a view of the delegate's keeps its own direction, unlike a cell; observed on Mac Catalyst 27.0, pinned by
+            // runMirroredHeaderTests.
+            made.headerFooter.isMadeByTable = true
+            made.followDirection(of: self)
             view = made
         }
         if let headerFooter = view as? UITableViewHeaderFooterView {
@@ -380,9 +414,12 @@ extension UITableView {
             let record = headerFooter.headerFooter
             record.tableStyle = table.style.rawValue
             record.isHeader = header
+            record.section = section
             record.floating = false
             record.textAlignment = NSTextAlignment.natural.rawValue
         }
+        // The delegate is told once the view has its place.
+        view.frame = frame
         if header {
             table.visibleHeaders[section] = view
             tableDelegate?.tableView?(self, willDisplayHeaderView: view, forSection: section)
