@@ -55,13 +55,13 @@ extension UISearchController {
         presenter.navigationController?.layoutBarsForSearch(over: view, showing: true)
         beginAppearance(true)
         endAppearance(true)
-        state.beingPresented = false
     }
 
     /// Takes the search controller off the screen, if the presenting controller has not already.
-    @nonobjc final func dismissFromBar() {
-        guard let presenter = state.presenting, isBarSearch else { return }
-        if !state.beingDismissed { presenter.dismiss(animated: true, completion: nil) }
+    @nonobjc final func dismissFromBar(_ over: @escaping () -> Void) {
+        guard let presenter = state.presenting, isBarSearch else { return over() }
+        state.beingPresented = false
+        if !state.beingDismissed { presenter.dismiss(animated: true, completion: over) } else { over() }
         if let results, results.parent === self {
             results.willMove(toParent: nil)
             results.viewIfLoaded?.removeFromSuperview()
