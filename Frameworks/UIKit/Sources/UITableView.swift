@@ -137,7 +137,9 @@ extension UITableView {
     // MARK: Geometry
 
     /// The number of sections, asked of the data source the first time.
-    @objc var numberOfSections: Int { tableLayout.numberOfSections }
+    /// QUIRK: a table without a data source has one section; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc var numberOfSections: Int { dataSource == nil ? 1 : tableLayout.numberOfSections }
 
     /// The number of rows in a section; 0 for one that is not there.
     @objc(numberOfRowsInSection:) func numberOfRows(inSection section: Int) -> Int {
