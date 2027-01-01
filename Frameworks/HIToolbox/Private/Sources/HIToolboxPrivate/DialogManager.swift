@@ -31,6 +31,8 @@ public final class DialogModel {
     public var eventMask: UInt16 = 0x7F7F
     /// SetDialogTracksCursor's setting.
     public var tracksCursor = false
+    /// The text services document and record a program gave the dialog.
+    public var textServices: (document: UInt, record: UInt) = (0, 0)
 
     public init(window: UInt, dialog: Dialog) {
         self.window = window
