@@ -56,6 +56,14 @@ private final class SlidingPage: UIViewController {
     check(nav.topViewController === a && a.log == ["will appear true"], "a drag from the edge starts the pop: \(a.log)")
     let moved = b.view.frame.minX
     check(moved > 50 && moved <= 90 && a.view.frame.minX < 0 && a.view.frame.minX > -90, "with the views where the finger has them: \(moved) \(a.view.frame.minX)")
+    // What a program animates along waits for the finger too, in the bar as anywhere.
+    let inBar = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+    nav.navigationBar.addSubview(inBar)
+    defer { inBar.removeFromSuperview() }
+    _ = nav.transitionCoordinator?.animate(alongsideTransition: { _ in inBar.center.x = 105 }, completion: nil)
+    wait()
+    let along = inBar.layer.presentation()?.position.x ?? 0
+    check(along > 5 && along < 60 && inBar.center.x == 105, "an animation along with the pop is held with it: \(along)")
     // It rests before it lifts, not far enough.
     time += 1
     back.move(90, 200, at: time)
@@ -63,6 +71,7 @@ private final class SlidingPage: UIViewController {
     wait()
     check(nav.topViewController === b && b.view.superview === nav.view && b.view.frame == nav.view.bounds && nav.viewControllers.count == 2,
           "lifted before the middle it goes back: \(nav.viewControllers.count)")
+    check(inBar.center.x == 5 && inBar.layer.animationKeys()?.isEmpty ?? true, "what went along goes back: \(inBar.center.x)")
     check(a.log.last == "did disappear" && b.log.last == "did appear" && b.parent === nav, "and says so: \(a.log) \(b.log)")
     let on = drag(from: CGPoint(x: 2, y: 200), to: [30, 200])
     on.up(at: time + 0.5)
@@ -178,6 +187,8 @@ private final class SlidingPage: UIViewController {
     split.setViewController(side, for: .primary)
     split.setViewController(main, for: .secondary)
     split.preferredDisplayMode = .oneBesideSecondary
+    // With the sidebar look the other column goes on under this one, and has nothing to take.
+    split.primaryBackgroundStyle = .none
     window.rootViewController = split
     window.makeKeyAndVisible()
     window.layoutIfNeeded()
