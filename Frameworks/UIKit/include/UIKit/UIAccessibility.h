@@ -49,6 +49,8 @@ typedef NS_ENUM(NSInteger, UIAccessibilityScrollDirection) {
 @property (nonatomic) UIAccessibilityTraits accessibilityTraits API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR;
 /// The element's frame in screen coordinates: zero at first.
 @property (nonatomic) CGRect accessibilityFrame API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR;
+/// The names a person may say or type to use the element, the likeliest first: none at first, and again when set to nil.
+@property (null_resettable, nonatomic, strong) NSArray<NSString *> *accessibilityUserInputLabels API_AVAILABLE(ios(13.0), macCatalyst(13.1)) API_UNAVAILABLE(watchos) NS_SWIFT_UI_ACTOR;
 @end
 
 /// What an element hears as an assistive technology's focus reaches or
