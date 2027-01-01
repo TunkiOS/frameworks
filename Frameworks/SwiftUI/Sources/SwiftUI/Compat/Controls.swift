@@ -69,6 +69,11 @@ extension View {
     }
 }
 
+#endif
+
+// The task modifiers use SwiftUI's view lifecycle on macOS too.
+#if os(iOS) || os(visionOS) || os(macOS)
+public import SwiftUICore
 // MARK: - _TaskModifier2
 
 /// The modifier `task` uses from iOS 26, which names its task and may give
