@@ -7,6 +7,7 @@
 // dialogs have no window yet, so each ends as canceled.
 #include <dlfcn.h>
 #include <fcntl.h>
+#include <signal.h>
 #include <unistd.h>
 #include <sys/stat.h>
 #include <stddef.h>
@@ -65,7 +66,18 @@ enum { userCanceled = -128, wrongState = -5694, wrongClass = -5695, messageFaile
 static int failures = 0;
 static void *library;
 
+// The last check made, which the alarm names when a dialog after it is never answered.
+static const char *lastCheck = "the start";
+
+static void timedOut(int signal) {
+    static const char text[] = "FAIL a dialog was never answered, after: ";
+    (void)signal;
+    if (write(1, text, sizeof text - 1) < 0 || write(1, lastCheck, strlen(lastCheck)) < 0 || write(1, "\n", 1) < 0) _exit(1);
+    _exit(1);
+}
+
 static void check(int passed, const char *what) {
+    lastCheck = what;
     if (passed) return;
     printf("FAIL %s\n", what);
     failures++;
@@ -131,6 +143,15 @@ static int endsWith(const char *text, const char *end) {
     return length >= endLength && strcmp(text + length - endLength, end) == 0;
 }
 
+// Whether the first item of a reply's selection is at a path with an ending; says what it is when it isn't.
+static int pathEnds(const NavReplyRecord *reply, uint32_t type, const char *end) {
+    const char *path = itemPath(reply, 1, type);
+    if (endsWith(path, end)) return 1;
+    printf("the reply is %s, its selection's type '%.4s' and its first item at \"%s\", not \"%s\"\n",
+           reply->validRecord ? "valid" : "not valid", (const char *)&reply->selection.descriptorType, path, end);
+    return 0;
+}
+
 static void makeFile(const char *folder, const char *name) {
     char path[1024];
     snprintf(path, sizeof path, "%s/%s", folder, name);
@@ -186,12 +207,17 @@ int main(int argc, char **argv) {
           && creation.popupExtension == NULL && creation.modality == 2 && creation.parentWindow == NULL && creation.reserved[15] == 0
           && defaultCreationOptions(NULL) == -50, "NavGetDefaultDialogCreationOptions");
 
-    // A dialog that is shown waits for a key: Return presses the default button and Escape the Cancel button. One
-    // that nothing answers would wait for ever, which the alarm ends.
+    // A dialog that is shown waits for a key: Return presses the default button and Escape the Cancel button. The
+    // keys that answer a dialog are posted ahead of it, and an Escape after them, so that a dialog the keys didn't
+    // end is canceled, and fails its check, and doesn't wait for ever; what is left is flushed before the next
+    // one's keys. The alarm ends a dialog that no key reaches.
+    signal(SIGALRM, timedOut);
     alarm(180);
+    setvbuf(stdout, NULL, _IONBF, 0);
     int16_t (*postEvent)(uint16_t, uint32_t) = find("PostEvent");
-    enum { keyDown = 3, returnKey = 0x240D, escapeKey = 0x351B, downKey = 0x7D1F };
-    if (postEvent == NULL) return 1;
+    void (*flushEvents)(uint16_t, uint16_t) = find("FlushEvents");
+    enum { keyDown = 3, returnKey = 0x240D, escapeKey = 0x351B, downKey = 0x7D1F, everyEvent = 0xFFFF };
+    if (postEvent == NULL || flushEvents == NULL) return 1;
 
     // The dialogs that give a reply, canceled.
     OSErr (*getFile)(AEDesc *, NavReplyRecord *, NavDialogOptions *, void *, void *, void *, void *, void *) = find("NavGetFile");
@@ -202,6 +228,8 @@ int main(int argc, char **argv) {
     OSErr (*translateFile)(NavReplyRecord *, uint32_t) = find("NavTranslateFile");
     NavReplyRecord reply;
     memset(&reply, 0x55, sizeof reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(getFile(NULL, &reply, &options, events, NULL, NULL, NULL, &heardCount) == userCanceled && reply.version == 2 && reply.validRecord == 0
           && reply.replacing == 0 && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL && reply.saveFileName == NULL
@@ -211,9 +239,13 @@ int main(int argc, char **argv) {
     check(disposeReply(&reply) == 0 && reply.validRecord == 0 && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL
           && disposeReply(NULL) == -50, "NavDisposeReply");
     memset(&reply, 0x55, sizeof reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(putFile(NULL, &reply, &options, NULL, 'TEXT', 'ttxt', NULL) == userCanceled && reply.validRecord == 0, "NavPutFile");
     memset(&reply, 0x55, sizeof reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(chooseFolder(NULL, &reply, NULL, NULL, NULL, NULL) == userCanceled && reply.validRecord == 0 && reply.version == 2, "NavChooseFolder");
     memset(&reply, 0x55, sizeof reply);
@@ -226,22 +258,34 @@ int main(int argc, char **argv) {
     uint32_t answer = 7;
     memcpy(options.savedFileName, "\006Letter", 7);
     memcpy(options.message, "\013Save it now?", 14);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(askSaveChanges(&options, 1, &answer, NULL, NULL) == 0 && answer == 1 && askSaveChanges(&options, 1, NULL, NULL, NULL) == -50,
           "NavAskSaveChanges, saved");
     answer = 7;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(askSaveChanges(&options, 2, &answer, NULL, NULL) == 0 && answer == 2, "NavAskSaveChanges, canceled");
     answer = 7;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(askDiscardChanges(&options, &answer, NULL, NULL) == 0 && answer == 1, "NavAskDiscardChanges, discarded");
     answer = 7;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(askDiscardChanges(&options, &answer, NULL, NULL) == 0 && answer == 2, "NavAskDiscardChanges, canceled");
     answer = 7;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(customAskSaveChanges(&options, &answer, NULL, NULL) == 0 && answer == 1, "NavCustomAskSaveChanges");
     answer = 7;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(askSaveChanges(NULL, 0, &answer, NULL, NULL) == 0 && answer == 2, "NavAskSaveChanges with no options");
 
@@ -259,6 +303,8 @@ int main(int argc, char **argv) {
           && createGetFile(&creation, NULL, NULL, NULL, NULL, NULL, NULL) == -50, "NavCreateGetFileDialog");
     check(userAction(opening) == 0 && getWindow(opening) == NULL && customControl(opening, 30, NULL) == wrongState, "a dialog before it runs");
     expectedDialog = opening;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(run(opening) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3 && sortResult == messageFailed,
           "NavDialogRun");
@@ -285,6 +331,8 @@ int main(int argc, char **argv) {
     // Disposing of a dialog from its event procedure ends what it hears.
     heardCount = 0;
     disposeAtUserAction = 1;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(run(opening) == 0 && heardCount == 2 && heard[1] == 12 && run(opening) == -50 && userAction(opening) == 0, "NavDialogDispose while running");
     disposeAtUserAction = 0;
@@ -307,6 +355,8 @@ int main(int argc, char **argv) {
         check(setName(saving, second) == 0 && getName(saving) == second && setName(saving, second) == 0 && getName(saving) == second,
               "NavDialogSetSaveFileName");
         check(getHidden(saving) == 0 && setHidden(saving, 1) == 0 && getHidden(saving) == 1, "a Save dialog's hidden extension");
+        flushEvents(everyEvent, 0);
+        postEvent(keyDown, escapeKey);
         postEvent(keyDown, escapeKey);
         check(run(saving) == 0 && userAction(saving) == 1, "a Save dialog with no event procedure");
         dialogDispose(saving);
@@ -324,9 +374,13 @@ int main(int argc, char **argv) {
         void *name = makeString(NULL, "Report.txt", 0x08000100);
         creation.saveFileName = name;
         check(createAskDiscard(&creation, NULL, NULL, &discarding) == 0 && discarding != NULL, "NavCreateAskDiscardChangesDialog");
+        flushEvents(everyEvent, 0);
+        postEvent(keyDown, escapeKey);
         postEvent(keyDown, escapeKey);
         check(run(discarding) == 0 && userAction(discarding) == 1 && getReply(discarding, &reply) == wrongState, "a Discard Changes alert, canceled");
+        flushEvents(everyEvent, 0);
         postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
         memset(&reply, 0x55, sizeof reply);
         check(run(discarding) == 0 && userAction(discarding) == 8 && getReply(discarding, &reply) == 0 && reply.validRecord == 1
               && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL, "a Discard Changes alert, discarded");
@@ -339,7 +393,9 @@ int main(int argc, char **argv) {
         heardCount = 0;
         recordsRight = 0;
         expectedAction = 6;
+        flushEvents(everyEvent, 0);
         postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
         check(run(saveAlert) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3
               && userAction(saveAlert) == 6, "a Save Changes alert, saved");
         expectedAction = 1;
@@ -352,7 +408,9 @@ int main(int argc, char **argv) {
         // The Review Changes alert: its default button reviews.
         int32_t (*createAskReview)(const NavDialogCreationOptions *, uint32_t, void *, void *, void **) = find("NavCreateAskReviewDocumentsDialog");
         void *reviewing = NULL;
+        flushEvents(everyEvent, 0);
         postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
         check(createAskReview(&creation, 3, NULL, NULL, &reviewing) == 0 && run(reviewing) == 0 && userAction(reviewing) == 9,
               "NavCreateAskReviewDocumentsDialog");
         dialogDispose(reviewing);
@@ -364,8 +422,9 @@ int main(int argc, char **argv) {
           && setHidden(asking, 1) == wrongClass && getHidden(asking) == 0 && setName(NULL, NULL) == -50, "the Save dialog's calls on another dialog");
     dialogDispose(asking);
 
-    // The file dialogs, in a folder of their own: two files, and a folder with a file in it.
-    char folder[] = "/tmp/navigation-XXXXXX", inner[64];
+    // The file dialogs, in a folder of their own: two files, and a folder with a file in it. It is in memory,
+    // where qemu can list a folder for a 32-bit program.
+    char folder[] = "/dev/shm/navigation-XXXXXX", inner[64];
     int32_t (*pathMakeRef)(const char *, void *, uint8_t *) = find("FSPathMakeRef");
     OSErr (*createDesc)(uint32_t, const void *, long, AEDesc *) = find("AECreateDesc"), (*disposeDesc)(AEDesc *) = find("AEDisposeDesc");
     OSErr (*countItems)(const AEDesc *, long *) = find("AECountItems");
@@ -378,7 +437,7 @@ int main(int argc, char **argv) {
         printf("FAIL the file dialogs' folder\n");
         return 1;
     }
-    const char *folderName = folder + 4;
+    const char *folderName = strrchr(folder, '/');
     makeFile(folder, "alpha");
     makeFile(folder, "beta");
     snprintf(inner, sizeof inner, "%s/folder", folder);
@@ -394,50 +453,62 @@ int main(int argc, char **argv) {
 
     // An Open dialog: a typed character selects the first name at or after it, and Return opens it.
     memset(&reply, 0x55, sizeof reply);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, 'b');
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     snprintf(expected, sizeof expected, "%s/beta", folderName);
     check(getFile(&place, &reply, &options, NULL, NULL, NULL, NULL, NULL) == 0 && reply.validRecord == 1 && reply.replacing == 0
-          && reply.version == 2 && countItems(&reply.selection, &count) == 0 && count == 1 && endsWith(itemPath(&reply, 1, 'fss '), expected),
+          && reply.version == 2 && countItems(&reply.selection, &count) == 0 && count == 1 && pathEnds(&reply, 'fss ', expected),
           "NavGetFile opens a file");
     check(disposeReply(&reply) == 0 && reply.selection.descriptorType == 'null', "NavDisposeReply after an Open dialog");
 
     // Return on a folder shows what's in it, and the down arrow selects the first row there.
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, 'f');
     postEvent(keyDown, returnKey);
     postEvent(keyDown, downKey);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     snprintf(expected, sizeof expected, "%s/folder/inner", folderName);
     check(getFile(&place, &reply, &options, NULL, NULL, NULL, NULL, NULL) == 0 && reply.validRecord == 1
-          && endsWith(itemPath(&reply, 1, 'fss '), expected), "NavGetFile opens a folder first");
+          && pathEnds(&reply, 'fss ', expected), "NavGetFile opens a folder first");
     disposeReply(&reply);
 
     // With nothing selected Return does nothing. A file with no type is listed whatever the types asked for.
     struct { uint32_t signature; int16_t reserved, count; uint32_t types[1]; } typeList = { 'ttxt', 0, 1, { 'TEXT' } };
     void *typeListPointer = &typeList;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
     postEvent(keyDown, 'a');
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     snprintf(expected, sizeof expected, "%s/alpha", folderName);
     check(getFile(&place, &reply, &options, NULL, NULL, NULL, &typeListPointer, NULL) == 0 && reply.validRecord == 1
-          && endsWith(itemPath(&reply, 1, 'fss '), expected), "NavGetFile with a type list");
+          && pathEnds(&reply, 'fss ', expected), "NavGetFile with a type list");
     disposeReply(&reply);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, 'a');
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(chooseFile(&place, &reply, &options, NULL, NULL, NULL, NULL, NULL) == 0 && reply.validRecord == 1
-          && countItems(&reply.selection, &count) == 0 && count == 1 && endsWith(itemPath(&reply, 1, 'fss '), expected), "NavChooseFile");
+          && countItems(&reply.selection, &count) == 0 && count == 1 && pathEnds(&reply, 'fss ', expected), "NavChooseFile");
     disposeReply(&reply);
 
     // A folder chooser answers the folder it is looking at, or the one selected in it.
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(chooseFolder(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1
-          && endsWith(itemPath(&reply, 1, 'fss '), folderName), "NavChooseFolder chooses where it is");
+          && pathEnds(&reply, 'fss ', folderName), "NavChooseFolder chooses where it is");
     disposeReply(&reply);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, 'f');
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     snprintf(expected, sizeof expected, "%s/folder", folderName);
     check(chooseFolder(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1
-          && endsWith(itemPath(&reply, 1, 'fss '), expected), "NavChooseFolder chooses the selected folder");
+          && pathEnds(&reply, 'fss ', expected), "NavChooseFolder chooses the selected folder");
     disposeReply(&reply);
 
     // A Save dialog names the file to save, there or not, by an FSSpec; a name that is a file's is asked about.
@@ -445,26 +516,34 @@ int main(int argc, char **argv) {
     uint32_t keyword = 0, itemType = 0;
     long size = 0;
     memcpy(options.savedFileName, "\005gamma", 6);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(putFile(&place, &reply, &options, NULL, 'TEXT', 'ttxt', NULL) == 0 && reply.validRecord == 1 && reply.replacing == 0
           && countItems(&reply.selection, &count) == 0 && count == 1
           && getNthPtr(&reply.selection, 1, 'fss ', &keyword, &itemType, spec, sizeof spec, &size) == 0 && itemType == 'fss ' && size == 70
           && memcmp(spec + 6, "\005gamma", 6) == 0 && specMakeRef(spec, folderReference) == -43, "NavPutFile names a new file");
     disposeReply(&reply);
     memcpy(options.savedFileName, "\005alpha", 6);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     snprintf(expected, sizeof expected, "%s/alpha", folderName);
     check(putFile(&place, &reply, &options, NULL, 'TEXT', 'ttxt', NULL) == 0 && reply.validRecord == 1 && reply.replacing == 1
-          && endsWith(itemPath(&reply, 1, 'fss '), expected), "NavPutFile replaces a file");
+          && pathEnds(&reply, 'fss ', expected), "NavPutFile replaces a file");
     disposeReply(&reply);
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(putFile(&place, &reply, &options, NULL, 'TEXT', 'ttxt', NULL) == userCanceled && reply.validRecord == 0,
           "NavPutFile, the replacement refused");
     options.dialogOptionFlags |= 0x10000;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(putFile(&place, &reply, &options, NULL, 'TEXT', 'ttxt', NULL) == 0 && reply.replacing == 1, "NavPutFile told not to ask");
     disposeReply(&reply);
     options.dialogOptionFlags |= 0x200;
@@ -478,13 +557,15 @@ int main(int argc, char **argv) {
     expectedAction = 2;
     heardCount = 0;
     recordsRight = 0;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, downKey);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     memset(&reply, 0x55, sizeof reply);
     check(run(picking) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3
           && userAction(picking) == 2, "an Open dialog reference, opened");
     check(getReply(picking, &reply) == 0 && reply.validRecord == 1 && countItems(&reply.selection, &count) == 0 && count == 1
-          && endsWith(itemPath(&reply, 1, 'fsrf'), expected), "an Open dialog reference's reply");
+          && pathEnds(&reply, 'fsrf', expected), "an Open dialog reference's reply");
     disposeReply(&reply);
     expectedAction = 1;
     dialogDispose(picking);
@@ -493,10 +574,12 @@ int main(int argc, char **argv) {
         char name[64] = "";
         creation.saveFileName = first;
         check(createPutFile(&creation, 'TEXT', 'ttxt', NULL, NULL, &saving) == 0 && saving != NULL, "a Save dialog reference");
+        flushEvents(everyEvent, 0);
         postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
         memset(&reply, 0x55, sizeof reply);
         check(run(saving) == 0 && userAction(saving) == 3 && getReply(saving, &reply) == 0 && reply.validRecord == 1 && reply.replacing == 0
-              && endsWith(itemPath(&reply, 1, 'fsrf'), folderName) && reply.saveFileName != NULL
+              && pathEnds(&reply, 'fsrf', folderName) && reply.saveFileName != NULL
               && stringBytes(reply.saveFileName, name, sizeof name, 0x08000100) && strcmp(name, "delta.txt") == 0,
               "a Save dialog reference's reply");
         disposeReply(&reply);
@@ -504,7 +587,9 @@ int main(int argc, char **argv) {
               && strcmp(name, "delta.txt") == 0, "a Save dialog's name after it ran");
         // The field starts with the name the program last set.
         check(setName(saving, second) == 0, "NavDialogSetSaveFileName before a run");
+        flushEvents(everyEvent, 0);
         postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
         check(run(saving) == 0 && userAction(saving) == 3 && getReply(saving, &reply) == 0 && reply.saveFileName != NULL
               && stringBytes(reply.saveFileName, name, sizeof name, 0x08000100) && strcmp(name, "epsilon") == 0,
               "a Save dialog reference run again");
@@ -516,9 +601,11 @@ int main(int argc, char **argv) {
     }
     int32_t (*createChooseFolder)(const NavDialogCreationOptions *, void *, void *, void *, void **) = find("NavCreateChooseFolderDialog");
     void *choosing = NULL;
+    flushEvents(everyEvent, 0);
     postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
     check(createChooseFolder(&creation, NULL, NULL, NULL, &choosing) == 0 && run(choosing) == 0 && userAction(choosing) == 4
-          && getReply(choosing, &reply) == 0 && endsWith(itemPath(&reply, 1, 'fsrf'), folderName), "a Choose a Folder dialog reference");
+          && getReply(choosing, &reply) == 0 && pathEnds(&reply, 'fsrf', folderName), "a Choose a Folder dialog reference");
     disposeReply(&reply);
     dialogDispose(choosing);
     disposeDesc(&place);
