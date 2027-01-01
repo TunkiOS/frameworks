@@ -51,13 +51,19 @@ extension UICalendarSelection {
         return true
     }
 
-    /// Gives a day the view's calendar and time zone, as days the view holds have.
+    /// Gives a day the view's calendar, as days the view holds have.
+    /// QUIRK: they have no time zone, the view's own included; observed on Mac Catalyst 27.0, pinned by runCalendarRangeTests.
     @nonobjc func placed(_ day: DateComponents) -> DateComponents {
         guard let view = calendarView else { return day }
         var placed = day
         placed.calendar = view.calendar
-        placed.timeZone = view.calendarRecord.timeZone ?? view.calendar.timeZone
         return placed
+    }
+
+    /// Forgets the selected days that do not pass.
+    @nonobjc func keepDays(where passes: (DateComponents) -> Bool) {
+        if let single = self as? UICalendarSelectionSingleDate, let day = single.selectedDate, !passes(day) { single.selectionDates.single = nil }
+        if let multiple = self as? UICalendarSelectionMultiDate { multiple.selectionDates.multiple.removeAll { !passes($0) } }
     }
 
     /// Called when the selection is given to a calendar view.
