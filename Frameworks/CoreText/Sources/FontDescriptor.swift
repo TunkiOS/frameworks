@@ -142,6 +142,16 @@ final class NativeFontDescriptor: NSObject {
     /// Whether a name is of no font for a descriptor. Those of the system's text styles aren't told here.
     private static func isHidden(_ name: String) -> Bool { FontCatalog.isHidden(name) && !name.hasPrefix(".AppleSystemUIFace") }
 
+    /// The size it asks a font to be drawn for: a number, or one of two words. Anything else asks for nothing.
+    var opticalSize: OpticalSize? {
+        switch self[kCTFontOpticalSizeAttribute] {
+        case let number as NSNumber: .points(number.doubleValue)
+        case let word as String where word == "auto": .automatic
+        case let word as String where word == "none": OpticalSize.none
+        default: nil
+        }
+    }
+
     /// The font's file, where the descriptor gives it.
     private var file: Typeface.Location.Source? {
         let url = self[kCTFontURLAttribute] as? URL ?? (self[kCTFontURLAttribute] as? NSURL).map { $0 as URL }
