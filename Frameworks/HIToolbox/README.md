@@ -692,9 +692,16 @@ window until the program puts them in one, and sends their handlers the control
 events to initialize, draw, hit test, track, focus, reach data and give regions.
 It also sends the handlers of any control the events about its changes: its value, title, highlighting, state, frame, window and
 subviews. A view draws in the current port, whose coordinates are its own in a
-compositing window: there is no Core Graphics context here, so the drawing event
-has none, and it is asked for its parts as regions, not shapes. A view
-that doesn't answer a hit test has no part there.
+compositing window. There the drawing event also has a Core Graphics context
+(`kEventParamCGContextRef`) with the view's coordinates, y downwards, and the
+part to draw as a shape (`kEventParamShape`) beside the region and the port
+(`kEventParamGrafPort`). The context
+draws in a copy of the view's part of the port, and the smallest rectangle
+around the pixels it changed is put in the port when the handlers are done: so
+what a handler draws with QuickDraw stays, but for what lies inside that
+rectangle, and a context kept after the event draws nothing. Outside a
+compositing window the event has neither. A view is asked for its parts as
+regions, not shapes. A view that doesn't answer a hit test has no part there.
 
 `Sources/MenuItemViews32.swift` keeps a menu's fonts, its items' attributed text
 and the views made for items. Graphite draws menus itself, in the system font,
