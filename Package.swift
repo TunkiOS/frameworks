@@ -409,6 +409,10 @@ targets.append(.target(name: "CommonPanels32", path: "Frameworks/CommonPanels/So
 // (Scripts/build-speechrecognition-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "SpeechRecognition32", type: .dynamic, targets: ["SpeechRecognition32"]))
 targets.append(.target(name: "SpeechRecognition32", path: "Frameworks/SpeechRecognition/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// OpenScripting on Linux has the Open Scripting Architecture's calls, which all fail, for the 32-bit processors
+// (Scripts/build-openscripting-32.sh). On Apple platforms it is the framework's placeholders.
+products.append(.library(name: "OpenScripting32", type: .dynamic, targets: ["OpenScripting32"]))
+targets.append(.target(name: "OpenScripting32", path: "Frameworks/OpenScripting/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
