@@ -223,6 +223,7 @@ extension UISwitch {
         if let tint = coder.decoded("UISwitchTintColor", as: UIColor.self) { tintColor = tint }
         onImage = coder.decoded("UISwitchOnImage")
         offImage = coder.decoded("UISwitchOffImage")
+        preferredStyle = UISwitch.Style(rawValue: coder.decodeInteger(forKey: "UISwitchStyle")) ?? .automatic
     }
 
     /// Writes whether it is on, and its colors and images.
@@ -235,6 +236,7 @@ extension UISwitch {
         coder.encodeIfPresent(thumbTintColor, forKey: "UISwitchThumbTintColor")
         coder.encodeIfPresent(onImage, forKey: "UISwitchOnImage")
         coder.encodeIfPresent(offImage, forKey: "UISwitchOffImage")
+        if preferredStyle != .automatic { coder.encode(preferredStyle.rawValue, forKey: "UISwitchStyle") }
     }
 }
 
@@ -439,6 +441,8 @@ extension UIDatePicker {
         timeZone = coder.decoded("UITimeZone")
         minuteInterval = coder.decodedInteger("UIMinuteInterval", default: 1)
         if coder.containsValue(forKey: "UICountDownDuration") { countDownDuration = coder.decodeDouble(forKey: "UICountDownDuration") }
+        minimumDate = coder.decoded("UIMinimumDate")
+        maximumDate = coder.decoded("UIMaximumDate")
         if let date = coder.decoded("UIDate", as: Date.self) { self.date = date }
     }
 
@@ -452,6 +456,8 @@ extension UIDatePicker {
         if minuteInterval != 1 { coder.encode(minuteInterval, forKey: "UIMinuteInterval") }
         if datePickerMode == .countDownTimer { coder.encode(countDownDuration, forKey: "UICountDownDuration") }
         coder.encode(date, forKey: "UIDate")
+        coder.encodeIfPresent(minimumDate, forKey: "UIMinimumDate")
+        coder.encodeIfPresent(maximumDate, forKey: "UIMaximumDate")
     }
 }
 
