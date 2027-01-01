@@ -1598,8 +1598,13 @@ Two guesses the reference doesn't settle:
 
 `ZoomRects` and `ZoomRegion` draw no outline.
 
-Not yet written: `NewDragWithPasteboard`, `GetDragPasteboard`, and
-`GetDropLocation` and `SetDropLocation`, which need the Apple Event Manager.
+`SetDropLocation` keeps a copy of the receiver's descriptor of where the drop
+landed, made by the Apple Event Manager (`libAE.so`, which the library
+links), and `GetDropLocation` gives a copy of it, a null descriptor until one
+is set.
+
+Not yet written: `NewDragWithPasteboard` and `GetDragPasteboard`, which need
+a pasteboard.
 
 ### Scrap Manager
 

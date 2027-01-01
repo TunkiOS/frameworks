@@ -46,7 +46,12 @@ private final class DragState {
     var isHilited = false
     /// Where the receiver said the drop landed.
     var standardLocation = UInt32(kDragStandardDropLocationUnknown)
+    /// The drag's own copy of the descriptor the receiver gave for where the drop landed; a null one until then.
+    var location = AEDesc(descriptorType: nullType, dataHandle: nil)
 }
+
+/// typeNull.
+private let nullType: UInt32 = 0x6E75_6C6C
 
 /// A tracking or receive handler, for one window or (window 0) for all.
 private struct Handler<Procedure> {
@@ -99,10 +104,36 @@ public func newDrag(_ output: UnsafeMutablePointer<DragRef?>?) -> Int16 {
 /// DisposeDrag: the drag and its flavor data are gone.
 @c(DisposeDrag)
 public func disposeDrag(_ drag: DragRef?) -> Int16 {
-    drags.removeValue(forKey: UInt(bitPattern: drag)) == nil ? badDrag : noError
+    guard let found = drags.removeValue(forKey: UInt(bitPattern: drag)) else { return badDrag }
+    _ = AEDisposeDesc(&found.location)
+    return noError
 }
 
 // MARK: Where the drop landed
+
+/// SetDropLocation: the drag keeps a copy of the descriptor, in place of the one it had.
+@c(SetDropLocation)
+public func setDropLocation(_ drag: DragRef?, _ location: UnsafePointer<AEDesc>?) -> Int16 {
+    guard let found = state(drag) else { return badDrag }
+    guard let location else { return parameterError }
+    var copy = AEDesc(descriptorType: nullType, dataHandle: nil)
+    let result = AEDuplicateDesc(location, &copy)
+    guard result == noError else { return result }
+    _ = AEDisposeDesc(&found.location)
+    found.location = copy
+    return noError
+}
+
+/// GetDropLocation: a copy of the descriptor the receiver set, for the caller to dispose of; a null
+/// descriptor when none was set.
+@c(GetDropLocation)
+public func getDropLocation(_ drag: DragRef?, _ output: UnsafeMutablePointer<AEDesc>?) -> Int16 {
+    guard let found = state(drag) else { return badDrag }
+    guard let output else { return parameterError }
+    output.pointee = AEDesc(descriptorType: nullType, dataHandle: nil)
+    guard found.location.dataHandle != nil else { return noError }
+    return AEDuplicateDesc(&found.location, output)
+}
 
 @c(SetStandardDropLocation)
 public func setStandardDropLocation(_ drag: DragRef?, _ location: UInt32) -> Int32 {

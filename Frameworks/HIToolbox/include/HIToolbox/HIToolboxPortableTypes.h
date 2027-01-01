@@ -766,6 +766,10 @@ extern Handle NewHandle(long byteCount);
 extern void SetHandleSize(Handle h, long newSize);
 /// Frees a handle and its block.
 extern void DisposeHandle(Handle h);
+/// Makes a copy of an Apple event descriptor, for its caller to dispose of.
+extern OSErr AEDuplicateDesc(const AEDesc *theAEDesc, AEDesc *result);
+/// Lets go of what an Apple event descriptor holds, and makes it a null descriptor.
+extern OSErr AEDisposeDesc(AEDesc *theAEDesc);
 /// A new, empty collection.
 extern Collection NewCollection(void);
 /// Frees a collection and its items.

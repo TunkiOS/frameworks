@@ -18,8 +18,6 @@ extern void (DisposeMenuDefUPP)(MenuDefUPP userUPP);
 extern void (InvokeMenuDefUPP)(short message, MenuRef theMenu, Rect *menuRect, Point hitPt, short *whichItem, MenuDefUPP userUPP);
 extern OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag);
 extern OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard);
-extern OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation);
-extern OSErr (SetDropLocation)(DragRef theDrag, const AEDesc *dropLocation);
 extern ControlDefUPP (NewControlDefUPP)(ControlDefProcPtr userRoutine);
 extern void (DisposeControlDefUPP)(ControlDefUPP userUPP);
 extern SInt32 (InvokeControlDefUPP)(SInt16 varCode, ControlRef theControl, ControlDefProcMessage message, SInt32 param, ControlDefUPP userUPP);
