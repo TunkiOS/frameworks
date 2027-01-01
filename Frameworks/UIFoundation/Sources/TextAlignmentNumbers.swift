@@ -33,6 +33,11 @@ enum TextAlignmentNumber {
         return (0...4).contains(kept) ? traded(kept) : kept
     }
 
+    /// The alignment as descriptions name it; nil for a number that names none.
+    static func name(_ alignment: Int) -> String? {
+        [left: "Left", center: "Center", right: "Right", justified: "Justified", natural: "Natural"][alignment]
+    }
+
     /// The number an archive holds for an alignment.
     static func written(_ alignment: Int) -> Int { (0...4).contains(alignment) ? traded(alignment) : alignment }
 }
