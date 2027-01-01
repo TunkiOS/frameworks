@@ -38,9 +38,13 @@ descriptor and a `NavFileOrFolderInfo` filled from the File Manager's
 catalog information. What it refuses is listed dimmed, as documented, and
 so is a file of a type the list leaves out.
 
-The dialogs that pick a volume or any object, and the one that only makes a
-folder, have no window yet. Each ends at once as though the user had
-canceled it, which loses nothing of the user's:
+The other three file dialogs use the same window. Choose Object lists
+files, folders and volumes, and answers the selected row; its Open button
+goes into a folder. Choose a Volume lists the volumes alone, with the one
+the default selection is on selected. New Folder has a name field and
+makes the folder in the place being looked at. Their models are Graphite's
+too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
+`NavNewFolderDialog`).
 
 - `NavigationCalls.swift`:
   - `NavGetDefaultDialogOptions` and `NavGetDefaultDialogCreationOptions`
@@ -53,8 +57,9 @@ canceled it, which loses nothing of the user's:
     answers `userCanceledErr`, with a reply that isn't valid and has an
     empty selection. `NavPutFile` answers `paramErr` for
     `kNavDontResolveAliases`, as documented.
-  - `NavChooseVolume`, `NavChooseObject` and `NavNewFolder` answer
-    `userCanceledErr` the same way, with nothing shown.
+  - `NavChooseObject`, `NavChooseVolume` and `NavNewFolder` show theirs:
+    the reply's selection is the FSSpec of the item chosen, or of the
+    folder made.
   - `NavAskSaveChanges`, `NavCustomAskSaveChanges` and
     `NavAskDiscardChanges` show their alert, about the options' saved file
     or with the options' message, and answer with the button that ended it.
@@ -92,7 +97,13 @@ under qemu.
 
 These aren't confirmed against a Mac:
 
-- That a file dialog with no window ends as canceled.
+- What the Choose Object, Choose a Volume and New Folder dialogs look like
+  and do, which the documentation leaves open: that Return in the object
+  chooser chooses a selected folder and only the Open button or a double
+  click goes into it; that the volume chooser never asks the filter
+  function; that a new folder's name starts as the options' saved file
+  name, or "untitled folder"; that a name already taken leaves the dialog
+  up; and that the next dialog starts where the folder was made.
 - The file dialogs' look: their titles, the wording, where the items are,
   the keys, and that the window is a movable modal dialog. The dialog that
   asks before a file is replaced, and its wording.
@@ -132,6 +143,6 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-The Choose a Volume, Choose Object and New Folder dialogs' windows. Calling
-a program's preview and event procedures from a file dialog's window, custom items in one, and `NavCustomControl`'s messages to one.
+Calling a program's preview and event procedures from a file dialog's
+window, custom items in one, and `NavCustomControl`'s messages to one.
 Translation and stationery. Sheets: a dialog is always application-modal.
