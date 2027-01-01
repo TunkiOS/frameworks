@@ -158,11 +158,15 @@ extension NSLayoutManager {
     /// FontMetricsTests.
     /// QUIRK: the leading counts with the fall of its own font: a line of Helvetica (19, 5) and Hiragino Sans (18, 2 and a
     /// leading of 10) of 20 points is 31 tall. Observed as above, pinned by runStandInLineTests.
-    /// QUIRK: in TextKit 1 the font that stands in for a character another lacks takes that one's place on the line: a Han
+    /// QUIRK: the font that stands in for a character another lacks, which the text storage gives it, has its own height: a Han
     /// character alone in 20-point Helvetica has a line 28 points tall, as PingFang SC has, and a letter of Helvetica one of 24.
-    /// In TextKit 2, string drawing and a text view the stand-in takes no part, nor in text edited since the layout manager has
-    /// it (see `NSTextStorage.keepsNamedFont(at:)`). Observed with `lineFragmentRect(forGlyphAt:effectiveRange:)`
-    /// for 40 characters in 16 fonts on Mac Catalyst 27.0, pinned by runStandInLineTests.
+    /// Where the storage keeps the first font under `NSOriginalFont`, and in TextKit 2, string drawing and a text view, the line is as
+    /// high as that one. Observed with `lineFragmentRect(forGlyphAt:effectiveRange:)` for 40 characters in 16 fonts on Mac Catalyst 27.0,
+    /// pinned by runStandInLineTests and runFixedStorageTests.
+    /// QUIRK: text raised or lowered by its `baselineOffset` makes its line so much higher, over the baseline or under it: 29 points instead
+    /// of 24 for a letter of 20-point Menlo beside one raised by 5. In TextKit 2 raised text needs so much less under the baseline too, and a line
+    /// that is raised whole stays 24 high. The break at a line's end takes no part. Observed as above and with `typographicBounds`, pinned by
+    /// runRaisedLineTests.
     /// QUIRK: a text view that still has its TextKit 2 layout manager gives a line of the 10-point system font 12 points
     /// (its descent of 2.11 rounded down), and 13 once its TextKit 1 layout manager has been asked for; observed with
     /// `sizeThatFits(_:)` before and after reading `layoutManager` on Mac Catalyst 27.0, pinned by FontMetricsTests.
@@ -174,27 +178,34 @@ extension NSLayoutManager {
         // QUIRK: the line of nothing but a break is as tall as in horizontal text, and its point at its lower edge; observed on Mac
         // Catalyst 27.0, pinned by runVerticalTextTests.
         let isEmpty = range.length == 0 || range.length == 1 && TextNavigation.kind(of: (storage.string as NSString).character(at: range.location)) == .newline
-        func take(_ font: UIFont, verticalForms: Bool) {
+        func take(_ font: UIFont, verticalForms: Bool, raise: Double = 0) {
             let line = measuresAsTextKit2 ? font.textKit2Line : font.drawnLine, leading = usesFontLeading ? Double(font.leading) : 0
             func taken(_ leading: Double) -> FontLine {
-                isEmpty ? FontLine(ascent: line.ascent, descent: line.descent + leading) : turned.room(of: font, line: line, leading: leading, verticalForms: verticalForms).line
+                isEmpty && !placesAsTextKit2 ? FontLine(ascent: line.ascent, descent: line.descent + leading).raised(by: raise, lessUnder: true)
+                    : turned.room(of: font, line: line, leading: leading, verticalForms: verticalForms, raisedBy: raise).line
             }
             room = room.joined(with: taken(leading))
             withoutLeading = withoutLeading.joined(with: taken(0))
-            ascent = max(ascent, font.ascender); descent = max(descent, -font.descender)
+            if placesAsTextKit2, turned.isVertical || verticalForms || raise != 0 {
+                ascent = max(ascent, CGFloat(taken(0).ascent)); descent = max(descent, CGFloat(taken(0).descent))
+            } else {
+                ascent = max(ascent, font.ascender); descent = max(descent, -font.descender)
+            }
         }
         if range.length == 0 || storage.length == 0 {
             take(textKitDefaultFont(), verticalForms: false)
         } else {
             let forms = NSAttributedString.Key(kCTVerticalFormsAttributeName as String)
-            storage.enumerateAttribute(.font, in: range, options: []) { value, part, _ in
-                let font = value as? UIFont ?? textKitDefaultFont()
+            enumerateLineFonts(of: storage, in: range) { font, part in
                 storage.enumerateAttribute(forms, in: part, options: []) { asked, part, _ in
-                    let turns = !placesAsTextKit2 && turned.takesVerticalForms(asked)
-                    guard !placesAsTextKit2, !measuresAsTextKit2, (part.location..<NSMaxRange(part)).contains(where: { !storage.keepsNamedFont(at: $0) }) else {
-                        return take(font, verticalForms: turns)
+                    // A font for vertical text that stands in for another has its own measures.
+                    let isVertical = turned.goesByVerticalMeasures(asked), own = storage.attribute(.font, at: part.location, effectiveRange: nil) as? UIFont
+                    let font = (isVertical && own?.coreTextFont.verticalRise != nil ? own : font) ?? textKitDefaultFont()
+                    storage.enumerateAttribute(TextKeys.baselineOffset, in: part, options: []) { value, part, _ in
+                        let raise = (value as? NSNumber)?.doubleValue ?? 0
+                        let isBreak = raise != 0 && !isEmpty && part.length == 1 && TextNavigation.kind(of: (storage.string as NSString).character(at: part.location)) == .newline
+                        take(font, verticalForms: isVertical, raise: isBreak ? 0 : raise)
                     }
-                    fontsDrawing(part, of: storage, in: font).forEach { take($0, verticalForms: turns) }
                 }
             }
             // QUIRK: a line is as tall as the attachment above the baseline and below it, where that is more than its
@@ -206,38 +217,17 @@ extension NSLayoutManager {
                 withoutLeading = withoutLeading.joined(with: taken)
             }
         }
-        let baseline = isEmpty && range.length > 0 && turned.isVertical ? room.height : room.ascent
+        let baseline = isEmpty && range.length > 0 && turned.isVertical && !placesAsTextKit2 ? room.height : room.ascent
         return TextLineRoom(height: CGFloat(room.height), baseline: CGFloat(baseline), ascent: ascent, descent: descent, leading: CGFloat(room.height - withoutLeading.height))
     }
 
-    /// How the characters stand in the lines: only TextKit 1 has vertical lines here.
-    @nonobjc private final var turnedText: TurnedText { TurnedText(in: placesAsTextKit2 ? [] : containers) }
+    /// How the characters stand in the lines.
+    @nonobjc private final var turnedText: TurnedText { TurnedText(in: containers, isTextKit2: placesAsTextKit2) }
 
     /// The text as Core Text is to see it.
     @nonobjc final func prepared(_ text: NSAttributedString) -> NSAttributedString {
         let prepared = textKitPrepared(text, asTextKit1: !placesAsTextKit2)
-        return placesAsTextKit2 ? prepared : turnedText.marked(prepared, from: text)
-    }
-
-    /// The fonts the characters of a part of the text with one font are drawn in.
-    @nonobjc private final func fontsDrawing(_ part: NSRange, of storage: NSTextStorage, in font: UIFont) -> [UIFont] {
-        var units = [unichar](repeating: 0, count: part.length), glyphs = [CGGlyph](repeating: 0, count: part.length)
-        let text = storage.string as NSString
-        text.getCharacters(&units, range: part)
-        let own = font.coreTextFont
-        // The second half of a pair, white space and what has no look have no glyph in any font.
-        guard !CTFontGetGlyphsForCharacters(own, units, &glyphs, units.count), zip(units, glyphs).contains(where: { unit, glyph in
-            glyph == 0 && unit > 0x20 && unit != 0x7F && unit != 0xFFFC && !(0xDC00...0xDFFF).contains(unit) && !(0x2028...0x2029).contains(unit)
-        }) else { return [font] }
-        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text.substring(with: part), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): own]))
-        var found: [UIFont] = [], names: Set<String> = []
-        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
-            guard let used = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as AnyObject?, CFGetTypeID(used) == CTFontGetTypeID() else { continue }
-            let made = used as! CTFont, name = CTFontCopyPostScriptName(made) as String
-            guard names.insert(name).inserted else { continue }
-            found.append(name == CTFontCopyPostScriptName(own) as String ? font : UIFont.bridged(made))
-        }
-        return found.isEmpty ? [font] : found
+        return turnedText.marked(prepared, from: text)
     }
 
     @nonobjc final func layout() -> TextLayoutResult {
@@ -250,18 +240,18 @@ extension NSLayoutManager {
             result.attachments.bounds[index] = attachmentViewBounds?(attachment, index, line)
                 ?? attachment.attachmentBounds(for: containers[0], proposedLineFragment: line, glyphPosition: .zero, characterIndex: UInt(index))
         }
-        TextLayoutPass(storage: storage, containers: containers, result: result, hyphenation: (hyphenates, hyphenation), isTextKit2: placesAsTextKit2, hooks: TextLayoutHooks(self), prepared: prepared(storage)) { [unowned self] range in
+        TextLayoutPass(storage: storage, containers: containers, result: result, hyphenation: (hyphenates, hyphenation), isTextKit2: placesAsTextKit2,
+                       goesByLastLetter: placesAsTextKit2 && !measuresAsTextKit2, hooks: TextLayoutHooks(self), prepared: prepared(storage)) { [unowned self] range in
             metrics(in: range, of: storage, attachments: result.attachments.bounds)
         }.run()
+        result.isInOrder = zip(result.fragments, result.fragments.dropFirst()).allSatisfy { NSMaxRange($0.range) <= $1.range.location }
         for (i, container) in containers.enumerated() where result.fragments.contains(where: { $0.container == i }) {
             delegate?.layoutManager?(self, didCompleteLayoutFor: container, atEnd: result.complete && !result.fragments.contains { $0.container > i })
         }
         return result
     }
 
-    @nonobjc private final func fragment(at glyph: Int) -> TextFragment? {
-        layout().fragments.first { NSLocationInRange(glyph, $0.range) }
-    }
+    @nonobjc final func fragment(at glyph: Int) -> TextFragment? { layout().fragment(at: glyph) }
 
     // MARK: Glyphs
 
@@ -296,8 +286,7 @@ extension NSLayoutManager {
     @objc(textContainerForGlyphAtIndex:effectiveRange:) func textContainer(forGlyphAt glyphIndex: UInt, effectiveRange: NSRangePointer?) -> NSTextContainer? {
         if let recorded = extras.containers.last(where: { NSLocationInRange(Int(glyphIndex), $0.range) }) { effectiveRange?.pointee = recorded.range; return recorded.container }
         guard let f = fragment(at: Int(glyphIndex)) else { return nil }
-        let all = layout().fragments.filter { $0.container == f.container }
-        if let first = all.first, let last = all.last { effectiveRange?.pointee = NSRange(location: first.range.location, length: NSMaxRange(last.range) - first.range.location) }
+        if let effectiveRange { effectiveRange.pointee = self.glyphRange(for: containers[f.container]) }
         return containers[f.container]
     }
 
@@ -391,17 +380,30 @@ extension NSLayoutManager {
         // QUIRK: an attachment's point is at its lower edge, not on the baseline; observed on Mac Catalyst 27.0, pinned by
         // runTextAttachmentLayoutTests.
         let below = layout().attachments.bounds[glyphIndex]?.minY ?? 0
+        if !measuresAsTextKit2, f.breakLength == f.range.length, f.range.length > 0 {
+            // QUIRK: a break alone on its line is at the line's lower edge; observed on Mac Catalyst 27.0, pinned by runGlyphQuestionTests.
+            return CGPoint(x: f.ends(of: glyphIndex).left - f.rect.minX, y: f.used.maxY - f.rect.minY)
+        }
+        if !measuresAsTextKit2, !placesAsTextKit2, extras.stream == nil, defaultGlyph(at: glyphIndex)?.property == .null {
+            // QUIRK: a character that is part of the glyph before it is where that ends; observed as the glyph at the same place.
+            var last = glyphIndex
+            while last + 1 < NSMaxRange(f.range) - f.breakLength, defaultGlyph(at: last + 1)?.property == .null { last += 1 }
+            let end = f.ends(of: last)
+            return CGPoint(x: (f.ends?[last]?.rightToLeft == true ? end.left : end.right) - f.rect.minX, y: f.origin.y + drop(ofGlyphAt: glyphIndex, in: f) - below)
+        }
         return CGPoint(x: f.ends(of: glyphIndex).left - f.rect.minX, y: f.origin.y + drop(ofGlyphAt: glyphIndex, in: f) - below)
     }
 
-    /// How far the baseline of a character is below the middle of its line of vertical text.
+    /// How far the baseline of a character is below the line's, or the middle of its line of vertical text.
     @nonobjc private final func drop(ofGlyphAt index: Int, in f: TextFragment) -> CGFloat {
-        guard !placesAsTextKit2, turnedText.isVertical, index < NSMaxRange(f.range) - f.breakLength else { return 0 }
+        guard !placesAsTextKit2, index < NSMaxRange(f.range) - f.breakLength, let storage = textStorage, index < storage.length else { return 0 }
+        let raise = CGFloat((storage.attribute(TextKeys.baselineOffset, at: index, effectiveRange: nil) as? NSNumber)?.doubleValue ?? 0)
+        guard turnedText.isVertical else { return -raise }
         for run in CTLineGetGlyphRuns(f.line) as! [CTRun] {
             let range = CTRunGetStringRange(run)
-            if index >= range.location, index < range.location + range.length { return TurnedText.drop(of: CTRunGetAttributes(run) as NSDictionary) }
+            if index >= range.location, index < range.location + range.length { return TurnedText.drop(of: CTRunGetAttributes(run) as NSDictionary) - raise }
         }
-        return 0
+        return -raise
     }
 
     /// The rectangle of the line a character is on, and where the insertion point before it stands in the container, or after the
@@ -416,6 +418,42 @@ extension NSLayoutManager {
         return (line, f.insertionPoint(before: after ? index + 1 : index, asTextKit2: measuresAsTextKit2))
     }
 
+    /// The start of the letter with marks, or of the picture of several characters, a place in the text is in the middle of, and
+    /// otherwise the place.
+    @nonobjc final func startOfCharacter(at index: Int) -> Int {
+        guard let string = textStorage?.string as NSString?, index > 0, index < string.length else { return index }
+        return string.rangeOfComposedCharacterSequence(at: index).location
+    }
+
+    /// The place in the text whose insertion point is nearest to a point in a container, for the text view that shows it.
+    /// QUIRK: on the line that is at the height of the point, the end of the text before its break counts too, though on a line the
+    /// text goes on from it has the place of the next line's start. The first of several is taken where they stand alike. Over the
+    /// lines is the start of the container's text, and under them its end: the empty line after a last break if that is there, and before the
+    /// break of its last line if the text goes on in another container. Observed with `closestPosition(to:)` on Mac Catalyst 27.0, pinned by
+    /// runTextViewInputTests and runLinkedTextTests.
+    @nonobjc final func insertionIndex(nearestTo point: CGPoint, in container: NSTextContainer) -> Int {
+        let l = layout(), count = textStorage?.length ?? 0
+        guard let index = containers.firstIndex(of: container) else { return 0 }
+        let mine = l.fragments.filter { $0.container == index }
+        let holdsExtraLine = extraLineFragmentRect.height > 0 && (extras.extraLine.map { $0.container === container } ?? (l.extra?.container == index))
+        if holdsExtraLine, mine.isEmpty || point.y >= extraLineFragmentRect.minY { return count }
+        guard let first = mine.first, let last = mine.last else { return count }
+        guard point.y >= first.rect.minY else { return first.range.location }
+        guard let f = mine.first(where: { point.y < $0.rect.maxY }), point.y < usedRect(for: container).maxY else {
+            // A last line the container cuts stands for all the text after it, and in TextKit 2 so does any.
+            let cuts = ![.byWordWrapping, .byCharWrapping].contains(container.lineBreakMode) && last.breakLength == 0 && l.fragments.last?.container == index
+            let holdsRest = measuresAsTextKit2 || cuts
+            return holdsExtraLine || holdsRest ? count : NSMaxRange(last.range) - last.breakLength
+        }
+        let end = NSMaxRange(f.range) - f.breakLength
+        var nearest = (index: f.range.location, distance: CGFloat.infinity)
+        for index in f.range.location...max(end, f.range.location) where index == end || startOfCharacter(at: index) == index {
+            let distance = abs(f.insertionPoint(before: index, asTextKit2: measuresAsTextKit2) - point.x)
+            if distance < nearest.distance { nearest = (index, distance) }
+        }
+        return nearest.index
+    }
+
     /// The rectangle of the empty line after a break that ends the text, for the insertion point there.
     @nonobjc final var extraInsertionLine: CGRect {
         guard extras.extraLine == nil, measuresAsTextKit2, let extra = layout().extra else { return extraLineFragmentRect }
@@ -423,13 +461,17 @@ extension NSLayoutManager {
     }
 
     @objc(glyphRangeForCharacterRange:actualCharacterRange:) func glyphRange(forCharacterRange charRange: NSRange, actualCharacterRange actualCharRange: NSRangePointer?) -> NSRange {
-        actualCharRange?.pointee = charRange
-        return charRange
+        var whole = wholeGlyphs(charRange)
+        // QUIRK: no characters in the middle of a glyph's are at its end; observed on Mac Catalyst 27.0, pinned by runGlyphQuestionTests.
+        if whole.length == 0, extras.stream == nil { while whole.location > 0, defaultGlyph(at: whole.location)?.property == .null { whole.location += 1 } }
+        actualCharRange?.pointee = whole
+        return whole
     }
 
     @objc(characterRangeForGlyphRange:actualGlyphRange:) func characterRange(forGlyphRange glyphRange: NSRange, actualGlyphRange: NSRangePointer?) -> NSRange {
-        actualGlyphRange?.pointee = glyphRange
-        return glyphRange
+        let whole = wholeGlyphs(glyphRange)
+        actualGlyphRange?.pointee = whole
+        return whole
     }
 
     @objc(glyphRangeForTextContainer:) func glyphRange(for container: NSTextContainer) -> NSRange {
@@ -441,7 +483,23 @@ extension NSLayoutManager {
 
     /// The rectangle around the glyphs.
     /// QUIRK: on every line but the last it reaches to the container's width less the padding, and from the second line it begins at the padding; a range that ends the text after a line break takes in the extra line, whose rectangle begins at the container's left edge; observed on macOS 27.0.1 through AppKit's class of the same name, not yet on Mac Catalyst (AppKit's LayoutManagerTests pins it).
+    /// QUIRK: glyphs that are said to draw outside of their line take the whole box of their font, and a range without glyphs is where the insertion
+    /// point is; observed on Mac Catalyst 27.0, pinned by runGlyphQuestionTests. Of a range over several containers each has the part that is in it; pinned by
+    /// runLinkedTextTests.
     @objc(boundingRectForGlyphRange:inTextContainer:) func boundingRect(forGlyphRange glyphRange: NSRange, in container: NSTextContainer) -> CGRect {
+        guard glyphRange.length > 0 else { return emptyBounds(at: glyphRange.location, in: container) ?? .zero }
+        var rect = lineRect(forGlyphRange: glyphRange, in: container)
+        guard extras.stream == nil, !rect.isEmpty else { return rect }
+        let mine = NSIntersectionRange(glyphRange, self.glyphRange(for: container))
+        guard mine.length > 0 else { return rect }
+        var line = NSRange()
+        let first = lineFragmentRect(forGlyphAt: UInt(mine.location), effectiveRange: &line), padding = container.lineFragmentPadding
+        if NSMaxRange(line) < NSMaxRange(mine), first.width > 2 * padding { rect = rect.union(CGRect(x: first.minX + padding, y: rect.minY, width: first.width - 2 * padding, height: rect.height)) }
+        return rect.union(inkBounds(ofGlyphsIn: mine))
+    }
+
+    /// The rectangle around the lines' parts glyphs are on.
+    @nonobjc final func lineRect(forGlyphRange glyphRange: NSRange, in container: NSTextContainer) -> CGRect {
         guard let index = containers.firstIndex(of: container) else { return .zero }
         let l = layout()
         var rect = lineBounds(forGlyphRange: glyphRange, in: container).reduce(CGRect.null) { $0.union($1) }
@@ -453,11 +511,14 @@ extension NSLayoutManager {
     }
 
     /// The part of glyphs on each line of a container they run over. Lines the glyphs go on from or to are taken to their edge.
+    /// QUIRK: that is so at the end of a container too, where they go on in the next, but not at the start of the next. Observed with
+    /// `enumerateEnclosingRects(forGlyphRange:withinSelectedGlyphRange:in:using:)` on Mac Catalyst 27.0, pinned by runLinkedTextTests.
     @nonobjc final func lineBounds(forGlyphRange glyphRange: NSRange, in container: NSTextContainer) -> [CGRect] {
         guard let index = containers.firstIndex(of: container) else { return [] }
         let padding = container.lineFragmentPadding
         let mine = layout().fragments.filter { $0.container == index && NSIntersectionRange($0.range, glyphRange).length > 0 }
         return mine.enumerated().map { n, f in
+            let goesOn = NSMaxRange(glyphRange) > NSMaxRange(f.range)
             let from = max(glyphRange.location, f.range.location), to = min(NSMaxRange(glyphRange), NSMaxRange(f.range))
             var (left, right) = f.span(of: NSRange(location: from, length: to - from))
             let hasBreak = f.breakLength > 0 && to > NSMaxRange(f.range) - f.breakLength
@@ -466,11 +527,11 @@ extension NSLayoutManager {
                 // TextKit 1 one of letters alone reaches to the right, and in TextKit 2 a break that is followed by more takes
                 // the room beside the text. Observed on Mac Catalyst 27.0, pinned by runTurnedLineTests.
                 let isBreakAlone = from >= NSMaxRange(f.range) - f.breakLength
-                if !isBreakAlone, n < mine.count - 1 || hasBreak { left = f.rect.minX + padding }
-                if isBreakAlone, n < mine.count - 1, measuresAsTextKit2 { (left, right) = (f.rect.minX + padding, f.span(of: f.range).left) }
+                if !isBreakAlone, goesOn || hasBreak { left = f.rect.minX + padding }
+                if isBreakAlone, goesOn, measuresAsTextKit2 { (left, right) = (f.rect.minX + padding, f.span(of: f.range).left) }
             } else {
-                if n > 0 && from == f.range.location { left = f.rect.minX + padding }
-                if n < mine.count - 1 || hasBreak { right = f.rect.maxX - padding }
+                if n > 0 { left = f.rect.minX + padding }
+                if goesOn || hasBreak { right = f.rect.maxX - padding }
             }
             return CGRect(x: left, y: f.rect.minY, width: max(right - left, 0), height: f.rect.height)
         }
@@ -497,6 +558,7 @@ extension NSLayoutManager {
         let mine = layout().fragments.filter { $0.container == index && NSIntersectionRange($0.range, glyphRange).length > 0 }
         return zip(mine, lineBounds(forGlyphRange: glyphRange, in: container)).enumerated().map { n, line in
             let (f, whole) = line, isFirst = n == 0, isLast = n == mine.count - 1
+            let goesOn = NSMaxRange(glyphRange) > NSMaxRange(f.range)
             let textEnd = NSMaxRange(f.range) - f.breakLength
             let from = max(glyphRange.location, f.range.location), to = min(NSMaxRange(glyphRange), NSMaxRange(f.range))
             guard f.hasRightToLeftText, f.truncation == nil, from < textEnd else {
@@ -505,11 +567,11 @@ extension NSLayoutManager {
             let all = f.span(of: NSRange(location: f.range.location, length: textEnd - f.range.location))
             let edges = (left: f.rect.minX + padding, right: f.rect.maxX - padding), hasBreak = to > textEnd
             var spans = f.spans(of: NSRange(location: from, length: min(to, textEnd) - from))
-            if !isFirst, from == f.range.location, !(f.rightToLeft && measuresAsTextKit2) {
+            if !isFirst, !(f.rightToLeft && measuresAsTextKit2) {
                 spans.append(f.rightToLeft ? (all.right, edges.right) : (edges.left, all.left))
             }
             var rest: (left: CGFloat, right: CGFloat)?
-            if !isLast || hasBreak {
+            if goesOn || hasBreak {
                 let beside = f.rightToLeft ? (left: edges.left, right: all.left) : (left: all.right, right: edges.right)
                 if measuresAsTextKit2, hasBreak { rest = beside } else { spans.append(beside) }
             }
@@ -529,9 +591,17 @@ extension NSLayoutManager {
 
     @objc(glyphRangeForBoundingRect:inTextContainer:) func glyphRange(forBoundingRect bounds: CGRect, in container: NSTextContainer) -> NSRange {
         guard let index = containers.firstIndex(of: container) else { return NSRange(location: 0, length: 0) }
-        let hit = layout().fragments.filter { $0.container == index && $0.rect.intersects(bounds) }
-        guard let first = hit.first, let last = hit.last else { return NSRange(location: 0, length: 0) }
-        return NSRange(location: first.range.location, length: NSMaxRange(last.range) - first.range.location)
+        let fragments = layout().fragments, reach = placesAsTextKit2 || extras.stream != nil ? 0 : inkReach
+        func isHit(_ at: Int) -> Bool {
+            guard fragments[at].container == index else { return false }
+            let rect = fragments[at].rect
+            if rect.intersects(bounds) { return true }
+            // What its glyphs draw outside of the line is looked at only where that can be in the rectangle.
+            guard reach > 0, rect.minY - reach <= bounds.maxY, rect.maxY + reach >= bounds.minY else { return false }
+            return rect.union(inkBounds(ofGlyphsIn: fragments[at].range)).intersects(bounds)
+        }
+        guard let first = fragments.indices.first(where: isHit), let last = fragments.indices.last(where: isHit) else { return NSRange(location: 0, length: 0) }
+        return NSRange(location: fragments[first].range.location, length: NSMaxRange(fragments[last].range) - fragments[first].range.location)
     }
 
     @objc(glyphRangeForBoundingRectWithoutAdditionalLayout:inTextContainer:) func glyphRange(forBoundingRectWithoutAdditionalLayout bounds: CGRect, in container: NSTextContainer) -> NSRange {
@@ -549,6 +619,16 @@ extension NSLayoutManager {
         guard let f = fragment(at: point, in: container) else { partialFraction?.pointee = 0; return 0 }
         let base = f.rect.minX + f.origin.x
         let last = max(NSMaxRange(f.range) - 1, f.range.location)
+        if !measuresAsTextKit2, !placesAsTextKit2 {
+            // QUIRK: over the lines is their first glyph, and under them the end of their last one; observed on Mac Catalyst 27.0,
+            // pinned by runGlyphQuestionTests.
+            let mine = layout().fragments.filter { $0.container == f.container }
+            if let first = mine.first, point.y < first.rect.minY { partialFraction?.pointee = 0; return UInt(first.range.location) }
+            if let end = mine.last, point.y >= end.rect.maxY, end.range.length > 0 {
+                partialFraction?.pointee = 1
+                return UInt(wholeGlyphs(NSRange(location: NSMaxRange(end.range) - 1, length: 1)).location)
+            }
+        }
         if let ends = f.ends {
             // In text that runs both ways the glyph is the one whose place holds the point, or the nearest to it.
             func distance(_ index: Int) -> CGFloat { ends[index].map { max(base + $0.left - point.x, point.x - base - $0.right, 0) } ?? .infinity }
@@ -563,6 +643,17 @@ extension NSLayoutManager {
         // CoreText gives the nearest caret position; the glyph is the one the point falls in.
         if at > f.range.location, base + CTLineGetOffsetForStringIndex(f.line, at, nil) > point.x { at -= 1 }
         at = min(max(at, f.range.location), last)
+        if !measuresAsTextKit2, !placesAsTextKit2, extras.stream == nil {
+            // QUIRK: a point past the text of a line that ends in a break is at the end of the break, which has no width; observed on
+            // Mac Catalyst 27.0, pinned by runGlyphQuestionTests.
+            if at >= NSMaxRange(f.range) - f.breakLength { partialFraction?.pointee = 1; return UInt(at) }
+            let whole = wholeGlyphs(NSRange(location: at, length: 1))
+            if whole.length > 1 {
+                let (near, far) = (f.ends(of: whole.location).left, f.ends(of: NSMaxRange(whole) - 1).right)
+                partialFraction?.pointee = far > near ? min(max((point.x - near) / (far - near), 0), 1) : 0
+                return UInt(whole.location)
+            }
+        }
         let near = base + CTLineGetOffsetForStringIndex(f.line, at, nil), far = base + CTLineGetOffsetForStringIndex(f.line, at + 1, nil)
         partialFraction?.pointee = far > near ? min(max((point.x - near) / (far - near), 0), 1) : 0
         return UInt(at)
@@ -715,19 +806,10 @@ extension NSLayoutManager {
         NSRange(location: NSNotFound, length: 0)
     }
 
-    /// QUIRK: a tab ends the run before it and starts no run of its own: in "Hello world<tab>x<newline>" the glyph at 3 gives {0, 11}; observed on macOS 27.0.1 through AppKit's class of the same name, not yet on Mac Catalyst (AppKit's LayoutManagerGlyphTests pins it).
     @objc(rangeOfNominallySpacedGlyphsContainingIndex:) func range(ofNominallySpacedGlyphsContaining index: UInt) -> NSRange {
-        let glyphIndex = Int(index)
         var lineRange = NSRange()
         _ = lineFragmentRect(forGlyphAt: index, effectiveRange: &lineRange)
-        guard let storage = textStorage, lineRange.length > 0 else { return NSRange(location: glyphIndex, length: 0) }
-        let text = storage.string as NSString
-        func stops(_ i: Int) -> Bool { let u = text.character(at: i); return u == 0x09 || u == 0x0a || u == 0x0d || u == 0x2028 || u == 0x2029 }
-        var start = glyphIndex
-        while start > lineRange.location && !stops(start - 1) { start -= 1 }
-        var end = glyphIndex
-        while end < NSMaxRange(lineRange) && !stops(end) { end += 1 }
-        return NSRange(location: start, length: end - start)
+        return lineRange.length > 0 ? nominalRange(at: Int(index), in: lineRange) : NSRange(location: Int(index), length: 0)
     }
 
     @objc(fractionOfDistanceThroughGlyphForPoint:inTextContainer:) func fractionOfDistanceThroughGlyph(for point: CGPoint, in container: NSTextContainer) -> CGFloat {
@@ -739,23 +821,29 @@ extension NSLayoutManager {
     @objc(getLineFragmentInsertionPointsForCharacterAtIndex:alternatePositions:inDisplayOrder:positions:characterIndexes:)
     func getLineFragmentInsertionPoints(forCharacterAt charIndex: UInt, alternatePositions aFlag: Bool, inDisplayOrder dFlag: Bool,
                                         positions: UnsafeMutablePointer<CGFloat>?, characterIndexes charIndexes: UnsafeMutablePointer<UInt>?) -> UInt {
-        var lineRange = NSRange()
-        let rect = lineFragmentRect(forGlyphAt: charIndex, effectiveRange: &lineRange)
-        guard lineRange.length > 0, let container = textContainer(forGlyphAt: charIndex, effectiveRange: nil) else { return 0 }
-        let last = NSMaxRange(lineRange) - (lineEndsInBreak(lineRange) ? 1 : 0)
-        var count = 0
-        for index in lineRange.location...last {
-            let x: CGFloat
-            if index < NSMaxRange(lineRange) {
-                x = rect.minX + location(forGlyphAt: UInt(index)).x
-            } else {
-                x = boundingRect(forGlyphRange: NSRange(location: lineRange.location, length: index - lineRange.location), in: container).maxX
+        // QUIRK: a letter with its marks has one insertion point. The alternate ones are only those where text that runs the other way
+        // starts or ends, on the other side of it. Observed on Mac Catalyst 27.0, pinned by runGlyphQuestionTests.
+        guard let f = fragment(at: Int(charIndex)), let text = textStorage?.string as NSString? else { return 0 }
+        let textEnd = NSMaxRange(f.range) - f.breakLength
+        var made: [(character: Int, x: CGFloat)] = [], index = f.range.location
+        while index <= textEnd {
+            let usual = f.insertionPoint(before: index, asTextKit2: false)
+            if !aFlag {
+                made.append((index, usual))
+            } else if let other = f.otherInsertionPoint(before: index) {
+                made.append((index, other))
             }
-            positions?[count] = x
-            charIndexes?[count] = UInt(index)
-            count += 1
+            index = index < textEnd ? NSMaxRange(text.rangeOfComposedCharacterSequence(at: index)) : textEnd + 1
         }
-        return UInt(count)
+        if dFlag {
+            let turned = f.rightToLeft && f.hasRightToLeftText
+            made.sort { $0.x != $1.x ? $0.x < $1.x : turned ? $0.character > $1.character : $0.character < $1.character }
+        }
+        for (place, each) in made.enumerated() {
+            positions?[place] = each.x
+            charIndexes?[place] = UInt(each.character)
+        }
+        return UInt(made.count)
     }
 
     @objc(enumerateLineFragmentsForGlyphRange:usingBlock:)
@@ -791,6 +879,7 @@ extension NSLayoutManager {
     }
 
     @objc(setLineFragmentRect:forGlyphRange:usedRect:) func setLineFragmentRect(_ fragmentRect: CGRect, forGlyphRange glyphRange: NSRange, usedRect: CGRect) {
+        extras.forgetInk()
         extras.lines.removeAll { NSIntersectionRange($0.range, glyphRange).length > 0 }
         extras.lines.append(RecordedLine(range: glyphRange, rect: fragmentRect, used: usedRect))
     }
@@ -800,6 +889,7 @@ extension NSLayoutManager {
     }
 
     @objc(setLocation:forStartOfGlyphRange:) func setLocation(_ location: CGPoint, forStartOfGlyphRange glyphRange: NSRange) {
+        extras.forgetInk()
         extras.locations[glyphRange.location] = location
     }
 
@@ -873,8 +963,8 @@ extension NSLayoutManager {
         var part = NSIntersectionRange(glyphRange, lineGlyphRange)
         if lineEndsInBreak(lineGlyphRange), NSMaxRange(part) == NSMaxRange(lineGlyphRange) { part.length = max(part.length - 1, 0) }
         guard part.length > 0 else { return nil }
-        let box = boundingRect(forGlyphRange: part, in: container)
-        return (box.minX, box.minX + boundingRect(forGlyphRange: part, in: container).width)
+        let box = lineRect(forGlyphRange: part, in: container)
+        return (box.minX, box.maxX)
     }
 
     /// The font of the first glyph of the range.
