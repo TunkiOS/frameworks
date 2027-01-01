@@ -120,21 +120,21 @@ extension UITextInputContext {
     @nonobjc final var dictation = false
     @nonobjc final var hardwareKeyboard = false
 
-    @objc(isPencilInputExpected) final func pencilGetter() -> Bool { pencil }
+    /// Whether a pencil is likely to write next.
     @objc(pencilInputExpected) var isPencilInputExpected: Bool {
-        get { pencil }
+        @objc(isPencilInputExpected) get { pencil }
         set { pencil = newValue }
     }
 
-    @objc(isDictationInputExpected) final func dictationGetter() -> Bool { dictation }
+    /// Whether speech is likely to be the next input.
     @objc(dictationInputExpected) var isDictationInputExpected: Bool {
-        get { dictation }
+        @objc(isDictationInputExpected) get { dictation }
         set { dictation = newValue }
     }
 
-    @objc(isHardwareKeyboardInputExpected) final func hardwareKeyboardGetter() -> Bool { hardwareKeyboard }
+    /// Whether a connected keyboard is likely to type next.
     @objc(hardwareKeyboardInputExpected) var isHardwareKeyboardInputExpected: Bool {
-        get { hardwareKeyboard }
+        @objc(isHardwareKeyboardInputExpected) get { hardwareKeyboard }
         set { hardwareKeyboard = newValue }
     }
 
