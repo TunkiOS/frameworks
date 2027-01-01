@@ -203,11 +203,38 @@ extension UIFont {
     /// Fonts never change, so a copy is the font itself.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any { self }
 
-    /// The name and the size.
-    @objc public override var description: String { "<UIFont: \(record.name); size: \(record.size)>" }
+    /// The name, the size and the advance of a space, in quotation marks.
+    ///
+    /// QUIRK: the quotation marks are part of the text, and the font's address is in it twice; observed on Mac Catalyst 27.0,
+    /// pinned by runTextObjectDescriptionTests.
+    @objc public override var description: String {
+        let address = String(format: "0x%lx", unsafeBitCast(self, to: Int.self))
+        return String(format: "\"%@ %.2f pt. P [] (%@) fobj=%@, spc=%.2f\"", drawnName as NSString, Double(record.size), address as NSString, address as NSString,
+                      Double(spaceAdvance))
+    }
 }
 
 extension UIFont {
+    /// The name of the font that is drawn: of the system font, that of its file.
+    @nonobjc private var drawnName: String {
+        #if canImport(CoreText)
+        return CTFontCopyPostScriptName(coreTextFont) as String
+        #else
+        return record.name
+        #endif
+    }
+
+    /// How far a space moves the pen.
+    @nonobjc private var spaceAdvance: CGFloat {
+        #if canImport(CoreText)
+        var space: UniChar = 32, glyph: CGGlyph = 0
+        guard CTFontGetGlyphsForCharacters(coreTextFont, &space, &glyph, 1) else { return 0 }
+        return CGFloat(CTFontGetAdvancesForGlyphs(coreTextFont, .default, &glyph, nil, 1))
+        #else
+        return 0
+        #endif
+    }
+
     #if canImport(CoreText)
     /// The Core Text font this font is described by.
     @nonobjc var coreTextFont: CTFont { record.coreText }
