@@ -270,8 +270,9 @@ extension UILabel {
         let text = drawingText(scale: scale)
         // The lines that fit the height are centered in it: lines left out, an empty one after a last line break too, take no room.
         let size = laidOutSize(of: text, width: rect.width, height: rect.height, lines: lines)
-        let top = LabelLayout.verticalOffset(text: Double(size.height), in: Double(rect.height), scale: screenScale)
-        drawLaidOut(text, in: CGRect(x: rect.minX, y: rect.minY + top, width: rect.width, height: rect.height), lines: lines)
+        let baseline = laidOutLastBaseline(of: text, width: rect.width, height: rect.height, lines: lines).map(Double.init)
+        let top = LabelLayout.top(of: Double(size.height), lastBaseline: baseline, from: Double(rect.minY), in: Double(rect.height), scale: screenScale)
+        drawLaidOut(text, in: CGRect(x: rect.minX, y: CGFloat(top), width: rect.width, height: rect.height), lines: lines)
     }
 }
 
