@@ -63,6 +63,19 @@ extension UISwitch {
         setNeedsDisplay()
     }
 
+    /// The color set for the switch, or nil: it takes none from the views around it, which its subviews still do.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+    @objc public override var tintColor: UIColor! {
+        get { appearanceRecord.tint }
+        set { super.tintColor = newValue }
+    }
+
+    /// QUIRK: the switch's alignment rectangle leaves out its last two points on the right; observed on Mac Catalyst
+    /// 27.0, pinned by runControlDefaultTests. In the Mac idiom, where the intrinsic size is the frame's, it is the whole frame.
+    @objc public override var alignmentRectInsets: UIEdgeInsets {
+        SwitchRecord.isMacIdiom || style == .checkbox ? .zero : UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 2)
+    }
+
     /// The track's color while on.
     @objc var onTintColor: UIColor? {
         get { switchRecord.onTint }
