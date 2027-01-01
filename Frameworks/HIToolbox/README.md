@@ -1546,6 +1546,20 @@ Limits and our own choices:
 - an index, identifier, name or reference no layout has, and an unknown
   property tag, answer `paramErr`, which the reference doesn't name.
 
+### Type selection
+
+`TypeSelectClear`, `TypeSelectNewKey`, `TypeSelectCompare` and
+`TypeSelectFindItem`, over GraphiteCore's `TypeSelection`. The program's
+`TypeSelectRecord` is the whole state. The 2009 reference names the calls and
+says little of what they do, so these rules are ours, after the Unicode type
+selection in CarbonCore: a key-down or repeated key with no Command adds its
+character, and the keys start over after a second without one; comparing
+ignores case and accents; the item found is the first in sorted order that
+begins with the keys, else the one that sorts next, and the other two modes
+give the item sorted just before or just after the keys. Items are counted
+from 0, and -1 is the answer when there is nothing to find. None of this was
+checked on a Mac.
+
 ### Drag Manager
 
 A drag's items, flavors and state are GraphiteEvents' `Drag`, and
