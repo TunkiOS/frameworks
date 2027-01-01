@@ -161,6 +161,28 @@ final class NativeFontDescriptor: NSObject {
         self.init([kCTFontNameAttribute as String: entry.name], location: entry.location)
     }
 
+    /// The fonts found for what was asked for before. They are the same until the fonts there are change, or which of them
+    /// can be found by asking, which the catalog doesn't count and is counted here.
+    private static let kept = Guarded((changes: 0, forgotten: 0, entries: [FontRequest: [FontCatalog.Entry]]()))
+
+    /// The fonts that match a request, looked for once as long as the fonts there are stay the same.
+    private static func entries(matching request: FontRequest) -> [FontCatalog.Entry] {
+        let changes = FontCatalog.shared.changeCount
+        let (found, forgotten) = kept { ($0.changes == changes ? $0.entries[request] : nil, $0.forgotten) }
+        if let found { return found }
+        let entries = FontCatalog.shared.matches(request)
+        kept {
+            // What was found while a font was enabled or disabled may be from before that.
+            guard $0.forgotten == forgotten else { return }
+            if $0.changes != changes || $0.entries.count >= 256 { ($0.changes, $0.entries) = (changes, [:]) }
+            $0.entries[request] = entries
+        }
+        return entries
+    }
+
+    /// Forgets the fonts found, as a font can or can't be found by asking any more.
+    static func forgetMatches() { kept { ($0.forgotten, $0.entries) = ($0.forgotten + 1, [:]) } }
+
     /// Descriptors of the fonts it matches, all of them if it asks for nothing.
     func matches(mandatory: Set<String>? = nil) -> [NativeFontDescriptor] {
         if let file {
@@ -170,7 +192,7 @@ final class NativeFontDescriptor: NSObject {
         }
         let request = request()
         if request.isEmpty, size != nil { return typeface.map { [NativeFontDescriptor(FontCatalog.entry($0))] } ?? [] }
-        let found = FontCatalog.shared.matches(request)
+        let found = Self.entries(matching: request)
         if !found.isEmpty { return found.map { NativeFontDescriptor($0) } }
         // The nearest will do, unless its traits must be those asked for.
         if mandatory?.contains(kCTFontTraitsAttribute as String) == true { return [] }
