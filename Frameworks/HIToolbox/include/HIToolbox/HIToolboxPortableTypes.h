@@ -770,6 +770,14 @@ extern void DisposeHandle(Handle h);
 extern OSErr AEDuplicateDesc(const AEDesc *theAEDesc, AEDesc *result);
 /// Lets go of what an Apple event descriptor holds, and makes it a null descriptor.
 extern OSErr AEDisposeDesc(AEDesc *theAEDesc);
+/// Reads an attribute of an Apple event into a buffer, as a type asked for.
+extern OSErr AEGetAttributePtr(const AppleEvent *theAppleEvent, FourCharCode theAEKeyword, FourCharCode desiredType, FourCharCode *typeCode, void *dataPtr, long maximumSize, long *actualSize);
+/// Gives the handler installed for an Apple event's class and ID, and its reference constant.
+extern OSErr AEGetEventHandler(FourCharCode theAEEventClass, FourCharCode theAEEventID, AEEventHandlerUPP *handler, SRefCon *handlerRefcon, Boolean isSysHandler);
+/// Makes an Apple event of a class and ID for a target.
+extern OSErr AECreateAppleEvent(FourCharCode theAEEventClass, FourCharCode theAEEventID, const AEAddressDesc *target, SInt16 returnID, AETransactionID transactionID, AppleEvent *result);
+/// Sends an Apple event, and gives its reply.
+extern OSStatus AESendMessage(const AppleEvent *event, AppleEvent *reply, AESendMode sendMode, long timeOutInTicks);
 /// A new, empty collection.
 extern Collection NewCollection(void);
 /// Frees a collection and its items.
