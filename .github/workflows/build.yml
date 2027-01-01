@@ -729,8 +729,7 @@ jobs:
       # HIToolbox, and the placeholders for the rest.
       - run: Scripts/test-carboncore-32.sh ${{ matrix.arch }}
       # The Apple Event Manager: the framework's own Swift sources over
-      # AEPrivate, in the same package build.
-      - run: Scripts/build-ae-32.sh ${{ matrix.arch }}
+      # AEPrivate, which HIToolbox's build made and links.
       - run: Scripts/test-ae-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
