@@ -41,6 +41,12 @@ extension UIButton {
     /// Makes the button the kind of a type.
     @objc(_compatSetButtonType:) func _compatSetButtonType(_ buttonType: UIButton.ButtonType) {
         buttonRecord.type = buttonType
+        // QUIRK: only a custom button fades its image while disabled unless told to; observed on Mac Catalyst 27.0, pinned by
+        // runButtonImageColorTests.
+        buttonRecord.adjustsWhenDisabled = buttonType == .custom
+        // QUIRK: a close button has its pointer interaction from the start; observed on Mac Catalyst 27.0, pinned by
+        // runButtonKindPictureTests.
+        if buttonType == .close { isPointerInteractionEnabled = true }
     }
 
     // MARK: Configuration
@@ -114,9 +120,8 @@ extension UIButton {
     ///
     /// QUIRK: turning it on adds a `UIPointerInteraction` to the button's interactions; observed on Mac Catalyst 27.0,
     /// pinned by runPointerEffectTests.
-    @objc(isPointerInteractionEnabled) final func pointerInteractionEnabledGetter() -> Bool { buttonRecord.pointerInteraction }
     @objc(pointerInteractionEnabled) var isPointerInteractionEnabled: Bool {
-        get { buttonRecord.pointerInteraction }
+        @objc(isPointerInteractionEnabled) get { buttonRecord.pointerInteraction }
         set {
             guard newValue != buttonRecord.pointerInteraction else { return }
             buttonRecord.pointerInteraction = newValue
@@ -211,7 +216,7 @@ extension UIButton {
     /// QUIRK: a custom button's title color is white in every state unless set; observed on Mac Catalyst 27.0, pinned by runButtonTests.
     @objc(titleColorForState:) func titleColor(for state: UIControl.State) -> UIColor? {
         if let color = buttonRecord.titleColors.value(for: state.rawValue) { return color }
-        return buttonRecord.defaultTitleColor(state: state.rawValue, tint: tintColor)
+        return buttonRecord.defaultTitleColor(state: state.rawValue, of: self)
     }
 
     /// The title shadow color of a state.
@@ -219,9 +224,9 @@ extension UIButton {
         buttonRecord.shadowColors.value(for: state.rawValue)
     }
 
-    /// The image of a state.
+    /// The image of a state, or of the kind of button.
     @objc(imageForState:) func image(for state: UIControl.State) -> UIImage? {
-        buttonRecord.images.value(for: state.rawValue)
+        buttonRecord.images.value(for: state.rawValue) ?? buttonRecord.type.image
     }
 
     /// The background image of a state.
@@ -459,6 +464,30 @@ final class ButtonRecord {
     /// The image shown: the configuration's or the current state's.
     func shownImage(of button: UIButton) -> UIImage? { configuration?.image ?? button.currentImage }
 
+    /// The tint of the button's image, where it is not the button's own.
+    /// QUIRK: a configuration's image has the color of its title. Without one, the image of a disabled button that is not a
+    /// custom one has the gray of its disabled title, and a close button's cross has the label color while the button is
+    /// enabled; observed in the pixels drawn with a red and a half transparent blue tint on Mac Catalyst 27.0, pinned by
+    /// runButtonImageColorTests.
+    func imageTint(of button: UIButton) -> UIColor? {
+        if configuration != nil { return configurationForegroundColor(of: button).resolvedColor(with: button.traitCollection) }
+        guard type != .custom else { return nil }
+        guard button.isEnabled else { return disabledTint(of: button) }
+        return type == .close ? .label.resolvedColor(with: button.traitCollection) : nil
+    }
+
+    /// How opaque the button's image is in the state it is in.
+    /// QUIRK: a disabled button that adjusts its image shows it at half its opacity, but not the picture of a detail, add
+    /// or close button nor a configuration's image, which are never faded; observed on Mac Catalyst 27.0, pinned by
+    /// runButtonImageColorTests.
+    func imageAlpha(of button: UIButton) -> CGFloat {
+        if !button.isEnabled {
+            let fades = configuration == nil && type != .detailDisclosure && type != .contactAdd && type != .close
+            return fades && adjustsWhenDisabled ? 0.5 : 1
+        }
+        return button.isHighlighted && adjustsWhenHighlighted ? 0.7 : 1
+    }
+
     /// The color of a configuration's title, subtitle and marks.
     func configurationForegroundColor(of button: UIButton) -> UIColor {
         guard let configuration else { return button.currentTitleColor }
@@ -517,15 +546,21 @@ final class ButtonRecord {
 
     /// The title color a state has when none is set: white for a custom button, the tint for others, and the tint
     /// turned gray and faded when disabled.
-    /// QUIRK: a disabled system button's title is the tint's gray, as a dimmed tint has, at 0.45 opacity; observed as
-    /// white 0.524 for the default tint and 0.509 for red on Mac Catalyst 27.0, pinned by runControlTintTests.
-    func defaultTitleColor(state: UInt, tint: UIColor) -> UIColor {
+    func defaultTitleColor(state: UInt, of button: UIButton) -> UIColor {
         if type == .custom { return .white }
-        guard ControlFlags.disabledBit & state != 0 else { return tint }
+        return ControlFlags.disabledBit & state != 0 ? disabledTint(of: button) : button.tintColor
+    }
+
+    /// The gray a button's tint turns to while the button is disabled.
+    /// QUIRK: it is the tint's gray, as a dimmed tint has, at 0.45 of the tint's opacity, or 0.35 in the dark style; observed
+    /// as white 0.524 for the default tint, 0.509 for red and 0.273 at 0.225 for blue at half opacity on Mac Catalyst 27.0,
+    /// pinned by runControlTintTests and runButtonImageColorTests.
+    private func disabledTint(of button: UIButton) -> UIColor {
+        let traits = button.traitCollection
         var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        tint.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        button.tintColor.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
         let gray = ViewInsets.dimmed(red: Double(red), green: Double(green), blue: Double(blue), alpha: Double(alpha))
-        return UIColor(white: CGFloat(gray.white), alpha: 0.45)
+        return UIColor(white: CGFloat(gray.white), alpha: alpha * (traits.userInterfaceStyle == .dark ? 0.35 : 0.45))
     }
 
     /// The text shown in a state.
@@ -623,8 +658,9 @@ final class ButtonRecord {
         let imageRect = button.imageRect(forContentRect: content)
         if self.content.background == nil { drawMarks(button, in: ctx) }
         if self.content.imageView == nil, configuration?.showsActivityIndicator != true, let image = imageSize(of: button) != .zero ? shownImage(of: button) : nil {
-            let alpha: CGFloat = !button.isEnabled && adjustsWhenDisabled ? 0.4 : (button.isHighlighted && adjustsWhenHighlighted ? 0.7 : 1)
-            image.draw(in: imageRect, blendMode: .normal, alpha: alpha)
+            // A template takes the color the button's image view would give it.
+            let drawn = image.record.renderingMode == .alwaysTemplate && image.record.tintColor == nil ? image.withTintColor(imageTint(of: button) ?? button.tintColor) : image
+            drawn.draw(in: imageRect, blendMode: .normal, alpha: imageAlpha(of: button))
         }
         let titleRect = button.titleRect(forContentRect: content)
         if configuration != nil {
