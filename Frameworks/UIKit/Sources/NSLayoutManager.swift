@@ -151,34 +151,93 @@ extension NSLayoutManager {
     // MARK: Making the layout
 
     /// The height and baseline of the line of the fonts in the range: their tallest rise and deepest fall in whole
-    /// points, as drawn text has them, and under those the largest leading of the fonts, as it is.
+    /// points, as drawn text has them, the fall with the font's leading, as it is.
     /// QUIRK: a line of 12-point Times New Roman is 14.51 points tall (11, 3 and its leading of 0.51) with its baseline
     /// 11 down, where drawn text gives it 14; observed with `lineFragmentRect(forGlyphAt:effectiveRange:)`,
     /// `usedRect(for:)` and `location(forGlyphAt:)` for 60 fonts at 28 sizes on Mac Catalyst 27.0, pinned by
     /// FontMetricsTests.
+    /// QUIRK: the leading counts with the fall of its own font: a line of Helvetica (19, 5) and Hiragino Sans (18, 2 and a
+    /// leading of 10) of 20 points is 31 tall. Observed as above, pinned by runStandInLineTests.
+    /// QUIRK: in TextKit 1 the font that stands in for a character another lacks takes that one's place on the line: a Han
+    /// character alone in 20-point Helvetica has a line 28 points tall, as PingFang SC has, and a letter of Helvetica one of 24.
+    /// In TextKit 2, string drawing and a text view the stand-in takes no part, nor in text edited since the layout manager has
+    /// it (see `NSTextStorage.keepsNamedFont(at:)`). Observed with `lineFragmentRect(forGlyphAt:effectiveRange:)`
+    /// for 40 characters in 16 fonts on Mac Catalyst 27.0, pinned by runStandInLineTests.
     /// QUIRK: a text view that still has its TextKit 2 layout manager gives a line of the 10-point system font 12 points
     /// (its descent of 2.11 rounded down), and 13 once its TextKit 1 layout manager has been asked for; observed with
     /// `sizeThatFits(_:)` before and after reading `layoutManager` on Mac Catalyst 27.0, pinned by FontMetricsTests.
     @nonobjc private final func metrics(in range: NSRange, of storage: NSTextStorage, attachments: [Int: CGRect] = [:]) -> TextLineRoom {
         var room = FontLine(ascent: 0, descent: 0)
-        var leading: CGFloat = 0, ascent: CGFloat = 0, descent: CGFloat = 0
-        func take(_ font: UIFont) {
-            room = room.joined(with: measuresAsTextKit2 ? font.textKit2Line : font.drawnLine)
-            leading = max(leading, font.leading)
+        var withoutLeading = room
+        var ascent: CGFloat = 0, descent: CGFloat = 0
+        let turned = turnedText
+        // QUIRK: the line of nothing but a break is as tall as in horizontal text, and its point at its lower edge; observed on Mac
+        // Catalyst 27.0, pinned by runVerticalTextTests.
+        let isEmpty = range.length == 0 || range.length == 1 && TextNavigation.kind(of: (storage.string as NSString).character(at: range.location)) == .newline
+        func take(_ font: UIFont, verticalForms: Bool) {
+            let line = measuresAsTextKit2 ? font.textKit2Line : font.drawnLine, leading = usesFontLeading ? Double(font.leading) : 0
+            func taken(_ leading: Double) -> FontLine {
+                isEmpty ? FontLine(ascent: line.ascent, descent: line.descent + leading) : turned.room(of: font, line: line, leading: leading, verticalForms: verticalForms).line
+            }
+            room = room.joined(with: taken(leading))
+            withoutLeading = withoutLeading.joined(with: taken(0))
             ascent = max(ascent, font.ascender); descent = max(descent, -font.descender)
         }
         if range.length == 0 || storage.length == 0 {
-            take(textKitDefaultFont())
+            take(textKitDefaultFont(), verticalForms: false)
         } else {
-            storage.enumerateAttribute(.font, in: range, options: []) { value, _, _ in take(value as? UIFont ?? textKitDefaultFont()) }
+            let forms = NSAttributedString.Key(kCTVerticalFormsAttributeName as String)
+            storage.enumerateAttribute(.font, in: range, options: []) { value, part, _ in
+                let font = value as? UIFont ?? textKitDefaultFont()
+                storage.enumerateAttribute(forms, in: part, options: []) { asked, part, _ in
+                    let turns = !placesAsTextKit2 && turned.takesVerticalForms(asked)
+                    guard !placesAsTextKit2, !measuresAsTextKit2, (part.location..<NSMaxRange(part)).contains(where: { !storage.keepsNamedFont(at: $0) }) else {
+                        return take(font, verticalForms: turns)
+                    }
+                    fontsDrawing(part, of: storage, in: font).forEach { take($0, verticalForms: turns) }
+                }
+            }
             // QUIRK: a line is as tall as the attachment above the baseline and below it, where that is more than its
             // fonts, and the baseline moves with it; observed with pictures of several heights and offsets on Mac
             // Catalyst 27.0, pinned by runTextAttachmentLayoutTests.
             for (index, bounds) in attachments where NSLocationInRange(index, range) {
-                room = room.joined(with: FontLine(ascent: Double(max(bounds.maxY, 0)), descent: Double(max(-bounds.minY, 0))))
+                let taken = FontLine(ascent: Double(max(bounds.maxY, 0)), descent: Double(max(-bounds.minY, 0)))
+                room = room.joined(with: taken)
+                withoutLeading = withoutLeading.joined(with: taken)
             }
         }
-        return TextLineRoom(height: CGFloat(room.height) + (usesFontLeading ? leading : 0), baseline: CGFloat(room.ascent), ascent: ascent, descent: descent)
+        let baseline = isEmpty && range.length > 0 && turned.isVertical ? room.height : room.ascent
+        return TextLineRoom(height: CGFloat(room.height), baseline: CGFloat(baseline), ascent: ascent, descent: descent, leading: CGFloat(room.height - withoutLeading.height))
+    }
+
+    /// How the characters stand in the lines: only TextKit 1 has vertical lines here.
+    @nonobjc private final var turnedText: TurnedText { TurnedText(in: placesAsTextKit2 ? [] : containers) }
+
+    /// The text as Core Text is to see it.
+    @nonobjc final func prepared(_ text: NSAttributedString) -> NSAttributedString {
+        let prepared = textKitPrepared(text, asTextKit1: !placesAsTextKit2)
+        return placesAsTextKit2 ? prepared : turnedText.marked(prepared, from: text)
+    }
+
+    /// The fonts the characters of a part of the text with one font are drawn in.
+    @nonobjc private final func fontsDrawing(_ part: NSRange, of storage: NSTextStorage, in font: UIFont) -> [UIFont] {
+        var units = [unichar](repeating: 0, count: part.length), glyphs = [CGGlyph](repeating: 0, count: part.length)
+        let text = storage.string as NSString
+        text.getCharacters(&units, range: part)
+        let own = font.coreTextFont
+        // The second half of a pair, white space and what has no look have no glyph in any font.
+        guard !CTFontGetGlyphsForCharacters(own, units, &glyphs, units.count), zip(units, glyphs).contains(where: { unit, glyph in
+            glyph == 0 && unit > 0x20 && unit != 0x7F && unit != 0xFFFC && !(0xDC00...0xDFFF).contains(unit) && !(0x2028...0x2029).contains(unit)
+        }) else { return [font] }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text.substring(with: part), attributes: [NSAttributedString.Key(kCTFontAttributeName as String): own]))
+        var found: [UIFont] = [], names: Set<String> = []
+        for run in CTLineGetGlyphRuns(line) as! [CTRun] {
+            guard let used = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as AnyObject?, CFGetTypeID(used) == CTFontGetTypeID() else { continue }
+            let made = used as! CTFont, name = CTFontCopyPostScriptName(made) as String
+            guard names.insert(name).inserted else { continue }
+            found.append(name == CTFontCopyPostScriptName(own) as String ? font : UIFont.bridged(made))
+        }
+        return found.isEmpty ? [font] : found
     }
 
     @nonobjc final func layout() -> TextLayoutResult {
@@ -191,7 +250,7 @@ extension NSLayoutManager {
             result.attachments.bounds[index] = attachmentViewBounds?(attachment, index, line)
                 ?? attachment.attachmentBounds(for: containers[0], proposedLineFragment: line, glyphPosition: .zero, characterIndex: UInt(index))
         }
-        TextLayoutPass(storage: storage, containers: containers, result: result, hyphenation: (hyphenates, hyphenation), isTextKit2: placesAsTextKit2, hooks: TextLayoutHooks(self)) { [unowned self] range in
+        TextLayoutPass(storage: storage, containers: containers, result: result, hyphenation: (hyphenates, hyphenation), isTextKit2: placesAsTextKit2, hooks: TextLayoutHooks(self), prepared: prepared(storage)) { [unowned self] range in
             metrics(in: range, of: storage, attachments: result.attachments.bounds)
         }.run()
         for (i, container) in containers.enumerated() where result.fragments.contains(where: { $0.container == i }) {
@@ -205,6 +264,12 @@ extension NSLayoutManager {
     }
 
     // MARK: Glyphs
+
+    /// How many containers, characters and glyphs there are.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        String(format: "<%@: 0x%lx>\n    %ld containers, text backing has %ld characters\n    Currently holding %ld glyphs.\n",
+               NSStringFromClass(type(of: self)) as NSString, unsafeBitCast(self, to: Int.self), containers.count, textStorage?.length ?? 0, Int(numberOfGlyphs))
+    }
 
     @objc var numberOfGlyphs: UInt { UInt(extras.stream?.count ?? textStorage?.length ?? 0) }
     @nonobjc private final var glyphCount: Int { textStorage?.length ?? 0 }
@@ -243,15 +308,24 @@ extension NSLayoutManager {
     /// The union of the used rectangles of the lines and the extra line in the container.
     /// QUIRK: a block or a table is counted with the room of its layers where the container's text starts or ends with it, and
     /// by its lines alone between other text; observed on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
+    /// QUIRK: in a text view that scrolls, and sets no number of lines, each line counts with the whole width it could take,
+    /// unless some of the text is in blocks: `ab` in a container 110 points wide takes all of them, and 22.04 once scrolling is
+    /// off. Observed on Mac Catalyst 27.0, pinned by runScrollingTextUsedRectTests.
     @objc(usedRectForTextContainer:) func usedRect(for container: NSTextContainer) -> CGRect {
         guard let index = containers.firstIndex(of: container) else { return .zero }
         let l = layout()
         var rect = CGRect.null
-        for f in l.fragments where f.container == index { rect = rect.union(f.used) }
+        let countsRoom = container.showingView?.isScrollEnabled == true && container.maximumNumberOfLines == 0 && l.frames.isEmpty
+        for f in l.fragments where f.container == index {
+            rect = rect.union(countsRoom ? CGRect(x: f.rect.minX, y: f.used.minY, width: f.rect.width, height: f.used.height) : f.used)
+        }
         rect = rect.union(l.outerFrames(in: index))
-        if let extra = l.extra, extra.container == index, !extra.used.isEmpty { rect = rect.union(extra.used) }
+        if let extra = l.extra, extra.container == index, extra.used.height > 0 { rect = rect.union(extra.used) }
         return rect.isNull ? .zero : rect
     }
+
+    /// How far from the start of the line at a character its tab stops are measured.
+    @nonobjc final func tabOffset(ofLineAt character: Int) -> CGFloat { fragment(at: character)?.tabOffset ?? 0 }
 
     /// The characters of each line and where it starts and ends from top to bottom.
     @nonobjc final func lineRanges() -> [(range: NSRange, top: CGFloat, bottom: CGFloat)] { layout().fragments.map { ($0.range, $0.used.minY, $0.used.maxY) } }
@@ -276,7 +350,7 @@ extension NSLayoutManager {
             if let extra = l.extra, extra.container == index { used = used.union(extra.used) }
         }
         let right = blocks.map { CGFloat($0.frame.bounds.maxX) }.max() ?? 0, end = blocks.map { CGFloat($0.frame.bounds.maxY) }.max() ?? 0
-        return (glyphs, CGSize(width: hasTable ? container.size.width : max(used.maxX, right), height: max(used.maxY, end)))
+        return (glyphs, CGSize(width: hasTable && blocks.isEmpty ? container.size.width : max(used.maxX, right), height: max(used.maxY, end)))
     }
 
     @objc(lineFragmentRectForGlyphAtIndex:effectiveRange:) func lineFragmentRect(forGlyphAt glyphIndex: UInt, effectiveRange: NSRangePointer?) -> CGRect {
@@ -317,7 +391,17 @@ extension NSLayoutManager {
         // QUIRK: an attachment's point is at its lower edge, not on the baseline; observed on Mac Catalyst 27.0, pinned by
         // runTextAttachmentLayoutTests.
         let below = layout().attachments.bounds[glyphIndex]?.minY ?? 0
-        return CGPoint(x: f.ends(of: glyphIndex).left - f.rect.minX, y: f.origin.y - below)
+        return CGPoint(x: f.ends(of: glyphIndex).left - f.rect.minX, y: f.origin.y + drop(ofGlyphAt: glyphIndex, in: f) - below)
+    }
+
+    /// How far the baseline of a character is below the middle of its line of vertical text.
+    @nonobjc private final func drop(ofGlyphAt index: Int, in f: TextFragment) -> CGFloat {
+        guard !placesAsTextKit2, turnedText.isVertical, index < NSMaxRange(f.range) - f.breakLength else { return 0 }
+        for run in CTLineGetGlyphRuns(f.line) as! [CTRun] {
+            let range = CTRunGetStringRange(run)
+            if index >= range.location, index < range.location + range.length { return TurnedText.drop(of: CTRunGetAttributes(run) as NSDictionary) }
+        }
+        return 0
     }
 
     /// The rectangle of the line a character is on, and where the insertion point before it stands in the container, or after the
@@ -543,12 +627,12 @@ extension NSLayoutManager {
             drawnAttributes(changed)
             drawn = changed
         }
-        let whole = layout().standing(in: textKitPrepared(drawn))
+        let whole = layout().standing(in: prepared(drawn))
         let typesetter = CTTypesetterCreateWithAttributedString(whole)
         var text = TextLayout()
         for f in layout().fragments where NSIntersectionRange(f.range, glyphsToShow).length > 0 && f.range.length > f.breakLength && !f.isEmptyStrip {
             text.lines.append(TextLine(line: f.drawn(from: whole, typesetter), x: f.rect.minX + f.origin.x, top: f.used.minY, ascent: f.ascent, descent: f.descent.rounded(),
-                                       height: f.height, width: f.used.width))
+                                       height: f.height, origin: placesAsTextKit2 ? nil : f.rect.minY + f.origin.y - f.used.minY, width: f.used.width))
         }
         upright(at: CGPoint(x: origin.x, y: origin.y)) { render(text, top: 0, context: $0) }
         for (index, attachment) in textAttachments(in: storage) where NSLocationInRange(index, glyphsToShow) && !(showsAttachmentView?(attachment) ?? false) {
