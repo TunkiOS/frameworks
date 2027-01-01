@@ -121,8 +121,7 @@ extension UITextField {
         set { extras.sizingRule = newValue }
     }
 
-    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { extras.dragging?.isDragging ?? false }
-    @objc(textDragActive) var isTextDragActive: Bool { extras.dragging?.isDragging ?? false }
+    @objc(textDragActive) var isTextDragActive: Bool { @objc(isTextDragActive) get { extras.dragging?.isDragging ?? false } }
 
     @objc weak var textDragDelegate: (any UITextDragDelegate)? {
         get { extras.dragDelegate }
@@ -136,8 +135,7 @@ extension UITextField {
         set { extras.dragOptions = newValue }
     }
 
-    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { extras.dragging?.isDropping ?? false }
-    @objc(textDropActive) var isTextDropActive: Bool { extras.dragging?.isDropping ?? false }
+    @objc(textDropActive) var isTextDropActive: Bool { @objc(isTextDropActive) get { extras.dragging?.isDropping ?? false } }
 
     @objc weak var textDropDelegate: (any UITextDropDelegate)? {
         get { extras.dropDelegate }
@@ -177,9 +175,8 @@ extension UITextView {
 
     /// QUIRK: enabling find adds a find interaction whose delegate is the view, and disabling it takes the
     /// interaction away; observed on Mac Catalyst 27.0, pinned by TextInputTests.
-    @objc(isFindInteractionEnabled) final func findEnabledGetter() -> Bool { extras.findInteraction != nil }
     @objc(findInteractionEnabled) var isFindInteractionEnabled: Bool {
-        get { extras.findInteraction != nil }
+        @objc(isFindInteractionEnabled) get { extras.findInteraction != nil }
         set {
             guard newValue != (extras.findInteraction != nil) else { return }
             if newValue {
@@ -222,8 +219,7 @@ extension UITextView {
     @available(iOS 18.2, macCatalyst 18.2, *)
     @objc var subclassForWritingToolsCoordinator: AnyClass { UIWritingToolsCoordinator.self }
 
-    @objc(isTextDragActive) final func textDragActiveGetter() -> Bool { extras.dragging?.isDragging ?? false }
-    @objc(textDragActive) var isTextDragActive: Bool { extras.dragging?.isDragging ?? false }
+    @objc(textDragActive) var isTextDragActive: Bool { @objc(isTextDragActive) get { extras.dragging?.isDragging ?? false } }
 
     @objc weak var textDragDelegate: (any UITextDragDelegate)? {
         get { extras.dragDelegate }
@@ -237,8 +233,7 @@ extension UITextView {
         set { extras.dragOptions = newValue }
     }
 
-    @objc(isTextDropActive) final func textDropActiveGetter() -> Bool { extras.dragging?.isDropping ?? false }
-    @objc(textDropActive) var isTextDropActive: Bool { extras.dragging?.isDropping ?? false }
+    @objc(textDropActive) var isTextDropActive: Bool { @objc(isTextDropActive) get { extras.dragging?.isDropping ?? false } }
 
     @objc weak var textDropDelegate: (any UITextDropDelegate)? {
         get { extras.dropDelegate }
@@ -270,8 +265,7 @@ extension UITextView {
         set { extras.highlightAttributes = newValue }
     }
 
-    @objc(isWritingToolsActive) final func writingToolsActiveGetter() -> Bool { false }
-    @objc(writingToolsActive) var isWritingToolsActive: Bool { false }
+    @objc(writingToolsActive) var isWritingToolsActive: Bool { @objc(isWritingToolsActive) get { false } }
 
     /// The view's coordinator, added to its interactions the first time it is asked for.
     /// QUIRK: a text view answers the same coordinator each time, one of its interactions, with the view as
