@@ -34,8 +34,9 @@ public struct ContentSizeLimits: Equatable, Sendable {
         self.minimum = maximum
     }
 
-    /// The category brought between the bounds.
+    /// The category brought between the bounds; the unspecified one has no size to bring there.
     public func limited(_ category: String) -> String {
+        guard category != ContentSizeCategories.unspecified else { return category }
         if let maximum, ContentSizeCategories.compare(category, maximum) > 0 { return maximum }
         if let minimum, ContentSizeCategories.compare(category, minimum) < 0 { return minimum }
         return category
