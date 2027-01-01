@@ -274,7 +274,8 @@ against:
   indented under it: `DebugPrintWindow`, `DebugPrintControl`,
   `DebugPrintControlHierarchy` (a window's root control and all under
   it), `DebugPrintDialogInfo` and `DebugPrintEventQueue` on standard
-  error; `DebugPrintWindowList`, `DebugPrintWindowGroup` and
+  error (`DumpControlHierarchy` writes the same in a file);
+  `DebugPrintWindowList`, `DebugPrintWindowGroup` and
   `DebugPrintAllWindowGroups` on standard output, where the headers say
   the first two print.
 - `DebugSetEventTraceEnabled` and `DebugTraceEvent` choose the events
@@ -1486,7 +1487,12 @@ identifier is `tsmInvalidDocIDErr`, never a pointer that is followed.
 a guess: the reference allows either when no input method is opened, and
 what Mac OS X returns for a Roman keyboard hasn't been observed.
 
-Not yet written: `SendTextInputEvent` and `KeyScript`.
+`SendTextInputEvent` sends an event to the user's focus. When no handler takes
+text, it becomes the original Event Manager's key events, one for each Mac Roman
+character, without the Apple events Mac OS X tries first. A dialog keeps the
+document and record the `TSMTE.h` calls give it, and nothing is done with them.
+
+Not yet written: `KeyScript`.
 
 ### Keyboard layouts
 
@@ -1609,6 +1615,12 @@ is called.
 Not yet written: `HMSetMenuHelpFromBalloonRsrc` and
 `HMSetDialogHelpFromBalloonRsrc`, which read resource formats not
 described in the sources used here.
+
+### Translation Manager
+
+There are no translation extensions, so `GetFileTranslationPaths` answers 0
+paths, and the calls that translate or ask about translations keep answering
+`unimpErr`.
 
 ### Interface Builder Services
 
