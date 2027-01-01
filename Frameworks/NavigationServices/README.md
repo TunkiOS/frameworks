@@ -32,6 +32,12 @@ asks before a file is replaced, and has a New Folder button.
 `FilePanelReply.swift` turns what was chosen into the reply's selection,
 through CarbonCore's file references and AE's lists.
 
+A program's filter function is asked about each folder and each file of
+the type list's types (`FilePanelFilter.swift`), with the item as a
+descriptor and a `NavFileOrFolderInfo` filled from the File Manager's
+catalog information. What it refuses is listed dimmed, as documented, and
+so is a file of a type the list leaves out.
+
 The dialogs that pick a volume or any object, and the one that only makes a
 folder, have no window yet. Each ends at once as though the user had
 canceled it, which loses nothing of the user's:
@@ -90,12 +96,19 @@ These aren't confirmed against a Mac:
 - The file dialogs' look: their titles, the wording, where the items are,
   the keys, and that the window is a movable modal dialog. The dialog that
   asks before a file is replaced, and its wording.
-- That a file with no type is listed whatever the type list. A file made on
-  this system has no type, so a type list would otherwise hide them all.
-- That the event, preview and filter procedures of the file dialogs aren't
-  called while the window is up, so nothing is dimmed by a filter, and that
-  the dialogs show no preview, no Favorites or Recent menus and no Show
-  pop-up.
+- That a file with no type counts as of every type in a type list. A file
+  made on this system has no type, so a type list would otherwise dim them
+  all. That a file of another type is dimmed and not left out.
+- For a filter function: that the older calls give it an FSSpec and a
+  dialog reference an FSRef, as each gives a reply's selection; that it is
+  asked with `kNavFilteringBrowserList` only, each time the list is read,
+  and not about volumes; and, in the information, that a folder is
+  readable, writeable unless locked, and neither shared nor mounted, and
+  that no fork is said to be open. A size over 4 GB is given as the most
+  the field holds.
+- That the event and preview procedures of the file dialogs aren't called
+  while the window is up, and that the dialogs show no preview, no
+  Favorites or Recent menus and no Show pop-up.
 - Where a dialog starts with no default location: the folder the last file
   dialog of this program was looking at, and the working folder before
   there was one. A default location that is no folder shows the desktop, as
@@ -120,6 +133,5 @@ These aren't confirmed against a Mac:
 ## What is not
 
 The Choose a Volume, Choose Object and New Folder dialogs' windows. Calling
-a program's filter, preview and event procedures from a file dialog's
-window, custom items in one, and `NavCustomControl`'s messages to one.
+a program's preview and event procedures from a file dialog's window, custom items in one, and `NavCustomControl`'s messages to one.
 Translation and stationery. Sheets: a dialog is always application-modal.

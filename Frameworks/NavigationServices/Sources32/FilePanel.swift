@@ -148,6 +148,8 @@ struct FilePanelRequest {
     /// The folder to start in; nil for the last one a file dialog was in.
     var folder: String?
     var fileType = FourCharCode(0), fileCreator = FourCharCode(0)
+    /// The program's filter function, which a save dialog has none of.
+    var filter: NavigationFilter?
 }
 
 /// How a file dialog ended.
@@ -195,13 +197,20 @@ final class FilePanel {
         let browser = FileBrowser(fileSystem: FileSystem(), startingAt: request.folder ?? lastFolder)
         switch request.kind {
         case .open, .chooseFile:
-            // QUIRK (ours): a file with no type, as one made on this system has none, is listed whatever the
-            // types asked for, since nothing says it isn't one of them.
+            // A file of another type than those asked for is dimmed, and the program's function is asked only
+            // about the rest, folders too.
+            // QUIRK (ours): a file with no type, as one made on this system has none, counts as of every type,
+            // since nothing says it isn't one of them.
+            let wanted = request.types, asked = request.filter
             var filter: FileBrowserFilter?
-            if let wanted = request.types {
-                filter = { $0.kind != .file || $0.type == FourCharCode(0) || wanted.contains($0.type) }
+            if wanted != nil || asked != nil {
+                filter = { entry in
+                    if entry.kind == .file, entry.type != FourCharCode(0), let wanted, !wanted.contains(entry.type) { return false }
+                    return asked?.shows(entry) ?? true
+                }
             }
             var made = NavGetFileDialog(browser: browser, options: options, filter: filter)
+            made.browser.filtersFolders = asked != nil
             if request.kind == .chooseFile, options.actionButtonLabel.isEmpty { made.options.actionButtonLabel = "Choose" }
             model = .open(made)
         case .save:
@@ -215,7 +224,9 @@ final class FilePanel {
                                           fileCreator: request.fileCreator))
             model = made.map(Model.save) ?? .folder(NavChooseFolderDialog(browser: browser, options: options))
         case .chooseFolder:
-            model = .folder(NavChooseFolderDialog(browser: browser, options: options))
+            var filter: FileBrowserFilter?
+            if let asked = request.filter { filter = { asked.shows($0) } }
+            model = .folder(NavChooseFolderDialog(browser: browser, options: options, filter: filter))
         }
     }
 

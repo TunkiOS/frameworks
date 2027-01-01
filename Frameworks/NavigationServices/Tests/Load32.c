@@ -152,6 +152,30 @@ static int pathEnds(const NavReplyRecord *reply, uint32_t type, const char *end)
     return 0;
 }
 
+// A filter function that refuses one name, and counts what it was asked: every call, those with the list's mode,
+// the program's value and an item said to be visible, and those about a folder.
+static OSErr (*descData)(const AEDesc *, void *, long);
+static const char *refusedName = "";
+static int filterCalls, filterRight, filterFolders;
+
+static uint8_t refuse(AEDesc *item, void *info, void *data, int16_t mode) {
+    uint8_t bytes[80] = { 0 };
+    char path[1024] = "";
+    const char *name = "";
+    filterCalls++;
+    if (mode == 0 && data == &filterCalls && ((uint8_t *)info)[3] == 1) filterRight++;
+    if (((uint8_t *)info)[2]) filterFolders++;
+    if (item->descriptorType == 'fss ' && descData(item, bytes, 70) == 0) {
+        // An FSSpec's name is a Pascal string at 6.
+        memcpy(path, bytes + 7, bytes[6]);
+        path[bytes[6]] = 0;
+        name = path;
+    } else if (item->descriptorType == 'fsrf' && descData(item, bytes, 80) == 0 && refMakePath(bytes, (uint8_t *)path, sizeof path) == 0) {
+        name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
+    }
+    return strcmp(name, refusedName) != 0;
+}
+
 static void makeFile(const char *folder, const char *name) {
     char path[1024];
     snprintf(path, sizeof path, "%s/%s", folder, name);
@@ -509,6 +533,40 @@ int main(int argc, char **argv) {
     snprintf(expected, sizeof expected, "%s/folder", folderName);
     check(chooseFolder(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1
           && pathEnds(&reply, 'fss ', expected), "NavChooseFolder chooses the selected folder");
+    disposeReply(&reply);
+
+    // A filter function is asked about each file and folder, and what it refuses is dimmed: the arrow passes it,
+    // and typing its name doesn't select it. The older calls give it FSSpecs, a dialog reference FSRefs.
+    descData = find("AEGetDescData");
+    if (descData == NULL) return 1;
+    refusedName = "alpha";
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, downKey);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    snprintf(expected, sizeof expected, "%s/beta", folderName);
+    check(getFile(&place, &reply, &options, NULL, NULL, refuse, NULL, &filterCalls) == 0 && reply.validRecord == 1
+          && pathEnds(&reply, 'fss ', expected), "NavGetFile with a filter function");
+    check(filterCalls >= 3 && filterRight == filterCalls && filterFolders >= 1 && filterFolders < filterCalls, "what a filter function is asked");
+    disposeReply(&reply);
+    void *filtered = NULL;
+    filterCalls = filterRight = filterFolders = 0;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, downKey);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(createGetFile(&creation, NULL, NULL, NULL, refuse, &filterCalls, &filtered) == 0 && run(filtered) == 0 && userAction(filtered) == 2
+          && getReply(filtered, &reply) == 0 && pathEnds(&reply, 'fsrf', expected) && filterCalls >= 3 && filterRight == filterCalls,
+          "an Open dialog reference with a filter function");
+    disposeReply(&reply);
+    dialogDispose(filtered);
+    refusedName = "folder";
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'f');
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(chooseFolder(&place, &reply, &options, NULL, refuse, &filterCalls) == 0 && reply.validRecord == 1
+          && pathEnds(&reply, 'fss ', folderName), "NavChooseFolder with a filter function");
     disposeReply(&reply);
 
     // A Save dialog names the file to save, there or not, by an FSSpec; a name that is a file's is asked about.

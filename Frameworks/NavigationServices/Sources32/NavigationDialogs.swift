@@ -148,13 +148,15 @@ private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPoint
 // MARK: Making a dialog
 
 /// NavCreateGetFileDialog: an Open dialog, which lists the files of the type list's types. paramErr with nowhere
-/// to put it. The preview and filter procedures aren't called.
+/// to put it. The filter procedure is asked about each file of those types and each folder, which it is given as
+/// an FSRef, and what it refuses is dimmed; the preview procedure isn't called.
 @c(NavCreateGetFileDialog)
 public func navCreateGetFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeList: UnsafeMutableRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                    _ inPreviewProc: UnsafeMutableRawPointer?, _ inFilterProc: UnsafeMutableRawPointer?,
                                    _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.getFile, inOptions, inEventProc, inClientData, outDialog,
-               request: FilePanelRequest(kind: .open, options: dialogOptions(inOptions), types: types(ofList: inTypeList)))
+               request: FilePanelRequest(kind: .open, options: dialogOptions(inOptions), types: types(ofList: inTypeList),
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
 }
 
 /// NavCreatePutFileDialog: a Save dialog, whose file name starts as the options' save file name.
@@ -203,7 +205,8 @@ public func navCreateChooseFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeLi
                                       _ inPreviewProc: UnsafeMutableRawPointer?, _ inFilterProc: UnsafeMutableRawPointer?,
                                       _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.chooseFile, inOptions, inEventProc, inClientData, outDialog,
-               request: FilePanelRequest(kind: .chooseFile, options: dialogOptions(inOptions), types: types(ofList: inTypeList)))
+               request: FilePanelRequest(kind: .chooseFile, options: dialogOptions(inOptions), types: types(ofList: inTypeList),
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
 }
 
 /// NavCreateChooseFolderDialog: a dialog that picks a folder.
@@ -212,7 +215,8 @@ public func navCreateChooseFolderDialog(_ inOptions: UnsafeRawPointer?, _ inEven
                                         _ inFilterProc: UnsafeMutableRawPointer?, _ inClientData: UnsafeMutableRawPointer?,
                                         _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.chooseFolder, inOptions, inEventProc, inClientData, outDialog,
-               request: FilePanelRequest(kind: .chooseFolder, options: dialogOptions(inOptions)))
+               request: FilePanelRequest(kind: .chooseFolder, options: dialogOptions(inOptions),
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
 }
 
 /// NavCreateChooseVolumeDialog: a dialog that picks a volume.
