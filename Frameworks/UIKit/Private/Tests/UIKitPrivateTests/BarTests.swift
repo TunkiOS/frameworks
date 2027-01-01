@@ -165,6 +165,24 @@ private final class Node {}
     #expect(SplitViewColumns.collapsedStack(toShow: .supplementary, tripleColumn: false) == [])
 }
 
+/// The widths at which the system's split view has side columns beside the secondary one on Mac Catalyst 27.0.
+@Test func splitColumnsBesideTheSecondaryOne() {
+    #expect(SplitViewColumns.tiled([.primary], available: 759) == [] && SplitViewColumns.tiled([.primary], available: 760) == [.primary])
+    let both: Set<SplitColumn> = [.primary, .supplementary]
+    #expect(SplitViewColumns.tiled(both, available: 788) == [] && SplitViewColumns.tiled(both, available: 789) == [.supplementary])
+    #expect(SplitViewColumns.tiled(both, available: 976) == [.supplementary] && SplitViewColumns.tiled(both, available: 977) == both)
+    #expect(SplitViewColumns.tiled([.supplementary], available: 977) == [.supplementary] && SplitViewColumns.tiled([], available: 2000) == [])
+    let widths = [977: 188, 980: 191, 1000: 211, 1075: 286, 1330: 286]
+    for (available, width) in widths {
+        #expect(SplitViewColumns.primaryWidth(286, besideSupplementary: 340, available: CGFloat(available)) == CGFloat(width))
+    }
+    #expect(SplitViewColumns.displayMode(visibleSideColumns: 1, over: true) == 3 && SplitViewColumns.displayMode(visibleSideColumns: 2, over: true) == 5)
+    let bounds = CGRect(x: 0, y: 0, width: 720, height: 700), wanted: [SplitColumn: CGFloat] = [.primary: 286, .supplementary: 340]
+    #expect(SplitViewColumns.overlaidFrames([.primary, .supplementary], widths: wanted, bounds: bounds)
+        == [.primary: CGRect(x: 0, y: 0, width: 286, height: 700), .supplementary: CGRect(x: 286, y: 0, width: 340, height: 700)])
+    #expect(SplitViewColumns.overlaidFrames([.supplementary], widths: wanted, bounds: bounds) == [.supplementary: CGRect(x: 0, y: 0, width: 340, height: 700)])
+}
+
 @Test func splitViewsWantTheirColumnsTogether() {
     let auto = SplitViewColumns.automaticDimension
     func size(_ sides: [SplitColumn: CGFloat], secondary: CGFloat = SplitViewColumns.automaticDimension, minimum: CGFloat = SplitViewColumns.automaticDimension) -> CGSize {
