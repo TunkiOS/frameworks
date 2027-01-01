@@ -27,7 +27,11 @@
 // of 0; observed on Mac Catalyst 27.0, pinned by testSystemPickers.
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
-    if (self) [self setUpWell];
+    if (!self) return nil;
+    [self setUpWell];
+    for (NSNumber *axis in @[@(UILayoutConstraintAxisHorizontal), @(UILayoutConstraintAxisVertical)]) {
+        [self setContentHuggingPriority:UILayoutPriorityDefaultHigh forAxis:axis.integerValue];
+    }
     return self;
 }
 
@@ -41,6 +45,10 @@
     _supportsAlpha = YES;
     _supportsEyedropper = YES;
 }
+
+// QUIRK: 48 by 24 points for every size offered; observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+- (CGSize)intrinsicContentSize { return CGSizeMake(48, 24); }
+- (CGSize)sizeThatFits:(CGSize)size { return self.intrinsicContentSize; }
 
 - (void)setSelectedColor:(UIColor *)selectedColor {
     _selectedColor = selectedColor;
