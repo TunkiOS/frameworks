@@ -69,6 +69,11 @@ jobs:
       - run: swift build --product CoreWLAN --disable-default-traits
       # HIToolbox's C interface, over swift-corelibs-foundation and this repository's Core Graphics headers.
       - run: swift build --product HIToolbox
+      # Core Graphics and HIServices as 64-bit Linux libraries, loaded and called as a program would.
+      - run: Scripts/build-coregraphics-32.sh x86_64
+      - run: Scripts/test-coregraphics-32.sh x86_64
+      - run: Scripts/build-hiservices-32.sh x86_64
+      - run: Scripts/test-hiservices-32.sh x86_64
 
   # The Darwin sysroot every cross-compiling job below builds against: this
   # repository's headers, module maps and symbol lists (Sysroot/README.md)
@@ -711,6 +716,12 @@ jobs:
       # placeholders for the rest.
       - run: Scripts/build-qd-32.sh ${{ matrix.arch }}
       - run: Scripts/test-qd-32.sh ${{ matrix.arch }}
+      # Core Graphics, over Silica's C library of its functions.
+      - run: Scripts/build-coregraphics-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-coregraphics-32.sh ${{ matrix.arch }}
+      # HIServices' shapes, over Graphite's and Core Graphics' paths.
+      - run: Scripts/build-hiservices-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-hiservices-32.sh ${{ matrix.arch }}
       # CarbonCore's Memory Manager and Resource Manager, over Graphite's
       # resource files, which build-hitoolbox-32-swift.sh built for
       # HIToolbox, and the placeholders for the rest.
