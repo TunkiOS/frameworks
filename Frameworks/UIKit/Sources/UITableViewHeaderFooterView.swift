@@ -89,6 +89,9 @@ extension UITableViewHeaderFooterView {
         }
         updateConfigurationIfWaiting()
         let width = max(0, targetSize.width - headerFooter.contentMargins.left - headerFooter.contentMargins.right)
+        // The content's margins are those of this view it overlaps, so both take the size first.
+        if bounds.width != targetSize.width { bounds.size.width = targetSize.width }
+        content.frame = CGRect(x: bounds.minX + headerFooter.contentMargins.left, y: content.frame.minY, width: width, height: content.frame.height)
         return CGSize(width: targetSize.width, height: headerFooter.contentView.fittingHeight(width: width))
     }
 }
@@ -123,10 +126,19 @@ final class HeaderFooterRecord {
     /// What the table showing the view says of it; the starting values are those of a view outside a table.
     var tableStyle = -1
     var isHeader = false
+    var section = 0
+    /// Whether the table runs from right to left.
+    var tableIsMirrored = false
     var floating = false
     var textAlignment = -1
     /// How far the content view is in from the sides, in an inset grouped table.
     var contentMargins = TableLayout.RowMargins()
     /// The side margins of the title the table had the view show, in an inset grouped table.
     var titleMargin: CGFloat?
+    /// The side margins of a table that is not inset grouped.
+    var tableMargins: (left: CGFloat, right: CGFloat) = (0, 0)
+    /// The margins an inset grouped table gave the view.
+    var givenMargins: UIEdgeInsets?
+    /// Whether the table made the view for a title.
+    var isMadeByTable = false
 }
