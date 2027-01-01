@@ -4,8 +4,8 @@ import UIKitPrivate
 
 // The bar appearance objects. Defaults are those observed on Mac Catalyst
 // 27.0 (BarAppearanceTests), except where this repository has no value to
-// give yet: no blur effect is made, and colors that follow the interface
-// style are left out of the default text attributes.
+// give yet: colors that follow the interface style are left out of the
+// default text attributes. The default background's blur is kept and not drawn.
 
 /// The values of the bar appearance subclasses, kept by every appearance so
 /// that copying needs no help from the subclasses.
@@ -59,16 +59,19 @@ final class BarAppearanceExtras {
 @objc @implementation
 extension UIBarAppearance {
     @nonobjc final var extras = BarAppearanceExtras()
-    /// The background last chosen by a `configureWith…` method: 0 default, 1 opaque, 2 transparent.
-    @nonobjc final var backgroundKind = 0
+    /// The background last chosen by a `configureWith…` method, as an archive has it (`BarItemArchive.backgroundVisibility`).
+    @nonobjc final var backgroundVisibility = 0
+    /// The background last chosen by a `configureWith…` method, nil once a value of it was changed.
+    @nonobjc final var untouchedBackground: BarBackground?
 
     /// An appearance for the pad idiom, the one observed for a fresh appearance on Mac Catalyst 27.0.
     @objc convenience override init() { self.init(idiom: .pad) }
 
-    /// An appearance for the idiom, with no background.
+    /// An appearance for the idiom, with the default background.
     @objc(initWithIdiom:) init(idiom: UIUserInterfaceIdiom) {
         self.idiom = idiom
         super.init()
+        applyStart()
     }
 
     /// An appearance with the other's values and idiom.
@@ -82,7 +85,8 @@ extension UIBarAppearance {
         shadowImage = barAppearance.shadowImage
         overrideUserInterfaceStyle = barAppearance.overrideUserInterfaceStyle
         extras = BarAppearanceExtras(copying: barAppearance.extras)
-        backgroundKind = barAppearance.backgroundKind
+        backgroundVisibility = barAppearance.backgroundVisibility
+        untouchedBackground = barAppearance.untouchedBackground
         super.init()
     }
 
@@ -99,25 +103,30 @@ extension UIBarAppearance {
     /// The same copy.
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { copied() }
 
-    /// A hairline shadow and no color or image; the blur is not made here.
-    @objc func configureWithDefaultBackground() { apply(.default) }
-    /// An opaque white background with a hairline shadow.
+    /// A blur of the system's chrome with a hairline shadow, and no color or image.
+    ///
+    /// QUIRK: a navigation bar's appearance gets the transparent background; observed on Mac Catalyst 27.0, pinned by
+    /// runBarAppearanceDefaultTests.
+    @objc func configureWithDefaultBackground() { applyStart() }
+    /// The system's background color, with a hairline shadow.
     @objc func configureWithOpaqueBackground() { apply(.opaque) }
     /// No background and no shadow.
     @objc func configureWithTransparentBackground() { apply(.transparent) }
 
     /// The blur behind the bar.
-    @objc var backgroundEffect: UIBlurEffect?
+    @objc var backgroundEffect: UIBlurEffect? { didSet { touched(oldValue, backgroundEffect) } }
     /// The color over the blur.
-    @objc var backgroundColor: UIColor?
+    @objc var backgroundColor: UIColor? { didSet { touched(oldValue, backgroundColor) } }
     /// An image over the color.
-    @objc var backgroundImage: UIImage?
+    @objc var backgroundImage: UIImage? { didSet { touched(oldValue, backgroundImage) } }
     /// How the image fills the bar.
-    @objc var backgroundImageContentMode = UIView.ContentMode.scaleToFill
+    @objc var backgroundImageContentMode = UIView.ContentMode.scaleToFill {
+        didSet { if oldValue != backgroundImageContentMode { untouchedBackground = nil } }
+    }
     /// The shadow's color.
-    @objc var shadowColor: UIColor?
+    @objc var shadowColor: UIColor? { didSet { touched(oldValue, shadowColor) } }
     /// The shadow's image.
-    @objc var shadowImage: UIImage?
+    @objc var shadowImage: UIImage? { didSet { touched(oldValue, shadowImage) } }
     /// The interface style of the bar's contents.
     @objc var overrideUserInterfaceStyle = UIUserInterfaceStyle.unspecified
 }
@@ -135,18 +144,33 @@ extension UIBarAppearance {
         return made as! Appearance
     }
 
+    /// The color of the hairline between a bar and the content.
+    ///
+    /// QUIRK: black at 0.3, and white at 0.15 in a dark interface; observed on Mac Catalyst 27.0, pinned by
+    /// runBarAppearanceDefaultTests.
+    @nonobjc static let chromeShadow = UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.15) : UIColor(white: 0, alpha: 0.3)
+    }
+
+    /// Notes that a value of the background was changed, by setting one not equal to the one before.
+    @nonobjc final func touched(_ old: NSObject?, _ new: NSObject?) {
+        if let old, let new, old.isEqual(new) { return }
+        if old != nil || new != nil { untouchedBackground = nil }
+    }
+
+    /// Gives the appearance the background its class starts with.
+    @nonobjc final func applyStart() { apply(self is UINavigationBarAppearance ? .transparent : .default) }
+
     @nonobjc final func apply(_ background: BarBackground) {
         let plan = background.plan
-        switch background {
-        case .default: backgroundKind = 0
-        case .opaque: backgroundKind = 1
-        case .transparent: backgroundKind = 2
-        }
-        backgroundEffect = nil
-        backgroundColor = plan.systemBackgroundColor ? .white : nil
+        backgroundEffect = plan.blurEffect ? UIBlurEffect(style: .systemChromeMaterial) : nil
+        backgroundColor = plan.systemBackgroundColor ? .systemBackground : nil
         if plan.clearsBackgroundImage { backgroundImage = nil }
-        shadowColor = plan.chromeShadowColor ? UIColor(white: 0, alpha: 0.3) : nil
+        backgroundImageContentMode = .scaleToFill
+        shadowColor = plan.chromeShadowColor ? UIBarAppearance.chromeShadow : nil
         if plan.clearsShadowImage { shadowImage = nil }
+        backgroundVisibility = BarItemArchive.visibility(of: background)
+        untouchedBackground = background
     }
 }
 
