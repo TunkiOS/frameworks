@@ -23,6 +23,11 @@ mixes channels' sampled sounds:
 - `NewSndCallBackUPP`, `DisposeSndCallBackUPP`, `InvokeSndCallBackUPP`: a
   universal procedure pointer is its procedure.
 
+`Sources32/SoundHeaders.swift` has the two calls that write the header of a
+sound a program is about to record, from Graphite's writers: `SetupSndHeader`,
+a format 1 `'snd '` resource's in a handle, and `SetupAIFFHeader`, an AIFF or
+AIFF-C file's at an open file's position.
+
 `Sources32/SoundInput.swift` and `SoundInput.c` have the Sound Input Manager
 of a machine with no sound input: `SPBVersion`, `SPBGetIndexedDevice`,
 `SPBOpenDevice`, `SPBCloseDevice`, `SPBSignInDevice`, `SPBSignOutDevice`,
@@ -71,6 +76,12 @@ these below, are our own:
 - `SndSoundManagerVersion` is Graphite's, 3.0.9, and `SPBVersion` the same.
 - `SPBOpenDevice` with an empty name, which asks for the default input
   device, answers `siNoSoundInHardware`.
+- `SetupSndHeader` and `SetupAIFFHeader` know `'NONE'` and the compression
+  types Graphite does (`'ima4'`, `'ulaw'`, `'alaw'`, `'MAC3'`, `'MAC6'`;
+  `SetupAIFFHeader` also `'sowt'`, `'twos'` and `'raw '`), and answer
+  `siInvalidCompression` for others. An AIFF-C file's compression name is
+  empty. `SetupSndHeader` answers `paramErr` for a handle too small for the
+  header, which it doesn't resize.
 - `UnsignedFixedMulDiv` rounds to the nearest, holds at the largest value, and
   gives that largest for a divisor of 0.
 
@@ -79,9 +90,8 @@ these below, are our own:
 The rest of `Sound.h`: `GetCompressionInfo`, `GetCompressionName`,
 `SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`, `SoundManagerSetInfo`, the
 sound preferences, the sound converter, the sound components with the input
-ones (`SndInput…`), and the `'snd '` and AIFF header calls (`SetupSndHeader`,
-`ParseSndHeader`, `SetupAIFFHeader`, `ParseAIFFHeader`), with their universal
-procedure pointers.
+ones (`SndInput…`), and `ParseSndHeader` and `ParseAIFFHeader`, with their
+universal procedure pointers.
 
 ## Building and checking
 
