@@ -70,6 +70,9 @@ enum GraphicsContexts {
 
     /// The scale a context was made at; 1 for one that did not come from `makeBitmapContext`.
     static func scale(of context: CGContext) -> CGFloat { stack.scales[ObjectIdentifier(context)] ?? 1 }
+
+    /// Whether a context came from `makeBitmapContext`.
+    static func isOwn(_ context: CGContext) -> Bool { stack.scales[ObjectIdentifier(context)] != nil }
 }
 
 // The three functions that pass Core Foundation or Objective-C objects cannot be written as `@c @implementation`,
