@@ -5,7 +5,9 @@
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 typedef int16_t OSErr;
 typedef unsigned char Boolean;
@@ -128,6 +130,95 @@ static void soundInput(void) {
     disposeCompletion(completionUPP);
 }
 
+typedef struct { uint8_t hidden[80]; } FileRef;
+typedef struct __attribute__((packed)) { int16_t volume; int32_t folder; unsigned char name[64]; } FileSpec;
+
+// The headers of sounds to be recorded: a 'snd ' resource's in a handle, and an AIFF file's in a file.
+static void soundHeaders(void) {
+    Handle (*newHandle)(long) = find("NewHandle");
+    void (*disposeHandle)(Handle) = find("DisposeHandle");
+    OSErr (*headerOffset)(Handle, long *) = find("GetSoundHeaderOffset");
+    OSErr (*setupSnd)(Handle, short, uint32_t, short, uint32_t, short, unsigned long, short *) = find("SetupSndHeader");
+    OSErr (*setupAIFF)(short, short, uint32_t, short, uint32_t, unsigned long, unsigned long) = find("SetupAIFFHeader");
+    int32_t (*fromPath)(const char *, FileRef *, unsigned char *) = find("FSPathMakeRef");
+    OSErr (*getInfo)(const FileRef *, uint32_t, void *, void *, FileSpec *, FileRef *) = find("FSGetCatalogInfo");
+    OSErr (*openFile)(const FileSpec *, signed char, short *) = find("FSpOpenDF");
+    OSErr (*closeFile)(short) = find("FSClose");
+    OSErr (*getPosition)(short, long *) = find("GetFPos"), (*setPosition)(short, short, long) = find("SetFPos");
+    if (failures) return;
+
+    Handle handle = newHandle(100), small = newHandle(10);
+    check(handle != NULL && small != NULL, "NewHandle for headers");
+    if (failures) return;
+    const uint8_t *bytes = (const uint8_t *)*handle;
+    short length = 0;
+    long offset = 0;
+
+    // Mono 8-bit sound with no compression: a standard header, 22 bytes after the resource's 20.
+    memset(*handle, 0x55, 100);
+    check(setupSnd(handle, 1, 0x56220000, 8, 'NONE', 60, 3, &length) == 0 && length == 42, "SetupSndHeader, a standard header");
+    bytes = (const uint8_t *)*handle;
+    check(headerOffset(handle, &offset) == 0 && offset == 20, "GetSoundHeaderOffset of what SetupSndHeader made");
+    check(memcmp(bytes, "\0\1\0\1\0\5", 6) == 0 && memcmp(bytes + 24, "\0\0\0\3\x56\x22\0\0", 8) == 0 && bytes[40] == 0x00 && bytes[41] == 60
+          && bytes[42] == 0x55, "the standard header's fields");
+
+    // Other uncompressed sound: an extended header, whose frames are worked out from the bytes.
+    check(setupSnd(handle, 2, 0xAC440000, 16, 'NONE', 60, 8, &length) == 0 && length == 84, "SetupSndHeader, an extended header");
+    bytes = (const uint8_t *)*handle;
+    check(memcmp(bytes + 24, "\0\0\0\2", 4) == 0 && bytes[40] == 0xFF && memcmp(bytes + 42, "\0\0\0\2", 4) == 0
+          && memcmp(bytes + 68, "\0\x10", 2) == 0 && bytes[84] == 0x55, "the extended header's fields");
+
+    // A compression type: a compressed header, whose packets are worked out from the bytes.
+    check(setupSnd(handle, 1, 0x56220000, 16, 'ima4', 60, 68, &length) == 0 && length == 84, "SetupSndHeader, a compressed header");
+    bytes = (const uint8_t *)*handle;
+    check(bytes[40] == 0xFE && memcmp(bytes + 42, "\0\0\0\2", 4) == 0 && memcmp(bytes + 60, "ima4", 4) == 0, "the compressed header's fields");
+
+    length = 9;
+    check(setupSnd(handle, 1, 0x56220000, 16, 'zzzz', 60, 0, &length) == -223 && setupSnd(handle, 1, 0x56220000, 16, 'twos', 60, 0, &length) == -223
+          && length == 9, "SetupSndHeader with a compression that isn't one");
+    check(setupSnd(small, 1, 0x56220000, 8, 'NONE', 60, 0, &length) == -50 && setupSnd(NULL, 1, 0x56220000, 8, 'NONE', 60, 0, &length) == -50
+          && setupSnd(handle, 1, 0x56220000, 8, 'NONE', 60, 0, NULL) == -50 && setupSnd(handle, 0, 0x56220000, 8, 'NONE', 60, 0, &length) == -50
+          && length == 9, "SetupSndHeader with a handle too small, or none");
+    disposeHandle(handle);
+    disposeHandle(small);
+
+    // An AIFF file's start, at the file's position, which is left after it.
+    char folder[] = "/dev/shm/Sound32.XXXXXX", path[64];
+    FileRef file;
+    FileSpec spec = { 0 };
+    short reference = 0;
+    long position = -1;
+    uint8_t written[80] = { 0 };
+    check(mkdtemp(folder) != NULL, "a folder for the sound file");
+    snprintf(path, sizeof path, "%s/Sound.aiff", folder);
+    FILE *stream = fopen(path, "wb");
+    check(stream != NULL && fclose(stream) == 0, "a sound file");
+    check(fromPath(path, &file, NULL) == 0 && getInfo(&file, 0, NULL, NULL, &spec, NULL) == 0 && openFile(&spec, 3, &reference) == 0,
+          "the sound file, open for writing");
+    if (failures) return;
+    check(setupAIFF(reference, 2, 0xAC440000, 16, 'NONE', 8, 0) == 0 && getPosition(reference, &position) == 0 && position == 54,
+          "SetupAIFFHeader, an AIFF file");
+    check(setupAIFF(reference, 2, 0xAC440000, 16, 'zzzz', 8, 0) == -223 && setupAIFF(reference, 0, 0xAC440000, 16, 'NONE', 8, 0) == -50
+          && getPosition(reference, &position) == 0 && position == 54, "SetupAIFFHeader with a compression that isn't one");
+    stream = fopen(path, "rb");
+    check(stream != NULL && fread(written, 1, sizeof written, stream) == 54 && fclose(stream) == 0, "the AIFF file's header");
+    // The form counts the 8 bytes of samples to come; 2 frames of 2 channels of 16 bits.
+    check(memcmp(written, "FORM\0\0\0\x36" "AIFFCOMM\0\0\0\x12\0\2\0\0\0\2\0\x10", 28) == 0
+          && memcmp(written + 38, "SSND\0\0\0\x10\0\0\0\0\0\0\0\0", 16) == 0, "the AIFF header's chunks");
+
+    // A compression type makes an AIFF-C file; the frames given are the ones written.
+    check(setPosition(reference, 1, 0) == 0 && setupAIFF(reference, 1, 0x56220000, 16, 'ima4', 68, 128) == 0
+          && getPosition(reference, &position) == 0 && position == 72, "SetupAIFFHeader, an AIFF-C file");
+    check(closeFile(reference) == 0, "FSClose");
+    stream = fopen(path, "rb");
+    check(stream != NULL && fread(written, 1, sizeof written, stream) == 72 && fclose(stream) == 0, "the AIFF-C file's header");
+    check(memcmp(written + 8, "AIFCFVER\0\0\0\4\xA2\x80\x51\x40" "COMM\0\0\0\x18\0\1\0\0\0\x80\0\x10", 32) == 0
+          && memcmp(written + 50, "ima4\0\0SSND", 10) == 0, "the AIFF-C header's chunks");
+    check(setupAIFF(reference, 1, 0x56220000, 16, 'NONE', 0, 0) != 0, "SetupAIFFHeader on a file that is closed");
+    remove(path);
+    rmdir(folder);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
     library = dlopen(argv[1], RTLD_NOW);
@@ -243,6 +334,7 @@ int main(int argc, char **argv) {
           "UnsignedFixedMulDiv at its ends");
 
     soundInput();
+    soundHeaders();
 
     if (failures) return 1;
     printf("the Sound Manager loads and answers\n");
