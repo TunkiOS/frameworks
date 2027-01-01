@@ -1,10 +1,11 @@
 // Navigation.h's dialog references in the 32-bit NavigationServices on Linux:
 // the dialogs a program makes, configures, runs and reads the outcome of.
-// A dialog has no window yet, so running one ends at once as though the
-// user had canceled it: the event procedure hears that it started, what
-// the user did, and that it ended, in that order, before NavDialogRun
-// returns.
+// Running an alert shows it. A file dialog has no window yet, so running
+// one ends at once as though the user had canceled it. Either way the event
+// procedure hears that the dialog started, what the user did, and that it
+// ended, in that order, before NavDialogRun returns.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
+import GraphiteNavigation
 
 private let parameterError: Int32 = -50
 /// kNavWrongDialogStateErr: the dialog must be running and isn't, or the other way round.
@@ -41,6 +42,8 @@ private final class NavigationDialog {
     let kind: Kind
     let eventProcedure: UnsafeMutableRawPointer?
     let clientData: UnsafeMutableRawPointer?
+    /// What one of the three alerts asks; nil for a file dialog.
+    var alert: NavAlert?
     /// The name in a Save dialog's field, a CFString the dialog holds a reference to.
     var saveFileName: UnsafeMutableRawPointer?
     var isExtensionHidden = false
@@ -91,13 +94,22 @@ private func dialog(_ reference: UnsafeMutableRawPointer?) -> NavigationDialog? 
     reference.flatMap { dialogs[UInt(bitPattern: $0)] }
 }
 
-/// Makes a dialog from creation options, of which the save file name, at 26, is the one thing kept.
+/// One of the creation options' CFStrings, as text; empty with no options or no string.
+private func text(_ options: UnsafeRawPointer?, at offset: Int) -> String {
+    stringText(options.flatMap { UnsafeRawPointer(bitPattern: $0.loadUnaligned(fromByteOffset: offset, as: UInt.self)) })
+}
+
+/// NavDialogCreationOptions' saveFileName and message.
+private let saveFileNameOffset = 26, messageOffset = 30
+
+/// Makes a dialog from creation options, of which a Save dialog keeps the save file name and an alert its text.
 private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPointer?, _ eventProcedure: UnsafeMutableRawPointer?,
-                        _ clientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
+                        _ clientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?, alert: NavAlert? = nil) -> Int32 {
     guard let outDialog else { return parameterError }
     let made = NavigationDialog(kind: kind, eventProcedure: eventProcedure, clientData: clientData)
+    made.alert = alert
     if kind == .putFile, let options {
-        made.setSaveFileName(UnsafeMutableRawPointer(bitPattern: options.loadUnaligned(fromByteOffset: 26, as: UInt.self)))
+        made.setSaveFileName(UnsafeMutableRawPointer(bitPattern: options.loadUnaligned(fromByteOffset: saveFileNameOffset, as: UInt.self)))
     }
     dialogs[UInt(bitPattern: made.reference)] = made
     outDialog.storeBytes(of: UInt(bitPattern: made.reference), as: UInt.self)
@@ -122,18 +134,24 @@ public func navCreatePutFileDialog(_ inOptions: UnsafeRawPointer?, _ inFileType:
     makeDialog(.putFile, inOptions, inEventProc, inClientData, outDialog)
 }
 
-/// NavCreateAskReviewDocumentsDialog: the alert that asks whether to review unsaved documents.
+/// NavCreateAskReviewDocumentsDialog: the alert that asks whether to review that many unsaved documents before
+/// quitting; zero is for a program that doesn't know how many.
 @c(NavCreateAskReviewDocumentsDialog)
 public func navCreateAskReviewDocumentsDialog(_ inOptions: UnsafeRawPointer?, _ inDocumentCount: UInt32, _ inEventProc: UnsafeMutableRawPointer?,
                                               _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.askReviewDocuments, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.askReviewDocuments, inOptions, inEventProc, inClientData, outDialog,
+               alert: .reviewDocuments(count: Int(inDocumentCount)))
 }
 
-/// NavCreateAskSaveChangesDialog: the alert that asks whether to save a document's changes.
+/// NavCreateAskSaveChangesDialog: the alert that asks whether to save the changes to the options' save file, for
+/// the reason given, or the options' message in place of that question.
 @c(NavCreateAskSaveChangesDialog)
 public func navCreateAskSaveChangesDialog(_ inOptions: UnsafeRawPointer?, _ inAction: UInt32, _ inEventProc: UnsafeMutableRawPointer?,
                                           _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    makeDialog(.askSaveChanges, inOptions, inEventProc, inClientData, outDialog)
+    makeDialog(.askSaveChanges, inOptions, inEventProc, inClientData, outDialog,
+               alert: .saveChanges(action: NavAskSaveChangesAction(rawValue: inAction) ?? .other,
+                                   documentName: text(inOptions, at: saveFileNameOffset),
+                                   customMessage: text(inOptions, at: messageOffset)))
 }
 
 /// NavCreateAskDiscardChangesDialog: the alert that asks whether to go back to the saved document, which the
@@ -141,8 +159,9 @@ public func navCreateAskSaveChangesDialog(_ inOptions: UnsafeRawPointer?, _ inAc
 @c(NavCreateAskDiscardChangesDialog)
 public func navCreateAskDiscardChangesDialog(_ inOptions: UnsafeRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                              _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
-    guard let inOptions, inOptions.loadUnaligned(fromByteOffset: 26, as: UInt.self) != 0 else { return parameterError }
-    return makeDialog(.askDiscardChanges, inOptions, inEventProc, inClientData, outDialog)
+    guard let inOptions, inOptions.loadUnaligned(fromByteOffset: saveFileNameOffset, as: UInt.self) != 0 else { return parameterError }
+    return makeDialog(.askDiscardChanges, inOptions, inEventProc, inClientData, outDialog,
+                      alert: .discardChanges(documentName: text(inOptions, at: saveFileNameOffset)))
 }
 
 /// NavCreateChooseFileDialog: a dialog that picks one file.
@@ -186,9 +205,10 @@ public func navCreateNewFolderDialog(_ inOptions: UnsafeRawPointer?, _ inEventPr
 
 // MARK: Running a dialog
 
-/// NavDialogRun: runs a dialog, which ends as canceled before this returns. The event procedure hears
-/// kNavCBStart, kNavCBUserAction and kNavCBTerminate; a program that answers the first with kNavCtlTerminate ends
-/// the run with no user action. paramErr for what isn't a dialog, kNavWrongDialogStateErr for one already running.
+/// NavDialogRun: runs a dialog. An alert is shown until a button ends it; a file dialog ends as canceled. The
+/// event procedure hears kNavCBStart, kNavCBUserAction and kNavCBTerminate before this returns; a program that
+/// answers the first with kNavCtlTerminate ends the run with no user action, and no alert is shown. paramErr for
+/// what isn't a dialog, kNavWrongDialogStateErr for one already running.
 @c(NavDialogRun)
 public func navDialogRun(_ inDialog: UnsafeMutableRawPointer?) -> Int32 {
     guard let running = dialog(inDialog) else { return parameterError }
@@ -198,7 +218,7 @@ public func navDialogRun(_ inDialog: UnsafeMutableRawPointer?) -> Int32 {
     running.userAction = noAction
     running.send(startMessage)
     if !running.isTerminated {
-        running.userAction = cancelAction
+        running.userAction = running.alert.map { ask($0).rawValue } ?? cancelAction
         running.send(userActionMessage)
     }
     running.send(terminateMessage)
@@ -223,20 +243,24 @@ public func navDialogDispose(_ inDialog: UnsafeMutableRawPointer?) {
 @c(NavDialogGetWindow)
 public func navDialogGetWindow(_ inDialog: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { nil }
 
-/// NavDialogGetUserAction: how a dialog ended: kNavUserActionCancel once it has run, and kNavUserActionNone
-/// before that, after a program's own kNavCtlTerminate, and for what isn't a dialog.
+/// NavDialogGetUserAction: how a dialog ended: the button of an alert, kNavUserActionCancel for a file dialog, and
+/// kNavUserActionNone before it has run, after a program's own kNavCtlTerminate, and for what isn't a dialog.
 @c(NavDialogGetUserAction)
 public func navDialogGetUserAction(_ inDialog: UnsafeMutableRawPointer?) -> UInt32 {
     dialog(inDialog)?.userAction ?? noAction
 }
 
-/// NavDialogGetReply: a dialog's reply, which is only there after the user accepts, so this answers
-/// kNavWrongDialogStateErr and fills the record in as a canceled one. paramErr for what isn't a dialog or no record.
+/// NavDialogGetReply: a dialog's reply, which is only there after the user accepts: a valid record with an empty
+/// selection once an alert has ended with a button other than Cancel. Before that, and after a cancel, this
+/// answers kNavWrongDialogStateErr and fills the record in as a canceled one. paramErr for what isn't a dialog or
+/// no record.
 @c(NavDialogGetReply)
 public func navDialogGetReply(_ inDialog: UnsafeMutableRawPointer?, _ outReply: UnsafeMutableRawPointer?) -> Int32 {
-    guard let outReply, dialog(inDialog) != nil else { return parameterError }
+    guard let outReply, let asked = dialog(inDialog) else { return parameterError }
     fillCanceledReply(outReply)
-    return wrongState
+    guard asked.userAction != noAction, asked.userAction != cancelAction else { return wrongState }
+    outReply.storeBytes(of: 1, toByteOffset: 2, as: UInt8.self)
+    return 0
 }
 
 /// NavDialogGetSaveFileName: the name in a Save dialog's field, not retained for the caller; NULL for another kind
