@@ -44,6 +44,11 @@ made. `Tests/Headers32.c` is a program written against the headers, which the sa
   tokens is called.
 - `AECreateList` ignores the data that items are to share, which only made lists smaller.
 - `AEGetArray` follows the documentation: the system answered `paramErr` to every call that was tried.
+- Of the coercions between files, a file reference (`typeFSRef`) becomes a file URL and a path in text
+  (`typeChar`) a file reference, as on macOS 27.0.1, with the same characters left as they are in the URL. No
+  alias or bookmark is made of a reference, and a reference asked for as `typeChar` fails where the system gives
+  a file URL. They need the File Manager, which CarbonCore has: its `FSRefMakePath` and `FSPathMakeRef` are looked
+  up when a coercion is asked for, and without them it fails with `errAECoercionFail`.
 - `AEPrintDescToHandle` needs the Memory Manager, which CarbonCore has. It is looked up when the function is
   called, and without it the function answers `memFullErr`.
 - Some mistakes that stop the program on the system are answered with an error: putting an item at a place far
