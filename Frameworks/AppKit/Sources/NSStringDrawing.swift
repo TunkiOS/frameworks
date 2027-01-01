@@ -2,6 +2,7 @@
 import Foundation
 import CoreGraphics
 import CoreText
+import AppKitPrivate
 
 // Text is laid out here line by line with CoreText's typesetter, and each
 // run of a line is drawn on its own, so that colors, backgrounds, the lines
@@ -57,7 +58,7 @@ private func runDelegate(for box: CGRect) -> CTRunDelegate? {
 private let ownAttributes = NSAttributedString.Key("AppKitTextAttributes")
 
 /// The string as CoreText is to see it: what it needs for each run, and the run's own attributes out of its way.
-func prepared(_ string: NSAttributedString) -> NSAttributedString {
+func prepared(_ string: NSAttributedString, inLayoutManager: Bool = false) -> NSAttributedString {
     let result = NSMutableAttributedString(string: string.string)
     string.enumerateAttributes(in: NSRange(location: 0, length: string.length), options: []) { attributes, range, _ in
         var added: [NSAttributedString.Key: Any] = [
@@ -66,6 +67,9 @@ func prepared(_ string: NSAttributedString) -> NSAttributedString {
             ownAttributes: attributes as NSDictionary,
         ]
         if let kern = attributes[.kern] as? NSNumber { added[NSAttributedString.Key(kCTKernAttributeName as String)] = kern }
+        if let tabs = tabStyle(of: attributes[.paragraphStyle] as? NSParagraphStyle, inLayoutManager: inLayoutManager) {
+            added[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = tabs
+        }
         if let attachment = attributes[.attachment] as? NSTextAttachment, let delegate = runDelegate(for: attachmentBox(attachment)) {
             added[NSAttributedString.Key(kCTRunDelegateAttributeName as String)] = delegate
         }
@@ -139,7 +143,17 @@ private func layout(_ string: NSAttributedString, width: CGFloat, height: CGFloa
                 if mode == .byCharWrapping { count = CTTypesetterSuggestClusterBreak(typesetter, start, Double(room)) }
                 count = max(count, 1)
             }
-            var line = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: empty ? 0 : count))
+            let tabs = LineTabs(stops: TabStops(style, inLayoutManager: false), typesetter: typesetter, text: part.string as NSString, origin: indent)
+            // QUIRK: a tab with no stop in the box makes its line as wide as the box, and takes the white space that ends a
+            // paragraph with it; observed on macOS 27.0, pinned by TabLayoutTests.
+            var fillsRoom = false
+            if bounded && !empty, let less = tabs.countWithoutRoom(from: start, count: count, room: room) {
+                let tab = less.isTab ? start : start + less.count
+                let endsInBlank = first && tabs.isBlank(tab, to: part.length)
+                fillsRoom = less.isTab || endsInBlank
+                if endsInBlank { count = part.length - start } else if mode == .byWordWrapping || mode == .byCharWrapping { count = less.count }
+            }
+            var line = tabs.line(from: start, count: empty ? 0 : count)
             var ascent: CGFloat = 0, descent: CGFloat = 0, leading: CGFloat = 0
             _ = CTLineGetTypographicBounds(CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count)), &ascent, &descent, &leading)
             var natural = naturalHeight(of: CTTypesetterCreateLine(typesetter, CFRange(location: start, length: count)),
@@ -184,6 +198,7 @@ private func layout(_ string: NSAttributedString, width: CGFloat, height: CGFloa
             var used = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
             if bounded { used -= CGFloat(CTLineGetTrailingWhitespaceWidth(line)) }
             if empty { used = 0 }
+            if fillsRoom { used = room }
             var x = indent
             if bounded {
                 if style.alignment == .center { x += max(room - used, 0) / 2 }
