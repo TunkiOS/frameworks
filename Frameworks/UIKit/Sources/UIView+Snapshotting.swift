@@ -12,7 +12,7 @@ extension UIView {
         guard part.width > 0, part.height > 0 else { return nil }
         if afterUpdates { layoutIfNeeded() }
         let format = UIGraphicsImageRendererFormat()
-        format.scale = layer.contentsScale
+        format.scale = UIScreen.main.scale
         let image = UIGraphicsImageRenderer(size: part.size, format: format).image { context in
             // The view's bounds origin goes where the rectangle's would be.
             context.cgContext.translateBy(x: bounds.minX - part.minX, y: bounds.minY - part.minY)
