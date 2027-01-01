@@ -92,8 +92,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @implementation NSTextListElement (NSTextListElementFactories)
 
+// QUIRK: empty contents are as none here, though not in the initializer. With no marker attributes and no children
+// either, the system answers nil, though that is declared as never nil; here it is an item that stands for nothing.
+// Observed on macOS 27.0.1, pinned by TextKit2Tests.
 + (instancetype)textListElementWithContents:(NSAttributedString *)contents markerAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)markerAttributes textList:(NSTextList *)textList childElements:(nullable NSArray<NSTextListElement *> *)children {
-    return [[self alloc] initWithParentElement:nil textList:textList contents:contents markerAttributes:markerAttributes childElements:children];
+    return [[self alloc] initWithParentElement:nil textList:textList contents:contents.length > 0 ? contents : nil markerAttributes:markerAttributes childElements:children];
 }
 
 // An item holding the children; at a nesting level past zero, that many items

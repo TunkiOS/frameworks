@@ -62,12 +62,10 @@ extension UICollectionViewLayoutAttributes {
         set { attributes.zIndex = newValue }
     }
 
-    /// The getter of `hidden`, under the name the header gives it.
-    @objc(isHidden) final func hiddenGetter() -> Bool { attributes.hidden }
 
     /// Whether the element is hidden.
     @objc(hidden) var isHidden: Bool {
-        get { attributes.hidden }
+        @objc(isHidden) get { attributes.hidden }
         set { attributes.hidden = newValue }
     }
 
@@ -82,6 +80,11 @@ extension UICollectionViewLayoutAttributes {
 
     /// The kind of a supplementary or decoration view.
     @objc var representedElementKind: String? { attributes.kind }
+
+    /// The element and where it is, and whatever else differs from new attributes.
+    ///
+    /// QUIRK: the words and their order; observed on Mac Catalyst 27.0, pinned by runObjectDescriptionTests.
+    @objc(_compatDescription) private func compatDescription() -> String { LayoutAttributesText.line(of: self) }
 
     /// A copy of the same class with the same values.
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {

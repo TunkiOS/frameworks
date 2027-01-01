@@ -244,6 +244,9 @@ extension NSTextSelectionNavigation {
     private var nonContiguous = true
     private var rotates = false
 
+    /// A navigation over nothing: a selection moves nowhere.
+    @objc override init() { super.init() }
+
     /// A navigation over the data source.
     @objc(initWithDataSource:) init(dataSource: any NSTextSelectionDataSource) {
         textSelectionDataSource = dataSource

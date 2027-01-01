@@ -68,20 +68,26 @@ extension UIImage {
         record.configuration ?? UIImage.Configuration(traitCollection: UITraitCollection(displayScale: scale))
     }
 
+    /// The image with the configuration in place of the one it has. A symbol's stays a symbol's configuration.
+    ///
+    /// QUIRK: another image's is of the kind it is given; observed on Mac Catalyst 27.0, pinned by runImageExtrasTests.
     @objc(imageWithConfiguration:) func withConfiguration(_ configuration: UIImage.Configuration) -> UIImage {
-        let base: UIImage.Configuration = record.configuration ?? (isSymbolImage ? UIImage.SymbolConfiguration() : UIImage.Configuration())
-        let merged = base.applying(configuration)
+        configured(isSymbolImage && !(configuration is UIImage.SymbolConfiguration) ? UIImage.SymbolConfiguration().applying(configuration) : configuration)
+    }
+
+    /// A copy that has the configuration as it is.
+    @nonobjc private final func configured(_ configuration: UIImage.Configuration) -> UIImage {
         // A drawn symbol is drawn again for the new size, scale and weight,
         // keeping how this image is rendered.
-        if let name = record.symbolName, let drawn = SymbolImages.image(named: name, configuration: merged) {
+        if let name = record.symbolName, let drawn = SymbolImages.image(named: name, configuration: configuration) {
             return drawn.variant { made in
                 made.renderingMode = record.renderingMode
                 made.tintColor = record.tintColor
                 made.flipsForRightToLeft = record.flipsForRightToLeft
-                made.configuration = merged
+                made.configuration = configuration
             }
         }
-        return variant { $0.configuration = merged }
+        return variant { $0.configuration = configuration }
     }
 
     @objc var symbolConfiguration: UIImage.SymbolConfiguration? {
@@ -89,8 +95,9 @@ extension UIImage {
         return record.configuration as? UIImage.SymbolConfiguration ?? UIImage.SymbolConfiguration.unspecified
     }
 
+    /// The image with the values the configuration sets laid over those of the symbol configuration it has.
     @objc(imageByApplyingSymbolConfiguration:) func applyingSymbolConfiguration(_ configuration: UIImage.SymbolConfiguration) -> UIImage? {
-        withConfiguration(configuration)
+        configured((record.configuration as? UIImage.SymbolConfiguration ?? UIImage.SymbolConfiguration()).applying(configuration))
     }
 
     @objc var traitCollection: UITraitCollection { UITraitCollection(displayScale: scale) }
@@ -99,7 +106,6 @@ extension UIImage {
     /// time it is asked; observed on Mac Catalyst 27.0, pinned by runImageExtrasTests.
     @objc var imageAsset: UIImageAsset? {
         if let asset = record.asset { return asset }
-        guard cgImage != nil || ciImage != nil else { return nil }
         return record.asset(orMake: {
             let asset = UIImageAsset()
             asset.register(variant { $0.asset = nil }, with: traitCollection)

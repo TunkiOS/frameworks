@@ -14,6 +14,16 @@ extension NSTextSelection {
     private var secondary: (any NSTextLocation)?
     private var typing: [NSAttributedString.Key: Any] = [:]
 
+    /// A selection of nothing, by characters.
+    ///
+    /// QUIRK: its affinity is upstream, where the other initializers' is what they are given; observed on Mac Catalyst 27.0, pinned by runObjectDefaultTests.
+    @objc override init() {
+        ranges = []
+        side = .upstream
+        unit = .character
+        super.init()
+    }
+
     /// A selection of the ranges.
     @objc(initWithRanges:affinity:granularity:) init(_ textRanges: [NSTextRange], affinity: NSTextSelection.Affinity, granularity: NSTextSelection.Granularity) {
         ranges = textRanges

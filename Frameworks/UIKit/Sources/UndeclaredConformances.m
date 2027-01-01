@@ -60,3 +60,17 @@ API_AVAILABLE(ios(26.0), macCatalyst(26.0)) API_UNAVAILABLE(tvos)
 @end
 @implementation UIMenuSystemFindElementGroupConfiguration (UndeclaredCopying)
 @end
+
+// Classes that read and write archives themselves each say anew that they do so securely, as a secure coder asks for.
+// A Swift override would add a symbol to what UIKit exports.
+#define SecurelyCoded(Class) \
+    @interface Class (SecureCoding) \
+    @end \
+    @implementation Class (SecureCoding) \
+    + (BOOL)supportsSecureCoding { return YES; } \
+    @end
+
+SecurelyCoded(UIDeferredMenuElement)
+SecurelyCoded(UINavigationBarAppearance)
+SecurelyCoded(UITabBarAppearance)
+SecurelyCoded(UIToolbarAppearance)

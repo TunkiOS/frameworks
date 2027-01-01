@@ -26,6 +26,9 @@ extension UIView {
         decodeView(from: coder)
     }
 
+    /// The view's class, place and whatever differs from a new view's, as `ViewDescriptions.swift` writes them.
+    @objc(_compatDescription) private func compatDescription() -> String { describedInFull }
+
     /// The layer class; a plain layer unless a subclass says otherwise.
     @objc class var layerClass: AnyClass { CALayer.self }
     /// The view's layer.
@@ -39,11 +42,9 @@ extension UIView {
 
     // MARK: Interaction and tag
 
-    /// The getter of `userInteractionEnabled`, under the name the header gives it.
-    @objc(isUserInteractionEnabled) final func interactionGetter() -> Bool { record.interactive }
     /// Whether hit testing can find the view; true by default.
     @objc(userInteractionEnabled) var isUserInteractionEnabled: Bool {
-        get { record.interactive }
+        @objc(isUserInteractionEnabled) get { record.interactive }
         set {
             guard record.interactive != newValue else { return }
             record.interactive = newValue
@@ -111,7 +112,8 @@ extension UIView {
         record.dirty = .null
         guard drawsItself else { return }
         let bounds = layer.bounds
-        let scale = max(layer.contentsScale, 1)
+        let scale = max(record.scaleWhileDrawn ?? layer.contentsScale, 1)
+        record.drawnScale = scale
         let opaque = layer.isOpaque
         guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return }
         let width = Int((bounds.width * scale).rounded(.up)), height = Int((bounds.height * scale).rounded(.up))
@@ -149,7 +151,9 @@ extension UIView {
         if region != bounds { context.clip(to: CGRect(x: region.minX, y: bounds.minY + bounds.maxY - region.maxY, width: region.width, height: region.height)) }
         drawContents(in: context, bounds: bounds, rect: region)
         context.restoreGState()
-        layer.contents = context.makeImage()
+        let image = context.makeImage()
+        layer.contents = image
+        record.drawnImage = image
     }
 
     /// Draws the layer into a context in layer coordinates, y up, as `renderInContext` does: the context is turned to
@@ -186,7 +190,7 @@ extension UIView {
         let size = bounds.size
         guard size.width > 0, size.height > 0 else { return nil }
         let format = UIGraphicsImageRendererFormat()
-        format.scale = layer.contentsScale
+        format.scale = UIScreen.main.scale
         let image = UIGraphicsImageRenderer(size: size, format: format).image { _ in
             _ = self.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: afterUpdates)
         }
@@ -503,11 +507,9 @@ extension UIView {
 extension UIView {
     // MARK: Appearance
 
-    /// The getter of `hidden`, under the name the header gives it.
-    @objc(isHidden) final func hiddenGetter() -> Bool { layer.isHidden }
     /// Whether the view and its subviews are left out. A stack view arranging the view lays out again.
     @objc(hidden) var isHidden: Bool {
-        get { layer.isHidden }
+        @objc(isHidden) get { layer.isHidden }
         set {
             guard layer.isHidden != newValue else { return }
             layer.isHidden = newValue
@@ -527,11 +529,9 @@ extension UIView {
         }
     }
 
-    /// The getter of `opaque`, under the name the header gives it.
-    @objc(isOpaque) final func opaqueGetter() -> Bool { layer.isOpaque }
     /// Whether the view covers its whole rectangle.
     @objc(opaque) var isOpaque: Bool {
-        get { layer.isOpaque }
+        @objc(isOpaque) get { layer.isOpaque }
         set { layer.isOpaque = newValue }
     }
 
@@ -596,7 +596,6 @@ extension UIView {
         let made = (type(of: self).layerClass as? CALayer.Type)?.init() ?? CALayer()
         made.delegate = self
         made.isOpaque = true
-        made.contentsScale = UIScreen.main.scale
         record.layer = made
         made.frame = frame
     }
@@ -724,6 +723,7 @@ func moveSubtree(_ view: UIView, willMoveTo window: UIWindow?) {
 func moveSubtreeDidMove(_ view: UIView) {
     // Recorded appearances reach a view each time it enters a window, before it hears that it moved.
     if view.window != nil { view._compatApplyAppearance() }
+    view.takeScreenScale()
     for subview in view.subviews { moveSubtreeDidMove(subview) }
     view.didMoveToWindow()
     view.interactionsFollowMove(toWindow: true)
@@ -766,6 +766,11 @@ final class ViewRecord {
     /// How many views are giving their subviews new sizes and places, one inside another.
     nonisolated(unsafe) static var resizing = 0
     var needsDisplay = false
+    /// The image the view's own drawing last made, while the layer or another has it, and the scale it was made at.
+    weak var drawnImage: CGImage?
+    var drawnScale: CGFloat = 1
+    /// The scale the drawing is being made at, when that is not the layer's.
+    var scaleWhileDrawn: CGFloat?
     var dirty = CGRect.null
     weak var owner: UIResponder?
     var gestures: [UIGestureRecognizer] = []

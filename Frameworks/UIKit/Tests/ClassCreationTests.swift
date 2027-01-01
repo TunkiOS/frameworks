@@ -536,20 +536,6 @@ UIZoomTransitionOptions ok ok -
 UIZoomTransitionSourceViewProviderContext ok - -
 """
 
-/// Classes of TextKit 2 that stop the program where the system makes one of no text, here and in this repository's
-/// AppKit. They aren't checked.
-let uncheckedTextKitClasses: Set<String> = [
-    "NSTextElement",
-    "NSTextLayoutFragment",
-    "NSTextLineFragment",
-    "NSTextListElement",
-    "NSTextParagraph",
-    "NSTextRange",
-    "NSTextSelection",
-    "NSTextSelectionNavigation",
-    "NSTextViewportLayoutController",
-]
-
 /// Classes that end otherwise here on purpose, with how they end. The system stops the program where these are made
 /// with nothing (a font, where it is read back), by a fault of its own rather than by an exception that says why; no program can rely on that, and
 /// making one here does no harm. A corner configuration, which the system reads from a secure archive only, is read
@@ -687,8 +673,7 @@ func makeRecordedClasses() {
     // The project's own classes that are exported are not a program's to make.
     let missing = exportedClassNames().filter { recorded[$0] == nil && !$0.hasPrefix("_") }
     check(missing.isEmpty, "every exported class is in the table of what making one does; not there: \(missing.sorted())")
-    check(uncheckedTextKitClasses.isSubset(of: recorded.keys), "the classes that aren't checked are in the table")
-    for (name, ending) in recorded.sorted(by: { $0.key < $1.key }) where ending != "absent" && !uncheckedTextKitClasses.contains(name) {
+    for (name, ending) in recorded.sorted(by: { $0.key < $1.key }) where ending != "absent" {
         let expected = deliberateEndings[name] ?? ending
         let found = endings(ofMaking: name)
         check(found == expected, "\(name)'s init, copy and archive end in: \(expected) (here: \(found))")

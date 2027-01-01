@@ -46,10 +46,8 @@ extension UIWindow {
         set { windowRecord.level = newValue.rawValue }
     }
 
-    /// The getter of `keyWindow`, under the name the header gives it.
-    @objc(isKeyWindow) final func keyWindowGetter() -> Bool { KeyWindow.current === self }
     /// Whether this is the key window.
-    @objc(keyWindow) var isKeyWindow: Bool { KeyWindow.current === self }
+    @objc(keyWindow) var isKeyWindow: Bool { @objc(isKeyWindow) get { KeyWindow.current === self } }
 
     /// Makes this the key window: the old one is told it resigned, then this one that it became key.
     @objc func makeKeyWindow() {

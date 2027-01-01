@@ -95,17 +95,17 @@ extension UIGraphicsRendererContext {
         contextRecord.bounds = format.bounds
     }
 
-    /// The bitmap context.
-    @objc(CGContext) var cgContext: CGContext { contextRecord.context }
-    /// The format being rendered.
-    @objc var format: UIGraphicsRendererFormat { contextRecord.format }
+    /// The bitmap context; nil, though declared as never nil, in a renderer context made with `init`, as on the system.
+    @objc(CGContext) var cgContext: CGContext! { contextRecord.context }
+    /// The format being rendered; nil in the same case.
+    @objc var format: UIGraphicsRendererFormat! { contextRecord.format }
 
     /// Fills a rectangle with the fill color.
-    @objc(fillRect:) func fill(_ rect: CGRect) { contextRecord.context.fill(rect) }
+    @objc(fillRect:) func fill(_ rect: CGRect) { contextRecord.context?.fill(rect) }
 
     /// Fills a rectangle in a blend mode.
     @objc(fillRect:blendMode:) func fill(_ rect: CGRect, blendMode: CGBlendMode) {
-        let context = contextRecord.context!
+        guard let context = contextRecord.context else { return }
         context.saveGState()
         context.setBlendMode(blendMode)
         context.fill(rect)
@@ -113,11 +113,11 @@ extension UIGraphicsRendererContext {
     }
 
     /// Strokes a rectangle.
-    @objc(strokeRect:) func stroke(_ rect: CGRect) { contextRecord.context.stroke(rect) }
+    @objc(strokeRect:) func stroke(_ rect: CGRect) { contextRecord.context?.stroke(rect) }
 
     /// Strokes a rectangle in a blend mode.
     @objc(strokeRect:blendMode:) func stroke(_ rect: CGRect, blendMode: CGBlendMode) {
-        let context = contextRecord.context!
+        guard let context = contextRecord.context else { return }
         context.saveGState()
         context.setBlendMode(blendMode)
         context.stroke(rect)
@@ -125,16 +125,15 @@ extension UIGraphicsRendererContext {
     }
 
     /// Clips to a rectangle.
-    @objc(clipToRect:) func clip(to rect: CGRect) { contextRecord.context.clip(to: rect) }
+    @objc(clipToRect:) func clip(to rect: CGRect) { contextRecord.context?.clip(to: rect) }
 }
 
 @objc @implementation
 extension UIGraphicsImageRendererContext {
-    /// An image of the bitmap so far.
-    @objc var currentImage: UIImage {
-        let context = contextRecord.context!
-        let image = context.makeImage()!
-        return UIImage(cgImage: image, scale: (format as? UIGraphicsImageRendererFormat)?.scale ?? 1, orientation: .up)
+    /// An image of the bitmap so far; nil where there is no bitmap.
+    @objc var currentImage: UIImage! {
+        guard let image = contextRecord.context?.makeImage() else { return nil }
+        return UIImage(cgImage: image, scale: (contextRecord.format as? UIGraphicsImageRendererFormat)?.scale ?? 1, orientation: .up)
     }
 }
 

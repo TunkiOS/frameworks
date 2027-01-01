@@ -49,7 +49,7 @@ extension UIEditMenuInteraction {
     @nonobjc final let menuRecord = EditMenuRecord()
 
     @objc(initWithDelegate:) init(delegate: (any UIEditMenuInteractionDelegate)?) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -58,7 +58,8 @@ extension UIEditMenuInteraction {
         super.init()
     }
 
-    @objc private(set) weak var delegate: (any UIEditMenuInteractionDelegate)?
+    @objc weak var delegate: (any UIEditMenuInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIEditMenuInteractionDelegate)?
 
     @objc var view: UIView? { menuRecord.view }
 

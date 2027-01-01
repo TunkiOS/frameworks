@@ -6,6 +6,9 @@ extension UITouch {
     @nonobjc private let state = TouchRecord()
 
     /// Makes a touch that has just begun at the window's origin.
+    ///
+    /// QUIRK: it has no taps, no size and lies flat, which no touch that is delivered does; observed on Mac Catalyst 27.0,
+    /// pinned by runObjectDefaultTests.
     @objc override init() { super.init() }
 
     /// Makes a touch in a phase, at a window location.
@@ -17,6 +20,7 @@ extension UITouch {
         touch.state.previous = location
         touch.state.timestamp = timestamp
         touch.state.tapCount = Int(tapCount)
+        (touch.state.altitude, touch.state.radius, touch.state.radiusTolerance) = (.pi / 2, 20, 5)
         return touch
     }
 
@@ -145,16 +149,16 @@ final class TouchRecord {
     var location = CGPoint.zero
     var previous = CGPoint.zero
     var timestamp: TimeInterval = 0
-    var tapCount = 1
+    var tapCount = 0
     var type = UITouch.TouchType.direct
     var force: CGFloat = 0
     var maximumForce: CGFloat = 0
-    var altitude: CGFloat = .pi / 2
+    var altitude: CGFloat = 0
     /// The direction a pen points in, across the window.
     var azimuth: CGFloat = 0
     var roll: CGFloat = 0
-    var radius: CGFloat = 20
-    var radiusTolerance: CGFloat = 5
+    var radius: CGFloat = 0
+    var radiusTolerance: CGFloat = 0
     /// The positions finer than the locations, when there are such.
     var precise: CGPoint?
     var precisePrevious: CGPoint?

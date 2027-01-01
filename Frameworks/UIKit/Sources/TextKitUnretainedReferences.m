@@ -47,6 +47,12 @@
 @end
 
 @implementation NSTextLayoutFragment (UnretainedReferences)
+
+/// None: a fragment is the layout of an element. QUIRK: `init` answers nil rather than stopping the program; observed on
+/// Mac Catalyst 27.0, pinned by runObjectDefaultTests. Swift cannot override an initializer that never fails with one that does, so it is here.
+- (instancetype)init {
+    return nil;
+}
 - (NSTextLayoutManager *)textLayoutManager { return self._compatFragmentLayoutManager; }
 @end
 

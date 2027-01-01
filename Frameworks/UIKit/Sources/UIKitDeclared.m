@@ -577,9 +577,6 @@ static const char UIKitDeclaredKey_NSObject_i_accessibilityTextualContextBlock;
 static const char UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock;
 - (AXTraitsReturnBlock)accessibilityTraitsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock); }
 - (void)setAccessibilityTraitsBlock:(AXTraitsReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityTraitsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }
-static const char UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels;
-- (NSArray<NSString *> *)accessibilityUserInputLabels { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels); }
-- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabels, v, OBJC_ASSOCIATION_RETAIN_NONATOMIC); }
 static const char UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock;
 - (AXStringArrayReturnBlock)accessibilityUserInputLabelsBlock { return objc_getAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock); }
 - (void)setAccessibilityUserInputLabelsBlock:(AXStringArrayReturnBlock)v { objc_setAssociatedObject(self, &UIKitDeclaredKey_NSObject_i_accessibilityUserInputLabelsBlock, v, OBJC_ASSOCIATION_COPY_NONATOMIC); }

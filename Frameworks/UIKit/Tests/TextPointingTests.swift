@@ -16,6 +16,7 @@ final class PointerEvent: UIEvent {
     var when: TimeInterval = 0
     var keys: UIKeyModifierFlags = []
     var button: UIEvent.ButtonMask = .primary
+    override var type: UIEvent.EventType { .touches }
     override var allTouches: Set<UITouch>? { given }
     override var timestamp: TimeInterval { when }
     override var modifierFlags: UIKeyModifierFlags { keys }

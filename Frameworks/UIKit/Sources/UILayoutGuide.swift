@@ -14,6 +14,9 @@ extension UILayoutGuide {
     @objc(initWithCoder:) public required init?(coder: NSCoder) { super.init() }
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
 
+    /// The guide's identifier, frame and view, as `ViewDescriptions.swift` writes them.
+    @objc(_compatDescription) private func compatDescription() -> String { describedInFull }
+
     @objc var layoutFrame: CGRect { solvedFrame }
     @objc weak var owningView: UIView?
     @objc var identifier: String {

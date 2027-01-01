@@ -2393,20 +2393,79 @@ Not done:
 - The parts of an accessory cell's or a configuration's description that are
   other objects read as those objects do here.
 
+## What objects print, and the names they answer to
+
+A view's `description` has its class, address and frame, then whatever differs
+from a new view's, what its class adds, and its layer. Layout guides, images,
+image configurations, layout attributes, timing curves, alert actions, menus,
+actions and key commands, swipe actions, drag and menu previews, the screen, and
+scene sessions print the system's lines too (`Sources/ViewDescriptions.swift`,
+`Tests/ObjectDescriptionTests.swift`), and so do gesture recognizers, with their
+targets and the recognizers that wait for each other
+(`Sources/RecognizerDescriptions.swift`, `Tests/GestureDescriptionTests.swift`).
+The methods are in `Sources/ValueDescriptions.m`: a Swift override of
+`description` would add a symbol to what UIKit exports.
+
+A scroll view's pan and pinch recognizers do not hold back the end of a touch
+from the view, as the system's do not.
+
+A view's `contentScaleFactor` is 1 at first. One that overrides `drawRect:` gets
+the screen's as it enters a window (`runContentScaleTests`). Drawn outside a
+window into a finer picture, its drawing is made at the screen's scale.
+
+A property whose getter the header names, as `getter=isHidden`, answers that name
+and not its own (`hidden`), as the system's does. In Swift the name goes on the
+getter, `@objc(hidden) var isHidden: Bool { @objc(isHidden) get { ... } }`; a
+separate function called `isHidden` beside the property leaves the class
+answering both. `Tests/GetterNameTests.swift` checks this.
+
+Still different:
+
+- Controls, text views, lists and their cells, cell configuration states and
+  view controllers still answer the property's own name as well (`enabled`,
+  `selected`, `editing`, `viewLoaded` and the like, 55 in all).
+- A navigation bar's, toolbar's and tab bar's description leaves out the
+  appearances the system lists after it, and a text field's leaves out the
+  private object that draws its background. A symbol's leaves out the insets of
+  its content. A scene configuration's gives its name, where the system's gives
+  the address of the name. An image that was given a configuration shows the
+  traits that were set, where the system's fills in the current ones. A window
+  scene's geometry, a font, a font descriptor, a paragraph style, a text
+  container and a layout manager print lines of our own or `NSObject`'s.
+- A scroll view's recognizers send their actions to an object of its own, which
+  their descriptions name, where the system's send them to the scroll view.
+- `UIDevice` names an iPhone, and the traits with it. On Mac Catalyst the system
+  names an iPad or a Mac, which is that platform's answer and not iOS's.
+- A window scene has no `sizeRestrictions`, a drag interaction is off until it is
+  turned on, and a Writing Tools coordinator's `behavior` is none: an iPhone's
+  answers, where Mac Catalyst has restrictions, an interaction that is on, and
+  the complete behavior.
+- A key command made with `init` allows automatic localization and mirroring, and
+  size restrictions and windowing behaviors made so allow everything, where the
+  system's allow nothing. The ones a program is given by a factory or a scene
+  are as the system's.
+
 ## Objects made with nothing, copies and archives
 
 `Tests/ClassCreationTests.swift` has a line for each class UIKit exports: how
 `init`, a copy and an archive of a new object end in the system's UIKit on Mac
 Catalyst 27.0, an object, none, or an exception by name. The test does the same
-here, each class in a child process. A list in it names the classes that do not
-end so yet: nine classes of TextKit 2 (`NSTextElement`, `NSTextRange` and the like), whose
-`init` stops the program here and makes one of no text on the system.
+here, each class in a child process. A list in it names the few that end
+otherwise on purpose.
 
 - Values, scenes, renderers, shapes and accessibility objects made with `init`
   have nothing in them, and properties the SDK declares non-null answer nil
   until they are set. A color made so raises an exception when its values are
   needed, but for a subclass that gives a `CGColor`; asked for its components
   (`getRed`, `getWhite`, `getHue`), it answers yes and gives none.
+- What else such objects start with is the system's too, and pinned with the exact
+  values by `Tests/ObjectDefaultTests.swift`: a renderer context has no context
+  and no format, an event is of no kind (its type is -1), a touch has no taps, a
+  scene session has an empty user info, a scene configuration is for no role. The
+  classes of TextKit 2 are the exception to the first point: their texts, ranges
+  and lists are empty where the system's answer nil. A union with a
+  range made so is nowhere, and a list item can be made with no contents, marker
+  attributes or children, where the system's answer nil.
 - Classes the system refuses to make raise an exception of the same name:
   `UIApplication` after the first, `UIDocument`, the document pickers,
   `UIReferenceLibraryViewController`, `UIPrintInfo`, `UIPrinter`, `UIFontMetrics`,

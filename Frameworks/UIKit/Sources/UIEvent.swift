@@ -4,13 +4,20 @@ import Foundation
 extension UIEvent {
     @nonobjc final let values = EventValues()
 
-    /// Makes a touch event with no subtype.
-    @objc override init() { super.init() }
+    /// Makes an event of no kind.
+    ///
+    /// QUIRK: its type is none of the declared ones, -1, and it has no touches, not an empty set of them; observed on Mac
+    /// Catalyst 27.0, pinned by runObjectDefaultTests.
+    @objc override init() {
+        super.init()
+        values.type = UIEvent.EventType(rawValue: -1)!
+    }
 
     /// Makes a touch event of a time that carries the touches.
     @objc(_compatEventWithTouches:timestamp:)
     class func _compatEvent(withTouches touches: Set<UITouch>, timestamp: TimeInterval) -> UIEvent {
         let event = UIEvent()
+        event.values.type = .touches
         event.values.touches = touches
         event.values.timestamp = timestamp
         return event

@@ -14,11 +14,12 @@ extension UIMenuController {
 
     @objc(sharedMenuController) class var shared: UIMenuController { sharedController }
 
+    /// Whether the menu shows.
+    ///
     /// QUIRK: setting the menu visible with no target rectangle leaves it hidden; observed on Mac Catalyst 27.0,
     /// pinned by TextInputTests.
-    @objc(isMenuVisible) final func menuVisibleGetter() -> Bool { controllerRecord.interaction != nil }
     @objc(menuVisible) var isMenuVisible: Bool {
-        get { menuVisibleGetter() }
+        @objc(isMenuVisible) get { controllerRecord.interaction != nil }
         set { setMenuVisible(newValue, animated: false) }
     }
 

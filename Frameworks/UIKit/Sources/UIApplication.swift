@@ -32,11 +32,9 @@ extension UIApplication {
     /// Inactive until launched.
     @objc var applicationState: UIApplication.State { record.state }
 
-    /// The getter of `idleTimerDisabled`, under the name the header gives it.
-    @objc(isIdleTimerDisabled) final func idleTimerGetter() -> Bool { record.idleTimerDisabled }
     /// A flag the platform layer reads; nothing here dims anything.
     @objc(idleTimerDisabled) var isIdleTimerDisabled: Bool {
-        get { record.idleTimerDisabled }
+        @objc(isIdleTimerDisabled) get { record.idleTimerDisabled }
         set { record.idleTimerDisabled = newValue }
     }
 

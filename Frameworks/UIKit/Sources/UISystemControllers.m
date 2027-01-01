@@ -390,6 +390,12 @@
     return [[self alloc] initWithItemProviders:itemProviders];
 }
 
+// QUIRK: a configuration made with init has no items, not nil; observed on Mac Catalyst 27.0, pinned by
+// runObjectDefaultTests.
+- (instancetype)init {
+    return [self initWithItemProviders:@[]];
+}
+
 // Each object that can write itself to an item provider gets one.
 - (instancetype)initWithObjects:(NSArray<id<NSItemProviderWriting>> *)objects {
     NSMutableArray<NSItemProvider *> *providers = [NSMutableArray array];
@@ -405,7 +411,8 @@
     self = [super init];
     if (self) {
         _providers = [itemProviders copy];
-        _supportedInteractions = @[@"share"];
+        // QUIRK: sharing, then copying; observed on Mac Catalyst 27.0, pinned by runObjectDefaultTests.
+        _supportedInteractions = @[@"share", @"copy"];
     }
     return self;
 }
@@ -429,7 +436,7 @@
 }
 
 - (NSArray<UIActivity *> *)applicationActivitiesForActivityItemsConfiguration {
-    return _applicationActivitiesProvider ? _applicationActivitiesProvider() : @[];
+    return _applicationActivitiesProvider ? _applicationActivitiesProvider() : nil;
 }
 
 @end

@@ -116,7 +116,7 @@ extension UIMenu {
     @objc public override var hash: Int { ((menuRecord.identifier ?? "") as NSString).hash }
 
     /// QUIRK: the description names the title when there is one, the
-    /// identifier, the options when there are any, the element size when it
+    /// identifier, the image, the options when there are any, the element size when it
     /// is not automatic, and the children array;
     /// observed on Mac Catalyst 27.0 through -[UIMenu description], pinned
     /// by runMenuTests and runMadeMenuTests.
@@ -124,6 +124,7 @@ extension UIMenu {
         var parts = ["<UIMenu: \(MenuLeaves.address(self))"]
         if !title.isEmpty { parts.append("title = \(title)") }
         parts.append("identifier = \(menuRecord.identifier ?? "(null)")")
+        if let image { parts.append("image = \(image.describedInMenu)") }
         if let options = MenuValues.optionDescription(menuRecord.options.rawValue) { parts.append("options = \(options)") }
         switch menuRecord.elementSize {
         case .small: parts.append("preferredElementSize = compact")

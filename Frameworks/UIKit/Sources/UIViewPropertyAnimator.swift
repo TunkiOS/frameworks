@@ -42,6 +42,19 @@ extension UICubicTimingParameters {
     @objc var controlPoint2: CGPoint { CGPoint(x: points.x2, y: points.y2) }
     @objc var timingCurveType: UITimingCurveType { custom ? .cubic : .builtin }
     @objc var cubicTimingParameters: UICubicTimingParameters? { self }
+
+    /// The name of a built-in curve, or the control points of another.
+    ///
+    /// QUIRK: observed on Mac Catalyst 27.0, where a curve of no public name is "smooth" and the one of parameters made
+    /// with `init` "CA Default"; pinned by runObjectDescriptionTests.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        let names = [0: "EaseInOut", 1: "EaseIn", 2: "EaseOut", 3: "linear", 5: "CA Default", 7: "smooth"]
+        func point(_ x: Double, _ y: Double) -> String { String(format: "{%.17g, %.17g}", x, y) }
+        let curve = custom
+            ? "timing function = <_UIViewCubicTimingFunction point1 = \(point(points.x1, points.y1)) point2 = \(point(points.x2, points.y2))>"
+            : "builtin type = \(names[curveNumber] ?? "\(curveNumber)")"
+        return "<\(NSStringFromClass(type(of: self))) (\(MenuLeaves.address(self))) \(curve)>"
+    }
     @objc var springTimingParameters: UISpringTimingParameters? { nil }
 
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
@@ -105,13 +118,16 @@ extension UISpringTimingParameters {
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {}
     @objc(copyWithZone:) func copy(with zone: NSZone? = nil) -> Any { self }
 
+    /// QUIRK: the spring's own numbers, or the ratio it was made with, to three places; observed on Mac Catalyst 27.0,
+    /// pinned by runObjectDescriptionTests.
     @objc public override var description: String {
+        let start = "<\(NSStringFromClass(type(of: self))) (\(MenuLeaves.address(self)))"
         func number(_ value: Double) -> String { String(format: "%.3f", value) }
         let velocity = "velocity=(\(number(Double(velocityValue.dx))),\(number(Double(velocityValue.dy))))"
         if let spring = springValue {
-            return "<UISpringTimingParameters: mass=\(number(spring.mass)) stiffness=\(number(spring.stiffness)) damping=\(number(spring.damping)), \(velocity)>"
+            return "\(start) mass=\(number(spring.mass)), stiffness=\(number(spring.stiffness)), damping=\(number(spring.damping)), \(velocity)>"
         }
-        return "<UISpringTimingParameters: dampingRatio=\(number(ratioValue)), \(velocity)>"
+        return "\(start) dampingRatio=\(number(ratioValue)), \(velocity)>"
     }
 }
 

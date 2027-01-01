@@ -52,6 +52,9 @@ extension UIGestureRecognizer {
         }
     }
 
+    /// The recognizer's state, view, targets and other values, as `RecognizerDescriptions.swift` writes them.
+    @objc(_compatDescription) private func compatDescription() -> String { describedInFull }
+
     /// The state; setting it is how a subclass moves the state machine, and a step the machine does not
     /// have is ignored. Leaving possible asks the view's, then the delegate's, `gestureRecognizerShouldBegin:`
     /// and waits for every recognizer this one must wait for to fail.
@@ -63,11 +66,9 @@ extension UIGestureRecognizer {
     /// The delegate, which is not retained.
     @objc weak var delegate: (any UIGestureRecognizerDelegate)?
 
-    /// The getter of `enabled`, under the name the header gives it.
-    @objc(isEnabled) final func enabledGetter() -> Bool { record.enabled }
     /// Whether the recognizer takes part. Turning it off cancels a gesture that has begun and fails one that has not.
     @objc(enabled) var isEnabled: Bool {
-        get { record.enabled }
+        @objc(isEnabled) get { record.enabled }
         set {
             guard newValue != record.enabled else { return }
             record.enabled = newValue
@@ -150,6 +151,7 @@ extension UIGestureRecognizer {
     @objc(requireGestureRecognizerToFail:) func require(toFail other: UIGestureRecognizer) {
         guard other !== self, !record.requirements.contains(where: { $0.value === other }) else { return }
         record.requirements.append(WeakRecognizer(other))
+        other.record.dependents.append(WeakRecognizer(self))
     }
 
     // MARK: For subclasses
@@ -305,6 +307,10 @@ final class RecognizerRecord {
     var isIdle: Bool { touches.isEmpty && presses.isEmpty && !scrolling }
     var ignored: Set<ObjectIdentifier> = []
     var requirements: [WeakRecognizer] = []
+    /// The recognizers that wait for this one to fail.
+    var dependents: [WeakRecognizer] = []
+    /// How many recognizers had been made with this one, which its description gives.
+    let number = RecognizerCount.next()
     /// Whether the recognizer is part of a gesture that is going on.
     var inPlay = false
     /// Whether the recognizer, with no touch down, is waiting for the next one (a second tap).
@@ -317,6 +323,19 @@ final class RecognizerRecord {
     var ignoredPresses: Set<ObjectIdentifier> = []
     var lastModifiers: UIKeyModifierFlags = []
     var lastButtons: UIEvent.ButtonMask = []
+}
+
+/// Counts the recognizers made, on whichever threads make them.
+enum RecognizerCount {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var made = 0
+
+    static func next() -> Int {
+        lock.withLock {
+            made += 1
+            return made
+        }
+    }
 }
 
 /// The keys of a recognizer's archive.

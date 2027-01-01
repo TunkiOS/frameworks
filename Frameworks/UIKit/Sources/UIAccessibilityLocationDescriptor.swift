@@ -24,14 +24,15 @@ extension UIAccessibilityLocationDescriptor {
 
     /// Makes a descriptor with an attributed name for a point in a view.
     @objc(initWithAttributedName:point:inView:) init(attributedName: NSAttributedString, point: CGPoint, in view: UIView) {
-        self.view = view
+        heldView = view
         super.init()
         descriptorRecord.attributedName = attributedName.copy() as! NSAttributedString
         descriptorRecord.point = point
     }
 
     /// The view, not retained.
-    @objc private(set) weak var view: UIView?
+    @objc weak var view: UIView? { heldView }
+    @nonobjc private final weak var heldView: UIView?
     /// The point in the view.
     @objc var point: CGPoint { descriptorRecord.point }
     /// The plain name.

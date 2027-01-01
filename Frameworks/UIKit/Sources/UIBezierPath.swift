@@ -165,9 +165,7 @@ extension UIBezierPath {
     // MARK: Inspecting
 
     /// Whether there are no elements.
-    @objc(isEmpty) final func emptyGetter() -> Bool { record.path.isEmpty }
-    /// Whether there are no elements.
-    @objc(empty) var isEmpty: Bool { record.path.isEmpty }
+    @objc(empty) var isEmpty: Bool { @objc(isEmpty) get { record.path.isEmpty } }
     /// The box around the elements, control points included.
     @objc var bounds: CGRect { record.path.boundingBoxOfPath }
     /// The end of the last element.

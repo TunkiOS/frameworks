@@ -85,7 +85,7 @@ extension UILargeContentViewerInteraction {
 
     /// An interaction with the delegate.
     @objc(initWithDelegate:) init(delegate: (any UILargeContentViewerInteractionDelegate)?) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -95,7 +95,8 @@ extension UILargeContentViewerInteraction {
     }
 
     /// The object that finds items.
-    @objc private(set) weak var delegate: (any UILargeContentViewerInteractionDelegate)?
+    @objc weak var delegate: (any UILargeContentViewerInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UILargeContentViewerInteractionDelegate)?
 
     /// The long press other recognizers can wait on. It takes touches only where the view's traits have an
     /// accessibility text size.

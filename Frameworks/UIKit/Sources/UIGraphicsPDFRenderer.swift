@@ -110,9 +110,9 @@ extension UIGraphicsPDFRendererFormat {
 
 @objc @implementation
 extension UIGraphicsPDFRendererContext {
-    @nonobjc private final var session: PDFDocumentSession? { PDFRendering.session(for: cgContext) }
+    @nonobjc private final var session: PDFDocumentSession? { contextRecord.context.flatMap { PDFRendering.session(for: $0) } }
 
-    @objc var pdfContextBounds: CGRect { session?.pageBounds ?? format.bounds }
+    @objc var pdfContextBounds: CGRect { session?.pageBounds ?? contextRecord.bounds }
 
     @objc func beginPage() { session?.beginPage(bounds: nil, info: nil) }
 

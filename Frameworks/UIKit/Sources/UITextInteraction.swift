@@ -122,9 +122,9 @@ extension UITextSelectionDisplayInteraction {
 
     @objc var view: UIView? { hostView }
 
-    @objc(isActivated) final func activatedGetter() -> Bool { active }
+    /// Whether the cursor and selection show.
     @objc(activated) var isActivated: Bool {
-        get { active }
+        @objc(isActivated) get { active }
         set {
             active = newValue
             layoutManagedSubviews()
@@ -280,10 +280,9 @@ extension UIStandardTextCursorView {
         super.init(coder: coder)
     }
 
-    @objc(isBlinking) final func blinkingGetter() -> Bool { blinks }
     /// QUIRK: a new cursor view does not blink; observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc(blinking) var isBlinking: Bool {
-        get { blinks }
+        @objc(isBlinking) get { blinks }
         set { blinks = newValue }
     }
 
@@ -373,8 +372,8 @@ extension UITextFormattingCoordinator {
         set { formattingDelegate = newValue }
     }
 
-    @objc(isFontPanelVisible) final class func fontPanelVisibleGetter() -> Bool { false }
-    @objc(fontPanelVisible) class var isFontPanelVisible: Bool { false }
+    /// Never: there is no font panel here.
+    @objc(fontPanelVisible) class var isFontPanelVisible: Bool { @objc(isFontPanelVisible) get { false } }
 
     /// Keeps the attributes for a font panel; there is none to show them.
     @objc(setSelectedAttributes:isMultiple:) func setSelectedAttributes(_ attributes: [NSAttributedString.Key: Any], isMultiple flag: Bool) {

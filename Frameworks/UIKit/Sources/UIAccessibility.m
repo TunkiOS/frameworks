@@ -11,7 +11,7 @@
 
 /// The keys the basic description is kept under, one per property.
 static const char UIAccessibilityIsElementKey, UIAccessibilityLabelKey, UIAccessibilityHintKey, UIAccessibilityValueKey,
-    UIAccessibilityTraitsKey, UIAccessibilityFrameKey;
+    UIAccessibilityTraitsKey, UIAccessibilityFrameKey, UIAccessibilityUserInputLabelsKey;
 
 @implementation NSObject (UIAccessibility)
 
@@ -21,6 +21,14 @@ static const char UIAccessibilityIsElementKey, UIAccessibilityLabelKey, UIAccess
 
 - (void)setIsAccessibilityElement:(BOOL)isElement {
     objc_setAssociatedObject(self, &UIAccessibilityIsElementKey, @(isElement), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+
+- (NSArray<NSString *> *)accessibilityUserInputLabels {
+    return objc_getAssociatedObject(self, &UIAccessibilityUserInputLabelsKey) ?: @[];
+}
+
+- (void)setAccessibilityUserInputLabels:(NSArray<NSString *> *)labels {
+    objc_setAssociatedObject(self, &UIAccessibilityUserInputLabelsKey, labels, OBJC_ASSOCIATION_COPY_NONATOMIC);
 }
 
 - (NSString *)accessibilityLabel {

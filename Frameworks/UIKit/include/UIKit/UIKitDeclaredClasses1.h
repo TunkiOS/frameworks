@@ -62,7 +62,6 @@
 @property (nonatomic, strong, nullable) UIAccessibilityTextualContext accessibilityTextualContext NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @property (nonatomic, copy, nullable) AXTextualContextReturnBlock accessibilityTextualContextBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, copy, nullable) AXTraitsReturnBlock accessibilityTraitsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
-@property (nonatomic, strong, null_resettable) NSArray<NSString *> *accessibilityUserInputLabels NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(13.0), macCatalyst(13.1));
 @property (nonatomic, copy, nullable) AXStringArrayReturnBlock accessibilityUserInputLabelsBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic, copy, nullable) AXStringReturnBlock accessibilityValueBlock NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(17.0), macCatalyst(17.0));
 @property (nonatomic) BOOL accessibilityViewIsModal NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(5.0), macCatalyst(13.1));

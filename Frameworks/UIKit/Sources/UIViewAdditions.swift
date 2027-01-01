@@ -63,10 +63,13 @@ extension UIView {
         set { layer.anchorPoint = newValue }
     }
 
-    /// The layer's contents scale.
+    /// The layer's contents scale: 1 at first, and the screen's for a view that draws itself once it is in a window.
+    ///
+    /// QUIRK: 0 asks for the scale the view would have of itself, the screen's in a window for a view that draws itself
+    /// and 1 for any other; observed on Mac Catalyst 27.0, pinned by runContentScaleTests.
     @objc var contentScaleFactor: CGFloat {
         get { layer.contentsScale }
-        set { layer.contentsScale = newValue }
+        set { layer.contentsScale = newValue != 0 ? newValue : window != nil && drawsItself ? UIScreen.main.scale : 1 }
     }
 
     /// Whether drawing starts from a cleared context.

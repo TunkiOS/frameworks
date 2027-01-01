@@ -72,7 +72,9 @@ enum ImageFiles {
         for candidate in ImageFileLookup.candidates(for: name, screenScale: scale, idiomSuffix: suffix) {
             let url = resources.appendingPathComponent(candidate.file)
             guard let data = try? Data(contentsOf: url), let (cgImage, orientation) = decode(data) else { continue }
-            return UIImage(cgImage: cgImage, scale: CGFloat(candidate.scale), orientation: orientation)
+            let found = UIImage(cgImage: cgImage, scale: CGFloat(candidate.scale), orientation: orientation)
+            found.record.fileName = name
+            return found
         }
         return nil
     }

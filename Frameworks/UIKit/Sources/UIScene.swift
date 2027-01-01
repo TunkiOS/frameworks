@@ -148,12 +148,24 @@ extension UISceneConfiguration {
         super.init()
     }
 
-    @objc convenience override init() { self.init(name: nil, sessionRole: .windowApplication) }
+    /// A configuration with no name, for no role.
+    ///
+    /// QUIRK: the role is "UISceneSessionRoleNone", which no header names; observed on Mac Catalyst 27.0, pinned by
+    /// runObjectDefaultTests.
+    @objc convenience override init() { self.init(name: nil, sessionRole: UISceneSession.Role(rawValue: "UISceneSessionRoleNone")) }
 
     @objc(initWithName:) convenience init(name: String?) { self.init(name: name, sessionRole: .windowApplication) }
 
     @objc var name: String? { record.name }
     @objc var role: UISceneSession.Role { record.role }
+
+    /// The configuration's name.
+    ///
+    /// QUIRK: the system's has the address of the name there, by a slip that no program can use; observed on Mac Catalyst
+    /// 27.0. Here it is the name itself. Pinned by runObjectDescriptionTests.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "<\(NSStringFromClass(type(of: self))): 0x\(String(addressNumber(self), radix: 16)); name: \(record.name ?? "0x0")>"
+    }
 
     @objc var sceneClass: AnyClass? {
         get { record.sceneClass }
@@ -218,10 +230,12 @@ enum SceneCodingKey {
 final class SceneSessionRecord {
     weak var scene: UIScene?
     var role = UISceneSession.Role.windowApplication
-    var configuration = UISceneConfiguration()
+    var configuration = UISceneConfiguration(name: nil, sessionRole: .windowApplication)
     var identifier = UUID().uuidString
     var restoration: NSUserActivity?
-    var userInfo: [String: Any]?
+    /// QUIRK: a new session's is empty, not nil, so a program can add to it at once; observed on Mac Catalyst 27.0, pinned
+    /// by runObjectDefaultTests.
+    var userInfo: [String: Any]? = [:]
 }
 
 @objc @implementation
@@ -240,6 +254,13 @@ extension UISceneSession {
     @objc var role: UISceneSession.Role { record.role }
     @objc var configuration: UISceneConfiguration { record.configuration.copy() as! UISceneConfiguration }
     @objc var persistentIdentifier: String { record.identifier }
+
+    /// The session's role and identifier, then its scene, configuration and user info by their classes and addresses; the
+    /// words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "\(briefly(self).dropLast()); role: \(record.role.rawValue); persistentIdentifier: \(record.identifier); scene: \(record.scene.map { briefly($0) } ?? "(nil)"); "
+            + "configuration: \(briefly(record.configuration)); userInfo: \(record.userInfo.map { briefly($0 as NSDictionary) } ?? "(nil)")>"
+    }
 
     @objc var stateRestorationActivity: NSUserActivity? {
         get { record.restoration }

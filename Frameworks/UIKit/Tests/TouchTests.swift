@@ -31,7 +31,8 @@ func runTouchTests() {
 
     let event = UIEvent._compatEvent(withTouches: [touch], timestamp: 6)
     check(event.allTouches == [touch] && event.timestamp == 6, "an event carries its touches and time")
-    check(UIEvent().allTouches?.isEmpty == true, "a plain touch event has no touches")
+    check(UIEvent().allTouches == nil, "QUIRK: an event made with init has no set of touches")
+    check(UIEvent._compatEvent(withTouches: [], timestamp: 0).allTouches?.isEmpty == true, "a touch event without touches has an empty one")
     check(event.coalescedTouches(for: touch) == [touch], "coalesced touches are the touch alone")
     check(event.predictedTouches(for: touch)?.isEmpty == true, "no touches are predicted")
 

@@ -6,7 +6,7 @@ extension UIDropInteraction {
 
     /// An interaction whose delegate, not retained, handles the drops.
     @objc(initWithDelegate:) init(delegate: any UIDropInteractionDelegate) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -16,7 +16,8 @@ extension UIDropInteraction {
     }
 
     /// The object that handles the drops.
-    @objc private(set) weak var delegate: (any UIDropInteractionDelegate)?
+    @objc weak var delegate: (any UIDropInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIDropInteractionDelegate)?
 
     /// Whether several drags may be over the view at once; else only the first has it.
     @objc var allowsSimultaneousDropSessions: Bool {
