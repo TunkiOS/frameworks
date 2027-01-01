@@ -130,11 +130,9 @@ extension UINavigationController {
 
     // MARK: Bars
 
-    /// Whether the navigation bar is hidden; it is not at first.
-    @objc(isNavigationBarHidden) final func navigationBarHiddenGetter() -> Bool { nav.barHidden }
     /// Whether the bar is hidden.
     @objc(navigationBarHidden) var isNavigationBarHidden: Bool {
-        get { nav.barHidden }
+        @objc(isNavigationBarHidden) get { nav.barHidden }
         set { setNavigationBarHidden(newValue, animated: false) }
     }
     /// Hides or shows the bar, which slides over the top edge when it is to be animated.
@@ -145,11 +143,9 @@ extension UINavigationController {
         slideBar(bar, hidden: hidden, animated: slides, away: -(bar.frame.maxY > 0 ? bar.frame.maxY : BarSizes.toolbar))
     }
 
-    /// Whether the toolbar is meant to be hidden; it is at first.
-    @objc(isToolbarHidden) final func toolbarHiddenGetter() -> Bool { nav.toolbarHidden }
     /// Whether the toolbar is hidden.
     @objc(toolbarHidden) var isToolbarHidden: Bool {
-        get { nav.toolbarHidden }
+        @objc(isToolbarHidden) get { nav.toolbarHidden }
         set { setToolbarHidden(newValue, animated: false) }
     }
     /// Hides or shows the toolbar, which slides over the bottom edge when it is to be animated.
@@ -207,10 +203,17 @@ extension UINavigationController {
         return [back] + (super.keyCommands ?? [])
     }
 
-    /// Going back needs something to go back to.
+    /// Going back needs something to go back to, and renaming a delegate that lets it begin.
     @objc(canPerformAction:withSender:) public override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         if action == #selector(goBack(_:)) { return nav.stack.count > 1 }
+        if action == #selector(rename(_:)) { return topViewController?.navigationItem.canBeRenamed ?? false }
         return super.canPerformAction(action, withSender: sender)
+    }
+
+    /// Has the user rename what the controller on top shows, in its title, for `rename:` (UINavigationControllerRenaming.m).
+    @objc(_compatRenameTitle) private func renameTitle() {
+        guard let item = topViewController?.navigationItem, item.__renameDelegate != nil, isViewLoaded else { return }
+        navigationBar.rename(item)
     }
 
     /// The controller on top, the bar while it shows, then the view.
@@ -478,6 +481,8 @@ extension UINavigationController {
         syncBars(animated: false)
         tabBarController?.layoutTabs()
         nav.displayed = shown
+        // It was told that it would leave, and stays.
+        shown.state.changesParent = false
         shown.beginAppearance(true)
         install(shown)
         shown.endAppearance(true)
