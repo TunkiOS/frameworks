@@ -6,6 +6,9 @@
 // implement on their view classes:
 //
 //   +_compatConstraintsWithVisualFormat:options:metrics:views:   reads a format in the visual language
+//   +_compatSpacingFromItem:attribute:toItem:attribute:multiplier:
+//                                                                 the system's space from one side to another, a
+//                                                                 number of times over
 //   -_compatConstraintChanged:                                    lays out again after a constant or a
 //                                                                 priority of a held constraint changes
 //
@@ -15,10 +18,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The attribute number of the distance between two anchors.
 static const NSInteger CALDistance = NSIntegerMin;
+/// The standard space between two views, in points, where their framework gives no other.
+static const CGFloat CALSystemSpacing = 8;
 
 /// What this framework asks of AppKit's and UIKit's views and guides.
 @interface NSObject (CoreAutoLayoutItems)
 + (NSArray<NSLayoutConstraint *> *)_compatConstraintsWithVisualFormat:(NSString *)format options:(NSUInteger)opts metrics:(nullable NSDictionary<NSString *, id> *)metrics views:(NSDictionary<NSString *, id> *)views;
++ (CGFloat)_compatSpacingFromItem:(nullable id)item attribute:(NSInteger)attribute toItem:(nullable id)other attribute:(NSInteger)otherAttribute multiplier:(CGFloat)multiplier;
 - (void)_compatConstraintChanged:(NSLayoutConstraint *)constraint;
 - (nullable id)superview;
 - (nullable id)owningView;
@@ -95,6 +101,9 @@ static NSLayoutAnchor *CALAnchor(id _Nullable item, NSInteger attribute) {
     NSInteger _relation;
     CGFloat _multiplier;
     CGFloat _constant;
+    /// Whether the constant is a number of the system's spaces, and the number.
+    BOOL _isSpaced;
+    CGFloat _spaces;
     float _priority;
     BOOL _shouldBeArchived;
     NSString *_Nullable _identifier;
@@ -203,8 +212,24 @@ static void CALRefuse(id _Nullable item, NSString *why) {
 }
 - (NSInteger)relation { return _relation; }
 - (CGFloat)multiplier { return _multiplier; }
-- (CGFloat)constant { return _constant; }
+/// Makes the constant a number of the system's spaces between the two items.
+- (void)_compatUseSystemSpacing:(CGFloat)count {
+    _isSpaced = YES;
+    _spaces = count;
+}
+
+// The space between texts follows their fonts, so it is asked for anew at every reading, until the program gives a
+// constant of its own.
+- (CGFloat)constant {
+    if (!_isSpaced) return _constant;
+    Class kind = [CALViewOfItem(_firstObject) class] ?: [CALViewOfItem(_secondObject) class];
+    if ([kind respondsToSelector:@selector(_compatSpacingFromItem:attribute:toItem:attribute:multiplier:)]) {
+        return [kind _compatSpacingFromItem:_secondObject attribute:_secondNumber toItem:_firstObject attribute:_firstNumber multiplier:_spaces];
+    }
+    return CALSystemSpacing * _spaces;
+}
 - (void)setConstant:(CGFloat)constant {
+    _isSpaced = NO;
     _constant = constant;
     [self changed];
 }
@@ -273,9 +298,9 @@ static void CALRefuse(id _Nullable item, NSString *why) {
     if (self._compatSecondItem) {
         [text appendString:side(_secondObject, _secondNumber)];
         if (_multiplier != 1) [text appendFormat:@" * %g", _multiplier];
-        if (_constant != 0) [text appendFormat:@" + %g", _constant];
+        if (self.constant != 0) [text appendFormat:@" + %g", self.constant];
     } else {
-        [text appendFormat:@"%g", _constant];
+        [text appendFormat:@"%g", self.constant];
     }
     if (_priority != 1000) [text appendFormat:@" @%g", (double)_priority];
     [text appendString:self.isActive ? @" (active)>" : @" (inactive)>"];

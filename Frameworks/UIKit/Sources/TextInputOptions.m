@@ -37,6 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL _compatSupportsAdaptiveImageGlyph;
 - (NSAttributedString *)_compatAttributedTextInRange:(UITextRange *)range;
 - (nullable NSDictionary<NSAttributedStringKey, id> *)_compatTextStylingAtPosition:(UITextPosition *)position inDirection:(UITextStorageDirection)direction;
+- (void)_compatInsertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives;
 - (void)_compatInsertAttributedText:(NSAttributedString *)string;
 - (void)_compatReplaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText;
 - (UITextPlaceholder *)_compatInsertTextPlaceholderWithSize:(CGSize)size;
@@ -100,7 +101,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 // MARK: Dictation and placeholders
 
-/// Types text; the other readings of it are not kept.
+/// Types text. A field keeps no other readings of it, as the system's does not.
 - (void)insertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives style:(UITextAlternativeStyle)style {
     [self insertText:text];
 }
@@ -202,9 +203,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 // MARK: Dictation and placeholders
 
-/// Types text; the other readings of it are not kept.
+/// Types text and keeps the other readings of it with it; how they would be shown is not kept.
 - (void)insertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives style:(UITextAlternativeStyle)style {
-    [self insertText:text];
+    [self _compatInsertText:text alternatives:alternatives];
 }
 
 /// No placeholder is made for dictation, so there is none to give back.

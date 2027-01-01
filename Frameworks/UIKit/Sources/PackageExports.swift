@@ -20,7 +20,8 @@ extension UIView {
 }
 
 extension UITableViewHeaderFooterView {
-    @nonobjc func showTitle(_ title: String, header: Bool, insetGrouped: Bool) { textLabel?.text = title }
-    @nonobjc static func titleHeight(_ title: String, header: Bool, insetGrouped: Bool, width: CGFloat) -> CGFloat { 40.5 }
+    @nonobjc func showTitle(_ title: String, header: Bool, sideMargin: CGFloat?) { textLabel?.text = title }
+    @nonobjc func moveTitle(from old: CGFloat, to new: CGFloat) {}
+    @nonobjc static func titleHeight(_ title: String, header: Bool, sideMargin: CGFloat?, width: CGFloat) -> CGFloat { 40.5 }
 }
 #endif

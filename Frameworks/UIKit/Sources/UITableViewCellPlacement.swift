@@ -15,37 +15,47 @@ final class TableCellPlacement {
     var corners: SectionCorners?
     var topLine: UIView?
     var bottomLine: UIView?
+    /// The margins the cell was given for its table.
+    var givenMargins: UIEdgeInsets?
 
     init(table: UITableView) { self.table = table }
 }
 
 extension UITableViewCell {
-    /// The margins a table gives the cells it shows; observed on Mac Catalyst 27.0, pinned by
-    /// runTableSeparatorTests.
-    @nonobjc static func tableMargins(style: UITableView.Style) -> UIEdgeInsets {
-        let side: CGFloat = style == .insetGrouped ? 16 : 8
+    /// The margins a table gives the cells it shows, whose sides in an inset grouped one go by its width and its own
+    /// margins; observed on Mac Catalyst 27.0, pinned by runTableSeparatorTests and runInsetGroupedMarginTests.
+    @nonobjc static func tableMargins(in table: UITableView) -> UIEdgeInsets {
+        let side: CGFloat = table.style == .insetGrouped ? table.rowMargins.cellMargin(tableWidth: table.bounds.width) : 8
         return UIEdgeInsets(top: 15, left: side, bottom: 15, right: side)
+    }
+
+    /// Gives the cell and its content the margins of a cell in a table, in place of those a cell starts with or the table
+    /// gave them before, unless the program set its own.
+    @nonobjc func followMargins(of table: UITableView) {
+        guard let placement = cell.placement else { return }
+        let untouched = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        let margins = Self.tableMargins(in: table), given = placement.givenMargins
+        if let given, insetsEqual(given, margins) { return }
+        for view in [self, contentView] where !(view is UIListContentView) && insetsEqual(view.ownMargins, given ?? untouched) {
+            view.layoutMargins = margins
+        }
+        placement.givenMargins = margins
+        setNeedsLayout()
     }
 
     /// Takes on the margins and background of a cell in a table, unless the program set its own.
     @nonobjc func join(_ table: UITableView) {
         guard cell.placement?.table !== table else { return }
+        let given = cell.placement?.givenMargins
         cell.placement?.topLine?.removeFromSuperview()
         cell.placement?.bottomLine?.removeFromSuperview()
         cell.placement = TableCellPlacement(table: table)
-        let untouched = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
-        let margins = Self.tableMargins(style: table.style)
-        for view in [self, contentView] where !(view is UIListContentView) && insetsMatch(view.ownMargins, untouched) {
-            view.layoutMargins = margins
-        }
+        cell.placement?.givenMargins = given
+        followMargins(of: table)
         if backgroundColor == nil, !showsBackgroundConfiguration, cell.backgroundView == nil {
             backgroundColor = table.style == .plain ? .systemBackground : .secondarySystemGroupedBackground
         }
         setNeedsLayout()
-    }
-
-    @nonobjc private func insetsMatch(_ a: UIEdgeInsets, _ b: UIEdgeInsets) -> Bool {
-        a.top == b.top && a.left == b.left && a.bottom == b.bottom && a.right == b.right
     }
 
     // MARK: Separators
@@ -53,19 +63,32 @@ extension UITableViewCell {
     /// How far the separator's ends are from the cell's edges.
     @nonobjc var separatorEnds: (left: CGFloat, right: CGFloat) {
         let margins = layoutMargins
-        guard let table = cell.placement?.table else {
-            return (cell.separatorInset.left + margins.left, cell.separatorInset.right + margins.right)
+        // QUIRK: a line that was given no inset starts at the title of a cell with an image, which the editing controls
+        // move, and not past the indentation; observed on Mac Catalyst 27.0, pinned by runCellImageAndSubtitleTests.
+        let afterImage = shownImageSize.map { image in
+            (cell.placement == nil ? 0 : cell.contentView.frame.minX) + cell.contentView.layoutMargins.left + image.width + CellLabelLayout.imageSpacing
         }
-        let given = cell.separatorInsetIsSet ? cell.separatorInset : table.table.separatorInsetIsSet ? table.separatorInset : nil
+        guard let table = cell.placement?.table else {
+            let left = cell.separatorInsetIsSet ? nil : afterImage
+            return (left ?? cell.separatorInset.left + margins.left, cell.separatorInset.right + margins.right)
+        }
+        let given = givenSeparatorInset(in: table)
         // QUIRK: a cell's own inset is from its edges in a table, and past its margins outside one; observed on Mac
         // Catalyst 27.0, pinned by runTableSeparatorTests.
         // QUIRK: a separator that was given no inset starts where the text does, at the table's left margin or the content
-        // view's if they are deeper than 16 points. The rows of an inset grouped table are already inside the table's.
-        // Observed on Mac Catalyst 27.0, pinned by runTableCellMarginTests.
+        // view's if they are deeper than 16 points. The rows of an inset grouped table are already inside the table's, and
+        // those 16 points are from the table's edge. Observed on Mac Catalyst 27.0, pinned by runTableCellMarginTests and
+        // runInsetGroupedMarginTests.
         return TableSeparators.insets(given: given.map { ($0.left, $0.right) },
                                       fromMargins: table.separatorInsetReference == .fromAutomaticInsets,
                                       margins: (margins.left, margins.right),
-                                      leadingMargins: [table.style == .insetGrouped ? 0 : table.layoutMargins.left, contentView.layoutMargins.left])
+                                      leadingMargins: [table.style == .insetGrouped ? 0 : table.layoutMargins.left, contentView.layoutMargins.left],
+                                      leastLeading: TableSeparators.automaticLeading - table.rowMargins.left, afterImage: afterImage)
+    }
+
+    /// The inset the cell was given, or else its table.
+    @nonobjc func givenSeparatorInset(in table: UITableView) -> UIEdgeInsets? {
+        cell.separatorInsetIsSet ? cell.separatorInset : table.table.separatorInsetIsSet ? table.separatorInset : nil
     }
 
     /// Places the lines the table asked for over the cell's first and last points.

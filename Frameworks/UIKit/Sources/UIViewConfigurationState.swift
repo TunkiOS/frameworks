@@ -93,43 +93,33 @@ extension __UIViewConfigurationState {
         set { stateTraits = newValue }
     }
 
-    /// The getter of `disabled`.
-    @objc(isDisabled) final func disabledGetter() -> Bool { flags.disabled }
     /// Whether the view is disabled.
     @objc(disabled) var isDisabled: Bool {
-        get { flags.disabled }
+        @objc(isDisabled) get { flags.disabled }
         set { flags.disabled = newValue }
     }
 
-    /// The getter of `highlighted`.
-    @objc(isHighlighted) final func highlightedGetter() -> Bool { flags.highlighted }
     /// Whether the view is highlighted.
     @objc(highlighted) var isHighlighted: Bool {
-        get { flags.highlighted }
+        @objc(isHighlighted) get { flags.highlighted }
         set { flags.highlighted = newValue }
     }
 
-    /// The getter of `selected`.
-    @objc(isSelected) final func selectedGetter() -> Bool { flags.selected }
     /// Whether the view is selected.
     @objc(selected) var isSelected: Bool {
-        get { flags.selected }
+        @objc(isSelected) get { flags.selected }
         set { flags.selected = newValue }
     }
 
-    /// The getter of `focused`.
-    @objc(isFocused) final func focusedGetter() -> Bool { flags.focused }
     /// Whether the view is focused.
     @objc(focused) var isFocused: Bool {
-        get { flags.focused }
+        @objc(isFocused) get { flags.focused }
         set { flags.focused = newValue }
     }
 
-    /// The getter of `pinned`.
-    @objc(isPinned) final func pinnedGetter() -> Bool { flags.pinned }
     /// Whether the view is pinned.
     @objc(pinned) var isPinned: Bool {
-        get { flags.pinned }
+        @objc(isPinned) get { flags.pinned }
         set { flags.pinned = newValue }
     }
 
@@ -153,35 +143,27 @@ extension __UICellConfigurationState {
     /// It reads secure archives too, which Foundation asks each class that has an initializer for archives to say.
     @objc public override class var supportsSecureCoding: Bool { true }
 
-    /// The getter of `editing`.
-    @objc(isEditing) final func editingGetter() -> Bool { flags.editing }
     /// Whether the cell is editing.
     @objc(editing) var isEditing: Bool {
-        get { flags.editing }
+        @objc(isEditing) get { flags.editing }
         set { flags.editing = newValue }
     }
 
-    /// The getter of `expanded`.
-    @objc(isExpanded) final func expandedGetter() -> Bool { flags.expanded }
     /// Whether the cell is expanded.
     @objc(expanded) var isExpanded: Bool {
-        get { flags.expanded }
+        @objc(isExpanded) get { flags.expanded }
         set { flags.expanded = newValue }
     }
 
-    /// The getter of `swiped`.
-    @objc(isSwiped) final func swipedGetter() -> Bool { flags.swiped }
     /// Whether the cell is swiped open.
     @objc(swiped) var isSwiped: Bool {
-        get { flags.swiped }
+        @objc(isSwiped) get { flags.swiped }
         set { flags.swiped = newValue }
     }
 
-    /// The getter of `reordering`.
-    @objc(isReordering) final func reorderingGetter() -> Bool { flags.reordering }
     /// Whether the cell is being reordered.
     @objc(reordering) var isReordering: Bool {
-        get { flags.reordering }
+        @objc(isReordering) get { flags.reordering }
         set { flags.reordering = newValue }
     }
 

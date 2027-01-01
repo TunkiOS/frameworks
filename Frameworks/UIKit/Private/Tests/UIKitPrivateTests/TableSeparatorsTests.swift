@@ -35,4 +35,15 @@ import Foundation
         #expect(ends((0, 0), false) == [0, 0])
         #expect(ends((-1, -1), false) == [16, 8])
     }
+
+    /// Where the line starts beside an image, whose title is at 61 or 53, measured on Mac Catalyst 27.0.
+    @Test func automaticInsetsAfterAnImage() {
+        func left(_ given: CGFloat?, _ fromMargins: Bool, margin: CGFloat, least: CGFloat = 16, image: CGFloat?) -> CGFloat {
+            TableSeparators.insets(given: given.map { (left: $0, right: 6) }, fromMargins: fromMargins, margins: (left: margin, right: 8),
+                                   leastLeading: least, afterImage: image).left
+        }
+        #expect(left(nil, false, margin: 16, image: 61) == 61 && left(nil, false, margin: 8, image: 53) == 53)
+        #expect(left(nil, false, margin: 16, image: nil) == 16 && left(nil, false, margin: 8, least: 8, image: nil) == 8)
+        #expect(left(40, false, margin: 16, image: 61) == 40 && left(40, true, margin: 16, image: 61) == 56)
+    }
 }

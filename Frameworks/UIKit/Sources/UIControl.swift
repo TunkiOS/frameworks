@@ -32,9 +32,8 @@ extension UIControl {
     // MARK: State
 
     /// Whether the control takes touches.
-    @objc(isEnabled) final func enabledGetter() -> Bool { controlRecord.flags.isEnabled }
     @objc(enabled) var isEnabled: Bool {
-        get { controlRecord.flags.isEnabled }
+        @objc(isEnabled) get { controlRecord.flags.isEnabled }
         set {
             guard newValue != controlRecord.flags.isEnabled else { return }
             controlRecord.flags.isEnabled = newValue
@@ -45,9 +44,8 @@ extension UIControl {
     }
 
     /// Whether the control is selected.
-    @objc(isSelected) final func selectedGetter() -> Bool { controlRecord.flags.isSelected }
     @objc(selected) var isSelected: Bool {
-        get { controlRecord.flags.isSelected }
+        @objc(isSelected) get { controlRecord.flags.isSelected }
         set {
             guard newValue != controlRecord.flags.isSelected else { return }
             controlRecord.flags.isSelected = newValue
@@ -57,9 +55,8 @@ extension UIControl {
     }
 
     /// Whether the control is drawn as pressed.
-    @objc(isHighlighted) final func highlightedGetter() -> Bool { controlRecord.flags.isHighlighted }
     @objc(highlighted) var isHighlighted: Bool {
-        get { controlRecord.flags.isHighlighted }
+        @objc(isHighlighted) get { controlRecord.flags.isHighlighted }
         set {
             guard newValue != controlRecord.flags.isHighlighted else { return }
             controlRecord.flags.isHighlighted = newValue
@@ -89,12 +86,10 @@ extension UIControl {
     }
 
     /// Whether a touch is being followed.
-    @objc(isTracking) final func trackingGetter() -> Bool { controlRecord.tracking.isTracking }
-    @objc(tracking) var isTracking: Bool { controlRecord.tracking.isTracking }
+    @objc(tracking) var isTracking: Bool { @objc(isTracking) get { controlRecord.tracking.isTracking } }
 
     /// Whether the followed touch is inside.
-    @objc(isTouchInside) final func touchInsideGetter() -> Bool { controlRecord.tracking.isTouchInside }
-    @objc(touchInside) var isTouchInside: Bool { controlRecord.tracking.isTouchInside }
+    @objc(touchInside) var isTouchInside: Bool { @objc(isTouchInside) get { controlRecord.tracking.isTouchInside } }
 
     // MARK: Tracking
 
@@ -263,9 +258,8 @@ extension UIControl {
     // MARK: Menus and pointer
 
     /// Whether a long press shows the menu.
-    @objc(isContextMenuInteractionEnabled) final func contextMenuInteractionEnabledGetter() -> Bool { controlRecord.contextMenuEnabled }
     @objc(contextMenuInteractionEnabled) var isContextMenuInteractionEnabled: Bool {
-        get { controlRecord.contextMenuEnabled }
+        @objc(isContextMenuInteractionEnabled) get { controlRecord.contextMenuEnabled }
         set {
             controlRecord.contextMenuEnabled = newValue
             _compatSetContextMenuInteractionEnabled(newValue)
@@ -309,9 +303,8 @@ extension UIControl {
     }
 
     /// Whether symbol images animate.
-    @objc(isSymbolAnimationEnabled) final func symbolAnimationEnabledGetter() -> Bool { controlRecord.symbolAnimation }
     @objc(symbolAnimationEnabled) var isSymbolAnimationEnabled: Bool {
-        get { controlRecord.symbolAnimation }
+        @objc(isSymbolAnimationEnabled) get { controlRecord.symbolAnimation }
         set { controlRecord.symbolAnimation = newValue }
     }
 }

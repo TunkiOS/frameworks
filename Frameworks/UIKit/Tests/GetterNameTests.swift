@@ -5,6 +5,14 @@ import UIKit
 // system's classes, asked through respondsToSelector: on Mac Catalyst 27.0, do not answer "hidden". They answer the
 // setter, and key-value coding finds the value by the property's name.
 
+/// A control that overrides getters the library itself asks.
+private final class AlwaysSelected: UIButton {
+    override var isSelected: Bool {
+        get { true }
+        set { super.isSelected = newValue }
+    }
+}
+
 /// A program's class in the way of Objective-C, which overrides the getter by the name the header has.
 private final class AlwaysHidden: UIView {
     override var isHidden: Bool {
@@ -32,6 +40,28 @@ private final class AlwaysHidden: UIView {
         (UITextSelectionDisplayInteraction.self, ["activated"]),
         (UIFocusGuide.self, ["enabled"]),
         (UISceneWindowingBehaviors.self, ["closable", "miniaturizable"]),
+        (UIControl.self, ["enabled", "selected", "highlighted", "tracking", "touchInside", "contextMenuInteractionEnabled", "symbolAnimationEnabled"]),
+        (UIButton.self, ["enabled", "hovered", "held", "springLoaded", "pointerInteractionEnabled"]),
+        (UISegmentedControl.self, ["springLoaded", "momentary"]),
+        (UISlider.self, ["continuous"]),
+        (UIStepper.self, ["continuous"]),
+        (UISwitch.self, ["on"]),
+        (UIRefreshControl.self, ["refreshing"]),
+        (UIPageControlProgress.self, ["progressVisible"]),
+        (UIPageControlTimerProgress.self, ["running"]),
+        (UIActivityIndicatorView.self, ["animating"]),
+        (UILabel.self, ["highlighted", "enabled"]),
+        (UITextField.self, ["editing", "textDragActive", "textDropActive"]),
+        (UITextView.self, ["editable", "selectable", "textDragActive", "textDropActive", "findInteractionEnabled", "writingToolsActive"]),
+        (UITableView.self, ["prefetchingEnabled", "editing"]),
+        (UITableViewCell.self, ["selected", "highlighted", "editing"]),
+        (UICollectionView.self, ["prefetchingEnabled", "editing"]),
+        (UICollectionViewCell.self, ["selected", "highlighted"]),
+        (UIContentUnavailableView.self, ["scrollEnabled"]),
+        (NSClassFromString("UIViewConfigurationState")!, ["disabled", "highlighted", "selected", "focused", "pinned"]),
+        (NSClassFromString("UICellConfigurationState")!, ["editing", "expanded", "swiped", "reordering"]),
+        (NSClassFromString("UICellAccessory")!, ["hidden"]),
+        (NSClassFromString("UIContentUnavailableButtonProperties")!, ["enabled"]),
     ]
     for (type, names) in cases {
         for name in names {
@@ -54,4 +84,9 @@ private final class AlwaysHidden: UIView {
     view.setValue(false, forKey: "hidden")
     check(!view.isHidden && view.responds(to: NSSelectorFromString("setHidden:")), "and sets by the property's")
     check(AlwaysHidden().value(forKey: "hidden") as? Bool == true, "a program's getter is the one that is asked")
+    let control = AlwaysSelected()
+    check(control.value(forKey: "selected") as? Bool == true, "a control's too")
+    let field = UITextField()
+    field.setValue(false, forKey: "enabled")
+    check(!field.isEnabled && field.value(forKey: "enabled") as? Bool == false, "a control is set by the property's name")
 }

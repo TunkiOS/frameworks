@@ -12,10 +12,9 @@ import UIKitPrivate
 
 @objc(UISpringLoading) @implementation
 extension UIButton {
-    @objc(isSpringLoaded) final func springLoadedGetter() -> Bool { buttonRecord.springLoading != nil }
     /// Whether a drag held over the button presses it.
     @objc(springLoaded) var isSpringLoaded: Bool {
-        get { buttonRecord.springLoading != nil }
+        @objc(isSpringLoaded) get { buttonRecord.springLoading != nil }
         set {
             guard newValue != isSpringLoaded else { return }
             if let interaction = buttonRecord.springLoading { removeInteraction(interaction) }
@@ -33,10 +32,9 @@ extension UIButton {
 
 @objc(UISpringLoading) @implementation
 extension UISegmentedControl {
-    @objc(isSpringLoaded) final func springLoadedGetter() -> Bool { segmentRecord.springLoading != nil }
     /// Whether a drag held over a segment selects it.
     @objc(springLoaded) var isSpringLoaded: Bool {
-        get { segmentRecord.springLoading != nil }
+        @objc(isSpringLoaded) get { segmentRecord.springLoading != nil }
         set {
             guard newValue != isSpringLoaded else { return }
             if let interaction = segmentRecord.springLoading { removeInteraction(interaction) }

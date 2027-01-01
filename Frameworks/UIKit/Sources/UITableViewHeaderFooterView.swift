@@ -66,7 +66,9 @@ extension UITableViewHeaderFooterView {
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         updateConfigurationIfWaiting()
-        headerFooter.contentView.frame = bounds.insetBy(dx: min(headerFooter.contentInset, bounds.width / 2), dy: 0)
+        let margins = headerFooter.contentMargins
+        headerFooter.contentView.frame = CGRect(x: bounds.minX + margins.left, y: bounds.minY,
+                                                width: max(0, bounds.width - margins.left - margins.right), height: bounds.height)
         layOutLabels()
         if let background = headerFooter.backgroundView {
             background.frame = bounds
@@ -86,7 +88,7 @@ extension UITableViewHeaderFooterView {
                                                  verticalFittingPriority: verticalFittingPriority)
         }
         updateConfigurationIfWaiting()
-        let width = max(0, targetSize.width - 2 * headerFooter.contentInset)
+        let width = max(0, targetSize.width - headerFooter.contentMargins.left - headerFooter.contentMargins.right)
         return CGSize(width: targetSize.width, height: headerFooter.contentView.fittingHeight(width: width))
     }
 }
@@ -123,6 +125,8 @@ final class HeaderFooterRecord {
     var isHeader = false
     var floating = false
     var textAlignment = -1
-    /// How far the content view is in from the sides, for a title in an inset grouped table.
-    var contentInset: CGFloat = 0
+    /// How far the content view is in from the sides, in an inset grouped table.
+    var contentMargins = TableLayout.RowMargins()
+    /// The side margins of the title the table had the view show, in an inset grouped table.
+    var titleMargin: CGFloat?
 }

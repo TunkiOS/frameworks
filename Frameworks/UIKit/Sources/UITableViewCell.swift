@@ -109,20 +109,16 @@ extension UITableViewCell {
     }
 
     /// Whether the cell is selected; setting it goes through `setSelected:animated:`.
-    /// The getter of `selected`, under the name the header gives it.
-    @objc(isSelected) final func selectedGetter() -> Bool { cell.selected }
 
     @objc(selected) var isSelected: Bool {
-        get { cell.selected }
+        @objc(isSelected) get { cell.selected }
         set { setSelected(newValue, animated: false) }
     }
 
     /// Whether the cell is highlighted; setting it goes through `setHighlighted:animated:`.
-    /// The getter of `highlighted`, under the name the header gives it.
-    @objc(isHighlighted) final func highlightedGetter() -> Bool { cell.highlighted }
 
     @objc(highlighted) var isHighlighted: Bool {
-        get { cell.highlighted }
+        @objc(isHighlighted) get { cell.highlighted }
         set { setHighlighted(newValue, animated: false) }
     }
 
@@ -164,11 +160,9 @@ extension UITableViewCell {
     }
 
     /// Whether the cell is editing; setting it goes through `setEditing:animated:`.
-    /// The getter of `editing`, under the name the header gives it.
-    @objc(isEditing) final func editingGetter() -> Bool { cell.editing }
 
     @objc(editing) var isEditing: Bool {
-        get { cell.editing }
+        @objc(isEditing) get { cell.editing }
         set { setEditing(newValue, animated: false) }
     }
 

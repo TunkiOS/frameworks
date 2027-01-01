@@ -12,6 +12,19 @@ import Testing
     #expect(after == Box(x: 90, y: 15, width: 40, height: 20))
 }
 
+/// Titles of 21 and 35 points in buttons too low for them, and an image, measured on Mac Catalyst 27.0.
+@Test func aTitleHigherThanItsRoomIsNotCut() {
+    func title(_ alignment: Int, height: Double, title: Double) -> Box {
+        ButtonLayout(verticalAlignment: alignment).titleRect(content: Box(x: 0, y: 0, width: 100, height: height), titleWidth: 33, titleHeight: title, imageWidth: 0)
+    }
+    #expect(title(0, height: 10, title: 21) == Box(x: 33.5, y: -5.5, width: 33, height: 21))
+    #expect(title(0, height: 34, title: 35).y == -0.5 && title(0, height: 34, title: 35).height == 35)
+    #expect(title(1, height: 10, title: 35).y == 0 && title(1, height: 10, title: 35).height == 35)
+    #expect(title(2, height: 10, title: 35).y == -25 && title(2, height: 40, title: 21).y == 19)
+    let image = ButtonLayout().imageRect(content: Box(x: 0, y: 0, width: 50, height: 10), imageWidth: 24, imageHeight: 24, titleWidth: 0)
+    #expect(image == Box(x: 13, y: 0, width: 24, height: 10))
+}
+
 @Test func buttonLayoutAlignmentsAndInsets() {
     var layout = ButtonLayout(horizontalAlignment: 1, verticalAlignment: 1, contentInsets: EdgeInsets(top: 5, left: 10, bottom: 5, right: 10))
     let bounds = Box(x: 0, y: 0, width: 200, height: 50)

@@ -13,6 +13,15 @@ private let rounded = TextFieldLayout.Insets(top: 2, left: 7, bottom: 2, right: 
 private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> CGRect { CGRect(x: x, y: y, width: width, height: height) }
 
 @Suite struct TextFieldLayoutTests {
+    @Test func aSearchFieldGrowsWithTheLineOfItsFont() {
+        // The system font at 6, 13, 30 and 50 points, whose usual line is 15 points, and a text style's font.
+        for (line, height) in [(7, 13), (15, 28), (16, 30), (35, 65.5), (59, 110)] as [(Double, Double)] {
+            #expect(TextFieldLayout.searchHeight(lineHeight: line, usualLineHeight: 15) == height)
+        }
+        #expect(TextFieldLayout.searchHeight(lineHeight: 28.265625, usualLineHeight: 20.021484375) == 39.5)
+        #expect(TextFieldLayout.searchHeight(lineHeight: 62, usualLineHeight: nil) == 28)
+    }
+
     @Test func textRectKeepsTheInsetsWhereTheyFit() {
         for (insets, expected) in [(none, rect(0, 0, 200, 40)), (line, rect(2, 2, 196, 36)), (bezel, rect(7, 4, 186, 35)), (rounded, rect(7, 2, 186, 36))] {
             #expect(TextFieldLayout.textRect(bounds: rect(0, 0, 200, 40), insets: insets, scale: 2) == expected)

@@ -97,24 +97,18 @@ extension UICollectionViewCell {
     /// The view the content goes in; it fills the cell.
     @objc var contentView: UIView { collectionCell.contentView }
 
-    /// The getter of `selected`, under the name the header gives it.
-    @objc(isSelected) final func selectedGetter() -> Bool { collectionCell.selected }
-
     /// Whether the cell is selected; the selected background shows while it is.
     @objc(selected) var isSelected: Bool {
-        get { collectionCell.selected }
+        @objc(isSelected) get { collectionCell.selected }
         set {
             collectionCell.selected = newValue
             setNeedsUpdate()
         }
     }
 
-    /// The getter of `highlighted`, under the name the header gives it.
-    @objc(isHighlighted) final func highlightedGetter() -> Bool { collectionCell.highlighted }
-
     /// Whether the cell is highlighted; the selected background shows while it is.
     @objc(highlighted) var isHighlighted: Bool {
-        get { collectionCell.highlighted }
+        @objc(isHighlighted) get { collectionCell.highlighted }
         set {
             collectionCell.highlighted = newValue
             setNeedsUpdate()

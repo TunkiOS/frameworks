@@ -28,15 +28,21 @@ extension NSTextAlternatives {
     @objc class var supportsSecureCoding: Bool { true }
 
     /// Writes the primary string and the alternatives.
+    ///
+    /// QUIRK: the keys are "NSPrimary" and "NSAlternatives", with "NSLowConfidence", true for alternatives a program made, and
+    /// an "NSIdentifier" that is nil beside them; observed in the property list of an archive on macOS 27.0, pinned by
+    /// runTextKitMoreTests.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
-        coder.encode(primary as NSString, forKey: "NSPrimaryString")
-        coder.encode(alternatives as NSArray, forKey: "NSAlternativeStrings")
+        coder.encode(primary as NSString, forKey: "NSPrimary")
+        coder.encode(alternatives as NSArray, forKey: "NSAlternatives")
+        coder.encode(nil, forKey: "NSIdentifier")
+        coder.encode(NSNumber(value: true), forKey: "NSLowConfidence")
     }
 
     /// Reads the strings back.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
-        primary = coder.decodeObject(of: NSString.self, forKey: "NSPrimaryString") as String? ?? ""
-        alternatives = coder.decodeObject(of: [NSArray.self, NSString.self], forKey: "NSAlternativeStrings") as? [String] ?? []
+        primary = coder.decodeObject(of: NSString.self, forKey: "NSPrimary") as String? ?? ""
+        alternatives = coder.decodeObject(of: [NSArray.self, NSString.self], forKey: "NSAlternatives") as? [String] ?? []
         super.init()
     }
 }

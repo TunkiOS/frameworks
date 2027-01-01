@@ -5,6 +5,21 @@ import CoreGraphics
 // How a table sizes and shows its rows, headers and footers. The rules marked as observed were recorded
 // from the system's UIKit on Mac Catalyst 27.0 and are pinned by runTableSelfSizingTests.
 
+// MARK: Margins
+
+extension UITableView {
+    /// Gives a table that comes into a window without margins of its own those the system gives one there.
+    ///
+    /// QUIRK: 16 points at the sides, and 20 for a table wider than 402 then; they stay when its width changes or it
+    /// leaves the window, and margins that were set, even to what they were, stay as they are. Observed on Mac Catalyst 27.0
+    /// with tables of 300 to 460 points and with one that came in with no size, pinned by runInsetGroupedMarginTests.
+    @nonobjc func takeWindowMargins() {
+        guard window != nil, !layoutRecord.marginsAreSet else { return }
+        let side = TableMetrics.sideMargin(width: bounds.width), own = ownMargins
+        layoutMargins = UIEdgeInsets(top: own.top, left: side, bottom: own.bottom, right: side)
+    }
+}
+
 // MARK: Heights
 
 extension UITableView {
@@ -61,8 +76,8 @@ extension UITableView {
         if given >= 0 { return given }
         if let view { return fittingHeight(of: view, section: section, header: header, style: style) }
         if let title, !title.isEmpty {
-            return UITableViewHeaderFooterView.titleHeight(title, header: header, insetGrouped: table.style == .insetGrouped,
-                                                           width: bounds.width - 2 * titleInset)
+            return UITableViewHeaderFooterView.titleHeight(title, header: header, sideMargin: titleMargin,
+                                                           width: bounds.width - rowMargins.left - rowMargins.right)
         }
         return header ? TableMetrics.headerHeight(style: style, section: section, given: nil, hasContent: false)
                       : TableMetrics.footerHeight(style: style, given: nil, hasContent: false)
@@ -73,6 +88,8 @@ extension UITableView {
     @nonobjc func fittingHeight(of view: UIView, section: Int, header: Bool, style: TableStyle) -> CGFloat {
         let target = CGSize(width: bounds.width, height: 0)
         if let headerFooter = view as? UITableViewHeaderFooterView {
+            // It is as wide here as it will be shown.
+            giveMargins(to: headerFooter)
             let content = headerFooter.contentView
             if headerFooter.showsContentConfiguration || content.hasConstrainedContent {
                 return headerFooter.systemLayoutSizeFitting(target, withHorizontalFittingPriority: .required,
@@ -87,8 +104,17 @@ extension UITableView {
         return TableMetrics.viewHeight(style: style, section: section, header: header, hasLabels: false)
     }
 
-    /// How far a title's content is in from the table's sides: an inset grouped table's margin.
-    @nonobjc var titleInset: CGFloat { table.style == .insetGrouped ? TableMetrics.insetGroupedMargin : 0 }
+    /// The space at the sides of an inset grouped table's rows, and of the content of its headers and footers.
+    /// QUIRK: it is the table's own margins, whatever they are; observed on Mac Catalyst 27.0, pinned by
+    /// runInsetGroupedMarginTests.
+    @nonobjc var rowMargins: TableLayout.RowMargins {
+        guard table.style == .insetGrouped else { return TableLayout.RowMargins() }
+        let margins = layoutMargins
+        return TableLayout.RowMargins(left: margins.left, right: margins.right)
+    }
+
+    /// The side margins an inset grouped table gives the titles of its headers and footers.
+    @nonobjc private var titleMargin: CGFloat? { table.style == .insetGrouped ? TableMetrics.sideMargin(width: bounds.width) : nil }
 
     /// Gives a row its height, moving those below it. Returns how much taller it became.
     @nonobjc @discardableResult func setRowHeight(_ height: CGFloat, at path: RowPath) -> CGFloat {
@@ -250,6 +276,7 @@ extension UITableView {
     /// Tells a cell where it is in its section, which decides the separators it draws.
     @nonobjc func place(_ cell: UITableViewCell, at path: RowPath) {
         guard let placement = cell.cell.placement else { return }
+        cell.followMargins(of: self)
         let rows = tableLayout.numberOfRows(in: path.section)
         let separators: TableSeparators
         if table.separatorStyle == .none {
@@ -299,16 +326,35 @@ extension UITableView {
             headerRect.size.width = bounds.width
             if headerRect.height > 0 {
                 let view = table.visibleHeaders[section] ?? makeHeaderFooter(section: section, header: true)
-                (view as? UITableViewHeaderFooterView)?.headerFooter.floating = headerRect.minY != resting.minY
+                if let headerFooter = view as? UITableViewHeaderFooterView {
+                    giveMargins(to: headerFooter)
+                    headerFooter.headerFooter.floating = headerRect.minY != resting.minY
+                }
                 view.frame = headerRect
                 if view.superview !== self { addSubview(view) } else { bringSubview(toFront: view) }
             }
             let footerRect = layout.rect(forFooterIn: section)
             if footerRect.height > 0 {
                 let view = table.visibleFooters[section] ?? makeHeaderFooter(section: section, header: false)
+                if let headerFooter = view as? UITableViewHeaderFooterView { giveMargins(to: headerFooter) }
                 view.frame = footerRect
                 if view.superview !== self { addSubview(view) }
             }
+        }
+    }
+
+    /// Has the content of a header or footer stand at the sides of the rows, and its title at the table's title margin.
+    /// QUIRK: one on show follows the table's margins and width as they change, and is measured again; observed on Mac
+    /// Catalyst 27.0 with titles, content configurations and constraints, pinned by runHeaderMarginTests.
+    @nonobjc private func giveMargins(to view: UITableViewHeaderFooterView) {
+        let record = view.headerFooter
+        if record.contentMargins != rowMargins {
+            record.contentMargins = rowMargins
+            view.setNeedsLayout()
+        }
+        if let old = record.titleMargin, let new = titleMargin, old != new {
+            view.moveTitle(from: old, to: new)
+            record.titleMargin = new
         }
     }
 
@@ -323,11 +369,15 @@ extension UITableView {
         } else {
             let identifier = title == nil ? TableRecord.spacerHeaderFooter : TableRecord.titleHeaderFooter
             let made = dequeueReusableHeaderFooterView(withIdentifier: identifier) ?? UITableViewHeaderFooterView(reuseIdentifier: identifier)
-            if let title { made.showTitle(title, header: header, insetGrouped: table.style == .insetGrouped) }
-            made.headerFooter.contentInset = titleInset
+            if let title {
+                made.showTitle(title, header: header, sideMargin: titleMargin)
+                made.headerFooter.titleMargin = titleMargin
+            }
             view = made
         }
-        if let record = (view as? UITableViewHeaderFooterView)?.headerFooter {
+        if let headerFooter = view as? UITableViewHeaderFooterView {
+            giveMargins(to: headerFooter)
+            let record = headerFooter.headerFooter
             record.tableStyle = table.style.rawValue
             record.isHeader = header
             record.floating = false

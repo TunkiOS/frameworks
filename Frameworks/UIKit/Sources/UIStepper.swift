@@ -38,9 +38,8 @@ extension UIStepper {
     // MARK: Values
 
     /// Whether value changed goes out at each step.
-    @objc(isContinuous) final func continuousGetter() -> Bool { stepperRecord.continuous }
     @objc(continuous) var isContinuous: Bool {
-        get { stepperRecord.continuous }
+        @objc(isContinuous) get { stepperRecord.continuous }
         set { stepperRecord.continuous = newValue }
     }
 

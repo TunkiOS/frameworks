@@ -445,7 +445,10 @@ extension UIColor {
         if let image = parts.pattern {
             made = UIColor.patternColor(image)
         } else if let white = parts.white {
-            made = CGColor(gray: white, alpha: parts.alpha)
+            // QUIRK: a gray is one of gamma 2.2, so that 0.5 draws as 128 of 255, and not of the generic gray's 1.8; observed with
+            // the color's own CGColor and in a drawn pixel on Mac Catalyst 27.0, pinned by runGrayColorTests.
+            made = CGColorSpace(name: CGColorSpace.extendedGray).flatMap { CGColor(colorSpace: $0, components: [white, parts.alpha]) }
+                ?? CGColor(gray: white, alpha: parts.alpha)
         } else if [parts.red, parts.green, parts.blue].contains(where: { $0 < 0 || $0 > 1 }),
                   let extended = CGColorSpace(name: CGColorSpace.extendedSRGB),
                   let color = CGColor(colorSpace: extended, components: [parts.red, parts.green, parts.blue, parts.alpha]) {

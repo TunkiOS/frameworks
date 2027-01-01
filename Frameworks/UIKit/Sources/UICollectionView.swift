@@ -60,12 +60,9 @@ extension UICollectionView {
     /// The object told which items a scroll will bring on show soon, and which it no longer will.
     @objc weak var prefetchDataSource: (any UICollectionViewDataSourcePrefetching)?
 
-    /// The getter of `prefetchingEnabled`, under the name the header gives it.
-    @objc(isPrefetchingEnabled) final func prefetchingEnabledGetter() -> Bool { collection.prefetchingEnabled }
-
     /// Whether items are prefetched; YES by default.
     @objc(prefetchingEnabled) var isPrefetchingEnabled: Bool {
-        get { collection.prefetchingEnabled }
+        @objc(isPrefetchingEnabled) get { collection.prefetchingEnabled }
         set { collection.prefetchingEnabled = newValue }
     }
 
@@ -467,12 +464,9 @@ extension UICollectionView {
     /// Whether a drop is under way; never.
     @objc var hasActiveDrop: Bool { collection.dragging?.isDropping ?? false }
 
-    /// The getter of `editing`, under the name the header gives it.
-    @objc(isEditing) final func editingGetter() -> Bool { collection.editing }
-
     /// Whether the collection view is editing; selection then follows the editing settings.
     @objc(editing) var isEditing: Bool {
-        get { collection.editing }
+        @objc(isEditing) get { collection.editing }
         set {
             guard collection.editing != newValue else { return }
             collection.editing = newValue

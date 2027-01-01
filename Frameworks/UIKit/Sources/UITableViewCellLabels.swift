@@ -21,7 +21,8 @@ extension UITableViewCell {
         let style = cell.style
         let title = UILabel(frame: .zero)
         title.backgroundColor = .clear
-        title.font = .systemFont(ofSize: style == .value2 ? 13 : 17)
+        title.font = .preferredFont(forTextStyle: style == .value2 ? .footnote : .body)
+        title.adjustsFontForContentSizeCategory = true
         title.textColor = style == .value2 ? tintColor : .label
         if style == .value2 { title.textAlignment = .right }
         cell.contentView.addSubview(title)
@@ -29,16 +30,17 @@ extension UITableViewCell {
         if style != .default {
             let detail = UILabel(frame: .zero)
             detail.backgroundColor = .clear
+            detail.adjustsFontForContentSizeCategory = true
             switch style {
             case .value1:
-                detail.font = .systemFont(ofSize: 17)
+                detail.font = .preferredFont(forTextStyle: .body)
                 detail.textColor = .secondaryLabel
                 detail.textAlignment = .right
             case .value2:
-                detail.font = .systemFont(ofSize: 13)
+                detail.font = .preferredFont(forTextStyle: .footnote)
                 detail.textColor = .label
             default:
-                detail.font = .systemFont(ofSize: 15)
+                detail.font = .preferredFont(forTextStyle: .subheadline)
                 detail.textColor = .secondaryLabel
             }
             cell.contentView.addSubview(detail)
@@ -66,18 +68,30 @@ extension UITableViewCell {
             style: CellLabelLayout.Style(rawValue: cell.style.rawValue) ?? .default, in: content.bounds,
             leadingMargin: margins.leading, trailingMargin: margins.trailing, imageSize: image?.size,
             titleSize: title.sizeThatFits(unlimited),
-            detailSize: detailText.isEmpty ? nil : cell.detailTextLabel?.sizeThatFits(unlimited))
+            detailSize: detailText.isEmpty ? nil : cell.detailTextLabel?.sizeThatFits(unlimited),
+            titlePointSize: title.font?.pointSize ?? 17, textStart: margins.textStart, indentation: indentation)
         title.frame = frames.title
         if let detail = cell.detailTextLabel { detail.frame = frames.detail ?? .zero }
         if let frame = frames.image { cell.imageView?.frame = frame }
     }
 
-    /// The space before and after the labels in the content view: its margins, or in a table the separator inset
-    /// where that is deeper, and the indentation.
-    @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat) {
+    /// The space before and after the image and labels in the content view, which are its margins, and the least before
+    /// the text, which is the separator's inset in a table.
+    @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat, textStart: CGFloat) {
         let margins = cell.contentView.layoutMargins
-        let leading = cell.placement == nil ? margins.left : max(margins.left, separatorEnds.left)
-        return (leading + CGFloat(cell.indentationLevel) * cell.indentationWidth, margins.right)
+        guard let table = cell.placement?.table else { return (margins.left, margins.right, 0) }
+        // An automatic inset is where the text after the image starts already.
+        let follows = shownImageSize != nil && givenSeparatorInset(in: table) == nil
+        return (margins.left, margins.right, follows ? 0 : separatorEnds.left)
+    }
+
+    /// How far the indentation moves the text.
+    @nonobjc var indentation: CGFloat { CGFloat(cell.indentationLevel) * cell.indentationWidth }
+
+    /// The size the cell's image is shown at, or nil without one.
+    @nonobjc var shownImageSize: CGSize? {
+        guard let image = cell.imageView?.image else { return nil }
+        return CellLabelLayout.fittedImage(image.size, height: cell.contentView.bounds.height)
     }
 
     /// The height the image and labels need in a content view of a width.
@@ -87,13 +101,13 @@ extension UITableViewCell {
         let margins = labelMargins
         let image = cell.imageView?.image?.size
         let room = CellLabelLayout.titleWidth(style: style, width: width, leadingMargin: margins.leading, trailingMargin: margins.trailing,
-                                              imageWidth: image?.width)
+                                              imageWidth: image?.width, textStart: margins.textStart, indentation: indentation)
         let limit = CGSize(width: room, height: .greatestFiniteMagnitude)
         let detail = cell.detailTextLabel.flatMap { ($0.text ?? "").isEmpty ? nil : $0.sizeThatFits(limit).height }
         let font = title.font ?? .systemFont(ofSize: 17)
         return CellLabelLayout.fittingHeight(
-            style: style, imageHeight: image?.height, titleHeight: (title.text ?? "").isEmpty ? 0 : title.sizeThatFits(limit).height,
-            detailHeight: detail, lineHeight: font.lineHeight.rounded(.up), bodyFont: font.pointSize == 17)
+            style: style, imageHeight: image?.height, titleLines: title.numberOfLines, titleHeight: (title.text ?? "").isEmpty ? 0 : title.sizeThatFits(limit).height,
+            detailHeight: detail, lineSpacing: font.lineHeight + font.leading)
     }
 }
 

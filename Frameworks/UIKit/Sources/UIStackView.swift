@@ -130,11 +130,16 @@ extension UIStackView {
                 return source !== entry.1 || source.textBaselines(in: source.bounds.size) != nil
             }.map(\.0))
         }
-        func resolved(_ value: CGFloat) -> Double {
-            value == UIStackView.spacingUseSystem ? StackArrangement.systemSpacing : Double(value)
+        // The system's space between baselines is that of a constraint between them, which goes by the fonts.
+        func resolved(_ value: CGFloat, after index: Int) -> Double {
+            guard value == UIStackView.spacingUseSystem else { return Double(value) }
+            guard !horizontal, isBaselineRelativeArrangement, let next = arrangedSubviews[(index + 1)...].first(where: { !$0.isHidden }) else {
+                return StackArrangement.systemSpacing
+            }
+            return Double(UIView._compatSpacing(from: arrangedSubviews[index], attribute: 11, to: next, attribute: 12, multiplier: 1))
         }
-        description.spacingAfter = arrangedSubviews.map { view in
-            resolved(customSpacing(after: view) == UIStackView.spacingUseDefault ? spacing : customSpacing(after: view))
+        description.spacingAfter = arrangedSubviews.enumerated().map { index, view in
+            resolved(customSpacing(after: view) == UIStackView.spacingUseDefault ? spacing : customSpacing(after: view), after: index)
         }
         description.hidden = Set(zip(indices, arrangedSubviews).filter { $0.1.isHidden }.map { $0.0 })
         description.intrinsicLengths = arrangedSubviews.map { view in

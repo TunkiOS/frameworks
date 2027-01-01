@@ -69,8 +69,7 @@ extension UIActivityIndicatorView {
     }
 
     /// Whether it is spinning.
-    @objc(isAnimating) final func animatingGetter() -> Bool { indicatorRecord.animating }
-    @objc(animating) var isAnimating: Bool { indicatorRecord.animating }
+    @objc(animating) var isAnimating: Bool { @objc(isAnimating) get { indicatorRecord.animating } }
 
     /// Eight spokes around the middle, fading one after another.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {

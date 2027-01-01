@@ -8,11 +8,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The attribute number of the distance between two anchors.
 static const NSInteger CALDistance = NSIntegerMin;
-/// The standard space between two views, in points.
-static const CGFloat CALSystemSpacing = 8;
 
 @interface NSLayoutConstraint (CoreAutoLayoutAnchors)
 - (void)_compatSetFirstAnchor:(NSLayoutAnchor *)first secondAnchor:(nullable NSLayoutAnchor *)second;
+- (void)_compatUseSystemSpacing:(CGFloat)count;
 @end
 
 /// What an anchor asks of AppKit's and UIKit's views and guides.
@@ -110,6 +109,12 @@ static const CGFloat CALSystemSpacing = 8;
     [made _compatSetFirstAnchor:self secondAnchor:other];
     return made;
 }
+/// A constraint between this anchor and another, a number of the system's spaces after it.
+- (NSLayoutConstraint *)constraintWithRelation:(NSInteger)relation anchor:(NSLayoutAnchor *)other spaces:(CGFloat)count {
+    NSLayoutConstraint *made = [self constraintWithRelation:relation anchor:other multiplier:1 constant:0];
+    [made _compatUseSystemSpacing:count];
+    return made;
+}
 
 - (NSLayoutConstraint *)constraintEqualToAnchor:(NSLayoutAnchor *)anchor { return [self constraintWithRelation:0 anchor:anchor multiplier:1 constant:0]; }
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToAnchor:(NSLayoutAnchor *)anchor { return [self constraintWithRelation:1 anchor:anchor multiplier:1 constant:0]; }
@@ -127,13 +132,13 @@ static const CGFloat CALSystemSpacing = 8;
     return [NSLayoutDimension _compatAnchorWithItem:@[self, otherAnchor] attribute:CALDistance];
 }
 - (NSLayoutConstraint *)constraintEqualToSystemSpacingAfterAnchor:(NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:0 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:0 anchor:anchor spaces:multiplier];
 }
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingAfterAnchor:(NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:1 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:1 anchor:anchor spaces:multiplier];
 }
 - (NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingAfterAnchor:(NSLayoutXAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:-1 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:-1 anchor:anchor spaces:multiplier];
 }
 @end
 
@@ -142,13 +147,13 @@ static const CGFloat CALSystemSpacing = 8;
     return [NSLayoutDimension _compatAnchorWithItem:@[self, otherAnchor] attribute:CALDistance];
 }
 - (NSLayoutConstraint *)constraintEqualToSystemSpacingBelowAnchor:(NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:0 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:0 anchor:anchor spaces:multiplier];
 }
 - (NSLayoutConstraint *)constraintGreaterThanOrEqualToSystemSpacingBelowAnchor:(NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:1 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:1 anchor:anchor spaces:multiplier];
 }
 - (NSLayoutConstraint *)constraintLessThanOrEqualToSystemSpacingBelowAnchor:(NSLayoutYAxisAnchor *)anchor multiplier:(CGFloat)multiplier {
-    return [self constraintWithRelation:-1 anchor:anchor multiplier:1 constant:CALSystemSpacing * multiplier];
+    return [self constraintWithRelation:-1 anchor:anchor spaces:multiplier];
 }
 @end
 

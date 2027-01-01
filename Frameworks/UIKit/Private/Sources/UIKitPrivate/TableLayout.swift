@@ -52,8 +52,9 @@ public enum TableMetrics {
     public static let groupedTopPadding: CGFloat = 35
     /// The space below a grouped table's last section.
     public static let groupedBottomPadding: CGFloat = 20
-    /// The margin either side of an inset grouped table's rows.
-    public static let insetGroupedMargin: CGFloat = 8
+    /// The side margins of a table in a window that was given none, by its width as it came there, and of the cells of an
+    /// inset grouped one.
+    public static func sideMargin(width: CGFloat) -> CGFloat { width > 402 ? 20 : 16 }
     /// What a row counts for until it is shown and measured: the least height of a list cell,
     /// `ListContentMinimumHeight`'s for a cell in the iPad idiom under Mac Catalyst.
     public static let unmeasuredRowHeight: CGFloat = 40.04
@@ -147,20 +148,36 @@ public struct TableLayout: Equatable, Sendable {
     /// Space between the header view and the first section, and after the last section.
     public var topPadding: CGFloat
     public var bottomPadding: CGFloat
-    /// The margin either side of the rows.
-    public var rowInset: CGFloat
+    /// The space before and after the rows.
+    public var rowMargins: RowMargins
+
+    /// The space at the sides of an inset grouped table's rows.
+    public struct RowMargins: Equatable, Sendable {
+        public var left, right: CGFloat
+
+        public init(left: CGFloat = 0, right: CGFloat = 0) { (self.left, self.right) = (left, right) }
+
+        /// The side margins a table gives the cells in its rows, in a table of a width.
+        ///
+        /// QUIRK: 16 points, 20 in a table wider than 402, and 8 when the rows reach a side of the table; observed with
+        /// margins of 0 to 100 points and widths of 300 to 460 on Mac Catalyst 27.0, pinned by `TableLayoutTests` and
+        /// runInsetGroupedMarginTests.
+        public func cellMargin(tableWidth: CGFloat) -> CGFloat {
+            left == 0 || right == 0 ? 8 : TableMetrics.sideMargin(width: tableWidth)
+        }
+    }
 
     private var sectionTops: [CGFloat]
 
     public init(width: CGFloat, sections: [Section], tableHeaderHeight: CGFloat = 0, tableFooterHeight: CGFloat = 0,
-                topPadding: CGFloat = 0, bottomPadding: CGFloat = 0, rowInset: CGFloat = 0) {
+                topPadding: CGFloat = 0, bottomPadding: CGFloat = 0, rowMargins: RowMargins = RowMargins()) {
         self.width = width
         self.sections = sections
         self.tableHeaderHeight = tableHeaderHeight
         self.tableFooterHeight = tableFooterHeight
         self.topPadding = topPadding
         self.bottomPadding = bottomPadding
-        self.rowInset = rowInset
+        self.rowMargins = rowMargins
         var tops: [CGFloat] = []
         var y = tableHeaderHeight + topPadding
         for section in sections {
@@ -171,12 +188,13 @@ public struct TableLayout: Equatable, Sendable {
     }
 
     /// A table of a style laid out with its standard spacing; `headerTopPadding` replaces the space a
-    /// plain table leaves above its headers.
+    /// plain table leaves above its headers, and `rowMargins` are the sides of an inset grouped table's rows.
     public static func styled(_ style: TableStyle, width: CGFloat, sections: [Section],
                               tableHeaderHeight: CGFloat = 0, tableFooterHeight: CGFloat = 0,
-                              headerTopPadding: CGFloat = TableMetrics.plainHeaderTopPadding) -> TableLayout {
+                              headerTopPadding: CGFloat = TableMetrics.plainHeaderTopPadding,
+                              rowMargins: RowMargins = RowMargins()) -> TableLayout {
         var sections = sections
-        var top: CGFloat = 0, bottom: CGFloat = 0, inset: CGFloat = 0
+        var top: CGFloat = 0, bottom: CGFloat = 0
         switch style {
         case .plain:
             for index in sections.indices where sections[index].headerHeight > 0 {
@@ -185,10 +203,10 @@ public struct TableLayout: Equatable, Sendable {
         case .grouped, .insetGrouped:
             if let first = sections.first, first.headerHeight == 0 { top = TableMetrics.groupedTopPadding }
             if !sections.isEmpty { bottom = TableMetrics.groupedBottomPadding }
-            if style == .insetGrouped { inset = TableMetrics.insetGroupedMargin }
         }
         return TableLayout(width: width, sections: sections, tableHeaderHeight: tableHeaderHeight,
-                           tableFooterHeight: tableFooterHeight, topPadding: top, bottomPadding: bottom, rowInset: inset)
+                           tableFooterHeight: tableFooterHeight, topPadding: top, bottomPadding: bottom,
+                           rowMargins: style == .insetGrouped ? rowMargins : RowMargins())
     }
 
     /// Keeps space above a row, or after the last one, for something that is no row, moving what is below it. Zero
@@ -275,7 +293,7 @@ public struct TableLayout: Equatable, Sendable {
         guard item.rowHeights.indices.contains(path.row) else { return .zero }
         let y = sectionTops[path.section] + item.topPadding + item.headerHeight + item.rowHeights[..<path.row].reduce(0, +)
             + item.gapHeight(upTo: path.row)
-        return CGRect(x: rowInset, y: y, width: width - rowInset * 2, height: item.rowHeights[path.row])
+        return CGRect(x: rowMargins.left, y: y, width: max(0, width - rowMargins.left - rowMargins.right), height: item.rowHeights[path.row])
     }
 
     /// The row under a point, if any.

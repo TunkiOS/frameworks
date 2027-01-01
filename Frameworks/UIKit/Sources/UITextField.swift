@@ -290,8 +290,7 @@ extension UITextField {
     }
 
     /// Whether the field is being edited: from becoming first responder until it resigns.
-    @objc(isEditing) final func editingGetter() -> Bool { field.editing }
-    @objc(editing) var isEditing: Bool { field.editing }
+    @objc(editing) var isEditing: Bool { @objc(isEditing) get { field.editing } }
 
     /// Whether styling the text while editing is allowed.
     @objc var allowsEditingTextAttributes: Bool {
@@ -479,7 +478,10 @@ extension UITextField {
     /// down, to at least 34 points; the line is the one drawn text has (25.5 with its point and a half for Helvetica at
     /// 20 points, whose line height is 20), and the tallest of the fonts of attributed text; observed through the
     /// public API on Mac Catalyst 27.0, pinned by TextFieldTests, FontMetricsTests and TextLayoutMetricsTests.
-    @objc public override var intrinsicContentSize: CGSize {
+    @objc public override var intrinsicContentSize: CGSize { fittingSize }
+
+    /// The size of the text or the placeholder with the border and the views at the sides.
+    @nonobjc final var fittingSize: CGSize {
         let border: TextFieldLayout.Border
         switch field.borderStyle {
         case .roundedRect: border = .rounded
@@ -551,7 +553,7 @@ extension UITextField {
     }
 
     /// The intrinsic size, whatever size is offered.
-    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { intrinsicContentSize }
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { fittingSize }
 
     // MARK: Editing
 

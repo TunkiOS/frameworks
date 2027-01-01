@@ -72,6 +72,32 @@ private func testTextBaselines() {
         given.frame.size = CGSize(width: 80, height: 100)
         expect(given, tall, height: 100, width: 80, "a tall field of \(size) points")
     }
+    // An empty field, with a placeholder or without, has its baseline 16 points down a line of its font's height.
+    for (size, natural, tall) in [(10, 22, 41), (17, 19, 38), (20, 18, 36), (40, 20, 26)] as [(CGFloat, CGFloat, CGFloat)] {
+        for placeholder in [nil, "Hint"] as [String?] {
+            func field() -> UITextField {
+                let field = UITextField()
+                field.font = helvetica(size)
+                field.placeholder = placeholder
+                return field
+            }
+            check(baselines(field(), width: 150).first == natural, "an empty field of \(size) points: \(baselines(field(), width: 150))")
+            check(baselines(field(), height: 60, width: 150) == [tall, 60 - tall], "a tall one: \(baselines(field(), height: 60, width: 150))")
+        }
+    }
+    // A label that shrinks its font to fit keeps the baselines of the font it was given.
+    for (size, top, bottom, high) in [(17, 16, 4, 20), (20, 19, 5, 24), (40, 39, 9, 48)] as [(CGFloat, CGFloat, CGFloat, CGFloat)] {
+        for adjustment in [.alignBaselines, .alignCenters, .none] as [UIBaselineAdjustment] {
+            let shrunk = label(size, "Hello World")
+            shrunk.numberOfLines = 1
+            shrunk.adjustsFontSizeToFitWidth = true
+            shrunk.minimumScaleFactor = 0.1
+            shrunk.baselineAdjustment = adjustment
+            expect(shrunk, [top, bottom], width: 50, "a label of \(size) points that shrinks")
+            check(shrunk.bounds.height == high, "its height: \(shrunk.bounds)")
+            expect(shrunk, [top, bottom], height: 100, width: 50, "a tall one")
+        }
+    }
     let rounded = UITextField()
     rounded.font = helvetica(20)
     rounded.text = "Hello"
@@ -293,4 +319,73 @@ private func testEffectiveMargins() {
     controller.view.insetsLayoutMarginsFromSafeArea = false
     check(controller.view.layoutMargins == UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4), "unless the view says not")
     window.isHidden = true
+}
+
+/// A label's text, font and number of lines are what constraints size it by, from the next layout on.
+func runLabelResizeTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300)), label = UILabel()
+    label.font = UIFont(name: "Helvetica", size: 20)
+    label.text = "Ax"
+    label.translatesAutoresizingMaskIntoConstraints = false
+    window.addSubview(label)
+    label.topAnchor.constraint(equalTo: window.topAnchor).isActive = true
+    label.leftAnchor.constraint(equalTo: window.leftAnchor).isActive = true
+    func expect(_ width: CGFloat?, _ height: CGFloat, _ what: String) {
+        window.layoutIfNeeded()
+        check(label.bounds.height == height && width.map { label.bounds.width == $0 } ?? true, "\(what): \(label.bounds)")
+    }
+    expect(23.5, 24, "a label")
+    label.font = UIFont(name: "Helvetica", size: 40)
+    expect(47, 48, "in a larger font")
+    label.text = "Ax\nAx"
+    label.numberOfLines = 2
+    expect(47, 96, "of two lines")
+    label.text = ""
+    expect(0, 0, "without text")
+    label.attributedText = NSAttributedString(string: "Ax", attributes: [.font: UIFont(name: "Helvetica", size: 20)!])
+    expect(23.5, 24, "with attributed text")
+}
+
+/// A tree that was laid out is not laid out again while nothing changes, whatever a view gives its label at each layout.
+func runSettledLayoutTests() {
+    final class Counter: UIView {
+        var layouts = 0
+        override func layoutSubviews() { super.layoutSubviews(); layouts += 1 }
+    }
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    func expect(_ what: String, _ button: UIButton, _ change: () -> Void = {}) {
+        let counter = Counter(frame: window.bounds)
+        window.addSubview(counter)
+        button.frame = CGRect(x: 0, y: 0, width: 200, height: 60)
+        counter.addSubview(button)
+        for state in ["at first", "once it is disabled"] {
+            window.layoutIfNeeded()
+            let before = counter.layouts
+            for _ in 0..<5 { window.layoutIfNeeded() }
+            check(before > 0 && counter.layouts == before, "\(what), \(state): \(counter.layouts - before) layouts more")
+            button.isEnabled = false
+        }
+        counter.removeFromSuperview()
+    }
+    let plain = UIButton(type: .custom)
+    plain.setTitle("Hey", for: .normal)
+    _ = plain.titleLabel
+    expect("a button with a title", plain)
+    let attributed = UIButton(type: .system)
+    attributed.setAttributedTitle(NSAttributedString(string: "Hey", attributes: [.font: UIFont(name: "Helvetica", size: 20)!]), for: .normal)
+    attributed.titleLabel?.numberOfLines = 2
+    expect("one with an attributed title", attributed)
+    for type in [.system, .close, .infoLight] as [UIButton.ButtonType] {
+        let pictured = UIButton(type: type)
+        pictured.setTitle("Hey", for: .normal)
+        _ = (pictured.titleLabel, pictured.imageView)
+        expect("one of kind \(type.rawValue) with an image view", pictured)
+    }
+    var configuration = UIButton.Configuration.filled()
+    configuration.title = "Hey"
+    configuration.subtitle = "You"
+    configuration.image = UIGraphicsImageRenderer(size: CGSize(width: 12, height: 10)).image { $0.fill(CGRect(x: 0, y: 0, width: 12, height: 10)) }
+    let configured = UIButton(configuration: configuration)
+    _ = (configured.titleLabel, configured.subtitleLabel, configured.imageView)
+    expect("one with a configuration", configured)
 }

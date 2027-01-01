@@ -17,6 +17,8 @@ final class ViewLayoutRecord {
     var translates = true
     var needsUpdateConstraints = true
     var margins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+    /// Whether the margins were set, even to what they were.
+    var marginsAreSet = false
     /// The edges at which the margins are no smaller than the part of the superview's the view overlaps.
     var preservedMarginEdges: UIRectEdge = []
     var preservesSuperviewMargins: Bool {
@@ -73,6 +75,7 @@ extension UIView {
     @objc var layoutMargins: UIEdgeInsets {
         get { effectiveMargins }
         set {
+            layoutRecord.marginsAreSet = true
             guard !insetsEqual(layoutRecord.margins, newValue) else { return }
             layoutRecord.margins = newValue
             marginsChanged()
@@ -241,6 +244,8 @@ extension UIView {
         layoutMarginsDidChange()
         (record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
         constraintsChanged(near: self)
+        // The rows of a table go by its margins, without constraints.
+        if self is UITableView { setNeedsLayout() }
     }
 
     /// Sets what a container controller's bars cover of the view, which its safe area leaves out.

@@ -57,3 +57,17 @@ func runColorTests() {
     check(UIColor.red.description == "UIExtendedSRGBColorSpace 1 0 0 1", "description of an RGB color")
     check(UIColor(white: 0.5, alpha: 1).description == "UIExtendedGrayColorSpace 0.5 1", "description of a gray")
 }
+
+/// A gray's color space, and what it draws: the components are as they are in the system's.
+@MainActor
+func runGrayColorTests() {
+    let half = UIColor(white: 0.5, alpha: 1)
+    check(half.cgColor.colorSpace?.name == CGColorSpace.extendedGray && half.cgColor.components == [0.5, 1], "a gray's space: \(half.cgColor)")
+    for (white, level) in [(0, 0), (0.25, 64), (0.5, 128), (0.75, 191), (1, 255)] as [(CGFloat, Int)] {
+        let drawn = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).image { context in
+            UIColor(white: white, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
+        }
+        check(near(pixel(drawn, 1, 1), [level, level, level, 255], 1), "a gray of \(white) draws \(pixel(drawn, 1, 1))")
+    }
+}
