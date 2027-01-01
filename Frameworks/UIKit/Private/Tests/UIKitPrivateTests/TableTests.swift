@@ -51,9 +51,22 @@ import Testing
     }
 
     @Test func insetGrouped() {
-        let layout = TableLayout.styled(.insetGrouped, width: 320, sections: sections(.insetGrouped, titles: false))
+        let margins = TableLayout.RowMargins(left: 8, right: 8)
+        let layout = TableLayout.styled(.insetGrouped, width: 320, sections: sections(.insetGrouped, titles: false), rowMargins: margins)
         #expect(layout.rect(forRow: RowPath(section: 0, row: 0)) == CGRect(x: 8, y: 35, width: 304, height: 44))
         #expect(layout.contentHeight == 327.5)
+        let uneven = TableLayout.styled(.insetGrouped, width: 400, sections: sections(.insetGrouped, titles: false), rowMargins: .init(left: 40, right: 2))
+        #expect(uneven.rect(forRow: RowPath(section: 1, row: 0)).minX == 40 && uneven.rect(forRow: RowPath(section: 1, row: 0)).width == 358)
+        // Another style's rows are the table's width.
+        let plain = TableLayout.styled(.plain, width: 320, sections: sections(.plain, titles: false), rowMargins: margins)
+        #expect(plain.rect(forRow: RowPath(section: 0, row: 0)).width == 320)
+    }
+
+    /// The margins of the cells of inset grouped tables, measured on Mac Catalyst 27.0.
+    @Test func cellMarginsOfInsetRows() {
+        func margin(_ left: CGFloat, _ right: CGFloat, _ width: CGFloat) -> CGFloat { TableLayout.RowMargins(left: left, right: right).cellMargin(tableWidth: width) }
+        #expect(margin(1, 1, 400) == 16 && margin(100, 100, 402) == 16 && margin(8, 8, 403) == 20)
+        #expect(margin(0, 16, 400) == 8 && margin(16, 0, 400) == 8 && margin(0, 0, 500) == 8)
     }
 
     @Test func rowsInRect() {
