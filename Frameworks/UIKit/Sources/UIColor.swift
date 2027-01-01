@@ -48,6 +48,8 @@ final class ColorComponents: @unchecked Sendable {
     var modifiedAlpha: CGFloat = 1
     /// The linear exposure of a brighter-than-white color; 1 for others.
     var headroom: CGFloat = 1
+    /// The Core Graphics color a color was made from, unless it is in one of the spaces colors made of components have.
+    var given: CGColor?
     /// The Display P3 components a P3 color was made from.
     var displayP3: [CGFloat]?
     /// The Core Image color a color was made from.
@@ -72,6 +74,7 @@ final class ColorComponents: @unchecked Sendable {
         modifiedAlpha = other.modifiedAlpha
         headroom = other.headroom
         displayP3 = other.displayP3
+        given = other.given
         ciColor = other.ciColor
         prominence = other.prominence
         prominenceBase = other.prominenceBase
@@ -187,6 +190,12 @@ extension UIColor {
         return parts
     }
 
+    /// An alpha a color can have.
+    ///
+    /// QUIRK: an alpha below 0 is 0 and one above 1 is 1, and the other components stay as they are. Observed with five ways to make a
+    /// color on Mac Catalyst 27.0, pinned by runGivenColorTests.
+    @nonobjc private static func alphaInRange(_ alpha: CGFloat) -> CGFloat { min(max(alpha, 0), 1) }
+
     /// Raises the exception a color with no values gives.
     @nonobjc private final func raiseWithoutValues() {
         NSException(name: .invalidArgumentException,
@@ -199,7 +208,7 @@ extension UIColor {
         parts.red = red
         parts.green = green
         parts.blue = blue
-        parts.alpha = alpha
+        parts.alpha = UIColor.alphaInRange(alpha)
     }
 
     @objc(initWithWhite:alpha:)
@@ -214,15 +223,29 @@ extension UIColor {
         self.init(red: r, green: g, blue: b, alpha: alpha)
     }
 
+    /// Makes a color of a Core Graphics color, which it keeps, and whose values in the extended sRGB or gray space it answers.
+    ///
+    /// QUIRK: the color equals another made from an equal Core Graphics color and none made of components, unless the Core Graphics
+    /// color is in the extended sRGB or extended gray space, the ones of colors made of components. Observed with colors in thirteen spaces
+    /// on Mac Catalyst 27.0, pinned by runGivenColorTests.
     @objc(initWithCGColor:)
     convenience init(cgColor: CGColor) {
-        let values = cgColor.components ?? []
+        let space = cgColor.colorSpace
+        let isGray = space?.model == .monochrome, own = isGray ? CGColorSpace.extendedGray : CGColorSpace.extendedSRGB
+        var values = cgColor.components ?? []
+        if space?.name != own, let target = CGColorSpace(name: own), let found = cgColor.converted(to: target, intent: .defaultIntent, options: nil)?.components {
+            values = found
+        }
         if values.count == 2 {
             self.init(white: values[0], alpha: values[1])
         } else if values.count >= 4 {
             self.init(red: values[0], green: values[1], blue: values[2], alpha: values[3])
         } else {
             self.init(white: 0, alpha: 0)
+        }
+        if space?.name != own {
+            parts.given = cgColor
+            parts.cgColor = cgColor
         }
     }
 
@@ -339,12 +362,15 @@ extension UIColor {
     }
 
     /// A Core Graphics pattern color repeating an image at its size in points.
-    @nonobjc static func patternColor(_ image: UIImage) -> CGColor {
+    ///
+    /// A pattern's space is that of the context when it was made, which for a bitmap has a unit to a pixel and y growing upward.
+    /// - Parameter matrix: from the space the tiles are upright in, with y growing upward, to that of the context.
+    @nonobjc static func patternColor(_ image: UIImage, matrix: CGAffineTransform = .identity) -> CGColor {
         var callbacks = CGPatternCallbacks(version: 0, drawPattern: drawPatternTile, releaseInfo: releasePatternImage)
         let size = image.size
         let info = Unmanaged.passRetained(image).toOpaque()
         guard size.width > 0, size.height > 0,
-              let pattern = CGPattern(info: info, bounds: CGRect(origin: .zero, size: size), matrix: .identity,
+              let pattern = CGPattern(info: info, bounds: CGRect(origin: .zero, size: size), matrix: matrix,
                                       xStep: size.width, yStep: size.height, tiling: .constantSpacing,
                                       isColored: true, callbacks: &callbacks),
               let space = CGColorSpace(patternBaseSpace: nil) else {
@@ -368,14 +394,18 @@ extension UIColor {
         return true
     }
 
-    /// Only a color made as a gray has a gray level.
+    /// The level of a gray, and how light any other color is.
+    ///
+    /// QUIRK: a color that is no gray has the level of the gray of its luminance: 0.509 for red, as the gray's own curve has it with the
+    /// shares of the three primaries under a D50 white, also for values past 0 and 1. Observed with fifteen colors on Mac Catalyst 27.0,
+    /// pinned by runGivenColorTests.
     @objc(getWhite:alpha:)
     func getWhite(_ white: UnsafeMutablePointer<CGFloat>?, alpha: UnsafeMutablePointer<CGFloat>?) -> Bool {
         // As in getRed.
         guard !parts.isEmpty else { return true }
         let values = effective
-        guard let level = values.white else { return false }
-        white?.pointee = level
+        guard values.pattern == nil else { return false }
+        white?.pointee = values.white ?? CGFloat(ColorConversion.grayLevel(red: Double(values.red), green: Double(values.green), blue: Double(values.blue)))
         alpha?.pointee = values.alpha
         return true
     }
@@ -412,6 +442,7 @@ extension UIColor {
         if parts.isEmpty { return nil }
         let values = effective
         if let pattern = values.pattern { return UIColor(patternImage: pattern) }
+        if let faded = values.given?.copy(alpha: UIColor.alphaInRange(alpha)) { return UIColor(cgColor: faded) }
         if let white = values.white { return UIColor(white: white, alpha: alpha) }
         return UIColor(red: values.red, green: values.green, blue: values.blue, alpha: alpha)
     }
@@ -420,14 +451,23 @@ extension UIColor {
     @objc func setFill() {
         if parts.isEmpty { raiseWithoutValues() }
         guard let context = GraphicsContexts.current else { return }
-        context.setFillColor(cgColor)
+        context.setFillColor(color(in: context))
         GraphicsContexts.stack.fillColors[ObjectIdentifier(context)] = self
     }
 
     /// Makes the color the current context's stroke color.
     @objc func setStroke() {
         if parts.isEmpty { raiseWithoutValues() }
-        GraphicsContexts.current?.setStrokeColor(cgColor)
+        guard let context = GraphicsContexts.current else { return }
+        context.setStrokeColor(color(in: context))
+    }
+
+    /// The Core Graphics color for a context. In one UIKit made, the tiles of a pattern are of the image's size in points and
+    /// start from its top left, wherever its origin has been moved to.
+    @nonobjc private final func color(in context: CGContext) -> CGColor {
+        guard let image = effective.pattern, GraphicsContexts.isOwn(context) else { return cgColor }
+        let scale = GraphicsContexts.scale(of: context)
+        return UIColor.patternColor(image, matrix: CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: 0, ty: CGFloat(context.height) - image.size.height * scale))
     }
 
     /// Makes the color both the fill and the stroke color.
@@ -450,8 +490,7 @@ extension UIColor {
             // the color's own CGColor and in a drawn pixel on Mac Catalyst 27.0, pinned by runGrayColorTests.
             made = CGColorSpace(name: CGColorSpace.extendedGray).flatMap { CGColor(colorSpace: $0, components: [white, parts.alpha]) }
                 ?? CGColor(gray: white, alpha: parts.alpha)
-        } else if [parts.red, parts.green, parts.blue].contains(where: { $0 < 0 || $0 > 1 }),
-                  let extended = CGColorSpace(name: CGColorSpace.extendedSRGB),
+        } else if let extended = CGColorSpace(name: CGColorSpace.extendedSRGB),
                   let color = CGColor(colorSpace: extended, components: [parts.red, parts.green, parts.blue, parts.alpha]) {
             made = color
         } else {
@@ -476,6 +515,7 @@ extension UIColor {
             return other === self || (parts.systemName != nil && parts.systemName == other.parts.systemName)
         }
         if parts.pattern != nil || other.parts.pattern != nil { return parts.pattern == other.parts.pattern }
+        if parts.given != nil || other.parts.given != nil { return parts.given == other.parts.given }
         return (parts.white == nil) == (other.parts.white == nil)
             && parts.red == other.parts.red && parts.green == other.parts.green
             && parts.blue == other.parts.blue && parts.alpha == other.parts.alpha
@@ -518,6 +558,10 @@ extension UIColor {
         }
         if parts.provider != nil { return "<UIDynamicProviderColor: \(String(format: "%p", unsafeBitCast(self, to: Int.self)))>" }
         if parts.pattern != nil { return "UIPatternColor" }
+        if let given = parts.given, let space = given.colorSpace, let values = given.components {
+            let models: [CGColorSpaceModel: String] = [.monochrome: "Monochrome", .rgb: "RGB", .cmyk: "CMYK", .lab: "Lab"]
+            if let model = models[space.model] { return "kCGColorSpaceModel\(model) " + values.map(format).joined(separator: " ") }
+        }
         if let ci = parts.ciColor { return "CIColor \(format(ci.red)) \(format(ci.green)) \(format(ci.blue)) \(format(ci.alpha))" }
         if let p3 = parts.displayP3 { return "UIDisplayP3ColorSpace " + p3.map(format).joined(separator: " ") }
         if parts.headroom > 1 {
