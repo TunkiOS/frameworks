@@ -371,13 +371,13 @@ targets.append(.target(name: "CoreGraphics32",
                        path: "Frameworks/CoreGraphics/Sources32",
                        exclude: clangFiles(in: "Frameworks/CoreGraphics/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
-// HIServices on Linux has HIView's shapes, over Graphite's (Scripts/build-hiservices-32.sh, for 32-bit and 64-bit processors). On
+// HIServices on Linux has HIView's shapes and the Pasteboard Manager, over Graphite's (Scripts/build-hiservices-32.sh, for 32-bit and 64-bit processors). On
 // Apple platforms there is nothing in it.
 products.append(.library(name: "HIServices32", type: .dynamic, targets: ["HIServices32"]))
 targets.append(.target(name: "HIServices32",
                        dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
                            ? [.product(name: "GraphiteToolbox", package: "Graphite")]
-                           : ["GraphiteCore", "Graphite2D"].map { .product(name: $0, package: "Graphite") },
+                           : ["GraphiteCore", "Graphite2D", "GraphiteScrap"].map { .product(name: $0, package: "Graphite") },
                        path: "Frameworks/HIServices/Sources32",
                        exclude: clangFiles(in: "Frameworks/HIServices/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
@@ -575,7 +575,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.10", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.58", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.59", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
