@@ -16,9 +16,6 @@ typedef void (*MenuDefProcPtr)(short, MenuRef, Rect *, Point, short *);
 extern MenuDefUPP (NewMenuDefUPP)(MenuDefProcPtr userRoutine);
 extern void (DisposeMenuDefUPP)(MenuDefUPP userUPP);
 extern void (InvokeMenuDefUPP)(short message, MenuRef theMenu, Rect *menuRect, Point hitPt, short *whichItem, MenuDefUPP userUPP);
-extern OSStatus (CreateStandardFontMenu)(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount);
-extern OSStatus (UpdateStandardFontMenu)(MenuRef menu, ItemCount *outHierMenuCount);
-extern OSStatus (GetFontFamilyFromMenuSelection)(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle);
 extern OSStatus (NewDragWithPasteboard)(PasteboardRef inPasteboard, DragRef *outDrag);
 extern OSStatus (GetDragPasteboard)(DragRef inDrag, PasteboardRef *outPasteboard);
 extern OSErr (GetDropLocation)(DragRef theDrag, AEDesc *dropLocation);
@@ -130,8 +127,6 @@ extern OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset
 extern OSStatus (TXNPageSetup)(TXNObject iTXNObject);
 extern OSStatus (TXNPrint)(TXNObject iTXNObject);
 extern OSStatus (TXNGetAccessibilityHIObject)(TXNObject iTXNObject, HIObjectRef *oHIObjectRef);
-struct OpaqueTXNFontMenuObject;
-typedef struct OpaqueTXNFontMenuObject *TXNFontMenuObject;
 enum {
     kTXNKeyboardSyncStateTag = 'kbsy',
 };
@@ -145,11 +140,6 @@ enum {
 enum {
     kTXNNoKeyboardSyncMask = 64,
 };
-extern OSStatus (TXNNewFontMenuObject)(MenuRef iFontMenuHandle, SInt16 iMenuID, SInt16 iStartHierMenuID, TXNFontMenuObject *oTXNFontMenuObject);
-extern OSStatus (TXNGetFontMenuHandle)(TXNFontMenuObject iTXNFontMenuObject, MenuRef *oFontMenuHandle);
-extern OSStatus (TXNDisposeFontMenuObject)(TXNFontMenuObject iTXNFontMenuObject);
-extern OSStatus (TXNDoFontMenuSelection)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject, SInt16 iMenuID, SInt16 iMenuItem);
-extern OSStatus (TXNPrepareFontMenu)(TXNObject iTXNObject, TXNFontMenuObject iTXNFontMenuObject);
 extern OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID);
 extern OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart);
 typedef void (*ControlUserPaneBackgroundProcPtr)(ControlRef, ControlBackgroundPtr);
