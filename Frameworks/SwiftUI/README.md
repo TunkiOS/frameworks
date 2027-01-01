@@ -201,6 +201,15 @@ with these changes:
   AppKit and UIKit hosting, controls, navigation, presentation, scrolling,
   text input, toolbars, Canvas and ImageRenderer (drawn without RenderBox's
   renderer). Each file's header says how complete it is.
+- **Windows and scenes on macOS.** The scene list keeps a single window's
+  title and content, each window's resizability, behaviors and hidden title
+  bar, which `AppWindowsController` applies when it makes the window, and
+  the first window shown at launch is the first scene presented at launch
+  that isn't suppressed. The placeholder `PresentedWindowContent` is
+  replaced by the one in `Compat/WindowActions.swift`.
+- **More of `Compat` on macOS.** `LazyVGrid`, `LazyVStack` (which makes every
+  row), `Canvas` (drawn by an AppKit view) and the `task` modifiers are built
+  for macOS too.
 
 `Sources/SwiftUI/Resources/mac-materials.json` and
 `SwiftUICore/Sources/SwiftUI_SPI/Resources/CoreDateProvider.strings` are
