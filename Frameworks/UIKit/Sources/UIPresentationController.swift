@@ -335,9 +335,10 @@ extension UIViewController {
     /// of the delegate drives it. `started` is called once the animation goes, and `ended` hears whether the view came, once
     /// the animator says so, or else as the change goes on.
     @nonobjc func runPresentationTransition(_ presentation: UIPresentationController, presenting presenter: UIViewController, animated: Bool,
-                                            _ animator: (any UIViewControllerAnimatedTransitioning)?, _ change: PresentationChange,
+                                            _ animator: (any UIViewControllerAnimatedTransitioning)?,
+                                            _ interaction: (any UIViewControllerInteractiveTransitioning)?, _ change: PresentationChange,
                                             started: () -> Void, ended: @escaping (Bool) -> Void) {
-        guard let animator, let delegate = transitioningDelegate, let container = presentation.containerView else {
+        guard let animator, let container = presentation.containerView else {
             started()
             let animates = animated && UIView.areAnimationsEnabled
             if animates { presentation.slideContentIn() }
@@ -345,7 +346,6 @@ extension UIViewController {
         }
         let host = container as? PresentationHost
         host?.giveToAnimator()
-        let interaction = delegate.interactionControllerForPresentation?(using: animator)
         let context = TransitionContext(from: presenter, to: self, container: container, animated: animated,
                                         style: presentation.presentationStyle, presenting: true)
         context.animator = animator
@@ -370,14 +370,13 @@ extension UIViewController {
     /// QUIRK: the delegate is asked only when the dismissal is animated; observed on Mac Catalyst 27.0, pinned by
     /// runDismissalAnimatorTests.
     @nonobjc func runDismissalTransition(to presenter: UIViewController, animated: Bool, _ animator: (any UIViewControllerAnimatedTransitioning)?,
-                                         _ change: PresentationChange, started: () -> Void, ended: @escaping (Bool) -> Void) {
-        guard let animator, let delegate = transitioningDelegate, let presentation = ownActivePresentation, let container = presentation.containerView else {
+                                         _ interaction: (any UIViewControllerInteractiveTransitioning)?, _ change: PresentationChange, started: () -> Void, ended: @escaping (Bool) -> Void) {
+        guard let animator, let presentation = ownActivePresentation, let container = presentation.containerView else {
             started()
             let animates = animated && UIView.areAnimationsEnabled
             if animates { ownActivePresentation?.slideContentOut() }
             return change.end(after: animates ? PresentationChange.duration : 0) { ended(true) }
         }
-        let interaction = delegate.interactionControllerForDismissal?(using: animator)
         let context = TransitionContext(from: self, to: presenter, container: container, animated: true, style: presentation.presentationStyle, presenting: false)
         context.animator = animator
         context.movesPresenter = state.coversPresenter
