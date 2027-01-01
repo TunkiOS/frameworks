@@ -98,7 +98,8 @@ extension NSTextLayoutFragment {
                 let origin = top ?? rect.minY
                 top = origin
                 let baseline = layout.location(forGlyphAt: UInt(lineGlyphs.location)).y + rect.minY - used.minY
-                line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: used.width - 2 * padding, height: used.height), glyphOrigin: CGPoint(x: 0, y: baseline))
+                line.place(bounds: CGRect(x: used.minX + padding, y: used.minY - origin, width: used.width - 2 * padding, height: used.height), glyphOrigin: CGPoint(x: 0, y: baseline),
+                           tabOffset: layout.tabOffset(ofLineAt: lineGlyphs.location))
                 made.append(line)
                 box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: used.width - 2 * padding, height: rect.height))
             }
@@ -114,7 +115,7 @@ extension NSTextLayoutFragment {
             made.append(line)
             box = box.union(CGRect(x: used.minX + padding, y: rect.minY, width: 0, height: rect.height))
         }
-        for line in made { line.place(bounds: line.typographicBounds.offsetBy(dx: -box.minX, dy: 0), glyphOrigin: line.glyphOrigin) }
+        for line in made { line.moveBounds(by: -box.minX) }
         lines = made
         frame = box.isNull ? .zero : box
         layoutState = .layoutAvailable
