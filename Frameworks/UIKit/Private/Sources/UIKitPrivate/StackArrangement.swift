@@ -21,6 +21,10 @@ public struct StackDescription {
     public var spacingAfter: [Double] = []
     /// Whether the views keep within the stack's layout margins rather than its edges.
     public var marginsRelative = false
+    /// Whether the space between views that run down is from the last baseline of one to the first of the next.
+    public var baselineRelative = false
+    /// The arranged views with a line of text, which baselines line up.
+    public var withText: Set<Int> = []
     /// Each arranged view's own length along the axis, where it has one, for a proportional fill.
     public var intrinsicLengths: [Double?] = []
 
@@ -85,8 +89,13 @@ public enum StackArrangement {
         made.append(C(of(first, leading), 0, edge(leading)))
         made.append(C(of(last, trailing), 0, edge(trailing)))
         let pairs = Array(zip(visible, visible.dropFirst()))
+        // Where the space after a view starts and where it ends.
+        // QUIRK: between baselines it is the spacing exactly, also where the views overlap for it, and the first view's top
+        // and the last one's bottom still meet the stack's edges; observed with labels of 20, 30 and 12 points at spacings
+        // of 0 to 50 on Mac Catalyst 27.0, pinned by stackBaselineSpacing and runBaselineTests.
+        let (gapStart, gapEnd) = description.vertical && description.baselineRelative ? (11, 12) : (trailing, leading)
         for (before, after) in pairs {
-            made.append(C(of(after, leading), loose ? 1 : 0, of(before, trailing), constant: spacing(after: before)))
+            made.append(C(of(after, gapEnd), loose ? 1 : 0, of(before, gapStart), constant: spacing(after: before)))
         }
         switch description.distribution {
         case 0:
@@ -108,9 +117,9 @@ public enum StackArrangement {
             }
         case 3:
             if pairs.count > 1 {
-                let firstGap = ConstraintModel.Anchor.difference(of(pairs[0].0, trailing), of(pairs[0].1, leading))
+                let firstGap = ConstraintModel.Anchor.difference(of(pairs[0].0, gapStart), of(pairs[0].1, gapEnd))
                 for (before, after) in pairs.dropFirst() {
-                    made.append(C(.difference(of(before, trailing), of(after, leading)), 0, firstGap, priority: 999))
+                    made.append(C(.difference(of(before, gapStart), of(after, gapEnd)), 0, firstGap, priority: 999))
                 }
             }
         case 4:
@@ -128,6 +137,7 @@ public enum StackArrangement {
         // Across it: as aligned, within the stack. A vertical stack aligns baselines as it aligns leading edges.
         var alignment = description.alignment
         if !horizontal, alignment == 2 || alignment == 5 { alignment = 1 }
+        let aligned = visible.first(where: description.withText.contains) ?? first
         for view in visible {
             switch alignment {
             case 0:
@@ -144,19 +154,27 @@ public enum StackArrangement {
                 made.append(C(of(view, near), 1, edge(near)))
                 made.append(C(of(view, far), -1, edge(far)))
             default:
-                // Baselines meet; the row of views keeps to the bottom for
-                // first baselines and to the top for last baselines.
-                let baseline = alignment == 2 ? 12 : 11
-                if view != first { made.append(C(of(view, baseline), 0, of(first, baseline))) }
-                made.append(C(of(view, near), 1, edge(near)))
-                made.append(C(of(view, far), -1, edge(far)))
-                if alignment == 2 {
-                    made.append(C(of(view, far), 0, edge(far), strength: tiny))
+                // QUIRK: the baselines of the views with text meet, and a view without any keeps to the top of the first
+                // of them (for last baselines, to the bottom). The row keeps to the bottom for first baselines and to the
+                // top for last ones. The stack is as low as the first of them leaves it: a taller view reaches out of the
+                // other side. Observed with labels of 12, 20 and 30 points and plain views, in every order, on Mac
+                // Catalyst 27.0, pinned by stackBaselineAlignment and runBaselineTests.
+                let (baseline, side, other) = alignment == 2 ? (12, near, far) : (11, far, near)
+                if view != aligned {
+                    let meets = description.withText.contains(view) ? baseline : side
+                    made.append(C(of(view, meets), 0, of(aligned, meets)))
                 } else {
-                    made.append(C(of(view, near), 0, edge(near), strength: tiny))
+                    made.append(C(of(view, side), alignment == 2 ? 1 : -1, edge(side)))
                 }
+                made.append(C(of(view, other), alignment == 2 ? -1 : 1, edge(other)))
+                // Stronger than what keeps a view nothing places where it is.
+                made.append(C(of(view, other), 0, edge(other), strength: 2))
             }
-            if alignment != 0 {
+            switch alignment {
+            case 0: break
+            case 2, 5:
+                made.append(C(.difference(edge(near), edge(far)), 0, nil, priority: 49))
+            default:
                 // The stack is no thicker than its thickest view needs, where nothing else decides.
                 made.append(C(.difference(edge(near), edge(far)), 0, of(view, thickness), priority: 49))
             }
