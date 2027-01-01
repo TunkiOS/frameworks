@@ -57,6 +57,9 @@ extension AttributedText.Attributes {
     /// too, whatever it is.
     public mutating func setDirection(_ number: Int) { direction = Direction(isRightToLeft: number & 1 != 0, isOverride: number & 2 != 0) }
 
+    /// Has its tabs go to the stops of a paragraph without a style.
+    public mutating func setStandardTabs() { tabs = Paragraph.standardTabs }
+
     /// Sets the style of its paragraph.
     public mutating func setParagraph(_ style: Paragraph) { (paragraph, tabs, paragraphDirection) = (style.style, style.tabStops, style.writingDirection) }
 }
