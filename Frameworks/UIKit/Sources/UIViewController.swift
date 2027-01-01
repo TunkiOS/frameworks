@@ -275,16 +275,23 @@ extension UIViewController {
         self is UINavigationController || self is UITabBarController ? [] : _compatAppearingChildren()
     }
 
-    @nonobjc func beginAppearance(_ animated: Bool) {
+    /// - Parameter parent: the parent whose appearance this one's is part of.
+    ///
+    /// QUIRK: a controller that appears with its parent hears in viewIsAppearing that it is not animated even where the
+    /// parent's appearance is, but for a page controller's page; observed on Mac Catalyst 27.0, pinned by
+    /// runContainerProgramTests.
+    @nonobjc func beginAppearance(_ animated: Bool, with parent: UIViewController? = nil) {
         loadViewIfNeeded()
+        state.comesWithParent = parent.map { !($0 is UIPageViewController) } ?? false
         (state.begun, state.announced, state.leaving, state.animatesChange) = (true, false, false, animated)
         state.appearsByMove = state.changesParent
-        state.movingToParent = state.appearsByMove && tellsMoves
+        state.tellsMove = tellsMoves
+        state.movingToParent = state.appearsByMove && state.tellsMove
         viewWillAppear(animated)
         state.movingToParent = false
         state.placedSize = state.view.flatMap { $0.record.needsLayout ? nil : $0.bounds.size }
         updateUnavailableContentIfNeeded()
-        for child in followingChildren where !child.isShown { child.beginAppearance(animated) }
+        for child in followingChildren where !child.isShown { child.beginAppearance(animated, with: self) }
     }
 
     /// Tells the controller, and then its children, that the view is in place and about to be seen.
@@ -294,17 +301,30 @@ extension UIViewController {
     @nonobjc func announceAppearance(_ animated: Bool) {
         guard state.begun, !state.announced else { return }
         state.announced = true
-        state.movingToParent = state.appearsByMove && tellsMoves
-        viewIsAppearing(animated)
+        state.movingToParent = state.appearsByMove && state.tellsMove
+        viewIsAppearing(animated && !state.comesWithParent)
         state.movingToParent = false
         for child in followingChildren { child.announceWhenPlaced() }
     }
 
+    /// Announces the appearance of a controller whose view is put back in its window, after that of those in it.
+    ///
+    /// QUIRK: the system tells the innermost first there; observed on Mac Catalyst 27.0, pinned by runContainerProgramTests.
+    @nonobjc func announceReturn(_ animated: Bool) {
+        for child in (self as? UINavigationController)?.topViewController.map({ [$0] })
+            ?? (self as? UITabBarController)?.selectedViewController.map({ [$0] }) ?? followingChildren {
+            child.announceReturn(animated)
+        }
+        announceAppearance(animated)
+    }
+
     /// Whether what it hears of an appearance says that it moves as well.
     ///
-    /// QUIRK: on a navigation controller's stack it does not while a presentation or a dismissal goes on; observed on Mac
-    /// Catalyst 27.0, pinned by runNavigationChangeTests.
-    @nonobjc private var tellsMoves: Bool { !PresentationChange.isGoingOn || !(state.parent is UINavigationController) }
+    /// QUIRK: on the stack of a navigation controller that is on screen it does not while a presentation or a dismissal goes
+    /// on; observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests and runContainerProgramTests.
+    @nonobjc private var tellsMoves: Bool {
+        !PresentationChange.isGoingOn || !(state.parent is UINavigationController) || state.parent?.state.appeared == false
+    }
 
     /// Announces the appearance when the view has its place already; else its layout does, just before.
     ///
@@ -321,7 +341,7 @@ extension UIViewController {
         announceAppearance(animated)
         state.appeared = true
         state.begun = false
-        state.movingToParent = state.appearsByMove && tellsMoves
+        state.movingToParent = state.appearsByMove && state.tellsMove
         viewDidAppear(animated)
         state.movingToParent = false
         moveAgain()
@@ -424,6 +444,9 @@ final class ControllerRecord {
     var changesParent = false
     /// Whether the appearance, or the disappearance, that goes on came with such a change.
     var appearsByMove = false
+    var tellsMove = true
+    /// Whether the appearance is part of the parent's.
+    var comesWithParent = false
     var disappearsByMove = false
     /// What `isMovingToParent` and `isMovingFromParent` answer, for the length of a callback.
     var movingToParent = false
