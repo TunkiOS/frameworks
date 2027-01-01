@@ -26,8 +26,7 @@ extension UIRefreshControl {
     }
 
     /// Whether a refresh is going on.
-    @objc(isRefreshing) final func refreshingGetter() -> Bool { refreshRecord.refreshing }
-    @objc(refreshing) var isRefreshing: Bool { refreshRecord.refreshing }
+    @objc(refreshing) var isRefreshing: Bool { @objc(isRefreshing) get { refreshRecord.refreshing } }
 
     /// The spinner's color.
     /// QUIRK: reads nil until a color is set, though the property is declared null_resettable;
