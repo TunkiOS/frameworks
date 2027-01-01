@@ -45,9 +45,6 @@ OSErr (TranslateScrap)(GetScrapDataUPP sourceDataGetter, void *sourceDataGetterR
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 
 // Exported by the 32-bit library but declared by no header of the current SDK.
-void (ActivatePalette)(void) { HIToolboxPlaceholder(__func__); }
-void (AnimateEntry)(void) { HIToolboxPlaceholder(__func__); }
-void (AnimatePalette)(void) { HIToolboxPlaceholder(__func__); }
 void (AutoPositionWindow)(void) { HIToolboxPlaceholder(__func__); }
 void (BlockUntilNextEventMatchingListInMode)(void) { HIToolboxPlaceholder(__func__); }
 void (CalculateDecayedScrollDelay)(void) { HIToolboxPlaceholder(__func__); }
@@ -80,7 +77,6 @@ void (DisposeEventParamPromiseUPP)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeMenuItemDrawingWithContextUPP)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeMenuTitleDrawingWithContextUPP)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeNavPreviewMetadataUPP)(void) { HIToolboxPlaceholder(__func__); }
-void (DisposePalette)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeTXNActionNameMapperWithUserDataUPP)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeTXNIncomingDataFilterUPP)(void) { HIToolboxPlaceholder(__func__); }
 void (DisposeTXNInvalidationUPP)(void) { HIToolboxPlaceholder(__func__); }
@@ -116,7 +112,6 @@ void (GetMenuItemBounds)(void) { HIToolboxPlaceholder(__func__); }
 void (GetMenuTitleRect)(void) { HIToolboxPlaceholder(__func__); }
 void (GetNativeWindowFromWindowRef)(void) { HIToolboxPlaceholder(__func__); }
 void (GetNextMenu)(void) { HIToolboxPlaceholder(__func__); }
-void (GetPalette)(void) { HIToolboxPlaceholder(__func__); }
 void (GetPixMapList)(void) { HIToolboxPlaceholder(__func__); }
 void (GetPixMapListBoundsCG)(void) { HIToolboxPlaceholder(__func__); }
 void (GetPixMapListCount)(void) { HIToolboxPlaceholder(__func__); }
@@ -284,7 +279,6 @@ void (LNGLanguageToScript)(void) { HIToolboxPlaceholder(__func__); }
 void (LNGRegionToLanguage)(void) { HIToolboxPlaceholder(__func__); }
 void (LNGRegionToScript)(void) { HIToolboxPlaceholder(__func__); }
 void (LaunchAppleCharacterPalette)(void) { HIToolboxPlaceholder(__func__); }
-void (NSetPalette)(void) { HIToolboxPlaceholder(__func__); }
 void (NavCopyPreviewMetadata)(void) { HIToolboxPlaceholder(__func__); }
 void (NavCreatePreviewMDReference)(void) { HIToolboxPlaceholder(__func__); }
 void (NavDisposePreviewMDReference)(void) { HIToolboxPlaceholder(__func__); }
@@ -338,7 +332,6 @@ void (SetKeyboardEventKeyCode)(void) { HIToolboxPlaceholder(__func__); }
 void (SetKeyboardEventKeyModifiers)(void) { HIToolboxPlaceholder(__func__); }
 void (SetMenuItemSystemProperty)(void) { HIToolboxPlaceholder(__func__); }
 void (SetNextMenu)(void) { HIToolboxPlaceholder(__func__); }
-void (SetPalette)(void) { HIToolboxPlaceholder(__func__); }
 void (SetSystemAppMenuSectionAllowed)(void) { HIToolboxPlaceholder(__func__); }
 void (SetThemeBackgroundForWindow)(void) { HIToolboxPlaceholder(__func__); }
 void (SetThemeCursorWithOptions)(void) { HIToolboxPlaceholder(__func__); }
