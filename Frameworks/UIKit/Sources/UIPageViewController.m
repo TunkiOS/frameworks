@@ -126,14 +126,18 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
 }
 
 // Shows the pages given in place of those shown, telling each page that comes or goes, and no other, that it appears or
-// disappears when this controller is on screen; otherwise a page hears it when the controller itself appears.
+// disappears when this controller is on screen; otherwise a scrolling page hears it when the controller itself appears.
+//
+// QUIRK: a curling page hears that it appears as it is set, and that it disappears as it is replaced, also while the
+// controller is not on screen, where its view is loaded for it; observed on Mac Catalyst 27.0, pinned by
+// runParentMoveTests.
 //
 // QUIRK: curling, a page is gone before the next comes, which appears between its move to this controller's being
 // announced and made; scrolling, the next one is a child already and has been told it will appear before the last one
 // goes; observed on Mac Catalyst 27.0, pinned by runPageControllerDefaultTests.
 - (void)showPages:(NSArray<UIViewController *> *)pages animated:(BOOL)animated {
     NSArray<UIViewController *> *previous = _pages;
-    BOOL scrolls = _style == UIPageViewControllerTransitionStyleScroll, shown = self.isViewAppeared;
+    BOOL scrolls = _style == UIPageViewControllerTransitionStyleScroll, shown = !scrolls || self.isViewAppeared;
     NSMutableArray<UIViewController *> *arriving = [NSMutableArray array];
     for (UIViewController *page in pages) {
         if (![previous containsObject:page]) [arriving addObject:page];
@@ -154,7 +158,7 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
             [self addChildViewController:page];
             if (shown) [page beginAppearanceTransition:YES animated:animated];
         }
-        if (self.isViewLoaded) [self placePage:page];
+        if (self.isViewLoaded || !scrolls) [self placePage:page];
         if (shown) [page endAppearanceTransition];
         // A page that sets other pages as it appears has left already.
         if (!scrolls && page.parentViewController == self) [page didMoveToParentViewController:self];
