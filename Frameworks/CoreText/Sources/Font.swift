@@ -111,6 +111,20 @@ final class NativeFont: NSObject {
     static func held(by object: AnyObject) -> NativeFont? { object as? NativeFont ?? Bridge.font.unwrap(object) as? NativeFont }
 
     /// The font a reference is to. One of a framework that holds none of ours is found by its name.
+    /// A number of a font, or 0 without one.
+    ///
+    /// One of ours is read without being held: holding and letting go of a font takes longer than reading a number of it,
+    /// and these are asked for each line of each text.
+    @inline(__always)
+    static func number(of reference: OpaquePointer?, _ read: (NativeFont) -> Double) -> Double {
+        guard let reference else { return 0 }
+        let place = UnsafeRawPointer(reference)
+        if Unmanaged<AnyObject>.fromOpaque(place)._withUnsafeGuaranteedRef({ type(of: $0) == NativeFont.self }) {
+            return Unmanaged<NativeFont>.fromOpaque(place)._withUnsafeGuaranteedRef(read)
+        }
+        return of(reference).map(read) ?? 0
+    }
+
     static func of(_ reference: OpaquePointer?) -> NativeFont? {
         guard let reference else { return nil }
         // Nearly all are to one of ours, which its class says faster than a cast.
