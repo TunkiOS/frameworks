@@ -3,6 +3,7 @@
 
 import Foundation
 import GraphiteCore
+import Graphite2D
 import GraphiteControls
 import GraphiteViews
 
@@ -39,18 +40,24 @@ public extension ControlRegistry {
     }
 }
 
-/// One tracking area, as an HIViewTrackingAreaRef names it: all of its view.
+/// One tracking area, as an HIViewTrackingAreaRef names it.
 public final class ViewTrackingArea {
     /// The address of the view it is of.
     public let view: UInt
     /// The program's own number for it.
     public let identifier: UInt64
+    /// The part of the view it is, in the view's coordinates, or nil for all of it.
+    public var region: Region?
     fileprivate var isInside = false
 
-    fileprivate init(view: UInt, identifier: UInt64) {
+    fileprivate init(view: UInt, identifier: UInt64, region: Region?) {
         self.view = view
         self.identifier = identifier
+        self.region = region
     }
+
+    /// Whether a point of the view's coordinates, in what is seen of the view, is in the area.
+    public func contains(_ point: Point) -> Bool { region?.contains(point) ?? true }
 
     /// The reference: the area's address.
     public var reference: UInt { UInt(bitPattern: Unmanaged.passUnretained(self).toOpaque()) }
@@ -74,8 +81,8 @@ public final class ViewTrackingAreas: @unchecked Sendable {
     }
 
     /// HIViewNewTrackingArea.
-    public func add(view: UInt, identifier: UInt64) -> ViewTrackingArea {
-        let made = ViewTrackingArea(view: view, identifier: identifier)
+    public func add(view: UInt, identifier: UInt64, region: Region? = nil) -> ViewTrackingArea {
+        let made = ViewTrackingArea(view: view, identifier: identifier, region: region)
         locked { areas.append(made) }
         return made
     }
@@ -96,8 +103,8 @@ public final class ViewTrackingAreas: @unchecked Sendable {
     public func removeAll(of view: UInt) { locked { areas.removeAll { $0.view == view } } }
 
     /// The mouse moved: the areas it went out of, then those it came into.
-    public func mouseMoved(isOver: (UInt) -> Bool) -> [(area: ViewTrackingArea, entered: Bool)] {
-        let crossed = locked { areas }.filter { $0.isInside != isOver($0.view) }
+    public func mouseMoved(isOver: (ViewTrackingArea) -> Bool) -> [(area: ViewTrackingArea, entered: Bool)] {
+        let crossed = locked { areas }.filter { $0.isInside != isOver($0) }
         for area in crossed { area.isInside.toggle() }
         return crossed.filter { !$0.isInside }.map { ($0, false) } + crossed.filter(\.isInside).map { ($0, true) }
     }
