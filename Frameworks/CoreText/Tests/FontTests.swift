@@ -29,6 +29,7 @@ func checkFonts() {
     checkInterfaceFonts()
     checkSystemNames()
     checkDesignNames()
+    checkSerifAndRoundedNames()
     checkSystemWeights()
     checkSystemWidths()
     checkMonospacedSystemFonts()
@@ -333,6 +334,44 @@ private func checkDesignNames() {
     }
     let traits = CTFontCopyTraits(CTFontCreateWithName(".AppleSystemUIFontCondensed-Bold" as CFString, 14, nil)) as NSDictionary
     check((traits[kCTFontWidthTrait] as? Double).map { abs($0 + 0.2) < 0.001 } == true && (traits[kCTFontSymbolicTrait] as? UInt32).map { $0 & 0x42 == 0x42 } == true, "condensed traits")
+}
+
+/// The system's font with serifs and those with rounded ends, by their names: what they are called, what their descriptors say, and
+/// which fonts they become with other traits. Observed on macOS 27.0.1.
+private func checkSerifAndRoundedNames() {
+    func font(_ end: String) -> CTFont { CTFontCreateWithName((".AppleSystemUIFont" + end) as CFString, 14, nil) }
+    func name(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+    func changed(_ font: CTFont, _ value: CTFontSymbolicTraits, _ mask: CTFontSymbolicTraits) -> String? { CTFontCreateCopyWithSymbolicTraits(font, 0, nil, value, mask).map(name) }
+    func usage(_ font: CTFont) -> String? { (CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) as NSDictionary)["NSCTFontUIUsageAttribute"] as? String }
+    for weight in ["Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"] {
+        let upright = font("Serif-" + weight)
+        check(name(upright) == ".NewYork-" + weight && CTFontCopyFamilyName(upright) as String == ".AppleSystemUIFontSerif", "serif \(weight)")
+        check(CTFontCopyFullName(upright) as String == ".New York " + weight && usage(upright) == "CTFontSystemUISerif" + weight, "serif \(weight)")
+        check(name(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(upright), 0, nil)) == name(upright), "serif \(weight) again")
+        let slanted = font("Serif-" + (weight == "Regular" ? "" : weight) + "Italic")
+        check(name(slanted) == ".NewYork-" + weight + "Italic" && CTFontCopyFullName(slanted) as String == ".New York Italic \(weight) Italic", "serif \(weight) italic")
+        check(changed(upright, .traitItalic, .traitItalic) == name(slanted) && changed(slanted, [], .traitItalic) == name(upright), "serif \(weight) slanted")
+        check(changed(upright, [], .traitBold) == ".NewYork-Regular", "serif \(weight) not bold")
+        check(changed(upright, .traitBold, .traitBold) == (["Regular", "Medium"].contains(weight) ? ".NewYork-Semibold" : name(upright)), "serif \(weight) bold")
+        check(changed(upright, .traitCondensed, .traitCondensed) == name(upright), "serif \(weight) condensed")
+    }
+    check(changed(font("Serif-Black"), .traitMonoSpace, .traitMonoSpace) == ".AppleSystemUIFontMonospaced-Heavy", "serif monospaced")
+    // It goes with its size from 12 points on.
+    check((CTFontCopyVariation(font("Serif-Regular")) as? [Int: Double])?[0x6F70_737A] == 14, "serif size")
+    for (design, shown) in [("Rounded", ".SF NS Rounded "), ("CompactRounded", ".SF Compact Rounded ")] {
+        for weight in ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"] {
+            let made = font(design + "-" + weight), own = ".AppleSystemUIFont\(design)-\(weight)"
+            check(name(made) == own && CTFontCopyFamilyName(made) as String == ".AppleSystemUIFont" + design, "\(design) \(weight)")
+            // The system shows it by this name until its full name is asked for, and by that one after.
+            check(CTFontCopyDisplayName(made) as String == shown + weight && CTFontCopyFullName(made) as String == own, "\(design) \(weight) names")
+            check(usage(made) == "CTFontSystemUI\(design)\(weight)", "\(design) \(weight) use")
+            check(changed(made, [], .traitBold) == own && changed(made, .traitItalic, .traitItalic) == own, "\(design) \(weight) stays")
+            let isBold = ["Semibold", "Bold", "Heavy", "Black"].contains(weight)
+            check(changed(made, .traitBold, .traitBold) == (isBold ? own : ".AppleSystemUIFont\(design)-Semibold"), "\(design) \(weight) bold")
+            check(name(font(design + "-" + weight + "Italic")) == "Helvetica", "\(design) \(weight) italic")
+        }
+    }
+    for other in ["Serif-Light", "Serif-Thin", "Serif-RegularItalic", "Serif", "Rounded", "Rounded-UltraLight"] { check(name(font(other)) == "Helvetica", other) }
 }
 
 /// A copy of a font in a weight.

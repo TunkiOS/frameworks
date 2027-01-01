@@ -63,6 +63,10 @@ public enum SystemRole: Hashable, Sendable {
     case condensed(SystemWeight)
     /// The font of small screens, which is narrower by its shapes.
     case compact(SystemWeight, isItalic: Bool)
+    /// The font with serifs.
+    case serif(SystemWeight, isItalic: Bool)
+    /// The font with rounded ends, and the one of small screens like it.
+    case rounded(SystemWeight, isCompact: Bool)
 
     /// The role of the font of user interfaces in a weight; the regular one is that of the font itself.
     public init(_ weight: SystemWeight, isItalic: Bool) {
@@ -74,16 +78,16 @@ public enum SystemRole: Hashable, Sendable {
         switch self {
         case .regular, .italic: .regular
         case .emphasized, .emphasizedItalic: .bold
-        case .weight(let weight, _), .monospaced(let weight, _), .condensed(let weight), .compact(let weight, _): weight
+        case .weight(let weight, _), .monospaced(let weight, _), .condensed(let weight), .compact(let weight, _), .serif(let weight, _), .rounded(let weight, _): weight
         }
     }
 
     /// Whether it is slanted.
     public var isItalic: Bool {
         switch self {
-        case .regular, .emphasized, .condensed: false
+        case .regular, .emphasized, .condensed, .rounded: false
         case .italic, .emphasizedItalic: true
-        case .weight(_, let isItalic), .monospaced(_, let isItalic), .compact(_, let isItalic): isItalic
+        case .weight(_, let isItalic), .monospaced(_, let isItalic), .compact(_, let isItalic), .serif(_, let isItalic): isItalic
         }
     }
 
@@ -93,8 +97,12 @@ public enum SystemRole: Hashable, Sendable {
     public var isCondensed: Bool { if case .condensed = self { true } else { false } }
     /// Whether it is the font of small screens.
     public var isCompact: Bool { if case .compact = self { true } else { false } }
+    /// Whether it is the font with serifs.
+    public var isSerif: Bool { if case .serif = self { true } else { false } }
+    /// Whether it is one of the fonts with rounded ends.
+    public var isRounded: Bool { if case .rounded = self { true } else { false } }
     /// Whether it can be asked for in any width and weight.
-    var isAdjustable: Bool { !isMonospaced && !isCondensed && !isCompact }
+    var isAdjustable: Bool { !isMonospaced && !isCondensed && !isCompact && !isSerif && !isRounded }
 
     // MARK: Names
 
@@ -102,6 +110,8 @@ public enum SystemRole: Hashable, Sendable {
     static let prefix = ".AppleSystemUIFont", monospacedPrefix = ".AppleSystemUIFontMonospaced"
     /// The weights the monospaced font has.
     static let monospacedWeights: [SystemWeight] = [.light, .regular, .medium, .semibold, .bold, .heavy]
+    /// The weights the font with serifs has.
+    public static let serifWeights: [SystemWeight] = [.regular, .medium, .semibold, .bold, .heavy, .black]
     /// The ends of the names of weights that aren't fonts of user interfaces themselves.
     private static let ends: [String: SystemWeight] = ["UltraLight": .ultralight, "Thin": .thin, "Light": .light, "Medium": .medium, "Demi": .semibold, "Heavy": .heavy, "Black": .black]
 
@@ -124,6 +134,20 @@ public enum SystemRole: Hashable, Sendable {
             let weight = end.isEmpty && isItalic ? .regular : end == "UltraLight" ? .ultralight : end == "Ultralight" ? nil : SystemWeight(rawValue: end)
             guard let weight, isCompact || !isItalic, !(end == "Regular" && isItalic) else { return nil }
             self = isCompact ? .compact(weight, isItalic: isItalic) : .condensed(weight)
+            return
+        }
+        // QUIRK: the font with serifs has six weights, and is named by "Italic" alone where it is slanted and regular. Those with
+        // rounded ends have every weight and none that is slanted. Observed on macOS 27.0.1 with CTFontCreateWithName and 104
+        // names; checkSerifAndRoundedNames pins it.
+        if upright.hasPrefix(SystemRole.prefix + "Serif-") {
+            let end = String(upright.dropFirst(SystemRole.prefix.count + 6))
+            guard let weight = end.isEmpty && isItalic ? .regular : SystemWeight(rawValue: end), SystemRole.serifWeights.contains(weight), !(end == "Regular" && isItalic) else { return nil }
+            self = .serif(weight, isItalic: isItalic)
+            return
+        }
+        for (design, isCompact) in [("Rounded-", false), ("CompactRounded-", true)] where name.hasPrefix(SystemRole.prefix + design) {
+            guard let weight = SystemWeight(rawValue: String(name.dropFirst(SystemRole.prefix.count + design.count))) else { return nil }
+            self = .rounded(weight, isCompact: isCompact)
             return
         }
         switch name.dropFirst(SystemRole.prefix.count) {
@@ -152,16 +176,29 @@ public enum SystemRole: Hashable, Sendable {
     private func face(_ separator: String) -> String { weight.rawValue + (isItalic ? separator + "Italic" : "") }
 
     /// The PostScript name of its font.
-    var fontName: String { (isMonospaced ? SystemRole.monospacedPrefix : isCompact ? ".SFCompact" : ".SFNS") + "-" + face("") }
+    var fontName: String {
+        switch self {
+        case .serif: ".NewYork-" + face("")
+        case .rounded: family + "-" + weight.rawValue
+        default: (isMonospaced ? SystemRole.monospacedPrefix : isCompact ? ".SFCompact" : ".SFNS") + "-" + face("")
+        }
+    }
     /// Its font's family.
-    var family: String { isMonospaced ? SystemRole.monospacedPrefix : isCompact ? SystemRole.prefix + "Compact" : SystemRole.prefix }
+    var family: String {
+        switch self {
+        case .serif: SystemRole.prefix + "Serif"
+        case .rounded(_, let isCompact): SystemRole.prefix + (isCompact ? "CompactRounded" : "Rounded")
+        default: isMonospaced ? SystemRole.monospacedPrefix : isCompact ? SystemRole.prefix + "Compact" : SystemRole.prefix
+        }
+    }
     /// Its font's style.
     var style: String { (isCondensed ? "Condensed " : "") + (weight == .ultralight ? isItalic ? "UltraLight Italic" : "UltraLight" : face(" ")) }
     /// Its font's family with its style.
     /// QUIRK: a slanted one has the regular one's style too. Observed on macOS 27.0.1 with CTFontCopyFullName; checkSystemWeights pins it.
     var fullName: String {
-        if isMonospaced { return fontName }
+        if isMonospaced || isRounded { return fontName }
         if isCompact { return ".SF Compact " + face(" ") }
+        if isSerif { return (isItalic ? ".New York Italic " : ".New York ") + face(" ") }
         return isItalic ? "System Font Regular Italic " + face(" ") : "System Font " + face(" ")
     }
     /// The name people are shown.
@@ -175,7 +212,8 @@ public enum SystemRole: Hashable, Sendable {
         case .emphasizedItalic: SystemRole.prefix + "EmphasizedItalic"
         case .weight(.thin, isItalic: true): SystemRole.prefix + "ThinItalic"
         case .weight: "System Font " + face(" ")
-        case .monospaced, .compact: fullName
+        case .monospaced, .compact, .serif: fullName
+        case .rounded(let weight, let isCompact): (isCompact ? ".SF Compact Rounded " : ".SF NS Rounded ") + weight.rawValue
         case .condensed(let weight): SystemRole.prefix + "Condensed-" + (weight == .ultralight ? "UltraLight" : weight.rawValue)
         }
     }
@@ -202,9 +240,9 @@ public enum SystemRole: Hashable, Sendable {
         let isBold = mask & FontTraits.bold != 0 ? given & FontTraits.bold != 0 : wasBold
         let isNarrowed = given & FontTraits.condensed != 0, plain = isBold ? SystemWeight.bold : .regular
         // Only a font as wide as the regular one has a monospaced one beside it.
-        if given & FontTraits.monoSpace != 0, isCompact || isAdjustable && width == 0 {
+        if given & FontTraits.monoSpace != 0, isCompact || isSerif || isRounded || isAdjustable && width == 0 {
             // One that is narrower too is none, and leaves the font as it is.
-            if isNarrowed, !isCompact { return (self, width) }
+            if isNarrowed, isAdjustable { return (self, width) }
             let weight = isBold == wasBold ? weight : isBold ? .semibold : .medium
             return (.monospaced(weight.trait < SystemWeight.light.trait ? .light : weight == .black ? .heavy : weight, isItalic: isItalic), 0)
         }
@@ -217,6 +255,12 @@ public enum SystemRole: Hashable, Sendable {
             return (mask & FontTraits.bold != 0 || given & FontTraits.expanded != 0 ? .condensed(plain) : self, width)
         case .compact:
             return (.compact(isBold == wasBold ? weight : plain, isItalic: isItalic), 0)
+        case .serif:
+            // It is made bold by less, and is regular once it isn't to be bold, from any weight.
+            return (.serif(mask & FontTraits.bold == 0 || isBold && wasBold ? weight : isBold ? .semibold : .regular, isItalic: isItalic), 0)
+        case .rounded(_, let isCompact):
+            // It is made bold by less, and never lighter.
+            return (.rounded(isBold && !wasBold ? .semibold : weight, isCompact: isCompact), 0)
         case .monospaced:
             // It is made bold by less, from any weight.
             let weight = isBold == wasBold ? weight : isBold ? .semibold : .regular
@@ -283,6 +327,12 @@ extension SizedFont {
     private static func systemFace(_ role: SystemRole, _ width: SystemWidth, _ catalog: FontCatalog) -> Typeface? {
         if role.isCompact, let compact = catalog.typeface(named: role.isItalic ? ".SFCompact-RegularItalic" : ".SFCompact-Regular") {
             return compact.tables.location(named: role.weight.rawValue + (role.isItalic ? "Italic" : "")).map(compact.varied) ?? compact
+        }
+        if role.isSerif, let serif = catalog.typeface(named: role.isItalic ? ".NewYork-RegularItalic" : ".NewYork-Regular") {
+            return serif.tables.location(named: role.weight.rawValue + (role.isItalic ? "Italic" : "")).map(serif.varied) ?? serif
+        }
+        if case .rounded(let weight, let isCompact) = role, let rounded = catalog.typeface(named: isCompact ? ".SFCompactRounded-Regular" : ".SFNSRounded-Regular") {
+            return rounded.tables.location(named: weight.rawValue).map(rounded.varied) ?? rounded
         }
         guard let regular = role.isMonospaced ? catalog.typeface(named: ".SFNSMono-Light") ?? catalog.monospacedTypeface : catalog.systemTypeface else { return nil }
         // QUIRK: a slanted font of another width is drawn upright. Observed on macOS 27.0.1 in its advances and variation; checkSystemWidths pins it.

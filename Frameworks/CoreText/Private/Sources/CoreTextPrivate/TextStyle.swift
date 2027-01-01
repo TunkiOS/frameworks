@@ -158,7 +158,7 @@ extension SystemWeight {
 extension SystemRole {
     /// The font of user interfaces of a design, with the weight nearest to one it has.
     ///
-    /// The rounded and serif designs are drawn in the plain one, whose names and widths of letters differ from the system's for them.
+    /// A text style's rounded and serif designs are drawn in the plain one, though those fonts are there by name.
     public init(design: String?, weight trait: Double, isItalic: Bool) {
         let isMonospaced = design == SystemRole.designPrefix + "Monospaced", isCompact = design?.hasPrefix(SystemRole.designPrefix + "Compact") == true
         let weights = isMonospaced ? SystemRole.monospacedWeights : SystemWeight.allCases
