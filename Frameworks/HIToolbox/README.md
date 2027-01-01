@@ -724,6 +724,12 @@ NULL. `HIMenuSetSelection` and `CancelMenuTracking` do work on an open menu.
 `EraseMenuBackground` and `ScrollMenuImage` work on the current port, and answer
 `paramErr` when given a `CGContextRef`.
 `Sources/Accessibility32.swift` gives the English names of roles and actions.
+`Sources/AccessibilityElements32.c` makes the elements of Carbon objects: an
+object and a 64-bit identifier as one Core Foundation object, equal to another
+of the same two, which gives them back. An element names its object and
+doesn't keep it alive, which is ours. No program watches the interface here,
+so `AXNotificationHIObjectNotify` tells no one. The elements of a data
+browser's items aren't made.
 The theme's sound calls succeed and are silent.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though
