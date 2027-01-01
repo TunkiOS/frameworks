@@ -85,6 +85,17 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     `NavDialogGetWindow` also gives. `kNavCtlCancel`, `kNavCtlAccept`
     and `kNavCtlTerminate` sent from any of these act on the dialog.
     The older calls' event procedures hear the same.
+  - `NavCustomControl` also reads and changes what a file dialog's window
+    shows: the place (`kNavCtlShowDesktop`, `kNavCtlGetLocation`,
+    `kNavCtlSetLocation`, `kNavCtlGotoParent`, `kNavCtlBrowserRedraw`),
+    the selection (`kNavCtlGetSelection`, `kNavCtlSetSelection`,
+    `kNavCtlShowSelection`, `kNavCtlOpenSelection`,
+    `kNavCtlBrowserSelectAll`), the name field
+    (`kNavCtlGetEditFileName`, `kNavCtlSetEditFileName`,
+    `kNavCtlSelectEditFileName`), `kNavCtlNewFolder`,
+    `kNavCtlIsPreviewShowing`, which is always false, and
+    `kNavCtlSetActionState`, which keeps the default button from ending
+    the dialog.
   - `NavDialogGetReply` gives a file dialog's selection as FSRefs. For a
     Save dialog that is the folder to save in, with the name as a CFString
     in the reply's `saveFileName`, as documented; the name is also what
@@ -150,6 +161,14 @@ These aren't confirmed against a Mac:
   FSRefs to dialog references, as the filter function's items do. That
   the desktop is announced as a place only where it is a folder, and that
   an alert's record has no window.
+- What `NavCustomControl`'s messages take and give where the reference
+  leaves it open: that a place or a selection read is a descriptor the
+  program disposes of, an FSSpec or an FSRef as above; that a selection
+  set names rows of the list shown and anything else in it is passed
+  over; that a folder made is then the place shown; that a blocked
+  action leaves the dialog up with the button still live; and that a
+  message the dialog can't act on as it is answers
+  `kNavCustomControlMessageFailedErr`.
 - `NavLibraryVersion`'s answer, 3.0, and `kWindowModalityAppModal` as the
   default modality.
 - The result codes for a dialog in the wrong state or of the wrong kind,
@@ -159,6 +178,8 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-Calling a program's preview procedure, custom items in a file dialog, and
-`NavCustomControl`'s other messages to one. Translation and stationery.
+Calling a program's preview procedure, and custom items in a file dialog.
+`NavCustomControl`'s messages that sort or scroll the list, eject a
+volume, add controls or pick a pop-up menu item answer
+`kNavCustomControlMessageFailedErr`. Translation and stationery.
 Sheets: a dialog is always application-modal.
