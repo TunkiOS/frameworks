@@ -148,8 +148,8 @@ extension __UIShape {
 extension __UIResolvedShape {
     @nonobjc final let resolvedRecord = ResolvedShapeRecord()
 
-    /// The shape this was made from.
-    @objc var shape: __UIShape { resolvedRecord.shape! }
+    /// The shape this was made from; a rectangle for one made with `init`.
+    @objc var shape: __UIShape { resolvedRecord.shape ?? ShapeSingletons.rect }
     /// The rectangle that holds the path.
     @objc var boundingRect: CGRect {
         resolvedRecord.path.map { $0.bounds } ?? CGRect(shapeRect: resolvedRecord.geometry.rect)
