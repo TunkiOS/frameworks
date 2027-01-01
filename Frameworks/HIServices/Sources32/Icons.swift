@@ -76,6 +76,16 @@ private func rectangle(_ rect: IconRectangle) -> GraphiteCore.Rect {
     GraphiteCore.Rect(top: rect[0], left: rect[1], bottom: rect[2], right: rect[3])
 }
 
+private func contents(of handle: UnsafeMutableRawPointer) -> [UInt8] { bytes(handle) }
+
+/// What the Icon Services exports (IconRefs.swift) share with these.
+enum IconSupport {
+    static func bytes(of handle: UnsafeMutableRawPointer) -> [UInt8] { contents(of: handle) }
+    static func handle(of bytes: [UInt8]) -> UnsafeMutableRawPointer? { makeHandle(bytes) }
+    static func family(in handle: UnsafeMutableRawPointer?) -> IconFamily? { handle.flatMap { try? IconFamily(icns: contents(of: $0)) } }
+    static func rectangle(_ rect: IconRectangle) -> GraphiteCore.Rect { GraphiteCore.Rect(top: rect[0], left: rect[1], bottom: rect[2], right: rect[3]) }
+}
+
 private func status(_ error: any Error) -> Int16 { Int16(truncatingIfNeeded: (error as? MacError)?.code ?? -50) }
 
 // MARK: Suites
