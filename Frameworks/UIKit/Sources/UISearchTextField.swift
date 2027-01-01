@@ -36,14 +36,26 @@ extension UISearchTextField {
         clearButtonMode = .whileEditing
         leftView = UIImageView(image: UIImage(systemName: "magnifyingglass"))
         leftViewMode = .always
+        // QUIRK: its font is the body text style's, where a text field's is the plain system font of that size; observed on
+        // Mac Catalyst 27.0, pinned by runSearchFieldHeightTests.
+        font = .preferredFont(forTextStyle: .body)
         adjustsFontForContentSizeCategory = true
     }
 
-    /// As high as a text field of its look, and as wide as it is given.
+    /// As high as its font asks (`TextFieldLayout.searchHeight`), and as wide as it is given.
     /// QUIRK: a search field has no width of its own, whatever it holds; observed on Mac Catalyst 27.0, pinned by
     /// runControlDefaultTests.
     @objc public override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: super.intrinsicContentSize.height)
+        // The usual size of a text style is the one at the default text size, so that the field grows with the text
+        // a person chooses, as Dynamic Type documents for iOS; on the Mac the styles have one size.
+        let font = self.font ?? .systemFont(ofSize: 17), usual: CGFloat?
+        if let style = font.record.textStyle {
+            usual = UIFont.preferredFont(forTextStyle: UIFont.TextStyle(rawValue: style.rawValue), compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).lineHeight
+        } else {
+            usual = LineMetrics.isSystemFont(fontName: font.record.name) ? font.withSize(12).lineHeight : nil
+        }
+        return CGSize(width: UIView.noIntrinsicMetric,
+                      height: TextFieldLayout.searchHeight(lineHeight: Double(font.lineHeight), usualLineHeight: usual.map(Double.init)))
     }
 
     /// A field read from an archive: a text field's values, then whether tokens may be copied and
@@ -261,9 +273,8 @@ extension UISearchBar {
     /// QUIRK: the bar's text and placeholder are the field's; observed on Mac Catalyst 27.0, pinned by TextInputTests.
     @objc var searchTextField: UISearchTextField { searchField }
 
-    @objc(isLookToDictateEnabled) final func lookToDictateGetter() -> Bool { lookToDictate }
     @objc(lookToDictateEnabled) var isLookToDictateEnabled: Bool {
-        get { lookToDictate }
+        @objc(isLookToDictateEnabled) get { lookToDictate }
         set { lookToDictate = newValue }
     }
 }
