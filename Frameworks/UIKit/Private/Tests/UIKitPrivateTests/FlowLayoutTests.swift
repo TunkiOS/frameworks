@@ -18,6 +18,16 @@ import Testing
         #expect(origins(exact).map(\.x) == [0, 110, 220, 0, 110])
     }
 
+    /// Items, headers and footers stand as far from the right edge of the content as they did from its left one.
+    @Test func mirrored() {
+        let section = FlowSection(itemSizes: uniform(3, CGSize(width: 100, height: 50)), inset: ContentInsets(top: 1, left: 12, bottom: 2, right: 4),
+                                  headerSize: CGSize(width: 330, height: 20))
+        let layout = FlowLayout(sections: [section], breadth: 330, vertical: true), turned = layout.mirrored
+        #expect(zip(layout.itemFrames[0], turned.itemFrames[0]).allSatisfy { $0.minX == 330 - $1.maxX && $0.minY == $1.minY && $0.size == $1.size })
+        #expect(layout.itemFrames[0][0].minX == 12 && turned.itemFrames[0][0].maxX == 318)
+        #expect(turned.headerFrames == layout.headerFrames && turned.contentSize == layout.contentSize)
+    }
+
     @Test func shortLastLines() {
         let two = FlowLayout(sections: [FlowSection(itemSizes: uniform(2, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
         #expect(origins(two).map(\.x) == [0, 115])
