@@ -255,4 +255,31 @@ public func setTextServiceProperty(_ instance: ComponentInstance?, _ tag: UInt32
 public func copyTextServiceInputModeList(_ instance: ComponentInstance?, _ modes: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
     badComponentInstance
 }
+
+// MARK: Text input events
+
+/// The text a text input event carries, UTF-16.
+private func text(of event: OpaquePointer?) -> String? {
+    let name: UInt32 = 0x7473_7478, type: UInt32 = 0x7574_7874          // kEventParamTextInputSendText, 'utxt'
+    var size: UInt = 0
+    guard getEventParameter(event, name, type, nil, 0, &size, nil) == 0, size >= 2 else { return nil }
+    var units = [UInt16](repeating: 0, count: Int(size) / 2)
+    guard getEventParameter(event, name, type, nil, UInt(units.count * 2), nil, &units) == 0 else { return nil }
+    return String(decoding: units, as: UTF16.self)
+}
+
+/// SendTextInputEvent: to the user's focus. There are no Apple events to
+/// try next, so text that no handler takes becomes the original Event
+/// Manager's key events at once, one for each Mac Roman character.
+@c(SendTextInputEvent)
+public func sendTextInputEvent(_ event: OpaquePointer?) -> Int32 {
+    let eventClass = eventClass(event)
+    guard eventClass == 0x7465_7874 || eventClass == 0x7464_6163 else { return Int32(parameterError) }  // 'text', 'tdac'
+    let status = sendEvent(event, getUserFocusEventTarget())
+    let kind = eventKind(event)
+    guard status == -9874, eventClass == 0x7465_7874, kind == 2 || kind == 7,      // eventNotHandledErr; text from a key, or plain text
+          let characters = text(of: event).flatMap(MacRoman.encode) else { return status }
+    for character in characters { _ = postEvent(3, UInt32(character)) }            // keyDown
+    return 0
+}
 #endif
