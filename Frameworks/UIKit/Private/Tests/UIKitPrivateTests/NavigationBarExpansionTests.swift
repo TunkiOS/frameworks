@@ -18,7 +18,9 @@ import Testing
         #expect(NavigationSearchPlacement.automatic.resolved(compact: false) == .integrated)
         #expect(NavigationSearchPlacement.automatic.resolved(compact: true) == .stacked)
         #expect(NavigationSearchPlacement.stacked.resolved(compact: false) == .stacked)
-        #expect(NavigationSearchPlacement.integratedButton.resolved(compact: true) == .stacked)
+        #expect(NavigationSearchPlacement.integratedButton.resolved(compact: true) == .integratedButton)
+        #expect(NavigationSearchPlacement.integrated.resolved(compact: true) == .integrated)
+        #expect(NavigationSearchPlacement.integratedCentered.resolved(compact: true) == .stacked)
     }
 
     @Test func restingHeights() {
