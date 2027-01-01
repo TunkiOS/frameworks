@@ -1644,7 +1644,10 @@ process's registry by name; `GetCurrentScrap` is the clipboard's
 (`com.apple.scrap.clipboard`). A flavor is a type, flags and bytes, or a
 promise of bytes (no data, a size or `kScrapFlavorSizeUnknown`) that the
 scrap's promise keeper is asked to keep when its bytes, or its unknown
-size, are first wanted.
+size, are first wanted. The clipboard's scrap and the find scrap are one with
+HIServices' clipboard and find pasteboards: what is put or cleared through
+either shows through the other, for the types that have a uniform type
+identifier, and a promise is kept by the side that made it.
 
 - scraps: `LoadScrap` and `UnloadScrap` (nothing to do), `GetCurrentScrap`,
   `GetScrapByName` (`kScrapClearNamedScrap` empties it), `ClearScrap`,
