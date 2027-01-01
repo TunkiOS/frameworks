@@ -22,7 +22,14 @@ extension UIPickerView {
     /// QUIRK: so does `init`, which asks for no size; observed on Mac Catalyst 27.0, pinned by runMadeViewTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: CGRect(origin: frame.origin, size: frame.size == .zero ? PickerRecord.size : frame.size))
+        clipsToBounds = true
+        backgroundColor = .clear
     }
+
+    /// The size of a picker nobody gave a frame, whatever this one's frame is.
+    /// QUIRK: 320 by 216 points for every size offered; observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+    @objc public override var intrinsicContentSize: CGSize { PickerRecord.size }
+    @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { PickerRecord.size }
 
     /// The data source; the counts are asked for again when it changes.
     @objc weak var dataSource: (any UIPickerViewDataSource)? {
