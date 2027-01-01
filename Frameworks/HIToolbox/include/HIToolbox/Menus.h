@@ -1352,6 +1352,15 @@ extern void SetMCEntries(short numEntries, MCTablePtr menuCEntries);
 /// Copies an array of the menus a menu is a submenu of, or NULL for none.
 extern OSStatus HIMenuCopyParents(MenuRef inMenu, CFArrayRef *outParents);
 
+/// Puts an item for each font family after an item. With kHierarchicalFontMenuOption, families of several styles get submenus, whose IDs start at the one given.
+extern OSStatus CreateStandardFontMenu(MenuRef menu, MenuItemIndex afterItem, MenuID firstHierMenuID, OptionBits options, ItemCount *outHierMenuCount);
+
+/// Lists the fonts again in a menu CreateStandardFontMenu put them in, if they changed.
+extern OSStatus UpdateStandardFontMenu(MenuRef menu, ItemCount *outHierMenuCount);
+
+/// Gets the font family, and the style, that an item of a font menu or of one of its submenus stands for.
+extern OSStatus GetFontFamilyFromMenuSelection(MenuRef menu, MenuItemIndex item, FMFontFamily *outFontFamily, FMFontStyle *outStyle);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
