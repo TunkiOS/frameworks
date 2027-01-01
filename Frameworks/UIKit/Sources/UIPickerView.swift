@@ -82,6 +82,7 @@ extension UIPickerView {
     /// Asks the data source again for everything.
     @objc func reloadAllComponents() {
         pickerRecord.invalidate()
+        pickerRecord.movesIntoRange = true
         pickerRecord.reloadColumns()
         setNeedsLayout()
     }
@@ -163,6 +164,8 @@ final class PickerRecord {
     /// The rows of each column, as last asked.
     var cached: [Int]?
     var selected: [Int: Int] = [:]
+    /// Whether the next layout moves selections past the end to the last row.
+    var movesIntoRange = false
     var showsSelectionIndicator = false
 
     /// The wheel of each column, made at layout.
@@ -178,6 +181,12 @@ final class PickerRecord {
     func layoutColumns(in picker: UIPickerView) {
         let layout = columns(in: picker)
         let count = counts(of: picker)
+        // QUIRK: once every column is loaded again, the next layout selects the last row where there are fewer than before, and
+        // leaves a column with none; observed on Mac Catalyst 27.0, pinned by runPickerReloadTests.
+        if movesIntoRange {
+            movesIntoRange = false
+            for (column, row) in selected where count.indices.contains(column) && count[column] > 0 { selected[column] = min(row, count[column] - 1) }
+        }
         while columnViews.count > layout.widths.count { columnViews.removeLast().scrollView.removeFromSuperview() }
         while columnViews.count < layout.widths.count {
             let column = PickerColumn(picker: picker, index: columnViews.count)
