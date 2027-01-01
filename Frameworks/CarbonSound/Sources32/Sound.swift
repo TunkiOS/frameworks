@@ -241,6 +241,18 @@ public func getSoundHeaderOffset(_ sndHandle: UnsafeMutablePointer<UnsafeMutable
     }
 }
 
+// MARK: Arithmetic
+
+/// UnsignedFixedMulDiv: `value` times `multiplier` over `divisor`, worked in
+/// 64 bits, rounded to the nearest and held at the largest UnsignedFixed; that
+/// largest for a divisor of 0.
+@c(UnsignedFixedMulDiv)
+public func unsignedFixedMulDiv(_ value: UInt32, _ multiplier: UInt32, _ divisor: UInt32) -> UInt32 {
+    guard divisor != 0 else { return .max }
+    let quotient = (UInt64(value) * UInt64(multiplier) + UInt64(divisor) / 2) / UInt64(divisor)
+    return UInt32(clamping: quotient)
+}
+
 // MARK: The alert sound and the volumes
 
 /// SysBeep: nothing: there is no alert sound here to play.
