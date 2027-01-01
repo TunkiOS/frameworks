@@ -50,9 +50,8 @@ extension UISwitch {
     }
 
     /// Whether it is on.
-    @objc(isOn) final func onGetter() -> Bool { switchRecord.on }
     @objc(on) var isOn: Bool {
-        get { switchRecord.on }
+        @objc(isOn) get { switchRecord.on }
         set { setOn(newValue, animated: false) }
     }
 
