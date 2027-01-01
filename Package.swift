@@ -386,6 +386,10 @@ targets.append(.target(name: "HIServices32",
 products.append(.library(name: "AE32", type: .dynamic, targets: ["AE32"]))
 targets.append(.target(name: "AE32", dependencies: ["AEPrivate"], path: "Frameworks/AE/Sources",
                        exclude: clangFiles(in: "Frameworks/AE/Sources"), swiftSettings: [.swiftLanguageMode(.v5)]))
+// OSServices on Linux has the Power Manager, for the 32-bit processors (Scripts/build-osservices-32.sh). On Apple platforms and
+// 64-bit processors there is nothing in it.
+products.append(.library(name: "OSServices32", type: .dynamic, targets: ["OSServices32"]))
+targets.append(.target(name: "OSServices32", path: "Frameworks/OSServices/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
