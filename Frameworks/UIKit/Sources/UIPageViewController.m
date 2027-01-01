@@ -167,10 +167,10 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
     _pages = [pages copy];
     if (!curls) for (UIViewController *page in leaving) [page willMoveToParentViewController:nil];
     for (UIViewController *page in arriving) {
-        [page loadViewIfNeeded];
         if (curls) [page beginAppearanceTransition:YES animated:YES];
         [self addChildViewController:page];
         [page didMoveToParentViewController:self];
+        [page loadViewIfNeeded];
     }
     if (curls) for (UIViewController *page in leaving) [page beginAppearanceTransition:NO animated:YES];
     BOOL vertical = _orientation == UIPageViewControllerNavigationOrientationVertical;
@@ -222,7 +222,11 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
             for (UIViewController *page in arriving) [page endAppearanceTransition];
             for (UIViewController *page in leaving) [page endAppearanceTransition];
             if (completion) completion(finished);
-            for (UIViewController *page in leaving) [page removeFromParentViewController];
+            // QUIRK: one that leaves hears once more that it will; observed on Mac Catalyst 27.0, pinned by runPageTurnTests.
+            for (UIViewController *page in leaving) {
+                [page willMoveToParentViewController:nil];
+                [page removeFromParentViewController];
+            }
         }
         if (me->_waiting.count > 0 && !me->_turning) {
             dispatch_block_t next = me->_waiting.firstObject;
@@ -257,6 +261,7 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
         for (UIViewController *page in arriving) {
             [self addChildViewController:page];
             [page didMoveToParentViewController:self];
+            [page loadViewIfNeeded];
             if (shown) [page beginAppearanceTransition:YES animated:animated];
         }
     }
