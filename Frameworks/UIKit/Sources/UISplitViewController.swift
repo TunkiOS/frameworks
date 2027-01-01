@@ -607,7 +607,8 @@ extension UISplitViewController {
         guard split.attached else { return }
         // Collapsed, the others are on the navigation controller of the one that shows.
         let showing = split.collapsed && split.style != 0 ? visibleColumns() : nil
-        let wanted = controllers().filter { (showing?.contains($0.key) ?? ($0.key != .compact)) && $0.value !== split.sheet }.map(\.value)
+        let wanted = controllers().filter { (showing?.contains($0.key) ?? ($0.key != .compact)) && $0.value !== split.sheet }
+            .sorted { $0.key.rawValue < $1.key.rawValue }.map(\.value)
         for child in children where !wanted.contains(where: { $0 === child }) {
             child.willMove(toParent: nil)
             child.presentationRecord.containerSendsAppearance = true
@@ -695,7 +696,7 @@ extension UISplitViewController {
         var shown: [UIViewController] = []
         for controller in present.values { controller.presentationRecord.containerSendsAppearance = true }
         defer { for controller in present.values { controller.presentationRecord.containerSendsAppearance = false } }
-        for (column, controller) in present {
+        for (column, controller) in present.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
             if controller === split.sheet { continue }
             guard let frame = frames[column] else {
                 // One on another column's navigation controller is that one's to place.
