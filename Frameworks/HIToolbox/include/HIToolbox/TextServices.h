@@ -525,6 +525,9 @@ extern ComponentResult SetTextServiceProperty(ComponentInstance ts, TextServiceP
 /// The input modes of a text service.
 extern ComponentResult CopyTextServiceInputModeList(ComponentInstance ts, CFDictionaryRef *outInputModes);
 
+/// Sends an input method's text input event to the user's focus. Text no handler takes becomes key events.
+extern OSStatus SendTextInputEvent(EventRef inEvent);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)
