@@ -5,12 +5,10 @@ import CoreGraphics
 @objc(UIButtonContent) @implementation
 extension UIButton {
     /// Whether the pointer is over the button.
-    @objc(isHovered) final func hoveredGetter() -> Bool { false }
-    @objc(hovered) var isHovered: Bool { false }
+    @objc(hovered) var isHovered: Bool { @objc(isHovered) get { false } }
 
     /// Whether a touch is holding the button down inside it.
-    @objc(isHeld) final func heldGetter() -> Bool { isTracking && isTouchInside }
-    @objc(held) var isHeld: Bool { isTracking && isTouchInside }
+    @objc(held) var isHeld: Bool { @objc(isHeld) get { isTracking && isTouchInside } }
 
     /// Sets a state's symbol configuration.
     @objc(setPreferredSymbolConfiguration:forImageInState:) func setPreferredSymbolConfiguration(_ configuration: UIImage.SymbolConfiguration?, forImageIn state: UIControl.State) {
@@ -101,11 +99,17 @@ extension UIButton {
         }
         if let view = content.imageView {
             view.image = buttonRecord.shownImage(of: self)
+            // QUIRK: a tint the program gave the view stays until the button's state asks for another one, and is not put back
+            // after it; observed on Mac Catalyst 27.0, pinned by runButtonImageColorTests.
+            let tint = buttonRecord.imageTint(of: self)
+            if tint != content.imageTint {
+                view.tintColor = tint
+                content.imageTint = tint
+            }
             view.frame = imageRect(forContentRect: contentRect)
             // The activity indicator takes the image's place.
             view.isHidden = view.image == nil || buttonRecord.configuration?.showsActivityIndicator == true
-            let dims = !isEnabled && buttonRecord.adjustsWhenDisabled || isHighlighted && buttonRecord.adjustsWhenHighlighted
-            view.alpha = !isEnabled && buttonRecord.adjustsWhenDisabled ? 0.4 : (dims ? 0.7 : 1)
+            view.alpha = buttonRecord.imageAlpha(of: self)
         }
     }
 
@@ -137,15 +141,9 @@ extension UIButton {
         marks.setNeedsDisplay()
     }
 
-    /// Puts a configuration's styled text in a label, the label's font and color taken from its start.
+    /// Puts a configuration's styled text in a label, which takes its font and color from its start.
     @nonobjc private func show(_ text: NSAttributedString?, in label: UILabel) {
-        guard let text, text.length > 0 else {
-            label.attributedText = nil
-            return
-        }
-        if let font = text.attribute(.font, at: 0, effectiveRange: nil) as? UIFont { label.font = font }
-        if let color = text.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor { label.textColor = color }
-        label.attributedText = text
+        label.attributedText = text.flatMap { $0.length > 0 ? $0 : nil }
     }
 }
 
@@ -172,6 +170,8 @@ final class ButtonMarksView: UIView {
 final class ButtonContentRecord {
     var titleLabel: UILabel?
     var imageView: UIImageView?
+    /// The tint the button gave its image view, where that is not to take the button's own.
+    var imageTint: UIColor?
     var subtitleLabel: UILabel?
     /// The background of a configuration that has more than a color, and what the button would draw over it.
     var background: BackgroundView?
