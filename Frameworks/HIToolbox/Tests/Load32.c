@@ -822,6 +822,15 @@ static int testTextFiles(WindowRef window) {
         return 1;
     }
 
+    // The engine's version is a NumVersion's four bytes, and both default features are reported.
+    TXNFeatureBits features = 0;
+    TXNVersionValue version = TXNVersionInformation(&features);
+    if (version != 0x01308000 || features != (kTXNWillDefaultToATSUIMask | kTXNWillDefaultToCarbonEventMask)
+        || TXNVersionInformation(NULL) != version) {
+        printf("TXNVersionInformation: %08lX, features %lX\n", (unsigned long)version, (unsigned long)features);
+        return 1;
+    }
+
     // The file's text and styles in a new object; its resources stay open. Then its own text again, once changed.
     TXNFrameID frameID = 0;
     OSStatus read = TXNNewObject(&spec, window, NULL, 0, kTXNTextEditStyleFrameType, kTXNTextFile, kTXNSystemDefaultEncoding, &again, &frameID, NULL);
