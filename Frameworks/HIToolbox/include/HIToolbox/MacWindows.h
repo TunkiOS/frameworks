@@ -1815,6 +1815,9 @@ extern OSStatus HIWindowCreateCollapsedDockTileContext(WindowRef inWindow, CGCon
 /// Ends the drawing of a collapsed window's Dock tile, and the context with it.
 extern OSStatus HIWindowReleaseCollapsedDockTileContext(WindowRef inWindow, CGContextRef inContext);
 
+/// Gives the port a window's frame is drawn in.
+extern CGrafPtr GetWindowStructurePort(WindowRef inWindow);
+
 /// The display a window's region is most on, and its bounds without the menu bar.
 extern OSStatus HIWindowGetGreatestAreaDisplay(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 
