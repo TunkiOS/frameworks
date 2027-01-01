@@ -1266,6 +1266,20 @@ extern OSErr AEInstallEventHandler(FourCharCode eventClass, FourCharCode eventID
 extern OSErr AEPutParamPtr(AppleEvent *event, FourCharCode keyword, DescType type, const void *data, long size);
 extern OSErr AEGetParamPtr(const AppleEvent *event, FourCharCode keyword, DescType desiredType, DescType *type, void *data, long maximumSize, long *size);
 static int eventsHandled;
+static int launchesHandled, quitsHandled;
+// The program's handler for the open application Apple event.
+static OSErr openedApplication(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
+    (void)event; (void)reply; (void)context;
+    launchesHandled++;
+    return 0;
+}
+// The program's own handler for the quit Apple event, which ends the loop itself.
+static OSErr quitApplication(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
+    (void)event; (void)reply; (void)context;
+    quitsHandled++;
+    QuitApplicationEventLoop();
+    return 0;
+}
 // Answers an Apple event with three times the number it carries, and notes that it was the current event.
 static OSErr tripleIt(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
     SInt32 number = 0;
@@ -3614,6 +3628,26 @@ int main(int argc, char **argv) {
         memset(&quit, 0, sizeof quit);
         quit.commandID = kHICommandQuit;
         SetEventParameter(quitCommand, kEventParamDirectObject, typeHICommand, sizeof quit, &quit);
+        // The Apple event the program launches with: a high-level event's record once, which AEProcessAppleEvent
+        // sends to the program's handler; the loop doesn't send it again.
+        {
+            extern OSErr AEProcessAppleEvent(const EventRecord *theEventRecord);
+            EventRecord launch, none;
+            memset(&launch, 0, sizeof launch);
+            OSType launchID = 0;
+            AEInstallEventHandler('aevt', 'oapp', openedApplication, NULL, false);
+            Boolean given = WaitNextEvent(highLevelEventMask, &launch, 0, NULL);
+            memcpy(&launchID, &launch.where, sizeof launchID);
+            Boolean again = WaitNextEvent(highLevelEventMask, &none, 0, NULL);
+            OSErr processed = AEProcessAppleEvent(&launch);
+            OSErr processedAgain = AEProcessAppleEvent(&launch);
+            if (!given || launch.what != kHighLevelEvent || launch.message != 'aevt' || launchID != 'oapp' || again
+                || processed != noError || launchesHandled != 1 || processedAgain != -608) {
+                printf("the launch Apple event: given %d, what %d, ID %x, again %d, processed %d, handled %d, again %d\n",
+                       given, launch.what, (unsigned)launchID, again, processed, launchesHandled, processedAgain);
+                failures++;
+            }
+        }
         QuitApplicationEventLoop();
         PostEventToQueue(GetMainEventQueue(), first, kEventPriorityStandard);
         RunApplicationEventLoop();
@@ -3627,6 +3661,21 @@ int main(int argc, char **argv) {
         if (loopTimedOut) {
             printf("RunApplicationEventLoop: a Quit command nobody handled did not end the loop\n");
             failures++;
+        }
+        // A program's own quit Apple event handler answers the Quit command in place of the loop's.
+        {
+            EventRef quitAgain = NULL;
+            CreateEvent(NULL, kEventClassCommand, kEventCommandProcess, 0, 0, &quitAgain);
+            SetEventParameter(quitAgain, kEventParamDirectObject, typeHICommand, sizeof quit, &quit);
+            AEInstallEventHandler('aevt', 'quit', quitApplication, NULL, false);
+            loopTimedOut = 0;
+            PostEventToQueue(GetMainEventQueue(), quitAgain, kEventPriorityStandard);
+            RunApplicationEventLoop();
+            if (loopTimedOut || quitsHandled != 1 || launchesHandled != 1) {
+                printf("the quit Apple event: timed out %d, handled %d, launches %d\n", loopTimedOut, quitsHandled, launchesHandled);
+                failures++;
+            }
+            ReleaseEvent(quitAgain);
         }
         loopTimedOut = 0;
         loopModalWindow = loopWindow;
