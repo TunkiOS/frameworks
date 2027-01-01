@@ -67,7 +67,7 @@ public func lineTypeID() -> UInt { NativeTextTypeID.line }
 /// Makes one line of an attributed string, however long.
 @c(CTLineCreateWithAttributedString)
 public func createLine(_ string: OpaquePointer?) -> OpaquePointer? {
-    guard let string: NSAttributedString = object(string), let shaped = ShapedString(string, isLine: true), let line = shaped.line else { return nil }
+    guard let string: NSAttributedString = object(string), let shaped = ShapedString.line(string), let line = shaped.line else { return nil }
     return retained(NativeLine(line, of: shaped))
 }
 

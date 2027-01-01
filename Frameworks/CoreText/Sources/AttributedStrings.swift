@@ -24,6 +24,10 @@ final class ShapedString {
     init?(_ string: NSAttributedString, level: UInt8? = nil, isLine: Bool = false) {
         var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
         let whole = string.string as NSString
+        // Most strings are of one part.
+        dictionaries.reserveCapacity(1)
+        fonts.reserveCapacity(1)
+        pieces.reserveCapacity(1)
         var index = 0
         while index < string.length {
             // Asked for as Core Foundation has them, which makes no Swift dictionary of them. The program's own may still change.
@@ -46,9 +50,49 @@ final class ShapedString {
         }
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
-        line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: fonts.map(\.font)) : nil
-        text = line?.text ?? AttributedText(units, pieces: pieces, fonts: fonts.map(\.font), level: level)
+        let sized = fonts.map { $0.font }
+        line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: sized) : nil
+        text = line?.text ?? AttributedText(units, pieces: pieces, fonts: sized, level: level)
         (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
+    }
+
+    /// A short string of one font, and a color at most, with what it was shaped to.
+    private struct Kept {
+        let text: NSString
+        let font: AnyObject?
+        let color: AnyObject?
+        let shaped: ShapedString
+    }
+
+    /// The short strings made into lines of late, each where its text's hash puts it: a program draws the same labels again and again.
+    private static let kept = Guarded([Kept?](repeating: nil, count: 256))
+    private static let longestKept = 32
+
+    /// A string shaped for one line of all of it, which is the one made before for the same text in the same font.
+    static func line(_ string: NSAttributedString) -> ShapedString? {
+        let length = string.length
+        var range = CFRange()
+        guard length > 0, length <= longestKept, let found = CFAttributedStringGetAttributes(string, 0, &range), range.location == 0,
+              range.length >= length else { return ShapedString(string, isLine: true) }
+        // Only these are looked at: other attributes may be objects that are asked about the text each time.
+        let attributes = found as NSDictionary, font = attributes[kCTFontAttributeName] as AnyObject?
+        let color = attributes[kCTForegroundColorAttributeName] as AnyObject?
+        guard attributes.count == (font == nil ? 0 : 1) + (color == nil ? 0 : 1) else { return ShapedString(string, isLine: true) }
+        let text = string.string as NSString, slot = text.hash & 255
+        func isSame(_ kept: Kept) -> Bool {
+            // The font is the same object, so that a run gives back the one that its text was given.
+            kept.font === font && kept.text.isEqual(text) && (kept.color === color || kept.color.map { color?.isEqual($0) == true } == true)
+        }
+        if let known = kept({ $0[slot] }), isSame(known) { return known.shaped }
+        guard let shaped = ShapedString(string, isLine: true) else { return nil }
+        // A font that is added later may have what this one lacks.
+        if let line = shaped.line, ShortTexts.lasts(line) {
+            let own = shaped.dictionaries[0]
+            let new = Kept(text: text.copy() as! NSString, font: own[kCTFontAttributeName] as AnyObject?,
+                           color: own[kCTForegroundColorAttributeName] as AnyObject?, shaped: shaped)
+            kept { $0[slot] = new }
+        }
+        return shaped
     }
 
     /// The character that starts at an offset.
@@ -97,14 +141,12 @@ extension NSDictionary {
 }
 
 private extension AttributedText.Attributes {
-    /// Whether an attribute says nothing of how text is laid out.
-    static func isPlain(_ key: AnyObject) -> Bool { key.isEqual(kCTFontAttributeName) || key.isEqual(kCTForegroundColorAttributeName) }
-
     init(_ dictionary: NSDictionary, font: SizedFont, text: () -> String) {
         self.init(font: font)
         hasVerticalAdvances = font.isVertical
         // Most text has a font and a color at most.
-        guard dictionary.allKeys.contains(where: { !Self.isPlain($0 as AnyObject) }) else {
+        let plain = (dictionary[kCTFontAttributeName] == nil ? 0 : 1) + (dictionary[kCTForegroundColorAttributeName] == nil ? 0 : 1)
+        guard dictionary.count > plain else {
             setLigatures(nil)
             setGroup(superscript: nil, in: font)
             return

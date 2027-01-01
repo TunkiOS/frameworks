@@ -109,4 +109,7 @@ private struct Fallback: FontFallback {
     }
 
     func adjusted(_ font: Font) -> Font { Typeface.of(font.face).map { SizedFont($0, size: font.size, matrix: font.matrix).layout } ?? font }
+
+    /// The answers are those of the catalog, which change when fonts are added to it or taken from it.
+    var changeCount: Int? { FontCatalog.shared.changeCount }
 }

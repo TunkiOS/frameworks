@@ -529,6 +529,38 @@ func checkFontsUsedAgain() {
     check(names(two) == kana + ideograph)
 }
 
+/// A short text that is made into a line again is as it was, and each line is of the font, the color and the text it was given.
+func checkLinesMadeAgain() {
+    func width(_ line: CTLine) -> Double { CTLineGetTypographicBounds(line, nil, nil, nil) }
+    func attributes(_ line: CTLine) -> [CFString: Any] { runs(line).first.map { CTRunGetAttributes($0) as! [CFString: Any] } ?? [:] }
+    let small = font("Helvetica", 12), large = font("Helvetica", 24)
+    let first = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small]))
+    let second = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small]))
+    check(first !== second && width(first) == width(second) && width(first) > 20 && CTLineGetGlyphCount(second) == 5)
+    // In another font of the same name, and in one that is equal but another object.
+    let wide = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: large]))
+    check(abs(width(wide) - 2 * width(first)) < 0.01 && CFEqual(attributes(wide)[kCTFontAttributeName] as! CTFont, large), "\(width(wide))")
+    let equal = font("Helvetica", 12), third = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: equal]))
+    check(width(third) == width(first) && CFEqual(attributes(third)[kCTFontAttributeName] as! CTFont, equal))
+    // Each has the color it was given.
+    let red = CGColor(red: 1, green: 0, blue: 0, alpha: 1), blue = CGColor(red: 0, green: 0, blue: 1, alpha: 1)
+    for color in [red, blue, red] {
+        let line = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small, kCTForegroundColorAttributeName: color]))
+        check(width(line) == width(first) && CFEqual(attributes(line)[kCTForegroundColorAttributeName] as! CGColor, color))
+    }
+    check(attributes(CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small])))[kCTForegroundColorAttributeName] == nil)
+    // What else a text has counts, though its characters and its font are the same.
+    let kerned = CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small, kCTKernAttributeName: 2]))
+    check(width(kerned) > width(first) + 7 && width(CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small]))) == width(first))
+    // A string that is changed after a line was made of it gives a line of what it is then.
+    let changing = NSMutableAttributedString(attributedString: string("Again", [kCTFontAttributeName: small]))
+    check(width(CTLineCreateWithAttributedString(changing)) == width(first))
+    changing.replaceCharacters(in: NSRange(location: 0, length: 5), with: "Another")
+    let changed = CTLineCreateWithAttributedString(changing)
+    check(CTLineGetGlyphCount(changed) == 7 && width(changed) > width(first) && CTLineGetStringRange(changed).length == 7)
+    check(width(CTLineCreateWithAttributedString(string("Again", [kCTFontAttributeName: small]))) == width(first))
+}
+
 /// Text with tracking has only the ligatures it asks for.
 func checkTrackedLigatures() {
     let baskerville = font("Baskerville", 20)
