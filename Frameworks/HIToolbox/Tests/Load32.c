@@ -2532,6 +2532,56 @@ int main(int argc, char **argv) {
             printf("TEFromScrap: an empty clipboard is not noTypeErr\n");
             failures++;
         }
+        // One clipboard: what the Scrap Manager puts is on the clipboard pasteboard, and the other way.
+        {
+            extern OSStatus PasteboardCreate(CFStringRef name, PasteboardRef *pasteboard);
+            extern UInt32 PasteboardSynchronize(PasteboardRef pasteboard);
+            extern OSStatus PasteboardClear(PasteboardRef pasteboard);
+            extern OSStatus PasteboardGetItemCount(PasteboardRef pasteboard, ItemCount *count);
+            extern OSStatus PasteboardGetItemIdentifier(PasteboardRef pasteboard, CFIndex index, void **item);
+            extern OSStatus PasteboardCopyItemFlavorData(PasteboardRef pasteboard, void *item, CFStringRef flavor, CFDataRef *data);
+            extern OSStatus PasteboardPutItemFlavor(PasteboardRef pasteboard, void *item, CFStringRef flavor, CFDataRef data, UInt32 flags);
+            CFStringRef boardName = CFStringCreateWithCString(NULL, "com.apple.pasteboard.clipboard", kCFStringEncodingUTF8);
+            CFStringRef textFlavor = CFStringCreateWithCString(NULL, "com.apple.traditional-mac-plain-text", kCFStringEncodingUTF8);
+            PasteboardRef board = NULL;
+            OSStatus madeBoard = PasteboardCreate(boardName, &board);
+            GetCurrentScrap(&clipboard);
+            PutScrapFlavor(clipboard, kScrapFlavorTypeText, kScrapFlavorMaskNone, 4, "copy");
+            // kPasteboardModified is 1 and kPasteboardClientIsOwner 2: the scrap's change is someone else's.
+            UInt32 synchronized = board ? PasteboardSynchronize(board) : 0;
+            ItemCount boardItems = 0;
+            void *boardItem = NULL;
+            CFDataRef copied = NULL;
+            if (board) {
+                PasteboardGetItemCount(board, &boardItems);
+                PasteboardGetItemIdentifier(board, 1, &boardItem);
+                PasteboardCopyItemFlavorData(board, boardItem, textFlavor, &copied);
+            }
+            if (madeBoard != noError || synchronized != 1 || boardItems != 1 || copied == NULL || CFDataGetLength(copied) != 4
+                || memcmp(CFDataGetBytePtr(copied), "copy", 4) != 0) {
+                printf("PutScrapFlavor: the clipboard pasteboard has %d items after it, synchronized %u\n", (int)boardItems, (unsigned)synchronized);
+                failures++;
+            }
+            if (copied) CFRelease(copied);
+            if (board) {
+                CFDataRef pasted = CFDataCreate(NULL, (const UInt8 *)"paste", 5);
+                PasteboardClear(board);
+                GetCurrentScrap(&clipboard);
+                OSStatus cleared = GetScrapFlavorSize(clipboard, kScrapFlavorTypeText, &scrapSize);
+                OSStatus putFlavor = PasteboardPutItemFlavor(board, (void *)7, textFlavor, pasted, 0);
+                scrapRoom = sizeof scrapText;
+                OSStatus gotFlavor = GetScrapFlavorData(clipboard, kScrapFlavorTypeText, &scrapRoom, scrapText);
+                if (cleared != -102 || putFlavor != noError || gotFlavor != noError || scrapRoom != 5 || memcmp(scrapText, "paste", 5) != 0) {
+                    printf("PasteboardPutItemFlavor: the scrap has %d, %d, %d and %d bytes after it\n", (int)cleared, (int)putFlavor, (int)gotFlavor, (int)scrapRoom);
+                    failures++;
+                }
+                PasteboardClear(board);
+                CFRelease(pasted);
+                CFRelease(board);
+            }
+            CFRelease(textFlavor);
+            CFRelease(boardName);
+        }
     }
     {
         // Theme text: fonts, measuring, wrapping, cutting and drawing.
