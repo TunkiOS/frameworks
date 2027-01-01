@@ -26,6 +26,7 @@ final class ContainerTransition {
         context = TransitionContext(from: from, to: to, container: container, animated: true, style: .none, presenting: false)
         context.animator = animator
         context.expect(interaction)
+        UIPercentDrivenInteractiveTransition.awaitStart(interaction)
         coordinator = TransitionCoordinator(from: from, to: to, in: host, animated: true,
                                             duration: animator.transitionDuration(using: context))
         coordinator.context = context
@@ -48,8 +49,8 @@ final class ContainerTransition {
         context.whenCompleted = { [weak self] in self?.end($0) }
         context.run(animator, interaction)
         guard self.ended != nil else { return }
-        to.announceAppearance(true)
         coordinator.runAlongside()
+        to.announceAppearance(true)
     }
 
     /// Ends the transition at once as if the animator had completed it, for a change that comes before it did.
