@@ -308,7 +308,8 @@ against:
   `CARBON_OPEN_DOCUMENTS`, paths with a colon between them, one not from the
   root being under the working directory. The variable is ours. The event's
   direct object is a list of file references (`typeFSRef`) for the files
-  that are there; no coercion gives them as another type. The program gets
+  that are there, which the Apple Event Manager also gives as file URLs
+  (`typeFileURL`), and as no other type. The program gets
   the launch event once: `RunApplicationEventLoop` sends it to the
   handler installed for it as the loop starts, or, for a program with its own
   loop, `WaitNextEvent` gives a high-level event (class in `message`, ID in
