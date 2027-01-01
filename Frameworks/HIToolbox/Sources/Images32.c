@@ -4,6 +4,7 @@
 #if !defined(__APPLE__) && !defined(__LP64__)
 #include <HIToolbox/HIToolbox.h>
 #include <stdlib.h>
+#include <string.h>
 
 // QuickDraw's functions called here.
 extern PixMapHandle GetPortPixMap(CGrafPtr port);
@@ -159,6 +160,102 @@ CGContextRef HIToolboxCreateContextOfWorld(GWorldPtr world) {
     GetPortBounds(world, &bounds);
     PixMapHandle pixels = GetPortPixMap(world);
     return NewBitmap(GetPixBaseAddr(pixels), bounds.right - bounds.left, bounds.bottom - bounds.top, GetPixRowBytes(pixels) & 0x3FFF, portPixels);
+}
+
+// MARK: Drawing in part of a port
+
+// Core Graphics drawing in part of a port: a 32-bit world that starts with
+// what the port shows there, the context on its pixels, and the pixels as
+// they were, to tell what the context drew.
+struct HIToolboxPortDrawing {
+    GWorldPtr world;
+    CGContextRef context;
+    uint8_t *before;
+    Rect part;
+};
+
+/// Begins drawing with Core Graphics in part of a port, given in the port's
+/// coordinates. The context's coordinates are the port's, y downwards. NULL
+/// for an empty part or with no memory.
+struct HIToolboxPortDrawing *HIToolboxBeginDrawingInPort(CGrafPtr port, const Rect *part) {
+    Rect to = { 0, 0, part->bottom - part->top, part->right - part->left };
+    if (to.right <= 0 || to.bottom <= 0) return NULL;
+    struct HIToolboxPortDrawing *drawing = calloc(1, sizeof *drawing);
+    if (drawing == NULL) return NULL;
+    const RGBColor black = { 0, 0, 0 }, white = { 0xFFFF, 0xFFFF, 0xFFFF };
+    CGrafPtr current;
+    GDHandle device;
+    if (NewGWorld(&drawing->world, 32, &to, NULL, NULL, 0) != noError || drawing->world == NULL) {
+        free(drawing);
+        return NULL;
+    }
+    GetGWorld(&current, &device);
+    SetGWorld(drawing->world, NULL);
+    RGBForeColor(&black);
+    RGBBackColor(&white);
+    EraseRect(&to);
+    CopyBits(GetPortBitMapForCopyBits(port), GetPortBitMapForCopyBits(drawing->world), part, &to, 0, NULL);
+    SetGWorld(current, device);
+    PixMapHandle pixels = GetPortPixMap(drawing->world);
+    size_t rowBytes = GetPixRowBytes(pixels) & 0x3FFF, size = rowBytes * to.bottom;
+    drawing->part = *part;
+    drawing->before = malloc(size);
+    drawing->context = drawing->before ? NewBitmap(GetPixBaseAddr(pixels), to.right, to.bottom, rowBytes, portPixels) : NULL;
+    if (drawing->context == NULL) {
+        free(drawing->before);
+        DisposeGWorld(drawing->world);
+        free(drawing);
+        return NULL;
+    }
+    memcpy(drawing->before, GetPixBaseAddr(pixels), size);
+    // The port's coordinates, from the part's top left corner downwards.
+    CGContextTranslateCTM(drawing->context, -part->left, to.bottom + part->top);
+    CGContextScaleCTM(drawing->context, 1, -1);
+    return drawing;
+}
+
+/// The context of drawing begun in part of a port.
+CGContextRef HIToolboxContextOfDrawing(struct HIToolboxPortDrawing *drawing) { return drawing->context; }
+
+/// Ends drawing in part of a port. The smallest rectangle around the pixels
+/// the context changed is copied into the port, which must be the current
+/// one, so its clip holds and what QuickDraw drew elsewhere in the part
+/// meanwhile stays; nothing is copied with no port.
+void HIToolboxEndDrawingInPort(struct HIToolboxPortDrawing *drawing, CGrafPtr port) {
+    CGContextFlush(drawing->context);
+    CGContextRelease(drawing->context);
+    PixMapHandle pixels = GetPortPixMap(drawing->world);
+    int width = drawing->part.right - drawing->part.left, height = drawing->part.bottom - drawing->part.top;
+    size_t rowBytes = GetPixRowBytes(pixels) & 0x3FFF;
+    const uint8_t *now = (const uint8_t *)GetPixBaseAddr(pixels);
+    int top = height, bottom = 0, left = width, right = 0;
+    for (int y = 0; port != NULL && y < height; y++) {
+        const uint8_t *row = now + y * rowBytes, *was = drawing->before + y * rowBytes;
+        if (memcmp(row, was, (size_t)width * 4) == 0) continue;
+        int first = 0, last = width - 1;
+        while (memcmp(row + first * 4, was + first * 4, 4) == 0) first++;
+        while (memcmp(row + last * 4, was + last * 4, 4) == 0) last--;
+        if (y < top) top = y;
+        bottom = y + 1;
+        if (first < left) left = first;
+        if (last + 1 > right) right = last + 1;
+    }
+    if (top < bottom) {
+        Rect from = { top, left, bottom, right };
+        Rect to = { drawing->part.top + top, drawing->part.left + left, drawing->part.top + bottom, drawing->part.left + right };
+        const RGBColor black = { 0, 0, 0 }, white = { 0xFFFF, 0xFFFF, 0xFFFF };
+        RGBColor fore, back;
+        GetForeColor(&fore);
+        GetBackColor(&back);
+        RGBForeColor(&black);
+        RGBBackColor(&white);
+        CopyBits(GetPortBitMapForCopyBits(drawing->world), GetPortBitMapForCopyBits(port), &from, &to, 0, NULL);
+        RGBForeColor(&fore);
+        RGBBackColor(&back);
+    }
+    free(drawing->before);
+    DisposeGWorld(drawing->world);
+    free(drawing);
 }
 
 /// Sets the gray a context fills with: black, or the gray of text that is

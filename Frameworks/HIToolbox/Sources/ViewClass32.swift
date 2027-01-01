@@ -233,9 +233,23 @@ private func drag(over view: ControlModel, _ message: Int16, _ drag: UInt) -> In
 
 // MARK: Drawing
 
+// Sources/Images32.c's, and HIServices' and Core Foundation's.
+@_silgen_name("HIToolboxBeginDrawingInPort")
+private func beginDrawing(in port: CGrafPtr, _ part: UnsafePointer<HIToolboxHeaders.Rect>) -> OpaquePointer?
+@_silgen_name("HIToolboxContextOfDrawing")
+private func context(of drawing: OpaquePointer) -> UnsafeRawPointer?
+@_silgen_name("HIToolboxEndDrawingInPort")
+private func endDrawing(_ drawing: OpaquePointer, in port: CGrafPtr?)
+@_silgen_name("HIShapeCreateWithQDRgn")
+private func makeShape(_ region: RgnHandle) -> UnsafeRawPointer?
+@_silgen_name("CFRelease")
+private func release(_ object: UnsafeRawPointer)
+
 /// Has a view's handlers draw it. In a compositing window the port's origin is
 /// moved so its coordinates are the view's, and the event has the part to
-/// draw, which the port is clipped to.
+/// draw, which the port is clipped to, as a region and as a shape, the port,
+/// and a Core Graphics context whose coordinates are the view's too. What the
+/// context drew is put in the port when the handlers are done.
 private func drawView(_ view: ControlModel) {
     guard let owner = windowModel(OpaquePointer(bitPattern: view.window)), let port = windowPort(owner) else { return }
     guard registry.isCompositing(view.window) else {
@@ -252,10 +266,22 @@ private func drawView(_ view: ControlModel) {
         SetClip(area)
         var event = CarbonEvent(control: Kind.draw, for: view)
         event.set("rgnh", "rgnh", UInt(bitPattern: area))
+        event.set("graf", "graf", UInt(bitPattern: port))
+        let bounds = view.control.bounds
+        var whole = HIToolboxHeaders.Rect(top: 0, left: 0, bottom: bounds.bottom &- bounds.top, right: bounds.right &- bounds.left)
+        let drawing = beginDrawing(in: port, &whole)
+        if let drawing { event.set("cntx", "cntx", UInt(bitPattern: context(of: drawing))) }
+        let shape = makeShape(area)
+        if let shape { event.set("shap", "shap", UInt(bitPattern: shape)) }
+        defer { if let shape { release(shape) } }
         _ = ask(view, event)
         // The program may have disposed of the window, and its port.
-        guard windowModel(OpaquePointer(bitPattern: owner.address)) === owner else { return }
+        guard windowModel(OpaquePointer(bitPattern: owner.address)) === owner else {
+            if let drawing { endDrawing(drawing, in: nil) }
+            return
+        }
         SetPort(port)
+        if let drawing { endDrawing(drawing, in: port) }
         SetOrigin(0, 0)
     }
 }
