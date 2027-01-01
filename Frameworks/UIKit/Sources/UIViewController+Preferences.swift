@@ -150,7 +150,7 @@ extension UIViewController {
         }
     }
 
-    @objc var transitionCoordinator: (any UIViewControllerTransitionCoordinator)? { nil }
+    @objc var transitionCoordinator: (any UIViewControllerTransitionCoordinator)? { TransitionCoordinator.current(for: self) }
 
     @objc var preferredTransition: UIViewController.Transition? {
         get { preferenceRecord.preferredTransition }
@@ -174,14 +174,16 @@ extension UIViewController {
     }
 
     @objc var performsActionsWhilePresentingModally: Bool { true }
+    /// Nothing to do here: a subclass overrides it.
     @objc(viewIsAppearing:) func viewIsAppearing(_ animated: Bool) {}
 
-    /// Puts the second child's view where the first's is, runs the animations, takes the first's view away and
-    /// then runs the completion on the next turn of the run loop, finished. Both must be children of this
-    /// controller.
+    /// Puts the second child's view where the first's is and runs the animations, for as long and with the options given;
+    /// then takes the first's view away and runs the completion. Both must be children of this controller, which when it
+    /// is on screen tells them that one disappears and the other appears.
     ///
-    /// QUIRK: the animations run at once, while the old view is still in place, and the completion comes later;
-    /// observed on Mac Catalyst 27.0, pinned by testControllerTransitions.
+    /// QUIRK: the animations run at once, while the old view is still in place, and the completion comes later, after the new
+    /// one appeared and the old one disappeared; observed on Mac Catalyst 27.0, pinned by testControllerTransitions and
+    /// runControllerCallbackTests.
     @objc(transitionFromViewController:toViewController:duration:options:animations:completion:)
     func transition(from fromViewController: UIViewController, to toViewController: UIViewController, duration: TimeInterval,
                     options: UIView.AnimationOptions, animations: (() -> Void)?, completion: ((Bool) -> Void)?) {
@@ -193,13 +195,24 @@ extension UIViewController {
         }
         let old = fromViewController.view!
         let new = toViewController.view!
+        let tells = isViewAppeared && shouldAutomaticallyForwardAppearanceMethods && fromViewController.isViewAppeared && !toViewController.isViewAppeared
+        if tells {
+            for child in [fromViewController, toViewController] { child.presentationRecord.containerSendsAppearance = true }
+            fromViewController.beginDisappearance(true)
+            toViewController.beginAppearance(true)
+        }
         if let host = old.superview {
             new.frame = old.frame
             host.insertSubview(new, aboveSubview: old)
         }
-        animations?()
-        DispatchQueue.main.async {
+        UIView.animate(withDuration: duration, delay: 0, options: options, animations: { animations?() }) { _ in
             old.removeFromSuperview()
+            if tells {
+                toViewController.announceAppearance(true)
+                toViewController.endAppearance(true)
+                fromViewController.endDisappearance(true)
+                for child in [fromViewController, toViewController] { child.presentationRecord.containerSendsAppearance = false }
+            }
             completion?(true)
         }
     }

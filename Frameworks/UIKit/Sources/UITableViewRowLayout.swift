@@ -26,7 +26,8 @@ extension UITableView {
     /// leaves the window, and margins that were set, even to what they were, stay as they are. Observed on Mac Catalyst 27.0
     /// with tables of 300 to 460 points and with one that came in with no size, pinned by runInsetGroupedMarginTests.
     @nonobjc func takeWindowMargins() {
-        guard window != nil, !layoutRecord.marginsAreSet else { return }
+        // A controller's table has those of any controller's view.
+        guard window != nil, !layoutRecord.marginsAreSet, !(record.owner is UIViewController) else { return }
         let side = TableMetrics.sideMargin(width: bounds.width), own = ownMargins
         layoutMargins = UIEdgeInsets(top: own.top, left: side, bottom: own.bottom, right: side)
     }

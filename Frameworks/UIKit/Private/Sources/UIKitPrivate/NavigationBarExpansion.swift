@@ -42,10 +42,13 @@ public enum NavigationSearchPlacement: Int, Sendable {
     case integratedCentered = 3
     case integratedButton = 4
 
-    /// The placement a bar uses for a preferred one: a compact bar has room only under its title. The other
-    /// integrated placements are drawn as the integrated one.
+    /// The placement a bar uses for a preferred one. The other integrated placements are drawn as the integrated one.
+    ///
+    /// QUIRK: in a compact width only the integrated placement and its button are in the row; an automatic or centered
+    /// one is under the title. Observed on Mac Catalyst 27.0, pinned by `searchBarPlacement` and runCompactSearchTests.
     public func resolved(compact: Bool) -> NavigationSearchPlacement {
-        self == .stacked || compact ? .stacked : .integrated
+        guard compact else { return self == .stacked ? .stacked : .integrated }
+        return self == .integrated || self == .integratedButton ? self : .stacked
     }
 }
 

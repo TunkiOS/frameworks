@@ -3,7 +3,7 @@ import Foundation
 /// The list of the tabs a tab bar has no room for, and, while the user edits the bar, of all the tabs that may be
 /// rearranged: those that come first are in the bar.
 ///
-/// What it shows and what its buttons do are the system's on Mac Catalyst 27.0, pinned by runMoreListTests; the
+/// What it shows and what its buttons do are the system's on Mac Catalyst 27.0, pinned by runMoreListOrderTests; the
 /// system rearranges the tabs in a view of the bar's items instead.
 final class MoreListController: UITableViewController {
     private weak var tabs: UITabBarController?
@@ -44,9 +44,12 @@ final class MoreListController: UITableViewController {
     /// Lets the user rearrange the tabs that may be.
     @objc(beginCustomizingTabBar:) func beginCustomizingTabBar(_ sender: Any?) {
         guard let tabs, rearranged == nil, let movable = tabs.customizableViewControllers else { return }
-        tabs.delegate?.tabBarController?(tabs, willBeginCustomizing: movable)
-        rearranged = (tabs.viewControllers ?? []).filter { controller in movable.contains { $0 === controller } }
-        tabs.tabBar.customizingItems = movable.map(\.tabBarItem)
+        // QUIRK: the delegate hears of every tab, and those that may be moved are in the tabs' order, whatever order the
+        // program gave them in; observed on Mac Catalyst 27.0, pinned by runMoreListOrderTests.
+        let all = tabs.viewControllers ?? [], listed = all.filter { controller in movable.contains { $0 === controller } }
+        tabs.delegate?.tabBarController?(tabs, willBeginCustomizing: all)
+        rearranged = listed
+        tabs.tabBar.customizingItems = listed.map(\.tabBarItem)
         refresh()
         tableView.setEditing(true, animated: true)
     }
@@ -87,7 +90,7 @@ final class MoreListController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         guard rearranged == nil, shown.indices.contains(indexPath[1]) else { return }
-        navigationController?.pushViewController(shown[indexPath[1]], animated: true)
+        navigationController?.push(shown[indexPath[1]], animated: true)
     }
 
     override func tableView(_ tableView: UITableView, canMoveRowAt indexPath: IndexPath) -> Bool { rearranged != nil }

@@ -90,14 +90,13 @@ extension UINavigationItem {
     /// Whether the title is at the leading side: as the program says, or for the styles that leave the middle to items.
     @nonobjc var hasLeadingTitle: Bool { titleAlignmentValue == 1 || titleAlignmentValue == 0 && style != .navigator }
 
-    /// The items for a bar in which they may take some room.
+    /// The items for a bar in which they may take some room, and what the title takes when they can do with it.
     ///
     /// QUIRK: the groups in the middle show for the browser and editor styles only, and are behind the overflow button in the
     /// navigator's; items that do not fit, or `additionalOverflowItems`, make that button appear at the trailing end. Before
-    /// that, the groups at the sides that have a representative item are shown by it, one after the other: the one whose items
-    /// have the lowest priority first, then the last. Observed on Mac Catalyst 27.0, pinned by runItemGroupTests and
-    /// runRepresentativeItemTests.
-    @nonobjc func shownItems(room: CGFloat, own: NavigationBarOwnItems, width: (UIBarButtonItem) -> CGFloat) -> NavigationBarItems {
+    /// that, the groups at the sides that have a representative item are shown by it, or not at all, as `BarOverflow.grouping`
+    /// says. Observed on Mac Catalyst 27.0, pinned by runItemGroupTests and runRepresentativeItemTests.
+    @nonobjc func shownItems(room: CGFloat, title: CGFloat, own: NavigationBarOwnItems, width: (UIBarButtonItem) -> CGFloat) -> NavigationBarItems {
         var result = NavigationBarItems()
         let pinned = pinnedTrailingGroup.map { Self.shown([$0]) } ?? []
         let leading = leadingItemGroups.isEmpty ? leftBarButtonItems?.filter { !$0.isHidden } ?? [] : Self.shown(leadingItemGroups)
@@ -113,9 +112,16 @@ extension UINavigationItem {
         // First the groups that can be shown by one item, then what goes behind the button.
         let groups = (leadingItemGroups + trailingItemGroups).filter { $0.representativeItem != nil }
         let members = groups.map { group in candidates.indices.filter { candidates[$0].group === group } }
-        let collapsed = BarOverflow.represented(candidates.map { size($0, in: $0.group) },
-                                                groups: zip(members, groups).map { ($0, width($1.representativeItem!)) },
-                                                room: free, spacing: BarSizes.itemSpacing, button: button, always: additional)
+        let sizes = candidates.map { size($0, in: $0.group) }
+        // Items that are in no such group, or that stay, leave by their own order.
+        let isPlain = !groups.isEmpty && members.reduce(0) { $0 + $1.count } == candidates.count && members.allSatisfy { !$0.isEmpty }
+            && !groups.contains(where: \.alwaysAvailable)
+        let grouping = BarOverflow.grouping(zip(members, groups).map { members, group in
+            BarOverflow.Group(items: members.map { sizes[$0].width }, representative: width(group.representativeItem!), priority: members.map { sizes[$0].priority }.max() ?? 0)
+        }, room: free, bare: free + title, spacing: BarSizes.itemSpacing, button: button, always: additional)
+        let collapsed = isPlain ? grouping.represented : BarOverflow.represented(sizes, groups: zip(members, groups).map { ($0, width($1.representativeItem!)) },
+                                                                                 room: free, spacing: BarSizes.itemSpacing, button: button, always: additional)
+        let absent = isPlain ? grouping.gone.map { groups[$0] } : []
         result.represented = groups.indices.filter(collapsed.contains).map { groups[$0] }
         /// A list with each group that is shown by one item as that one.
         func shown(_ items: [UIBarButtonItem]) -> [UIBarButtonItem] {
@@ -129,8 +135,9 @@ extension UINavigationItem {
         }
         func represented(by item: UIBarButtonItem) -> UIBarButtonItemGroup? { result.represented.first { $0.representativeItem === item } }
         candidates = shown(candidates)
-        let leaving = BarOverflow.leaving(candidates.map { size($0, in: represented(by: $0) ?? $0.group) }, room: free, spacing: BarSizes.itemSpacing,
-                                          button: button, always: additional)
+        let leaving = isPlain ? Set(candidates.indices.filter { index in absent.contains { $0 === candidates[index].group } })
+            : BarOverflow.leaving(candidates.map { size($0, in: represented(by: $0) ?? $0.group) }, room: free, spacing: BarSizes.itemSpacing,
+                                  button: button, always: additional)
         let gone = candidates.indices.filter(leaving.contains).map { candidates[$0] }
         func stays(_ item: UIBarButtonItem) -> Bool { !gone.contains { $0 === item } }
         result.leading = shown(leading).filter(stays)
@@ -139,7 +146,7 @@ extension UINavigationItem {
         // Behind the button a group is its items again.
         result.overflowed = gone.flatMap { represented(by: $0).map { Self.shown([$0]) } ?? [$0] } + (centered ? [] : center)
         result.represented.removeAll { group in gone.contains { $0 === group.representativeItem } }
-        result.trailing = pinned.reversed() + (additional || !gone.isEmpty ? [own.overflow] : []) + kept.reversed()
+        result.trailing = pinned.reversed() + (additional || (isPlain ? grouping.button : !gone.isEmpty) ? [own.overflow] : []) + kept.reversed()
         return result
     }
 

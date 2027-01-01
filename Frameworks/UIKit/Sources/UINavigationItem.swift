@@ -238,7 +238,7 @@ extension UINavigationItem {
     }
 
     /// Whether the search bar may move into a toolbar.
-    @objc var searchBarPlacementAllowsToolbarIntegration = true
+    @objc var searchBarPlacementAllowsToolbarIntegration = true { didSet { barChanged() } }
     /// Whether the search bar may move elsewhere.
     @objc var searchBarPlacementAllowsExternalIntegration = false
 

@@ -67,7 +67,7 @@ private func onScreen(_ controller: UIViewController) -> UIWindow {
     tabs.delegate = director
     _ = take()
     tabs.selectedIndex = 1
-    check(take() == ["animator a b at 0", "a willDisappear false", "a didDisappear", "b willAppear false", "b didAppear"], "without an animator the change is at once")
+    check(take() == ["animator a b at 0", "b willAppear false", "a willDisappear false", "a didDisappear", "b didAppear"], "without an animator the change is at once")
     tabs.selectedIndex = 1
     check(take().isEmpty, "the selected tab asks for nothing (system)")
 
@@ -119,12 +119,12 @@ private func onScreen(_ controller: UIViewController) -> UIWindow {
     let third = animator.context!.containerView
     director.animator = nil
     tabs.viewControllers = [a, b]
-    check(a.view.superview === tabs.view && third.superview == nil && d.view.window == nil && e.view.window == nil, "without an animation they are there at once")
+    check(b.view.superview === tabs.view && third.superview == nil && d.view.window == nil && e.view.window == nil, "without an animation they are there at once, the one in the same place selected (system)")
     director.animator = animator
     _ = take()
-    tabs.selectedIndex = 1
+    tabs.selectedIndex = 0
     animator.context?.completeTransition(true)
-    check(take().filter { $0.contains("did") } == ["b didAppear", "a didDisappear"], "and hear of the changes after")
+    check(take().filter { $0.contains("did") } == ["a didAppear", "b didDisappear"], "and hear of the changes after")
     tabs.viewControllers = [c]
     animator.context?.completeTransition(false)
     check(tabs.selectedViewController === c && c.view.superview === tabs.view && b.view.window == nil, "a cancelled change does not go back to a tab that is gone")

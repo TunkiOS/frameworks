@@ -452,8 +452,10 @@ extension UIScrollView {
         setNeedsLayout()
         layOutIndicators()
         layOutRefreshControl()
-        scroll.barsFollow?()
+        // QUIRK: the delegate hears of the new offset before the bars, and the insets, follow it; observed on Mac Catalyst
+        // 27.0, pinned by runLargeTitleShiftTests.
         delegate?.scrollViewDidScroll?(self)
+        scroll.barsFollow?()
     }
 
     /// Recomputes the adjusted inset; when it changed, content resting at its old edge moves to the

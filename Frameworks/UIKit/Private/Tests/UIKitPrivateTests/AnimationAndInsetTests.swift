@@ -98,3 +98,16 @@ import Testing
     let green = ViewInsets.dimmed(red: 0, green: 1, blue: 0, alpha: 1)
     #expect(abs(green.white - 0.863) < 0.02)
 }
+
+@Test func inheritedInsetsAreNoMoreThanTheSuperviews() {
+    let insets = LayoutInsets(top: 41, left: 5, bottom: 6, right: 7)
+    func inherited(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> LayoutInsets {
+        ViewInsets.inherited(insets, superviewBounds: (0, 0, 600, 500), frame: (x, y, width, height))
+    }
+    #expect(inherited(0, -10, 100, 100) == LayoutInsets(top: 41, left: 5, bottom: 0, right: 0))
+    #expect(inherited(0, 10, 100, 100) == LayoutInsets(top: 31, left: 5, bottom: 0, right: 0))
+    #expect(inherited(550, 0, 100, 100) == LayoutInsets(top: 41, left: 0, bottom: 0, right: 7))
+    #expect(inherited(0, 450, 100, 100) == LayoutInsets(top: 0, left: 5, bottom: 6, right: 0))
+    #expect(inherited(0, -50, 100, 20) == LayoutInsets(top: 41, left: 5, bottom: 0, right: 0))
+    #expect(inherited(700, 0, 20, 20) == LayoutInsets(top: 41, left: 0, bottom: 0, right: 7))
+}

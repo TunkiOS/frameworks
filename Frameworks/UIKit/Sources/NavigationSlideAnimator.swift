@@ -38,8 +38,11 @@ final class NavigationSlideAnimator: NSObject, UIViewControllerAnimatedTransitio
 
     func end(moved distance: CGFloat, velocity: CGFloat, cancelled: Bool) {
         let finishes = !cancelled && slide.finishes(moved: distance, velocity: velocity)
+        // What goes along is there when the slide is.
+        let seconds = NavigationSlide.duration(from: fraction, finishing: finishes)
+        (context as? TransitionContext)?.restSpeed = (finishes ? 1 - fraction : fraction) * NavigationSlide.duration / seconds
         if finishes { context?.finishInteractiveTransition() } else { context?.cancelInteractiveTransition() }
-        goOn(to: finishes ? 1 : 0, seconds: NavigationSlide.duration(from: fraction, finishing: finishes), options: .curveEaseOut)
+        goOn(to: finishes ? 1 : 0, seconds: seconds, options: .curveEaseOut)
     }
 
     // MARK: The views

@@ -19,7 +19,7 @@ import UIKit
     let bar = UINavigationBar(frame: CGRect(x: 0, y: 40, width: 1000, height: 54)), item = UINavigationItem(title: "T")
     var log: [String] = []
     let names = ["alpha", "bravo", "delta", "echo"], items = names.map { name in titled(name) { log.append(name) } }
-    let one = UIBarButtonItem(title: "first ones", style: .plain, target: nil, action: nil), two = UIBarButtonItem(title: "next ones", style: .plain, target: nil, action: nil)
+    let one = UIBarButtonItem(title: "first", style: .plain, target: nil, action: nil), two = UIBarButtonItem(title: "second", style: .plain, target: nil, action: nil)
     let first = UIBarButtonItemGroup(barButtonItems: Array(items[..<2]), representativeItem: one)
     let second = UIBarButtonItemGroup.fixedGroup(representativeItem: two, items: Array(items[2...]))
     item.trailingItemGroups = [first, second]
@@ -43,13 +43,19 @@ import UIKit
         return list
     }
     var seen = steps()
-    check(seen.prefix(4) == ["abde", "2ab", "12", "1."], "the last group is shown by its item first, then the other, and then it goes behind the button (system): \(seen)")
+    check(seen == ["abde", "2ab", "ab", "12", "1.", "."], "the last group is shown by its item and then by nothing before the first one is by its item (system): \(seen)")
+    one.title = "first ones"
+    two.title = "next ones"
+    seen = steps()
+    check(seen == ["abde", "2ab", "ab", "ab.", "1.", "."], "with wider ones the button comes before both of them show (system): \(seen)")
+    one.title = "first"
+    two.title = "second"
     _ = shown(600)
     check(!first.isDisplayingRepresentativeItem && !second.isDisplayingRepresentativeItem, "with room they show their items again (system)")
     if #available(iOS 27.0, macCatalyst 27.0, *) {
         items[3].visibilityPriority = .high
         seen = steps()
-        check(seen.prefix(3) == ["abde", "1de", "12"], "a group with an important item goes after the others (system): \(seen)")
+        check(seen.prefix(4) == ["abde", "1de", "de", "12"], "a group with an important item goes after the others (system): \(seen)")
         items[3].visibilityPriority = .standard
     }
     first.representativeItem = nil

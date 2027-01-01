@@ -98,8 +98,7 @@ func runNavigationStateTests() {
     check(a.take().isEmpty, "one that stays is not told")
     nav.setViewControllers([a], animated: false)
     check(c.take() == ["willMoveOut", "didMoveOut"] && d.take() == ["willMoveOut", "didMoveOut"], "those that are gone leave (system)")
-    nav.setViewControllers([a, a], animated: false)
-    check(nav.viewControllers.count == 1, "a controller twice counts once")
+    check(raisesInChild { nav.setViewControllers([a, a], animated: false) }, "a controller cannot be in the stack twice (system)")
     nav.viewControllers = []
     check(nav.topViewController == nil && a.parent == nil, "an empty list empties the stack")
 
@@ -120,7 +119,7 @@ func runNavigationScreenTests() {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
     window.rootViewController = nav
     window.makeKeyAndVisible()
-    check(a.take() == ["willMove", "load", "willAppear", "didMove", "didAppear"], "on screen the root loads, appears and is done moving")
+    check(a.take() == ["willMove", "load", "willAppear", "didAppear", "didMove"], "on screen the root loads, appears and is done moving (system)")
     check(watcher.take() == ["willShow a false", "didShow a false"], "the delegate hears the root shown")
     check(a.view.superview === nav.view && a.view.frame == nav.view.bounds, "its view fills the navigation controller's")
 
@@ -178,8 +177,7 @@ func runTabStateTests() {
     check(tabs.selectedIndex == 2 && c.isViewLoaded, "selecting a controller selects its index, and loads it (system: index)")
     tabs.selectedIndex = 1
     check(tabs.selectedViewController === b, "selecting an index")
-    tabs.selectedViewController = nil
-    check(tabs.selectedIndex == 1, "nil selects nothing new")
+    check(raisesInChild { tabs.selectedViewController = nil } && tabs.selectedIndex == 1, "none cannot be selected (system)")
 
     tabs.selectedIndex = 2
     tabs.viewControllers = [b, a]
@@ -239,13 +237,13 @@ func runTabScreenTests() {
     tabs.selectedViewController = b
     check(b.take().isEmpty, "selecting the selected tab does nothing")
 
-    // Replacing the tabs with the selected one gone shows the first.
+    // Replacing the tabs with the selected one gone shows that in its place.
     tabs.viewControllers = [c, a]
     check(b.take() == ["willMoveOut", "willDisappear", "didDisappear", "didMoveOut"], "the selected tab removed disappears and leaves")
-    check(c.view.superview === tabs.view && c.isViewAppeared && !b.isViewAppeared, "the first tab is shown instead")
+    check(a.view.superview === tabs.view && a.isViewAppeared && !b.isViewAppeared, "the tab in the same place is shown instead (system)")
 
-    _ = c.take()
+    _ = a.take()
     tabs._compatDisappear(animated: false)
-    check(c.take() == ["willDisappear", "didDisappear"] && a.take().isEmpty, "only the selected tab disappears with it")
+    check(a.take() == ["willDisappear", "didDisappear"] && c.take().isEmpty, "only the selected tab disappears with it")
     window.rootViewController = nil
 }

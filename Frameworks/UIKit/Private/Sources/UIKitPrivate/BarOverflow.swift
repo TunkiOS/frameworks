@@ -58,4 +58,55 @@ public enum BarOverflow {
         }
         return left
     }
+
+    /// A group of a bar that one item can represent.
+    public struct Group: Equatable, Sendable {
+        /// The widths of its items, and of the one that represents it.
+        public var items: [CGFloat], representative: CGFloat
+        /// Groups of a lower priority leave first; of the same one, the last.
+        public var priority: Double
+
+        public init(items: [CGFloat], representative: CGFloat, priority: Double = 0) {
+            (self.items, self.representative, self.priority) = (items, representative, priority)
+        }
+    }
+
+    /// How groups show: as one item, or not at all. The others show their items.
+    public struct Grouping: Equatable, Sendable {
+        public var represented: Set<Int> = [], gone: Set<Int> = []
+        /// Whether the overflow button shows.
+        public var button = false
+    }
+
+    /// How the groups show in a bar that may have no room for all their items.
+    ///
+    /// QUIRK: the group that leaves first is its one item, and then nothing, before the next one changes; with no overflow
+    /// button as long as the items that represent the groups would all fit without the title. They all show once a single
+    /// group's items do not fit. Where not even they fit the button shows, beside the items of the groups that fit, or else
+    /// beside the representing items that do. Observed on Mac Catalyst 27.0, pinned by `groupsOfANarrowBar` and
+    /// runRepresentativeItemTests.
+    ///
+    /// - Parameter bare: the room when the title has none.
+    public static func grouping(_ groups: [Group], room: CGFloat, bare: CGFloat, spacing: CGFloat, button: CGFloat,
+                                always: Bool = false) -> Grouping {
+        // The last of these leaves first.
+        let order = groups.indices.sorted { (groups[$0].priority, -$0) > (groups[$1].priority, -$1) }
+        func width(items: ArraySlice<Int>, single: ArraySlice<Int> = [], button shows: Bool) -> CGFloat {
+            let widths = items.flatMap { groups[$0].items } + single.map { groups[$0].representative } + (shows ? [button] : [])
+            return widths.reduce(0, +) + spacing * CGFloat(max(0, widths.count - 1))
+        }
+        if width(items: order[...], button: always) <= room { return Grouping(button: always) }
+        let single = width(items: [], single: order[...], button: always) <= bare, shows = always || !single
+        for count in order.indices.dropFirst().reversed() {
+            if width(items: order[..<count], single: order[count...count], button: shows) <= (single ? room : bare) {
+                return Grouping(represented: [order[count]], gone: Set(order[(count + 1)...]), button: shows)
+            }
+            if width(items: order[..<count], button: shows) <= (single ? room : bare) {
+                return Grouping(gone: Set(order[count...]), button: shows)
+            }
+        }
+        if single { return Grouping(represented: Set(order), button: always) }
+        let count = order.indices.reversed().first { width(items: [], single: order[..<$0], button: true) <= bare } ?? 0
+        return Grouping(represented: Set(order[..<count]), gone: Set(order[count...]), button: true)
+    }
 }

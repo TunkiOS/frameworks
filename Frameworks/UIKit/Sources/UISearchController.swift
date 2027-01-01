@@ -150,10 +150,13 @@ extension UISearchController {
 
     /// Starts the search: the delegate presents the controller if it does that; otherwise the search
     /// starts in place when the search bar is in a window, and nothing happens when it is not.
+    ///
+    /// QUIRK: a delegate that has the method and presents nothing leaves it to the search controller; observed on Mac
+    /// Catalyst 27.0, pinned by runControllerCallbackTests.
     @nonobjc fileprivate func activate() {
         if let present = delegate?.presentSearchController {
             present(self)
-            return
+            if state.presenting != nil || activeValue { return }
         }
         guard bar?.window != nil else { return }
         delegate?.willPresentSearchController?(self)

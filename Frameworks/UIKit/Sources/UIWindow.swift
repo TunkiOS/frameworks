@@ -92,17 +92,24 @@ extension UIWindow {
         set {
             let old = windowRecord.root
             guard old !== newValue else { return }
-            let shown = !isHidden
-            if shown { old?._compatDisappear(animated: false) }
+            let shown = !isHidden, leaves = shown && old?.isViewAppeared == true
+            // QUIRK: the old one is gone only after the new one heard that it appears; observed on Mac Catalyst 27.0, pinned
+            // by runControllerCallbackTests.
+            if leaves { old?.beginDisappearance(false) }
             old?.viewIfLoaded?.removeFromSuperview()
             windowRecord.root = newValue
             windowRecord.rootViewPending = false
-            guard let controller = newValue else { return }
-            guard let content = controller.view else { return }
+            guard let controller = newValue, let content = controller.view else {
+                if leaves { old?.endDisappearance(false) }
+                return
+            }
             content.frame = bounds
             content.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             addSubview(content)
-            if shown { controller._compatAppear(animated: false) }
+            let arrives = shown && !controller.isViewAppeared
+            if arrives { controller.beginAppearance(false); controller.announceAppearance(false) }
+            if leaves { old?.endDisappearance(false) }
+            if arrives { controller.endAppearance(false) }
         }
     }
 

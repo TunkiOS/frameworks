@@ -24,8 +24,8 @@ public enum SplitViewColumns {
     public static let primaryWidth: CGFloat = 416
     public static let narrowPrimaryWidth: CGFloat = 286
     public static let supplementaryWidth: CGFloat = 340
-    /// The narrowest a side column gets to make room for an inspector with no minimum set.
-    public static let defaultMinimum: CGFloat = 180
+    /// The least room beside the secondary column's least width that a side column is kept to.
+    static let narrowestKept: CGFloat = 180
 
     /// The columns a style has, in order from the leading edge: two
     /// (primary, secondary) or three (with the supplementary between).
@@ -43,7 +43,7 @@ public enum SplitViewColumns {
         let width = wantedWidth(column, tripleColumn: tripleColumn, available: available, preferred: preferred, fraction: fraction,
                                 minimum: minimum, maximum: maximum)
         let room = available - secondaryMinimum
-        return room >= defaultMinimum ? min(width, room) : min(width, available)
+        return room >= narrowestKept ? min(width, room) : min(width, available)
     }
 
     /// The width a side column would have with no end of room for the others.
@@ -97,37 +97,119 @@ public enum SplitViewColumns {
         }
     }
 
-    /// The line a supplementary column has beside it.
+    /// The line between two columns that are beside each other.
     public static let separator: CGFloat = 1
-    /// The narrowest a primary column gets beside the others, and the narrowest split view that has one of two columns
-    /// beside the secondary.
-    public static let tiledPrimaryMinimum: CGFloat = 188, tilingWidth: CGFloat = 760
 
-    /// The side columns there is room for beside the secondary one; the supplementary goes before the primary.
-    ///
-    /// The widths are the system's on Mac Catalyst 27.0, where those a program asks for make no difference.
-    ///
-    /// - Parameter wanted: the side columns that are to show.
-    public static func tiled(_ wanted: Set<SplitColumn>, available: CGFloat) -> Set<SplitColumn> {
-        let supplementary = supplementaryWidth + separator + secondaryMinimum
-        guard wanted.contains(.supplementary) else { return available >= tilingWidth ? wanted.intersection([.primary]) : [] }
-        if available < supplementary { return [] }
-        return available < supplementary + tiledPrimaryMinimum ? [.supplementary] : wanted
+    /// A column's width when there is room, and the narrowest it gets before it is hidden.
+    public struct Want: Equatable, Sendable {
+        public var width: CGFloat
+        public var least: CGFloat
+
+        /// The least width is the minimum the program sets, or else the one the system's column has; a column that wants less
+        /// has that.
+        public init(width: CGFloat, minimum: CGFloat, automatic: CGFloat) {
+            self.width = width
+            least = min(width, minimum >= 0 ? minimum : automatic)
+        }
     }
 
-    /// The width of a primary column beside a supplementary one: what those two leave of the whole.
-    public static func primaryWidth(_ wanted: CGFloat, besideSupplementary supplementary: CGFloat, available: CGFloat) -> CGFloat {
-        min(wanted, max(tiledPrimaryMinimum, available - secondaryMinimum - separator - supplementary))
+    /// The narrowest a column gets with no minimum set: the primary beside the secondary alone and the inspector, the
+    /// primary of three columns, the supplementary and the secondary.
+    public static let columnMinimum: CGFloat = 312, narrowPrimaryMinimum: CGFloat = 188, supplementaryMinimum: CGFloat = 340,
+                      secondaryMinimum: CGFloat = 448
+
+    /// The narrowest a column gets with no minimum set.
+    public static func automaticMinimum(_ column: SplitColumn, tripleColumn: Bool) -> CGFloat {
+        switch column {
+        case .primary: return tripleColumn ? narrowPrimaryMinimum : columnMinimum
+        case .supplementary: return supplementaryMinimum
+        case .inspector: return columnMinimum
+        case .secondary, .compact: return secondaryMinimum
+        }
     }
 
-    /// The frames of side columns over the secondary one, from the leading edge, each beside the one before it. A primary
-    /// column alone is over a supplementary one too.
+    /// Which columns are beside the secondary one, and how wide each is.
+    public struct Room: Equatable, Sendable {
+        /// The side columns there is room for.
+        public var beside: Set<SplitColumn> = []
+        /// Whether the inspector has room too; one that has none covers the secondary column.
+        public var inspectorFits = false
+        /// The widths of the columns that have room.
+        public var widths: [SplitColumn: CGFloat] = [:]
+
+        public init() {}
+    }
+
+    /// Shares a width between the columns.
+    ///
+    /// Columns that do not all have their least width go one after the other: the primary, the supplementary and the
+    /// inspector. What is left over the least widths goes to the primary first, then to the supplementary and then to the
+    /// inspector, until each has the width it wants, and after that to the secondary. The values were found on Mac Catalyst
+    /// 27.0 by laying split views out in every width around those where one of them changes.
+    ///
+    /// - Parameters:
+    ///   - wanted: the columns that are to show other than the secondary one.
+    ///   - secondaryLeast: the narrowest the secondary column gets.
+    public static func room(for wanted: [SplitColumn: Want], secondaryLeast: CGFloat = secondaryMinimum, available: CGFloat) -> Room {
+        var room = Room()
+        let sides = [SplitColumn.primary, .supplementary].filter { wanted[$0] != nil }
+        func needed(_ columns: [SplitColumn]) -> CGFloat {
+            columns.reduce(secondaryLeast + (columns.contains(.supplementary) ? separator : 0)) { $0 + (wanted[$1]?.least ?? 0) }
+        }
+        let inspector: [SplitColumn] = wanted[.inspector] == nil ? [] : [.inspector]
+        // No side column is beside a secondary one in less than this, however narrow it may get.
+        let fitting = available < secondaryLeast + columnMinimum ? nil
+            : sides.indices.first { available >= needed(Array(sides[$0...]) + inspector) }
+        let beside = fitting.map { Array(sides[$0...]) } ?? []
+        room.beside = Set(beside)
+        room.inspectorFits = !inspector.isEmpty && available >= needed(beside + inspector)
+        let columns = beside + (room.inspectorFits ? inspector : [])
+        var left = available - needed(columns)
+        for column in columns {
+            guard let want = wanted[column] else { continue }
+            let more = min(max(left, 0), want.width - want.least)
+            room.widths[column] = want.least + more
+            left -= more
+        }
+        return room
+    }
+
+    /// Where the columns beside each other go, and what of the secondary and the supplementary one another column covers.
+    ///
+    /// A primary column that looks like a sidebar floats over the one beside it, which goes on under it and has it out of its
+    /// safe area; so does an inspector over the secondary one.
+    ///
+    /// - Parameters:
+    ///   - beside: the side columns beside the secondary one.
+    ///   - inspector: whether the inspector is beside it too.
+    ///   - floats: whether the primary column looks like a sidebar.
+    public static func frames(beside: Set<SplitColumn>, inspector: Bool, widths: [SplitColumn: CGFloat], floats: Bool,
+                              bounds: CGRect) -> (frames: [SplitColumn: CGRect], covered: [SplitColumn: (leading: CGFloat, trailing: CGFloat)]) {
+        var frames: [SplitColumn: CGRect] = [:], covered: [SplitColumn: (leading: CGFloat, trailing: CGFloat)] = [:]
+        var x = bounds.minX, under: CGFloat = 0
+        for column in [SplitColumn.primary, .supplementary] where beside.contains(column) {
+            let width = min(widths[column] ?? 0, bounds.maxX - x - under)
+            frames[column] = CGRect(x: x, y: bounds.minY, width: under + width, height: bounds.height)
+            covered[column] = (under, 0)
+            if column == .primary, floats {
+                under = width
+            } else {
+                x = min(x + under + width + separator, bounds.maxX)
+                under = 0
+            }
+        }
+        frames[.secondary] = CGRect(x: x, y: bounds.minY, width: bounds.maxX - x, height: bounds.height)
+        covered[.secondary] = (under, inspector ? widths[.inspector] ?? 0 : 0)
+        return (frames, covered)
+    }
+
+    /// The frames of side columns over the secondary one, from the leading edge. A primary column is over the supplementary
+    /// one too, which goes on under it when both are over the secondary.
     public static func overlaidFrames(_ over: [SplitColumn], widths: [SplitColumn: CGFloat], bounds: CGRect) -> [SplitColumn: CGRect] {
-        var result: [SplitColumn: CGRect] = [:], x = bounds.minX
+        var result: [SplitColumn: CGRect] = [:], width: CGFloat = 0
         for column in over {
-            let width = min(widths[column] ?? 0, bounds.maxX - x)
-            result[column] = CGRect(x: x, y: bounds.minY, width: width, height: bounds.height)
-            x += width
+            width = min(width + (widths[column] ?? 0), bounds.width)
+            result[column] = CGRect(x: bounds.minX, y: bounds.minY, width: width, height: bounds.height)
         }
         return result
     }
@@ -145,19 +227,8 @@ public enum SplitViewColumns {
 
     // MARK: The inspector
 
-    /// The inspector's width with nothing set, and the narrowest it leaves the secondary column, as the system's on
-    /// Mac Catalyst 27.0.
+    /// The inspector's width with nothing set, as the system's on Mac Catalyst 27.0.
     public static let inspectorWidth: CGFloat = 364
-    public static let secondaryMinimum: CGFloat = 448
-
-    /// How an inspector column shares the width with the others.
-    public struct InspectorPlacement: Equatable, Sendable {
-        public var width: CGFloat
-        /// Whether it covers the secondary column, which has no room to give.
-        public var overlays: Bool
-        /// The width left to the side columns together, nil when they have to be hidden.
-        public var sides: CGFloat?
-    }
 
     /// The width an inspector wants: the preferred one if set, else the preferred fraction of the whole width, else
     /// the default one, within the minimum and maximum that are set.
@@ -166,23 +237,6 @@ public enum SplitViewColumns {
         if maximum >= 0 { width = min(width, maximum) }
         if minimum >= 0 { width = max(width, minimum) }
         return min(width, available)
-    }
-
-    /// Makes room for an inspector: first by narrowing the side columns, then by hiding them, then by narrowing the
-    /// inspector, and when its minimum still does not fit, by laying it over the secondary column.
-    ///
-    /// - Parameters:
-    ///   - sides: the width of the visible side columns together, and the least they can have.
-    ///   - minimum: the narrowest the inspector gets, negative when that is not set.
-    ///   - secondaryMinimum: the narrowest the secondary column gets, negative when that is not set.
-    public static func placeInspector(available: CGFloat, sides: CGFloat, minimumSides: CGFloat, wanted: CGFloat, minimum: CGFloat,
-                                      secondaryMinimum: CGFloat) -> InspectorPlacement {
-        let secondary = secondaryMinimum >= 0 ? secondaryMinimum : Self.secondaryMinimum
-        let left = available - secondary - wanted
-        if left >= minimumSides { return InspectorPlacement(width: wanted, overlays: false, sides: min(sides, left)) }
-        let room = available - secondary
-        guard room >= (minimum >= 0 ? minimum : min(wanted, defaultMinimum)) else { return InspectorPlacement(width: wanted, overlays: true, sides: nil) }
-        return InspectorPlacement(width: min(wanted, room), overlays: false, sides: nil)
     }
 
     /// The columns stacked on the navigation stack of a collapsed split view

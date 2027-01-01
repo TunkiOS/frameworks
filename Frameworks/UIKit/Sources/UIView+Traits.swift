@@ -82,8 +82,8 @@ extension UIView: TraitNode {
     }
 
     /// Gives the layer the background color, as the view's own style shows it.
-    @nonobjc func showBackgroundColor() {
-        let shown = record.background.map { ($0.parts.provider == nil ? $0 : $0.resolvedColor(with: traitCollection)).cgColor }
+    @nonobjc func showBackgroundColor(_ color: UIColor?) {
+        let shown = color.map { ($0.parts.provider == nil ? $0 : $0.resolvedColor(with: traitCollection)).cgColor }
         record.shownBackground = shown
         layer.backgroundColor = shown
     }
@@ -95,7 +95,7 @@ extension UIView: TraitNode {
     @nonobjc func refreshBackgroundColor() {
         guard record.background?.parts.provider != nil else { return }
         if let held = layer.backgroundColor, held != record.shownBackground { return }
-        showBackgroundColor()
+        showBackgroundColor(record.background)
     }
 
     /// A view in a window is updated in its next layout pass.

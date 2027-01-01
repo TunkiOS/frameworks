@@ -85,7 +85,7 @@ extension UINavigationBar {
         let searchWidth = searches ? min(Self.rowSearchWidth, row.width / 2) : 0
         // What the back button and a part of the title need stays free of items.
         let kept = min(titleSize.width, 100) + (back == nil ? 0 : BarSizes.backIndicator) + 2 * (BarSizes.edgeMargin + BarSizes.titleSpacing) + searchWidth
-        let items = top.shownItems(room: row.width - kept, own: ownItems, width: width)
+        let items = top.shownItems(room: row.width - kept, title: min(titleSize.width, 100) + 2 * BarSizes.titleSpacing, own: ownItems, width: width)
         let leading = items.leading, trailing = items.trailing
         let showsBack = NavigationBarLayout.showsBackButton(hasBackItem: back != nil, hidesBackButton: top.hidesBackButton,
                                                             hasLeadingItems: !leading.isEmpty,

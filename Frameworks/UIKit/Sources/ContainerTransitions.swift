@@ -11,6 +11,7 @@ final class ContainerTransition {
     let from: UIViewController
     let to: UIViewController
     private let context: TransitionContext
+    private let coordinator: TransitionCoordinator
     private let animator: any UIViewControllerAnimatedTransitioning
     private let container: UIView
     private var ended: ((Bool) -> Void)?
@@ -24,6 +25,10 @@ final class ContainerTransition {
         // Of no presentation, which the system says with the style that names none.
         context = TransitionContext(from: from, to: to, container: container, animated: true, style: .none, presenting: false)
         context.animator = animator
+        coordinator = TransitionCoordinator(from: from, to: to, in: from.parent ?? to.parent, animated: true,
+                                            duration: animator.transitionDuration(using: context))
+        coordinator.context = context
+        coordinator.begin()
         from.presentationRecord.containerSendsAppearance = true
         to.presentationRecord.containerSendsAppearance = true
         container.addSubview(from.view)
@@ -34,12 +39,10 @@ final class ContainerTransition {
     func run(_ interaction: (any UIViewControllerInteractiveTransitioning)?, ended: @escaping (Bool) -> Void) {
         self.ended = ended
         context.whenCompleted = { [weak self] in self?.end($0) }
-        if let interaction, interaction.wantsInteractiveStart ?? true {
-            context.drivenInteractively = true
-            interaction.startInteractiveTransition(context)
-        } else {
-            animator.animateTransition(using: context)
-        }
+        context.run(animator, interaction)
+        guard self.ended != nil else { return }
+        to.announceAppearance(true)
+        coordinator.runAlongside()
     }
 
     /// Ends the transition at once as if the animator had completed it, for a change that comes before it did.
@@ -49,6 +52,7 @@ final class ContainerTransition {
         guard let ended else { return }
         self.ended = nil
         ended(completed)
+        coordinator.end()
         // The one that stays is in the host by now.
         for view in [from.viewIfLoaded, to.viewIfLoaded] where view?.superview === container { view?.removeFromSuperview() }
         container.removeFromSuperview()
