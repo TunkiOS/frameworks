@@ -1,10 +1,11 @@
 import Foundation
 import CoreGraphics
 
-/// The marks cells and swipe actions draw: disclosure indicators, checkmarks and the round editing controls.
+/// The marks cells, swipe actions and the kinds of buttons draw: disclosure indicators, checkmarks, the round editing
+/// controls, and the circles with an i or a plus and the cross of buttons.
 /// They are drawn here from plain shapes, as template images that take their view's tint.
 enum CellGlyph {
-    case disclosure, outlineDisclosure, checkmark, detail, delete, insert, unselected, selected, reorder
+    case disclosure, outlineDisclosure, checkmark, detail, delete, insert, unselected, selected, reorder, add, close
 
     /// The size of the mark, as measured on Mac Catalyst 27.0.
     var size: CGSize {
@@ -13,6 +14,7 @@ enum CellGlyph {
         case .outlineDisclosure: return CGSize(width: 14, height: 14)
         case .checkmark: return CGSize(width: 19, height: 18)
         case .reorder: return CGSize(width: 27, height: 15)
+        case .close: return CGSize(width: 22, height: 21)
         default: return CGSize(width: 26, height: 26)
         }
     }
@@ -55,6 +57,14 @@ enum CellGlyph {
             context.strokeEllipse(in: CGRect(x: 3.75, y: 3.75, width: 18.5, height: 18.5))
             context.fillEllipse(in: CGRect(x: 11.75, y: 7.5, width: 2.5, height: 2.5))
             stroke([CGPoint(x: 13, y: 12), CGPoint(x: 13, y: 18)], width: 2)
+        case .add:
+            context.setLineWidth(1.5)
+            context.strokeEllipse(in: CGRect(x: 3.75, y: 3.75, width: 18.5, height: 18.5))
+            stroke([CGPoint(x: 8.5, y: 13), CGPoint(x: 17.5, y: 13)], width: 1.5)
+            stroke([CGPoint(x: 13, y: 8.5), CGPoint(x: 13, y: 17.5)], width: 1.5)
+        case .close:
+            stroke([CGPoint(x: 4, y: 3.5), CGPoint(x: 18, y: 17.5)], width: 2)
+            stroke([CGPoint(x: 18, y: 3.5), CGPoint(x: 4, y: 17.5)], width: 2)
         case .delete:
             disc()
             cutOut([across])
@@ -70,6 +80,27 @@ enum CellGlyph {
         case .reorder:
             for y in [3, height / 2, height - 3] { stroke([CGPoint(x: 3, y: y), CGPoint(x: width - 3, y: y)], width: 1.5) }
         }
+    }
+}
+
+extension UIButton.ButtonType {
+    /// The picture a button of the kind has while it is given none, or nil for a kind without one.
+    ///
+    /// QUIRK: every kind but the custom and the system one has a symbol, in the body style's large scale, for every state,
+    /// also once its image is set to nil: an i in a circle, a plus in a circle, or a cross, 26 by 26 points and 22 by 21.
+    /// Observed through currentImage on Mac Catalyst 27.0, pinned by runButtonKindPictureTests. The system's symbols are not part
+    /// of this library, so a drawing of the same size stands for them.
+    @MainActor var image: UIImage? {
+        let glyph: CellGlyph
+        switch self {
+        case .detailDisclosure, .infoLight, .infoDark: glyph = .detail
+        case .contactAdd: glyph = .add
+        case .close: glyph = .close
+        default: return nil
+        }
+        let closes = glyph == .close
+        return glyph.image.withAlignmentRectInsets(UIEdgeInsets(top: closes ? 0 : 2.5, left: 0, bottom: closes ? 1 : 3.5, right: 0))
+            .withBaselineOffset(fromBottom: closes ? 4.5 : 7)
     }
 }
 
