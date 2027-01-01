@@ -33,6 +33,15 @@ extension UIContextualAction {
         get { customBackground ?? (actionStyle == .destructive ? UIColor.systemRed : UIColor.systemGray3) }
         set { customBackground = newValue }
     }
+
+    /// The style, title, color and image; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        var parts = ["style=\(actionStyle.rawValue)"]
+        if let title { parts.append("title=\(title)") }
+        parts.append("backgroundColor=\(backgroundColor.description)")
+        if let image { parts.append("image=\(image.description)") }
+        return "\(briefly(self).dropLast()): \(parts.joined(separator: ", "))>"
+    }
 }
 
 @objc @implementation
@@ -49,6 +58,11 @@ extension UISwipeActionsConfiguration {
 
     /// Whether swiping all the way across carries out the first action; YES by default.
     @objc var performsFirstActionWithFullSwipe = true
+
+    /// The list of actions and whether the first is done by a full swipe; the words were observed on Mac Catalyst 27.0, and runObjectDescriptionTests pins them.
+    @objc(_compatDescription) private func compatDescription() -> String {
+        "\(briefly(self).dropLast()): actions=\((actionList as NSArray).description), performsFirstActionWithFullSwipe=\(performsFirstActionWithFullSwipe ? 1 : 0)>"
+    }
 }
 
 @objc @implementation
