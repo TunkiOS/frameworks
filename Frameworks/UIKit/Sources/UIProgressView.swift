@@ -21,6 +21,7 @@ extension UIProgressView {
     /// Makes an empty bar at a frame, at the bar's own height.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: ProgressRecord.height(for: .default)))
+        isOpaque = false
     }
 
     /// Makes an empty bar of a style, 160 points wide.
