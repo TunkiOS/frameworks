@@ -10,6 +10,7 @@
 typedef int16_t OSErr;
 typedef unsigned char Boolean;
 typedef char **Handle;
+typedef struct { int16_t v, h; } Point;
 #pragma pack(push, 2)
 typedef struct { uint16_t cmd; int16_t param1; int32_t param2; } SndCommand;
 typedef struct {
@@ -55,6 +56,77 @@ static const uint8_t sound[] = {
     0, 1, 0, 1, 0, 5, 0, 0, 0, 0x80, 0, 1, 0x80, 0x51, 0, 0, 0, 0, 0, 20,
     0, 0, 0, 0, 0, 0, 0, 3, 0x56, 0x22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 60, 128, 255, 0,
 };
+
+static int interrupted, completed;
+static void interruptRoutine(void *block, char *data, short peak, long sampleSize) {
+    interrupted += block == &interrupted && data == (char *)&completed && peak == 77 && sampleSize == 16;
+}
+static void completionRoutine(void *block) { completed += block == &completed; }
+
+// The Sound Input Manager of a machine with no sound input.
+static void soundInput(void) {
+    uint32_t (*version)(void) = find("SPBVersion");
+    OSErr (*indexedDevice)(short, unsigned char *, Handle *) = find("SPBGetIndexedDevice");
+    OSErr (*openDevice)(const unsigned char *, short, long *) = find("SPBOpenDevice");
+    OSErr (*closeDevice)(long) = find("SPBCloseDevice");
+    OSErr (*signIn)(short, const unsigned char *) = find("SPBSignInDevice"), (*signOut)(short) = find("SPBSignOutDevice");
+    OSErr (*record)(void *, Boolean) = find("SPBRecord");
+    OSErr (*pauseRecording)(long) = find("SPBPauseRecording"), (*resumeRecording)(long) = find("SPBResumeRecording");
+    OSErr (*stopRecording)(long) = find("SPBStopRecording");
+    OSErr (*recordingStatus)(long, short *, short *, unsigned long *, unsigned long *, unsigned long *, unsigned long *)
+        = find("SPBGetRecordingStatus");
+    OSErr (*getInfo)(long, uint32_t, void *) = find("SPBGetDeviceInfo"), (*setInfo)(long, uint32_t, void *) = find("SPBSetDeviceInfo");
+    OSErr (*toBytes)(long, long *) = find("SPBMillisecondsToBytes"), (*toMilliseconds)(long, long *) = find("SPBBytesToMilliseconds");
+    OSErr (*sndRecord)(void *, Point, uint32_t, Handle *) = find("SndRecord");
+    if (failures) return;
+
+    check(version() == 0x03098000, "SPBVersion");
+    // No devices: the list ends at its first index.
+    unsigned char name[256] = { 3, 'a', 'b', 'c' };
+    Handle icon = (Handle)&name;
+    check(indexedDevice(1, name, &icon) == -221 && name[0] == 3 && icon == (Handle)&name && indexedDevice(0, NULL, NULL) == -221,
+          "SPBGetIndexedDevice");
+    long reference = 7;
+    check(openDevice(name, 1, &reference) == -228 && reference == 7, "SPBOpenDevice by name");
+    check(openDevice((const unsigned char *)"", 1, &reference) == -220 && openDevice(NULL, 0, &reference) == -220 && reference == 7,
+          "SPBOpenDevice of the default device");
+    check(openDevice(name, 1, NULL) == -50, "SPBOpenDevice with nowhere to put the reference");
+    check(closeDevice(7) == -229 && closeDevice(0) == -229, "SPBCloseDevice");
+    check(signIn(-40, name) == -221 && signOut(-40) == -221, "SPBSignInDevice");
+
+    // No reference number is a device's.
+    uint8_t block[38];
+    memset(block, 0x55, sizeof block);
+    short status = 9, meter = 9;
+    unsigned long samples = 9;
+    long value = 500;
+    check(record(block, 0) == -221 && record(block, 1) == -221 && block[0] == 0x55 && block[32] == 0x55 && record(NULL, 0) == -50,
+          "SPBRecord");
+    check(pauseRecording(7) == -221 && resumeRecording(7) == -221 && stopRecording(7) == -221, "SPBPauseRecording");
+    check(recordingStatus(7, &status, &meter, &samples, &samples, &samples, &samples) == -221 && status == 9 && meter == 9 && samples == 9
+          && recordingStatus(7, NULL, NULL, NULL, NULL, NULL, NULL) == -221, "SPBGetRecordingStatus");
+    check(getInfo(7, 'name', name) == -221 && setInfo(7, 'srat', &value) == -221 && name[0] == 3, "SPBGetDeviceInfo");
+    check(toBytes(7, &value) == -221 && toMilliseconds(7, &value) == -221 && value == 500, "SPBMillisecondsToBytes");
+    Point corner = { 50, 50 };
+    Handle recorded = (Handle)&name;
+    check(sndRecord(NULL, corner, 'good', &recorded) == -221 && recorded == (Handle)&name, "SndRecord");
+
+    // Universal procedure pointers, each of which is its procedure.
+    void *(*newInterrupt)(void *) = find("NewSIInterruptUPP"), *(*newCompletion)(void *) = find("NewSICompletionUPP");
+    void (*disposeInterrupt)(void *) = find("DisposeSIInterruptUPP"), (*disposeCompletion)(void *) = find("DisposeSICompletionUPP");
+    void (*invokeInterrupt)(void *, char *, short, long, void *) = find("InvokeSIInterruptUPP");
+    void (*invokeCompletion)(void *, void *) = find("InvokeSICompletionUPP");
+    if (failures) return;
+    void *interruptUPP = newInterrupt(interruptRoutine), *completionUPP = newCompletion(completionRoutine);
+    check(interruptUPP == (void *)interruptRoutine && completionUPP == (void *)completionRoutine, "NewSIInterruptUPP");
+    invokeInterrupt(&interrupted, (char *)&completed, 77, 16, interruptUPP);
+    invokeInterrupt(&interrupted, (char *)&completed, 77, 16, NULL);
+    invokeCompletion(&completed, completionUPP);
+    invokeCompletion(&completed, NULL);
+    check(interrupted == 1 && completed == 1, "InvokeSIInterruptUPP and InvokeSICompletionUPP");
+    disposeInterrupt(interruptUPP);
+    disposeCompletion(completionUPP);
+}
 
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
@@ -160,6 +232,17 @@ int main(int argc, char **argv) {
     invokeUPP(&record, &callBackCommand, NULL);
     check(called == 1, "InvokeSndCallBackUPP");
     disposeUPP(upp);
+
+    // Rounded to the nearest, held at the largest, and the largest for a divisor of 0.
+    uint32_t (*mulDiv)(uint32_t, uint32_t, uint32_t) = find("UnsignedFixedMulDiv");
+    if (failures) return 1;
+    check(mulDiv(0x00020000, 0x00030000, 0x00010000) == 0x00060000 && mulDiv(0xAC440000, 0x00010000, 0x00020000) == 0x56220000,
+          "UnsignedFixedMulDiv");
+    check(mulDiv(3, 1, 2) == 2 && mulDiv(1, 1, 3) == 0 && mulDiv(2, 1, 3) == 1, "UnsignedFixedMulDiv rounds to the nearest");
+    check(mulDiv(0xFFFFFFFF, 0xFFFFFFFF, 1) == 0xFFFFFFFF && mulDiv(5, 5, 0) == 0xFFFFFFFF && mulDiv(0, 5, 7) == 0,
+          "UnsignedFixedMulDiv at its ends");
+
+    soundInput();
 
     if (failures) return 1;
     printf("the Sound Manager loads and answers\n");
