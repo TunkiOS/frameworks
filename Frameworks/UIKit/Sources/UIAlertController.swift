@@ -9,7 +9,9 @@ import UIKitPrivate
 final class AlertActionRecord {
     var title: String?
     var style = UIAlertAction.Style.default
-    var enabled = true
+    /// QUIRK: an action made with `init` is disabled, and one made with a title is not; observed on Mac Catalyst 27.0,
+    /// pinned by runObjectDefaultTests.
+    var enabled = false
     var handler: ((UIAlertAction) -> Void)?
 }
 
@@ -25,6 +27,7 @@ extension UIAlertAction {
         let action = (self as NSObject.Type).init() as! Self
         action.record.title = title
         action.record.style = style
+        action.record.enabled = true
         action.record.handler = handler
         return action
     }
@@ -50,7 +53,7 @@ extension UIAlertAction {
 
     /// The title, as the system writes it.
     @objc public override var description: String {
-        let title = record.title.map { "\"\($0)\"" } ?? "(null)"
+        let title = "\"\(record.title ?? "(null)")\""
         return "<UIAlertAction: \(String(format: "%p", unsafeBitCast(self, to: Int.self))) Title = \(title) Descriptive = \"(null)\" Image = 0x0>"
     }
 }
@@ -171,6 +174,7 @@ extension UIAlertAction {
         let made = UIAlertAction.action(title: title, style: style, handler: handler)
         record.title = made.record.title
         record.style = made.record.style
+        record.enabled = true
         record.handler = made.record.handler
     }
 }
