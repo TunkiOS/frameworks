@@ -34,6 +34,12 @@ func runTextListTests() {
     for format in ["{decimal}", "{octal}", "{lower-roman}", "{upper-alpha}", "{lower-latin}", "{unknown}", "{disc}{decimal}"] { check(NSTextList(markerFormat: format, options: 0).isOrdered, "\(format) is ordered") }
     for format in ["{disc}", "{square}", "{hyphen}", "{none}", "", "plain"] { check(!NSTextList(markerFormat: format, options: 0).isOrdered, "\(format) is not ordered") }
 
+    for (made, text) in [(NSTextList(markerFormat: "{decimal}", options: 1), "format <{decimal}> options 0x1"), (NSTextList(markerFormat: "a{decimal}.", options: 0), "format <a{decimal}.>"),
+                         (list, "format <{decimal}> options 0x1 start at 3")] {
+        let found = made.description.replacingOccurrences(of: "NSTextList 0x[0-9a-f]+", with: "NSTextList P", options: .regularExpression)
+        check(found == "NSTextList P " + text, "a list is described by its \(text): \(found)")
+    }
+
     // QUIRK: a copy is another list with the same values, and lists are equal to themselves only.
     let copy = list.copy() as? NSTextList
     check(copy !== list && copy?.isEqual(list) == false, "a copy is another list, not equal to the first")
