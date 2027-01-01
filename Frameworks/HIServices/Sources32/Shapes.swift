@@ -89,6 +89,9 @@ private func make(_ shape: Shape, mutable: Bool = false) -> ShapeReference? {
     return object
 }
 
+/// A new shape of a region, for the exports outside this file that make shapes.
+func shapeObject(of region: Graphite2D.Region) -> ShapeReference? { make(Shape(region)) }
+
 /// Gives a mutable shape another area, which the caller works out from what it was.
 private func change(_ reference: ShapeReference?, _ body: (Shape) -> Shape?) -> Int32 {
     guard var entry = table[reference], entry.isMutable, let shape = body(entry.shape) else { return parameterError }
