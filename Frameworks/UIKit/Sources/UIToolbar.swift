@@ -26,6 +26,7 @@ extension UIToolbar {
     /// own (see BarArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpBarSizing(from: coder)
         decodeToolbar(from: coder)
     }
 
@@ -36,7 +37,13 @@ extension UIToolbar {
     }
 
     /// A bar at a frame.
-    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpBarSizing()
+    }
+
+    /// The bar's own height and no width of its own, for Auto Layout.
+    @objc public override var intrinsicContentSize: CGSize { barIntrinsicSize }
 
     /// The old look.
     @objc var barStyle: UIBarStyle = .default {
