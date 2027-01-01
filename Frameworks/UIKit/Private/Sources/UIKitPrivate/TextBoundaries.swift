@@ -154,10 +154,18 @@ public struct TextBoundaries: Sendable {
         return Unicode.Scalar(unit)
     }
 
+    private func isRegional(at index: Int) -> Bool { scalar(at: index).map { (0x1F1E6...0x1F1FF).contains($0.value) } ?? false }
+
     private func isMark(at index: Int) -> Bool {
         guard let scalar = scalar(at: index) else { return false }
         if scalar.value == 0x200D || (0xFE00...0xFE0F).contains(scalar.value) || (0x1F3FB...0x1F3FF).contains(scalar.value) { return true }
         if index > 0, units[index - 1] == 0x200D { return true }
+        if isRegional(at: index) {
+            // The second letter of a flag.
+            var before = 0
+            while index - 2 * (before + 1) >= 0, isRegional(at: index - 2 * (before + 1)) { before += 1 }
+            return before % 2 == 1
+        }
         switch scalar.properties.generalCategory {
         case .nonspacingMark, .spacingMark, .enclosingMark: return true
         default: return false
