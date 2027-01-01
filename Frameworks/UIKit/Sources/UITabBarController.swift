@@ -121,8 +121,9 @@ extension UITabBarController {
     /// The selected tab: the tab itself, or inside a selected group the child it selects, down to a tab. Nil with no
     /// record. Setting a tab in a group selects it there, and shows the group.
     ///
-    /// QUIRK: setting it on screen tells the delegate it was selected, as the user's choice would, without asking it
-    /// first; observed on Mac Catalyst 27.0, pinned by runTabSidebarTests.
+    /// QUIRK: whatever changes the selected tab tells the delegate that it was selected, as the user's choice would, on
+    /// screen or not, and without asking it first; observed on Mac Catalyst 27.0, pinned by runTabSidebarTests and
+    /// runControllerCallbackTests.
     @objc var selectedTab: UITab? {
         get {
             guard let list = record.tabList else { return nil }
@@ -133,8 +134,11 @@ extension UITabBarController {
         }
         set {
             let previous = selectedTab
-            guard let newValue, select(newValue), isViewAppeared, previous !== newValue else { return }
-            delegate?.tabBarController?(self, didSelectTab: newValue, previousTab: previous)
+            guard let newValue else { return }
+            record.changingTabs += 1
+            let found = select(newValue)
+            record.changingTabs -= 1
+            if found { tellTab(previous) }
         }
     }
 
@@ -148,6 +152,7 @@ extension UITabBarController {
     /// there, else the first is.
     @objc(setTabs:animated:) func setTabs(_ newTabs: [UITab], animated: Bool) {
         let kept = selectedTab
+        defer { tellTab(kept) }
         for old in record.tabList ?? [] where !newTabs.contains(where: { $0 === old }) { old.controller = nil }
         record.tabList = newTabs
         for tab in newTabs { tab.controller = self }
@@ -186,6 +191,8 @@ extension UITabBarController {
         set {
             guard newValue < UInt(record.list?.count ?? 0) else { return }
             record.transition?.settle()
+            let previous = selectedTab
+            defer { tellTab(previous) }
             let index = Int(newValue), old = record.index, asked = target(for: index)
             // The delegate is asked while the old tab is still the selected one, as on the system.
             let animator = asked.flatMap(animator(to:))
@@ -206,7 +213,11 @@ extension UITabBarController {
             return list[record.index]
         }
         set {
-            guard let newValue else { return }
+            // QUIRK: none raises too; observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests.
+            guard let newValue else {
+                NSException(name: .invalidArgumentException, reason: "\(self) was given no view controller to select", userInfo: nil).raise()
+                return
+            }
             if newValue === record.more, overflows { return selectMore() }
             guard let index = record.list?.firstIndex(where: { $0 === newValue }) else {
                 NSException(name: .invalidArgumentException,
@@ -228,12 +239,14 @@ extension UITabBarController {
             let tab = shown[Int(index)]
             let previous = selectedTab
             if !(delegate?.tabBarController?(self, shouldSelectTab: tab) ?? true) { return false }
+            record.changingTabs += 1
             if Int(index) != record.index {
                 selectedIndex = index
                 // A group chosen shows one of its tabs.
                 _ = select(tab)
             }
             layoutTabs()
+            record.changingTabs -= 1
             delegate?.tabBarController?(self, didSelectTab: tab, previousTab: previous)
             return true
         }
@@ -375,7 +388,9 @@ extension UITabBarController {
             record.index = index
             record.showsMoreList = false
         } else if !(listed && overflows) {
-            record.index = wanted.isEmpty ? Int.max : 0
+            // QUIRK: the tab at the same place is selected, or the first when there is none; observed on Mac Catalyst 27.0,
+            // pinned by runControllerCallbackTests.
+            record.index = wanted.isEmpty ? Int.max : wanted.indices.contains(record.index) ? record.index : 0
             record.showsMoreList = false
         }
         record.customizable = wanted
@@ -390,6 +405,12 @@ extension UITabBarController {
             }
             controller.removeFromParent()
         }
+    }
+
+    /// Tells the delegate of another selected tab than there was, unless the one that changes it does.
+    @nonobjc fileprivate func tellTab(_ previous: UITab?) {
+        guard record.changingTabs == 0, let tab = selectedTab, tab !== previous else { return }
+        delegate?.tabBarController?(self, didSelectTab: tab, previousTab: previous)
     }
 
     /// The tabs that are not hidden.
@@ -495,9 +516,17 @@ extension UITabBarController {
         guard isViewAppeared, record.displayed !== selected else { return }
         let old = record.displayed
         if let animator, let old, let selected { return run(animator, from: old, to: selected, oldIndex: index) }
-        old?._compatDisappear(animated: animated)
+        // QUIRK: the new one hears that it will appear before the old one that it will disappear, and has appeared last;
+        // observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests.
+        let wasShown = old?.isViewAppeared == true
+        for each in [old, selected] { each?.presentationRecord.containerSendsAppearance = true }
+        selected?.beginAppearance(animated)
+        if wasShown { old?.beginDisappearance(animated) }
         install(selected)
-        selected?._compatAppear(animated: animated)
+        selected?.announceAppearance(animated)
+        if wasShown { old?.endDisappearance(animated) }
+        for each in [old, selected] { each?.presentationRecord.containerSendsAppearance = false }
+        selected?.endAppearance(animated)
     }
 }
 
@@ -538,6 +567,8 @@ final class TabRecord {
     /// The tabs given, nil when the controller shows a list of controllers.
     var tabList: [UITab]?
     var keptTab: UITab?
+    /// How many changes go on whose end tells the delegate of the selected tab.
+    var changingTabs = 0
     var barHidden = false
     /// Whether the More list itself is what is selected, with no tab chosen in it.
     var showsMoreList = false
