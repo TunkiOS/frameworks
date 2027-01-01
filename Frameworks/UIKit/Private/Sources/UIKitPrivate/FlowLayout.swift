@@ -40,6 +40,17 @@ public struct FlowLayout: Equatable, Sendable {
 
     public init() {}
 
+    /// The same layout from right to left, across the width of the content.
+    public var mirrored: FlowLayout {
+        let width = contentSize.width
+        func turned(_ rect: CGRect) -> CGRect { CGRect(x: width - rect.maxX, y: rect.minY, width: rect.width, height: rect.height) }
+        var made = self
+        made.itemFrames = itemFrames.map { $0.map(turned) }
+        made.headerFrames = headerFrames.map(turned)
+        made.footerFrames = footerFrames.map(turned)
+        return made
+    }
+
     /// Lays sections out in a view `breadth` points across the scrolling direction (its width when
     /// scrolling vertically).
     public init(sections: [FlowSection], breadth: CGFloat, vertical: Bool) {
