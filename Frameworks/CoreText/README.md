@@ -109,12 +109,13 @@ Layout:
 - Text in a font made for vertical text that isn't itself vertical has no
   kerning, and its accents follow their letters. The system puts them where they
   would be if the letters were turned.
-- A font registered from a copy of a file whose font is there already isn't
-  matched beside that one; the system matches both.
 - An ideograph with an accent or a circle may be drawn in one font that has both,
   where the system takes a font for each.
-- A line may end elsewhere than the system's where an accent or a joiner comes
-  right after a space or a tab, or a joiner after a digit.
+- A line may end at another width than the system's where a joiner comes right
+  after a space, a tab or a digit, and after a tab before a right stop that the
+  text after it is too long for, or that is past the line's width.
+- Two accents after a tab that end a line leave the tab as wide as it is; the
+  system makes it narrower.
 - In text of two directions, carets beside characters that show nothing, such as
   those that set directions, may be at another of the places there.
 - An accent after a soft hyphen or a space of no width is drawn with the letter

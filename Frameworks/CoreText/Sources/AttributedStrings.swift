@@ -144,6 +144,7 @@ private extension AttributedText.Attributes {
     init(_ dictionary: NSDictionary, font: SizedFont, text: () -> String) {
         self.init(font: font)
         hasVerticalAdvances = font.isVertical
+        setStandardTabs()
         // Most text has a font and a color at most.
         let plain = (dictionary[kCTFontAttributeName] == nil ? 0 : 1) + (dictionary[kCTForegroundColorAttributeName] == nil ? 0 : 1)
         guard dictionary.count > plain else {

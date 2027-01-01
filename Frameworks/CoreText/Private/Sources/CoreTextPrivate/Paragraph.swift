@@ -80,7 +80,27 @@ public struct Paragraph: Hashable, Sendable {
 
     var tabStops: TabStops {
         TabStops(tabs.map { tabs in
-            tabs.map { TabStop(at: $0.location, alignment: $0.alignment == 2 ? .center : $0.alignment == 1 ? .end : .start, terminators: $0.terminators) }
-        }, interval: tabInterval)
+            tabs.map { TabStop(at: $0.location, alignment: Self.tabAlignment($0.alignment), terminators: $0.terminators) }
+        } ?? Self.standardStops, interval: tabInterval)
+    }
+
+    /// QUIRK: The twelve stops of a paragraph that is given none are at the left, so in one that runs right to left the text after a tab ends
+    /// at them. They are those of text without a paragraph style, too. Observed on macOS 27.0.1 in lines of six texts with no style, an
+    /// empty one, and ones with a direction or an interval only; `checkStandardTabs` in the CoreText tests pins it.
+    static let standardStops = (1 ... 12).map { TabStop(at: 28 * Double($0), alignment: .left) }
+
+    /// The stops of text whose paragraph has no style.
+    static let standardTabs = TabStops(standardStops)
+
+    /// QUIRK: A stop's left and right are sides of the line, so in a paragraph that runs right to left the text after a tab ends at a left stop
+    /// and starts at a right one. Natural and justified stops are where the text starts in both. Observed on macOS 27.0.1 with each alignment
+    /// in both directions; `checkTabSides` in the CoreText tests pins it.
+    private static func tabAlignment(_ number: Int) -> TabStop.Alignment {
+        switch number {
+        case 0: .left
+        case 1: .right
+        case 2: .center
+        default: .start
+        }
     }
 }
