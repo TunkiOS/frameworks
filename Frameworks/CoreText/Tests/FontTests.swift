@@ -580,6 +580,29 @@ private func checkNoFont() {
     check(function("CTFontGetMatrix", Matrix.self)(nil) == .identity)
 }
 
+/// A name that begins with a dot is of no font that a program can ask for, whether or not a font has it: Times New Roman comes
+/// for it. The names that stand for the system's fonts still make them, and so does a font's own descriptor. Observed on macOS 27.0.1.
+func checkHiddenNames() {
+    func name(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+    let system = CTFontCreateUIFontForLanguage(.system, 12, nil)!, standIn = "TimesNewRomanPSMT"
+    for hidden in [".SFNS-Regular", ".SFNS-Bold", ".NewYork-Regular", ".Keyboard", ".Nope-Regular", ".", ".Helvetica", name(system)] {
+        check(name(CTFontCreateWithName(hidden as CFString, 12, nil)) == standIn, hidden)
+        check(name(CTFontCreateWithNameAndOptions(hidden as CFString, 12, nil, [])) == standIn, hidden)
+        let descriptor = CTFontDescriptorCreateWithNameAndSize(hidden as CFString, 12)
+        check(name(CTFontCreateWithFontDescriptor(descriptor, 12, nil)) == standIn, hidden)
+        let match = CTFontDescriptorCreateMatchingFontDescriptor(descriptor, nil)
+        check(match.flatMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String } == standIn, hidden)
+    }
+    check(name(CTFontCreateWithName(".AppleSystemUIFont" as CFString, 12, nil)) == name(system), "the system's name")
+    check(name(CTFontCreateWithName(".AppleSystemUIFontBold" as CFString, 12, nil)) == name(CTFontCreateUIFontForLanguage(.emphasizedSystem, 12, nil)!), "the bold one's name")
+    check(name(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(system), 12, nil)) == name(system), "the system's descriptor")
+    // A font that stands in for the system's has such a name. Its descriptor makes it again, and one with the same attributes doesn't.
+    let other = CTFontCreateForString(system, "\u{3042}" as CFString, CFRange(location: 0, length: 1)), own = CTFontCopyFontDescriptor(other)
+    guard name(other).hasPrefix(".") else { return }
+    check(name(CTFontCreateWithFontDescriptor(own, 12, nil)) == name(other), "a stand-in's descriptor")
+    check(name(CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes(CTFontDescriptorCopyAttributes(own)), 12, nil)) == standIn, "a stand-in's attributes")
+}
+
 /// A descriptor whose place on an axis changes is of a font's file, and keeps the places on the others.
 func checkVariedDescriptors() {
     let weight = 0x7767_6874, width = 0x7764_7468
