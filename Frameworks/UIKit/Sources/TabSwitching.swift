@@ -26,7 +26,7 @@ extension UITabBarController {
     @nonobjc func select(_ tab: UITab) -> Bool {
         var top = tab
         while let group = top.parentGroup { top = group }
-        guard let index = visibleTabs(record.tabList ?? []).firstIndex(where: { $0 === top }) else { return false }
+        guard let index = (record.tabList ?? []).firstIndex(where: { $0 === top }) else { return false }
         var child = tab.firstShown
         while let group = child.parentGroup { group.selectedChild = child; child = group }
         if index != record.index { selectedIndex = UInt(index) }
@@ -40,7 +40,7 @@ extension UITabBarController {
     /// What to show for a tab: its controller, or on screen the More navigation controller for one past the bar's.
     @nonobjc func target(for index: Int) -> UIViewController? {
         let list = record.list ?? []
-        let onScreen = viewIfLoaded?.window != nil || isViewAppeared
+        let onScreen = viewIfLoaded?.window != nil || isShown
         if record.showsMoreList, index == record.index { return overflows ? record.more : nil }
         guard list.indices.contains(index) else { return nil }
         return onScreen && overflowing.contains { $0 === list[index] } ? moreNavigationController : list[index]
@@ -50,7 +50,7 @@ extension UITabBarController {
 
     /// The animation the delegate gives for showing another controller on screen.
     @nonobjc func animator(to controller: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
-        guard isViewAppeared, let shown = record.displayed, shown !== controller else { return nil }
+        guard isShown, let shown = record.displayed, shown !== controller else { return nil }
         return delegate?.tabBarController?(self, animationControllerForTransitionFrom: shown, to: controller)
     }
 
@@ -59,7 +59,8 @@ extension UITabBarController {
     @nonobjc func run(_ animator: any UIViewControllerAnimatedTransitioning, from old: UIViewController, to new: UIViewController, oldIndex: Int) {
         guard let container = viewIfLoaded else { return }
         let interaction = delegate?.tabBarController?(self, interactionControllerForAnimationController: animator)
-        let transition = ContainerTransition(from: old, to: new, in: container, animator: animator)
+        let transition = ContainerTransition(from: old, to: new, of: self, animator: animator, interaction: interaction)
+        transition.enter(container)
         record.transition = transition
         new.beginAppearance(true)
         old.beginDisappearance(true)
@@ -99,18 +100,18 @@ extension UITabBarController {
     /// Puts the selected controller on the More list's stack when its tab does not fit in the bar, and gives back
     /// those on it when all fit.
     @nonobjc func stackMoreIfNeeded() {
-        guard viewIfLoaded?.window != nil || isViewAppeared else { return }
+        guard viewIfLoaded?.window != nil || isShown else { return }
         guard overflows else { return unstackMore() }
         guard !record.showsMoreList, let list = record.list, list.indices.contains(record.index), overflowing.contains(where: { $0 === list[record.index] }) else { return }
         let more = moreNavigationController, chosen = list[record.index]
         guard !more.viewControllers.contains(where: { $0 === chosen }), let root = more.viewControllers.first else { return }
-        arrangeMore { more.setViewControllers([root, chosen], animated: false) }
+        arrangeMore { more.setViewControllers([root, chosen], animated: false); more.settleStack() }
     }
 
     /// Takes the controllers off the More list's stack.
     @nonobjc func unstackMore() {
         guard let more = record.more, more.viewControllers.count > 1, let root = more.viewControllers.first else { return }
-        arrangeMore { more.setViewControllers([root], animated: false) }
+        arrangeMore { more.setViewControllers([root], animated: false); more.settleStack() }
     }
 
     @nonobjc private func arrangeMore(_ change: () -> Void) {
@@ -212,7 +213,7 @@ extension UITabBarController {
             if #available(iOS 27.0, macCatalyst 27.0, *) { sidebar.delegate?.tabBarController?(self, sidebarAvailabilityDidChange: sidebar) }
         }
         // A width with room for other tabs moves the selected one in or out of the More list.
-        if isViewAppeared, record.transition == nil, record.displayed !== target(for: record.index) {
+        if isShown, record.transition == nil, record.displayed !== target(for: record.index) {
             record.layingOut = false
             if record.showsMoreList, !overflows { record.showsMoreList = false; record.index = 0 }
             updateDisplay(animated: false)
