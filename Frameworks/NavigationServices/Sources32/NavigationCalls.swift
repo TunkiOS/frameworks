@@ -1,9 +1,12 @@
 // Navigation.h's older calls in the 32-bit NavigationServices on Linux: the
 // ones that show a dialog and come back with a reply, the defaults for a
-// dialog's options, and a reply's upkeep. The alerts are shown. A file
-// dialog has no window yet, so each of those comes back at once as though
-// the user had canceled it.
+// dialog's options, and a reply's upkeep. The alerts are shown, and so are
+// the Open, Save and Choose a Folder dialogs, in FilePanel.swift's window.
+// The dialogs that pick a volume or any object or make a folder have no
+// window yet, so each of those comes back at once as though the user had
+// canceled it.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
+import GraphiteCore
 import GraphiteNavigation
 
 private let parameterError: Int16 = -50
@@ -41,6 +44,48 @@ private func text(_ dialogOptions: UnsafeMutableRawPointer?, at offset: Int) -> 
 
 /// NavDialogOptions' savedFileName and message.
 private let savedFileNameOffset = 1034, messageOffset = 1290
+/// kNavDontResolveAliases, which a Save dialog can't be asked for.
+private let dontResolveAliases: UInt32 = 0x0000_0200
+/// typeNull, the type of a descriptor that holds nothing.
+private let nullType: UInt32 = 0x6E75_6C6C
+
+/// A NavDialogOptions record as Graphite's options: the flags at 2, the place at 6, then six Str255s from 10 and
+/// the preference key at 1546. The defaults with no record.
+private func options(_ record: UnsafeMutableRawPointer?) -> NavDialogOptions {
+    guard let record else { return NavDialogOptions() }
+    return NavDialogOptions(
+        version: record.load(as: UInt16.self),
+        flags: NavDialogOptionFlags(rawValue: record.loadUnaligned(fromByteOffset: 2, as: UInt32.self)),
+        location: Point(v: record.loadUnaligned(fromByteOffset: 6, as: Int16.self),
+                        h: record.loadUnaligned(fromByteOffset: 8, as: Int16.self)),
+        clientName: pascalText(record + 10), windowTitle: pascalText(record + 266), actionButtonLabel: pascalText(record + 522),
+        cancelButtonLabel: pascalText(record + 778), savedFileName: pascalText(record + savedFileNameOffset),
+        message: pascalText(record + messageOffset), preferenceKey: record.loadUnaligned(fromByteOffset: 1546, as: UInt32.self)
+    )
+}
+
+/// The types of the NavTypeList a handle leads to: a count at 6, then that many types from 8. nil, for every
+/// file, with no list or an empty one.
+func types(ofList handle: UnsafeMutableRawPointer?) -> [FourCharCode]? {
+    guard let list = handle?.load(as: UnsafeMutableRawPointer?.self) else { return nil }
+    let count = Int(list.loadUnaligned(fromByteOffset: 6, as: Int16.self))
+    guard count > 0 else { return nil }
+    return (0 ..< count).map { FourCharCode(list.loadUnaligned(fromByteOffset: 8 + 4 * $0, as: UInt32.self)) }
+}
+
+/// Where a dialog starts: nil, for the place the last one was in, with no descriptor or an empty one; else the
+/// folder the descriptor names, or a path that is no folder's, which shows the desktop.
+private func startFolder(_ location: UnsafeMutableRawPointer?) -> String? {
+    guard let location, location.loadUnaligned(as: UInt32.self) != nullType else { return nil }
+    return folderPath(ofDescriptor: location) ?? ""
+}
+
+/// Shows a file dialog for one of the older calls and fills the reply in, its selection as FSSpecs: noErr, or
+/// userCanceledErr with a reply that isn't valid. paramErr with no reply.
+private func run(_ request: FilePanelRequest, _ reply: UnsafeMutableRawPointer?) -> Int16 {
+    guard let reply else { return parameterError }
+    return fillReply(reply, with: FilePanel(request).run(), asSpecs: true) ? 0 : userCanceled
+}
 
 // MARK: Versions and defaults
 
@@ -74,36 +119,49 @@ public func navGetDefaultDialogCreationOptions(_ outOptions: UnsafeMutableRawPoi
 
 // MARK: Dialogs that give a reply
 
-/// NavGetFile: the Open dialog: userCanceledErr, with a reply that isn't valid. paramErr with no reply.
+/// NavGetFile: shows the Open dialog, which lists the files of the type list's types, starting in the folder
+/// the default location names, or where the last file dialog was. The reply's selection is the FSSpecs of the
+/// files opened; userCanceledErr, with a reply that isn't valid, when the dialog is canceled. paramErr with no
+/// reply. The event, preview and filter procedures aren't called.
 @c(NavGetFile)
 public func navGetFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                        _ eventProc: UnsafeMutableRawPointer?, _ previewProc: UnsafeMutableRawPointer?, _ filterProc: UnsafeMutableRawPointer?,
                        _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .open, options: options(dialogOptions), types: types(ofList: typeList),
+                         folder: startFolder(defaultLocation)), reply)
 }
 
-/// NavPutFile: the Save dialog: userCanceledErr, with a reply that isn't valid. paramErr with no reply.
+/// NavPutFile: shows the Save dialog, whose name field starts as the options' saved file name. The reply's
+/// selection is the FSSpec of the file to save, and its replacing field says whether there is one already.
+/// userCanceledErr, with a reply that isn't valid, when the dialog is canceled; paramErr with no reply, and for
+/// options that ask for aliases not to be resolved.
 @c(NavPutFile)
 public func navPutFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                        _ eventProc: UnsafeMutableRawPointer?, _ fileType: UInt32, _ fileCreator: UInt32,
                        _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    let asked = options(dialogOptions)
+    guard asked.flags.rawValue & dontResolveAliases == 0 else { return parameterError }
+    return run(FilePanelRequest(kind: .save, options: asked, folder: startFolder(defaultLocation),
+                                fileType: FourCharCode(fileType), fileCreator: FourCharCode(fileCreator)), reply)
 }
 
-/// NavChooseFile: the dialog that picks one file: userCanceledErr, with a reply that isn't valid.
+/// NavChooseFile: shows the dialog that picks one file, an Open dialog whose button is Choose and whose list
+/// takes one row: the reply's selection is the file's FSSpec.
 @c(NavChooseFile)
 public func navChooseFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                           _ eventProc: UnsafeMutableRawPointer?, _ previewProc: UnsafeMutableRawPointer?, _ filterProc: UnsafeMutableRawPointer?,
                           _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .chooseFile, options: options(dialogOptions), types: types(ofList: typeList),
+                         folder: startFolder(defaultLocation)), reply)
 }
 
-/// NavChooseFolder: the dialog that picks a folder: userCanceledErr, with a reply that isn't valid.
+/// NavChooseFolder: shows the dialog that picks a folder: the reply's selection is the FSSpec of the folder
+/// selected in the list, or of the one being looked at with none selected.
 @c(NavChooseFolder)
 public func navChooseFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                             _ dialogOptions: UnsafeMutableRawPointer?, _ eventProc: UnsafeMutableRawPointer?,
                             _ filterProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancel(reply)
+    run(FilePanelRequest(kind: .chooseFolder, options: options(dialogOptions), folder: startFolder(defaultLocation)), reply)
 }
 
 /// NavChooseVolume: the dialog that picks a volume: userCanceledErr, with a reply that isn't valid.
