@@ -794,6 +794,11 @@ extension NSTextViewportLayoutController {
     private var bounds = CGRect.zero
     private var range: NSTextRange?
 
+    /// A controller with no layout manager, which lays nothing out. The header rules this initializer out; a program that
+    /// calls it through the runtime gets a controller, as observed on Mac Catalyst 27.0 (pinned by
+    /// runControllerDefaultTests).
+    @objc override init() { super.init() }
+
     /// A controller for the layout manager.
     @objc(initWithTextLayoutManager:) init(textLayoutManager: NSTextLayoutManager) {
         self.textLayoutManager = textLayoutManager
