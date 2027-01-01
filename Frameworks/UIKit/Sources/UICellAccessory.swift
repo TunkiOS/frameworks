@@ -69,10 +69,9 @@ extension __UICellAccessory {
     }
 
     /// Whether the accessory is hidden while keeping its space.
-    @objc(isHidden) final func hiddenGetter() -> Bool { hiddenFlag }
     /// Whether the accessory is hidden while keeping its space.
     @objc(hidden) var isHidden: Bool {
-        get { hiddenFlag }
+        @objc(isHidden) get { hiddenFlag }
         set { hiddenFlag = newValue }
     }
 
