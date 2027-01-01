@@ -108,14 +108,11 @@ extension UIUpdateInfo {
     /// One frame after the model time when presented at once, two otherwise.
     @objc var estimatedPresentationTime: TimeInterval { timing.modelTime + timing.frameDuration * (timing.immediate ? 1 : 2) }
     /// Whether the link asked for immediate presentation.
-    @objc(isImmediatePresentationExpected) final func immediatePresentationExpectedGetter() -> Bool { timing.immediate }
-    @objc(immediatePresentationExpected) var isImmediatePresentationExpected: Bool { timing.immediate }
+    @objc(immediatePresentationExpected) var isImmediatePresentationExpected: Bool { @objc(isImmediatePresentationExpected) get { timing.immediate } }
     /// Never: late events are not handled separately here.
-    @objc(isLowLatencyEventDispatchConfirmed) final func lowLatencyEventDispatchConfirmedGetter() -> Bool { false }
-    @objc(lowLatencyEventDispatchConfirmed) var isLowLatencyEventDispatchConfirmed: Bool { false }
+    @objc(lowLatencyEventDispatchConfirmed) var isLowLatencyEventDispatchConfirmed: Bool { @objc(isLowLatencyEventDispatchConfirmed) get { false } }
     /// Never, as the low-latency phases are skipped.
-    @objc(isPerformingLowLatencyPhases) final func performingLowLatencyPhasesGetter() -> Bool { false }
-    @objc(performingLowLatencyPhases) var isPerformingLowLatencyPhases: Bool { false }
+    @objc(performingLowLatencyPhases) var isPerformingLowLatencyPhases: Bool { @objc(isPerformingLowLatencyPhases) get { false } }
 }
 
 /// An update's times.
@@ -152,9 +149,8 @@ extension UIUpdateLink {
     }
 
     /// Whether the link runs; enabling it starts its timer.
-    @objc(isEnabled) final func enabledGetter() -> Bool { linkRecord.timer != nil }
     @objc(enabled) var isEnabled: Bool {
-        get { linkRecord.timer != nil }
+        @objc(isEnabled) get { linkRecord.timer != nil }
         set {
             if newValue { start() } else { stop() }
         }
