@@ -753,6 +753,8 @@ jobs:
       - run: Scripts/test-securityhi-32.sh ${{ matrix.arch }}
       # Print: the printing dialogs, with no printing system to make a session with.
       - run: Scripts/test-print-32.sh ${{ matrix.arch }}
+      # Navigation Services: options, replies and dialog references, with no window yet.
+      - run: Scripts/test-navigationservices-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,
