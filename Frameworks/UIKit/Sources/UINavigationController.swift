@@ -37,12 +37,16 @@ extension UINavigationController {
     }
 
     /// A navigation controller whose stack is the root controller alone.
+    ///
+    /// QUIRK: its view is loaded before this returns, as it is by a push; observed on Mac Catalyst 27.0, pinned by
+    /// runNavigationChangeTests.
     @objc(initWithRootViewController:) init(rootViewController: UIViewController) {
         super.init(nibName: nil, bundle: nil)
         setUpAsContainer()
+        loadViewIfNeeded()
         nav.stack = [rootViewController]
         addChild(rootViewController)
-        nav.owedMove.append(rootViewController)
+        nav.owedMove = rootViewController
         syncBars(animated: false)
     }
 
@@ -52,13 +56,17 @@ extension UINavigationController {
     // MARK: The stack
 
     /// A copy of the stack, root first.
+    ///
+    /// QUIRK: one on top that leaves with an animated change of the whole stack is first in the list until that begins;
+    /// observed on Mac Catalyst 27.0, pinned by runNavigationChangeTests.
     @objc var viewControllers: [UIViewController] {
-        get { nav.stack }
+        get { (nav.change?.replaced).map { [$0] + nav.stack } ?? nav.stack }
         set { setViewControllers(newValue, animated: false) }
     }
 
     /// Replaces the stack. Controllers no longer in it leave as children; new ones join, and all but the
-    /// last are done moving at once. The last is shown when the navigation controller is on screen.
+    /// last are done moving at once. The last is shown when the navigation controller is on screen, as its view is laid out
+    /// next (NavigationChange.swift).
     ///
     /// QUIRK: a controller given twice raises NSInternalInconsistencyException; observed on Mac Catalyst 27.0, pinned by
     /// runControllerCallbackTests.
@@ -68,17 +76,18 @@ extension UINavigationController {
             NSException(name: .internalInconsistencyException, reason: "A view controller can be in the stack of \(self) only once", userInfo: nil).raise()
             return
         }
-        nav.transition?.settle()
+        guard !waits(animated, { _ = $0.setViewControllers(wanted, animated: animated) }) else { return }
         let old = nav.stack
         let leaving = old.filter { controller in !wanted.contains { $0 === controller } }
         letGo(leaving)
         nav.stack = wanted
         for (index, controller) in wanted.enumerated() where !old.contains(where: { $0 === controller }) {
             addChild(controller)
-            if index < wanted.count - 1 { controller.didMove(toParent: self) } else { nav.owedMove.append(controller) }
+            if index < wanted.count - 1 { controller.didMove(toParent: self) } else { nav.owedMove = controller }
             (controller as? UINavigationController)?.syncBars(animated: false)
         }
-        stackChanged(from: old, leaving: leaving, animated: animated)
+        stackChanged(from: old, animated: animated)
+        if let change = nav.change, change.animated, leaving.contains(where: { $0 === change.shown }) { change.replaced = change.shown }
     }
 
     /// The last controller of the stack.
@@ -111,35 +120,37 @@ extension UINavigationController {
 
     /// Puts a controller of any kind on top: a collapsed split view and the More list have navigation controllers there.
     @nonobjc final func push(_ viewController: UIViewController, animated: Bool) {
-        nav.transition?.settle()
+        loadViewIfNeeded()
+        guard !waits(animated, { $0.push(viewController, animated: animated) }) else { return }
         let old = nav.stack
         nav.stack.append(viewController)
         addChild(viewController)
-        nav.owedMove.append(viewController)
+        nav.owedMove = viewController
         (viewController as? UINavigationController)?.syncBars(animated: false)
-        stackChanged(from: old, leaving: [], animated: animated)
+        stackChanged(from: old, animated: animated)
     }
 
     /// Takes the top controller off the stack and returns it; the root stays, and the answer is then nil.
     @objc(popViewControllerAnimated:) func popViewController(animated: Bool) -> UIViewController? {
-        nav.transition?.settle()
+        // One that has to wait is for the controller on top by then.
+        guard !waits(animated, { _ = $0.popViewController(animated: animated) }) else { return nav.stack.last }
         guard nav.stack.count > 1 else { return nil }
         let old = nav.stack
         let top = nav.stack.removeLast()
-        top.willMove(toParent: nil)
-        stackChanged(from: old, leaving: [top], animated: animated)
+        letGo([top])
+        stackChanged(from: old, animated: animated)
         return top
     }
 
     /// Takes off everything above the controller, returning it; nil when it is not in the stack or is the top.
     @objc(popToViewController:animated:) func popToViewController(_ viewController: UIViewController, animated: Bool) -> [UIViewController]? {
-        nav.transition?.settle()
+        guard !waits(animated, { _ = $0.popToViewController(viewController, animated: animated) }) else { return nil }
         guard let index = nav.stack.firstIndex(where: { $0 === viewController }), index < nav.stack.count - 1 else { return nil }
         let old = nav.stack
         let removed = Array(nav.stack[(index + 1)...])
         nav.stack.removeLast(removed.count)
         letGo(removed)
-        stackChanged(from: old, leaving: removed, animated: animated)
+        stackChanged(from: old, animated: animated)
         return removed
     }
 
@@ -320,16 +331,48 @@ extension UINavigationController {
         nav.displayed.map { [$0] } ?? []
     }
 
-    /// As the navigation controller is about to appear, its top controller's view is put in place.
+    // QUIRK: the controller shown hears of this one's appearance from inside these, so before what a subclass does after it
+    // calls them; observed on Mac Catalyst 27.0, pinned by runNavigationChangeTests.
+
+    /// The controller shown is about to appear with this one; another one on top by now is shown as the view is laid out.
+    ///
+    /// QUIRK: the delegate hears that it will be shown, unless it only comes back as what covered it goes; observed on Mac
+    /// Catalyst 27.0, pinned by runNavigationChangeTests and runControllerCallbackTests.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        guard let top = nav.stack.last, nav.displayed !== top else { return }
-        install(top)
-        top.beginAppearance(animated)
-        // QUIRK: as the navigation controller itself appears, the delegate hears both before the top one has appeared;
-        // observed on Mac Catalyst 27.0, pinned by runControllerCallbackTests.
-        delegate?.navigationController?(self, willShow: top, animated: animated)
-        delegate?.navigationController?(self, didShow: top, animated: animated)
+        guard let shown = nav.displayed, shown === nav.stack.last, !shown.isShown else { viewIfLoaded?.setNeedsLayout(); return }
+        shown.beginAppearance(animated)
+        if !state.returns { delegate?.navigationController?(self, willShow: shown, animated: animated) }
+    }
+
+    /// The controller shown is in place with this one.
+    @objc(viewIsAppearing:) public override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        nav.displayed?.announceWhenPlaced()
+    }
+
+    /// The controller shown appeared with this one.
+    ///
+    /// QUIRK: when this one came by itself to another container, as the tab chosen in a tab bar controller does, the delegate
+    /// hears once more what it shows; observed on Mac Catalyst 27.0, pinned by runNavigationChangeTests.
+    @objc(viewDidAppear:) public override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard nav.transition == nil, let shown = nav.displayed else { return }
+        shown.endAppearance(animated)
+        settleMove(of: shown)
+        if state.isOrigin, state.parent != nil { delegate?.navigationController?(self, didShow: shown, animated: animated) }
+    }
+
+    /// The controller shown disappears with this one.
+    @objc(viewWillDisappear:) public override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        if let shown = nav.displayed, shown.isShown { shown.beginDisappearance(animated) }
+    }
+
+    /// The controller shown disappeared with this one.
+    @objc(viewDidDisappear:) public override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        nav.displayed?.endDisappearance(animated)
     }
 
     /// The bars follow the view's size and safe area.
@@ -340,22 +383,6 @@ extension UINavigationController {
 }
 
 extension UINavigationController {
-    /// Starts a pop that a finger takes along. A pop the delegate animates in its own way does not follow it.
-    @nonobjc fileprivate func dragPop() {
-        guard nav.transition == nil, nav.stack.count > 1, isViewAppeared else { return }
-        let old = nav.stack, top = nav.stack.removeLast()
-        top.willMove(toParent: nil)
-        stackChanged(from: old, leaving: [top], animated: true, dragged: true)
-    }
-
-    /// Has the bar, which is as high as it should be, grow or shrink to that from where it was.
-    @nonobjc fileprivate func resizeBar(from old: CGRect) {
-        let bar = navigationBar, new = bar.frame
-        guard old.height > 0, old != new else { return }
-        UIView.performWithoutAnimation { bar.frame = old }
-        UIView.animate(withDuration: NavigationSlide.duration) { bar.frame = new }
-    }
-
     /// Hides or shows a bar and lays the content out for it. A bar that slides moves by a distance out of the view,
     /// or in from there; the content goes along.
     @nonobjc fileprivate func slideBar(_ bar: UIView, hidden: Bool, animated: Bool, away distance: CGFloat) {
@@ -370,42 +397,8 @@ extension UINavigationController {
         if !hidden { bar.slideIn(from: away, duration: duration) }
     }
 
-    /// Finishes the move of controllers that left the stack: out of the children, which tells them, and
-    /// out of the view if they were still in it.
-    @nonobjc fileprivate func finishLeaving(_ leaving: [UIViewController]) {
-        for controller in leaving {
-            nav.owedMove.removeAll { $0 === controller }
-            if nav.displayed === controller {
-                controller.viewIfLoaded?.removeFromSuperview()
-                nav.displayed = nil
-            }
-            controller.removeFromParent()
-            (controller as? UINavigationController)?.leftStack()
-        }
-    }
-
-    /// Has the controllers that left the stack leave as children: those not shown at once, the shown one when it is gone.
-    @nonobjc fileprivate func letGo(_ leaving: [UIViewController]) {
-        for controller in leaving {
-            controller.willMove(toParent: nil)
-            if controller !== nav.displayed { finishLeaving([controller]) }
-        }
-    }
-
-    /// Tells the controller on top, which has appeared with this one, that it did move here.
-    @nonobjc func settleOwedMove() {
-        if nav.transition == nil, let top = nav.displayed { settleMove(of: top) }
-    }
-
-    /// Tells a controller it did move here, if that is still owed.
-    @nonobjc fileprivate func settleMove(of controller: UIViewController) {
-        guard nav.owedMove.contains(where: { $0 === controller }) else { return }
-        nav.owedMove.removeAll { $0 === controller }
-        controller.didMove(toParent: self)
-    }
-
     /// Puts a controller's view in this one, in place of the view that was there, with the bars over it.
-    @nonobjc fileprivate func install(_ top: UIViewController?) {
+    @nonobjc func install(_ top: UIViewController?) {
         if nav.transition == nil, let shown = nav.displayed, shown !== top { shown.viewIfLoaded?.removeFromSuperview() }
         nav.displayed = top
         syncToolbar(animated: false)
@@ -424,7 +417,7 @@ extension UINavigationController {
     }
 
     /// Makes the bar follow the stack's navigation items.
-    @nonobjc fileprivate func syncBars(animated: Bool) {
+    @nonobjc func syncBars(animated: Bool) {
         nav.bar?.setItems(itemsInBar, animated: animated)
         enclosing?.syncBars(animated: animated)
     }
@@ -455,104 +448,6 @@ extension UINavigationController {
             container.addGestureRecognizer(gesture)
         } else if !wanted, let holder = gesture.view {
             holder.removeGestureRecognizer(gesture)
-        }
-    }
-
-    /// Shows a new stack: for a change it is asked to animate on screen with the animation the delegate gives, or else
-    /// by sliding, on its own or as a finger takes it along; other changes at once. Controllers that left the stack are let go once their views are.
-    @nonobjc fileprivate func stackChanged(from old: [UIViewController], leaving: [UIViewController], animated: Bool, dragged: Bool = false) {
-        // The bar takes the height for its new items as it gets them.
-        let before = nav.bar?.frame ?? .zero
-        syncBars(animated: animated)
-        defer { tabBarController?.layoutTabs() }
-        guard animated, isViewAppeared, let container = viewIfLoaded, let shown = nav.displayed, let top = nav.stack.last, shown !== top, UIView.areAnimationsEnabled else {
-            updateDisplay(animated: animated, leaving: leaving)
-            finishLeaving(leaving.filter { $0.parent === self })
-            nav.stackChanged?()
-            return
-        }
-        let isPop = old.contains { $0 === top }
-        let given = delegate?.navigationController?(self, animationControllerFor: isPop ? .pop : .push, from: shown, to: top)
-        let slide = given == nil ? NavigationSlideAnimator(isPop: isPop, in: container) { [nav] in nav.following.contentFrame } : nil
-        guard let animator: any UIViewControllerAnimatedTransitioning = given ?? slide else { return }
-        let interaction: (any UIViewControllerInteractiveTransitioning)? = if let slide { dragged ? slide : nil } else {
-            delegate?.navigationController?(self, interactionControllerForAnimationController: animator)
-        }
-        nav.dragged = dragged ? slide : nil
-        let transition = ContainerTransition(from: shown, to: top, in: container, animator: animator)
-        nav.transition = transition
-        top.loadViewIfNeeded()
-        shown.beginDisappearance(true)
-        top.beginAppearance(true)
-        delegate?.navigationController?(self, willShow: top, animated: true)
-        install(top)
-        resizeBar(from: before)
-        transition.run(interaction) { [weak self] completed in
-            self?.transitionEnded(from: shown, to: top, completed: completed, old: old, leaving: leaving)
-        }
-    }
-
-    /// Finishes a change the delegate animated, or puts the stack back when it was cancelled.
-    @nonobjc private func transitionEnded(from shown: UIViewController, to top: UIViewController, completed: Bool,
-                                          old: [UIViewController], leaving: [UIViewController]) {
-        nav.transition = nil
-        if completed {
-            install(top)
-            shown.endDisappearance(true)
-            finishLeaving(leaving.filter { $0.parent === self })
-            top.endAppearance(true)
-            settleMove(of: top)
-            delegate?.navigationController?(self, didShow: top, animated: true)
-            nav.stackChanged?()
-            return
-        }
-        top.beginDisappearance(true)
-        top.endDisappearance(true)
-        for controller in old where controller.parent !== self {
-            addChild(controller)
-            controller.didMove(toParent: self)
-        }
-        let joined = nav.stack.filter { controller in !old.contains { $0 === controller } }
-        nav.stack = old
-        syncBars(animated: false)
-        tabBarController?.layoutTabs()
-        nav.displayed = shown
-        // It was told that it would leave, and stays.
-        shown.state.changesParent = false
-        shown.beginAppearance(true)
-        install(shown)
-        shown.endAppearance(true)
-        delegate?.navigationController?(self, willShow: shown, animated: true)
-        delegate?.navigationController?(self, didShow: shown, animated: true)
-        for controller in joined { controller.willMove(toParent: nil) }
-        finishLeaving(joined)
-        nav.stackChanged?()
-    }
-
-    /// Makes what is shown follow the top of the stack: only while the navigation controller is on
-    /// screen, with the callbacks of the delegate and the appearance of the two controllers.
-    ///
-    /// QUIRK: the old one hears that it will disappear first, then the new one that it will appear, then the delegate; the
-    /// old one is gone, and out of the stack, before the new one has appeared. Observed on Mac Catalyst 27.0, pinned by
-    /// runControllerCallbackTests.
-    @nonobjc fileprivate func updateDisplay(animated: Bool, leaving: [UIViewController]) {
-        let top = nav.stack.last
-        guard isViewAppeared, nav.displayed !== top else { return }
-        let old = nav.displayed, wasShown = old?.isViewAppeared == true
-        for each in [old, top] { each?.presentationRecord.containerSendsAppearance = true }
-        top?.loadViewIfNeeded()
-        if wasShown { old?.beginDisappearance(animated) }
-        top?.beginAppearance(animated)
-        if let top { delegate?.navigationController?(self, willShow: top, animated: animated) }
-        install(top)
-        top?.announceAppearance(animated)
-        if wasShown { old?.endDisappearance(animated) }
-        for each in [old, top] { each?.presentationRecord.containerSendsAppearance = false }
-        if let old, leaving.contains(where: { $0 === old }) { finishLeaving([old]) }
-        top?.endAppearance(animated)
-        if let top {
-            settleMove(of: top)
-            delegate?.navigationController?(self, didShow: top, animated: animated)
         }
     }
 }
@@ -624,7 +519,7 @@ extension UINavigationController {
             if children.contains(where: { $0 === controller }) { controller.state.parent = self } else { addChild(controller) }
         }
         nav.stack = stack
-        if let top = stack.last { nav.owedMove.append(top) }
+        nav.owedMove = stack.last
         nav.barHidden = coder.decodeBool(forKey: "UINavigationBarHidden")
         nav.bar?.isHidden = nav.barHidden
         nav.toolbarHidden = !coder.decodeBool(forKey: "UIToolbarShown")
@@ -782,7 +677,8 @@ final class NavigationRecord {
     var displayed: UIViewController?
     var barHidden = false
     var toolbarHidden = true
-    var owedMove: [UIViewController] = []
+    /// The controller last put on top, until it was told that it did move here.
+    var owedMove: UIViewController?
     /// The item that has the search bar in the toolbar.
     var toolbarSearch: UIBarButtonItem?
     var barClass: AnyClass?
@@ -798,6 +694,13 @@ final class NavigationRecord {
     let hiding = BarHiding()
     /// Hears that the stack changed and what it shows follows, for the tab bar controller whose More list this is.
     var stackChanged: (() -> Void)?
+    /// The change of the stack that the next layout shows.
+    var change: NavigationChange?
+    /// The calls that wait for it.
+    var waiting: [(UINavigationController) -> Void] = []
+    /// Whether what is shown is just being made to follow the stack, and whether an animated change is just starting or ending.
+    var follows = false
+    var turning = false
     /// The change that is being animated.
     var transition: ContainerTransition?
     /// The pop a finger takes along.
