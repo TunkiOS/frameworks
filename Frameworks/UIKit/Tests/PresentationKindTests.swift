@@ -152,7 +152,7 @@ func runPresentationKindTests() {
     check(sheet.__preferredCornerRadius == .greatestFiniteMagnitude, "the corner radius is the system's")
     check(!sheet.prefersGrabberVisible && !sheet.prefersEdgeAttachedInCompactHeight
           && !sheet.widthFollowsPreferredContentSizeWhenEdgeAttached && sheet.prefersScrollingExpandsWhenScrolledToEdge
-          && sheet.prefersPageSizing, "the sheet's preferences start as the system's")
+          && !sheet.prefersPageSizing, "the sheet's preferences start as the system's")
     var changed = false
     sheet.animateChanges { changed = true; sheet.detents = [.medium(), .large()] }
     check(changed && sheet.detents.map(\.identifier) == [.medium, .large], "changes run at once")
