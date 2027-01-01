@@ -2,9 +2,9 @@
 // and calls Navigation Services: the defaults for a dialog's options, the
 // dialogs that give a reply, the alerts, and the dialog references, which a
 // program can make, configure and run. The alerts and the Open, Save and
-// Choose a Folder dialogs are shown, and keys posted ahead of each answer
-// it: the file dialogs look in a folder made for them. The other file
-// dialogs have no window yet, so each ends as canceled.
+// Choose a Folder dialogs, the choosers of a volume and of any object and the
+// New Folder dialog are shown, and keys posted ahead of each answer it: the
+// file dialogs look in a folder made for them.
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <signal.h>
@@ -273,6 +273,9 @@ int main(int argc, char **argv) {
     postEvent(keyDown, escapeKey);
     check(chooseFolder(NULL, &reply, NULL, NULL, NULL, NULL) == userCanceled && reply.validRecord == 0 && reply.version == 2, "NavChooseFolder");
     memset(&reply, 0x55, sizeof reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, escapeKey);
+    postEvent(keyDown, escapeKey);
     check(newFolder(NULL, &reply, NULL, NULL, NULL) == userCanceled && reply.validRecord == 0, "NavNewFolder");
 
     // The alerts are shown.
@@ -666,6 +669,89 @@ int main(int argc, char **argv) {
           && getReply(choosing, &reply) == 0 && pathEnds(&reply, 'fsrf', folderName), "a Choose a Folder dialog reference");
     disposeReply(&reply);
     dialogDispose(choosing);
+
+    // The object chooser answers the selected row, a file or a folder, which Return chooses and doesn't open.
+    OSErr (*chooseObject)(AEDesc *, NavReplyRecord *, NavDialogOptions *, void *, void *, void *) = find("NavChooseObject");
+    OSErr (*chooseVolume)(AEDesc *, NavReplyRecord *, NavDialogOptions *, void *, void *, void *) = find("NavChooseVolume");
+    defaultOptions(&options);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'a');
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    snprintf(expected, sizeof expected, "%s/alpha", folderName);
+    check(chooseObject(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1 && pathEnds(&reply, 'fss ', expected),
+          "NavChooseObject chooses a file");
+    disposeReply(&reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'f');
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    snprintf(expected, sizeof expected, "%s/folder", folderName);
+    check(chooseObject(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1 && pathEnds(&reply, 'fss ', expected),
+          "NavChooseObject chooses a folder");
+    disposeReply(&reply);
+    // With nothing selected there is nothing to choose.
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(chooseObject(&place, &reply, &options, NULL, NULL, NULL) == userCanceled && reply.validRecord == 0,
+          "NavChooseObject with nothing selected");
+
+    // The volume chooser lists the volumes, the one the default selection is on selected.
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(chooseVolume(&place, &reply, &options, NULL, NULL, NULL) == 0 && reply.validRecord == 1
+          && countItems(&reply.selection, &count) == 0 && count == 1 && strcmp(itemPath(&reply, 1, 'fss '), "/") == 0, "NavChooseVolume");
+    disposeReply(&reply);
+    int32_t (*createChooseVolume)(const NavDialogCreationOptions *, void *, void *, void *, void **) = find("NavCreateChooseVolumeDialog");
+    void *volumes = NULL;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(createChooseVolume(&creation, NULL, NULL, NULL, &volumes) == 0 && run(volumes) == 0 && userAction(volumes) == 4
+          && getReply(volumes, &reply) == 0 && strcmp(itemPath(&reply, 1, 'fsrf'), "/") == 0, "a Choose a Volume dialog reference");
+    disposeReply(&reply);
+    dialogDispose(volumes);
+
+    // The New Folder dialog makes a folder of the name in its field where it is looking, and answers it; a name
+    // that is taken leaves it up.
+    struct stat made;
+    char madePath[128];
+    memcpy(options.savedFileName, "\006made-1", 7);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    snprintf(expected, sizeof expected, "%s/made-1", folderName);
+    snprintf(madePath, sizeof madePath, "%s/made-1", folder);
+    check(newFolder(&place, &reply, &options, NULL, NULL) == 0 && reply.validRecord == 1 && pathEnds(&reply, 'fss ', expected)
+          && stat(madePath, &made) == 0 && S_ISDIR(made.st_mode), "NavNewFolder makes a folder");
+    disposeReply(&reply);
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    check(newFolder(&place, &reply, &options, NULL, NULL) == userCanceled && reply.validRecord == 0, "NavNewFolder with a name that is taken");
+    rmdir(madePath);
+    if (makeString != NULL && release != NULL) {
+        // A dialog reference starts where the last dialog was looking, which is where that folder was made.
+        int32_t (*createNewFolder)(const NavDialogCreationOptions *, void *, void *, void **) = find("NavCreateNewFolderDialog");
+        void *name = makeString(NULL, "made-2", 0x08000100), *making = NULL;
+        creation.saveFileName = name;
+        flushEvents(everyEvent, 0);
+        postEvent(keyDown, returnKey);
+        postEvent(keyDown, escapeKey);
+        snprintf(expected, sizeof expected, "%s/made-2", folderName);
+        snprintf(madePath, sizeof madePath, "%s/made-2", folder);
+        check(createNewFolder(&creation, NULL, NULL, &making) == 0 && run(making) == 0 && userAction(making) == 5
+              && getReply(making, &reply) == 0 && reply.validRecord == 1 && pathEnds(&reply, 'fsrf', expected)
+              && stat(madePath, &made) == 0 && S_ISDIR(made.st_mode), "a New Folder dialog reference");
+        disposeReply(&reply);
+        dialogDispose(making);
+        creation.saveFileName = NULL;
+        release(name);
+        rmdir(madePath);
+    }
+    defaultOptions(&options);
     disposeDesc(&place);
     snprintf(expected, sizeof expected, "%s/inner", inner);
     unlink(expected);

@@ -1,5 +1,6 @@
 // The window of Navigation Services' file dialogs in the 32-bit
-// NavigationServices on Linux: Open, Save and Choose a Folder. What a dialog
+// NavigationServices on Linux: Open, Save, New Folder and the choosers of a
+// file, a folder, a volume or any of them. What a dialog
 // lists, what its buttons do and how its items are laid out are Graphite's;
 // this puts them in a Dialog Manager dialog with a List Manager list, both
 // HIToolbox's, and runs it until a button ends it.
@@ -137,6 +138,12 @@ enum FilePanelKind {
     case save
     /// A folder: NavChooseFolder.
     case chooseFolder
+    /// A file, a folder or a volume: NavChooseObject.
+    case chooseObject
+    /// A volume: NavChooseVolume.
+    case chooseVolume
+    /// A folder to make: NavNewFolder.
+    case newFolder
 }
 
 /// What a program asks a file dialog for.
@@ -156,7 +163,7 @@ struct FilePanelRequest {
 struct FilePanelResult {
     /// kNavUserActionCancel, or what the default button did.
     var action = NavUserAction.cancel
-    /// The items chosen; for a save, the folder to save in.
+    /// The items chosen; for a save, the folder to save in; for a new folder, the folder made.
     var paths: [String] = []
     /// A save's name.
     var fileName = ""
@@ -179,6 +186,9 @@ final class FilePanel {
         case open(NavGetFileDialog)
         case save(NavPutFileDialog)
         case folder(NavChooseFolderDialog)
+        case object(NavChooseObjectDialog)
+        case volume(NavChooseVolumeDialog)
+        case newFolder(NavNewFolderDialog)
     }
 
     private var model: Model
@@ -223,10 +233,16 @@ final class FilePanel {
                 ?? (try? NavPutFileDialog(browser: browser, options: plain, fileType: request.fileType,
                                           fileCreator: request.fileCreator))
             model = made.map(Model.save) ?? .folder(NavChooseFolderDialog(browser: browser, options: options))
-        case .chooseFolder:
+        case .chooseFolder, .chooseObject, .chooseVolume:
             var filter: FileBrowserFilter?
             if let asked = request.filter { filter = { asked.shows($0) } }
-            model = .folder(NavChooseFolderDialog(browser: browser, options: options, filter: filter))
+            switch request.kind {
+            case .chooseObject: model = .object(NavChooseObjectDialog(browser: browser, options: options, filter: filter))
+            case .chooseVolume: model = .volume(NavChooseVolumeDialog(browser: browser, options: options, filter: filter))
+            default: model = .folder(NavChooseFolderDialog(browser: browser, options: options, filter: filter))
+            }
+        case .newFolder:
+            model = .newFolder(NavNewFolderDialog(browser: browser, options: options))
         }
     }
 
@@ -236,6 +252,9 @@ final class FilePanel {
             case .open(let asked): return asked.browser
             case .save(let asked): return asked.browser
             case .folder(let asked): return asked.browser
+            case .object(let asked): return asked.browser
+            case .volume(let asked): return asked.browser
+            case .newFolder(let asked): return asked.browser
             }
         }
         set {
@@ -249,7 +268,30 @@ final class FilePanel {
             case .folder(var asked):
                 asked.browser = newValue
                 model = .folder(asked)
+            case .object(var asked):
+                asked.browser = newValue
+                model = .object(asked)
+            case .volume(var asked):
+                asked.browser = newValue
+                model = .volume(asked)
+            case .newFolder(var asked):
+                asked.browser = newValue
+                model = .newFolder(asked)
             }
+        }
+    }
+
+    /// Whether the list can go to another place: not a volume chooser's, which stays on the desktop.
+    private var canNavigate: Bool {
+        if case .volume = model { return false }
+        return true
+    }
+
+    /// Whether the dialog has a name field, which takes the keys typed.
+    private var hasNameField: Bool {
+        switch model {
+        case .save, .newFolder: return true
+        default: return false
         }
     }
 
@@ -258,6 +300,9 @@ final class FilePanel {
         case .open(let asked): return asked.options
         case .save(let asked): return asked.options
         case .folder(let asked): return asked.options
+        case .object(let asked): return asked.options
+        case .volume(let asked): return asked.options
+        case .newFolder(let asked): return asked.options
         }
     }
 
@@ -266,6 +311,9 @@ final class FilePanel {
         case .open(let asked): return .getFile(asked)
         case .save(let asked): return .putFile(asked)
         case .folder(let asked): return .chooseFolder(asked)
+        case .object(let asked): return .chooseObject(asked)
+        case .volume(let asked): return .chooseVolume(asked)
+        case .newFolder(let asked): return .newFolder(asked)
         }
     }
 
@@ -274,6 +322,9 @@ final class FilePanel {
         case .open(let asked): return asked.actionButtonTitle
         case .save(let asked): return asked.actionButtonTitle
         case .folder(let asked): return asked.actionButtonTitle
+        case .object(let asked): return asked.actionButtonTitle
+        case .volume(let asked): return asked.actionButtonTitle
+        case .newFolder(let asked): return asked.actionButtonTitle
         }
     }
 
@@ -282,6 +333,9 @@ final class FilePanel {
         case .open(let asked): return asked.isActionButtonEnabled
         case .save(let asked): return asked.isActionButtonEnabled
         case .folder(let asked): return asked.isActionButtonEnabled
+        case .object(let asked): return asked.isActionButtonEnabled
+        case .volume(let asked): return asked.isActionButtonEnabled
+        case .newFolder(let asked): return asked.isActionButtonEnabled
         }
     }
 
@@ -314,7 +368,7 @@ final class FilePanel {
         if let list { setSelectionFlags(list, browser.allowsMultipleSelection ? 0 : onlyOne) }
         panels.append(self)
         reload()
-        if case .save = model { selectDialogItemText(made, Int32(NavDialogItem.fileName), 0, 32767) }
+        if hasNameField { selectDialogItemText(made, Int32(NavDialogItem.fileName), 0, 32767) }
         showWindow(window(of: made))
         var hit: Int16 = 0
         while result == nil {
@@ -322,7 +376,12 @@ final class FilePanel {
             handle(item: hit)
         }
         panels.removeLast()
-        if let folder { lastFolder = folder }
+        // The next dialog starts where this one was looking: for a folder just made, where it was made.
+        if let folder {
+            let wasMade = result?.action == .newFolder
+            lastFolder = wasMade ? String(folder[..<(folder.lastIndex(of: "/") ?? folder.endIndex)]) : folder
+            if lastFolder?.isEmpty == true { lastFolder = "/" }
+        }
         if let list { disposeList(list) }
         list = nil
         dialog = nil
@@ -425,9 +484,10 @@ final class FilePanel {
             setControlTitle(action, pascalBytes(actionTitle))
             hiliteControl(action, isActionEnabled ? 0 : inactive)
         }
-        if case .folder(let asked) = model, let open = control(NavDialogItem.openButton) {
-            hiliteControl(open, asked.isOpenButtonEnabled ? 0 : inactive)
-        }
+        var isOpenEnabled: Bool?
+        if case .folder(let asked) = model { isOpenEnabled = asked.isOpenButtonEnabled }
+        if case .object(let asked) = model { isOpenEnabled = asked.isOpenButtonEnabled }
+        if let isOpenEnabled, let open = control(NavDialogItem.openButton) { hiliteControl(open, isOpenEnabled ? 0 : inactive) }
     }
 
     /// Draws the list and its frame. The dialog's port is current.
@@ -450,7 +510,7 @@ final class FilePanel {
     /// The path pop-up's menu, the place being looked at first and the desktop last; choosing a place goes there.
     private func popUpPath() {
         let places = browser.pathMenu
-        guard places.count > 1, let menu = newMenu(pathMenuID, [0]) else { return }
+        guard canNavigate, places.count > 1, let menu = newMenu(pathMenuID, [0]) else { return }
         for place in places { _ = appendMenuItemText(menu, pascalBytes(place.name)) }
         insertMenu(menu, notInMenuBar)
         var corner = [pathBounds.top, pathBounds.left]
@@ -500,7 +560,8 @@ final class FilePanel {
 
     /// A key: Return and Enter press the default button, Escape and Command-period Cancel; the arrows move the
     /// selection, and with Command go up a folder or into the selected one; Command-D shows the desktop. Other
-    /// characters look a name up in the list, except in a save dialog, whose name field takes them.
+    /// characters look a name up in the list, except in a dialog with a name field, which takes them. A volume
+    /// chooser's list goes nowhere.
     private func key(_ character: UInt8, command: Bool, _ hit: inout Int16) -> Bool {
         hit = 0
         var browser = self.browser
@@ -515,12 +576,13 @@ final class FilePanel {
             hit = NavDialogItem.cancelButton
             return true
         case 0x1E where command:
-            guard (try? browser.goToParent()) != nil else { return true }
+            guard canNavigate, (try? browser.goToParent()) != nil else { return true }
             self.browser = browser
             reload()
             return true
         case 0x1F where command:
-            guard let index = browser.selection.first, browser.selection.count == 1, (try? browser.open(index)) != nil else { return true }
+            guard canNavigate, let index = browser.selection.first, browser.selection.count == 1,
+                  (try? browser.open(index)) != nil else { return true }
             self.browser = browser
             reload()
             return true
@@ -530,6 +592,7 @@ final class FilePanel {
             showSelection()
             return true
         case UInt8(ascii: "d") where command, UInt8(ascii: "D") where command:
+            guard canNavigate else { return true }
             browser.goToDesktop()
             self.browser = browser
             reload()
@@ -537,7 +600,7 @@ final class FilePanel {
         default:
             break
         }
-        if case .save = model { return false }
+        if hasNameField { return false }
         guard character >= 0x20, character != 0x7F, !command else { return false }
         let now = tickCount()
         if now &- typedAt > typingPause { typed = "" }
@@ -559,7 +622,7 @@ final class FilePanel {
         case doubleClick:
             openSelection()
         case NavDialogItem.openButton:
-            // The Open button of a folder chooser, and the New Folder button of a save dialog.
+            // The Open button of a folder or object chooser, and the New Folder button of a save dialog.
             if case .save = model { makeFolder() } else { openSelection() }
         case NavDialogItem.fileName:
             readFileName()
@@ -579,14 +642,23 @@ final class FilePanel {
         return MacRoman.decode(text[1 ..< 1 + Int(text[0])])
     }
 
-    /// Takes the name in a save dialog's field; false, with the model's name as it was, for one no file can have.
+    /// Takes the name in a dialog's field; false, with the model's name as it was, for one no file can have.
     @discardableResult
     private func readFileName() -> Bool {
-        guard case .save(var asked) = model, let dialog else { return true }
+        guard let dialog else { return true }
         let typedName = text(ofItem: NavDialogItem.fileName, in: dialog)
-        guard typedName != asked.fileName else { return true }
-        guard (try? asked.setFileName(typedName)) != nil else { return false }
-        model = .save(asked)
+        switch model {
+        case .save(var asked):
+            guard typedName != asked.fileName else { return true }
+            guard (try? asked.setFileName(typedName)) != nil else { return false }
+            model = .save(asked)
+        case .newFolder(var asked):
+            guard typedName != asked.folderName else { return true }
+            guard (try? asked.setFolderName(typedName)) != nil else { return false }
+            model = .newFolder(asked)
+        default:
+            return true
+        }
         showSelection()
         return true
     }
@@ -612,16 +684,41 @@ final class FilePanel {
             let step = asked.choose()
             model = .folder(asked)
             take(step)
+        case .object(var asked):
+            let step = asked.choose()
+            model = .object(asked)
+            take(step)
+        case .volume(var asked):
+            let step = asked.choose()
+            model = .volume(asked)
+            take(step)
+        case .newFolder(let before):
+            // A folder selected in the list is opened; else a folder of the name in the field is made. A name
+            // that is taken leaves the dialog up.
+            if before.browser.selectedEntry?.isContainer != true, !readFileName() { return }
+            guard case .newFolder(var asked) = model else { return }
+            let step = try? asked.create()
+            model = .newFolder(asked)
+            take(step)
         }
     }
 
-    /// A double click, and a folder chooser's Open button: shows what's in the selected folder, or, for a file,
-    /// does what the default button does.
+    /// A double click, and a chooser's Open button: shows what's in the selected folder; where the dialog has no
+    /// Open button, and for a file, does what the default button does.
     private func openSelection() {
-        guard case .folder(var asked) = model else { return accept() }
-        let step = try? asked.open()
-        model = .folder(asked)
-        take(step)
+        switch model {
+        case .folder(var asked):
+            let step = try? asked.open()
+            model = .folder(asked)
+            take(step)
+        case .object(var asked):
+            guard asked.isOpenButtonEnabled else { return accept() }
+            let step = try? asked.open()
+            model = .object(asked)
+            take(step)
+        default:
+            accept()
+        }
     }
 
     /// A save dialog's New Folder button: asks for a name, makes the folder and shows what's in it.
@@ -673,6 +770,13 @@ final class FilePanel {
         case .folder:
             ended.action = .choose
             ended.paths = (browser.selectedEntry?.path ?? folder).map { [$0] } ?? []
+        case .object, .volume:
+            ended.action = .choose
+            ended.paths = browser.selectedEntry.map { [$0.path] } ?? []
+        case .newFolder:
+            // The browser is in the folder it made.
+            ended.action = .newFolder
+            ended.paths = folder.map { [$0] } ?? []
         }
         // With nowhere to name, the dialog ends as canceled.
         result = ended.paths.isEmpty ? FilePanelResult() : ended
