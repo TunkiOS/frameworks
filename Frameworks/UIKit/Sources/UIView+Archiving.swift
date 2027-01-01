@@ -165,7 +165,7 @@ extension UIView {
         if !archived.isEmpty { coder.encode(archived, forKey: Key.constraints) }
         let hugging = CGSize(width: CGFloat(contentHuggingPriority(for: .horizontal).rawValue),
                              height: CGFloat(contentHuggingPriority(for: .vertical).rawValue))
-        if hugging != CGSize(width: 250, height: 250) { coder.encode(__NSStringFromCGSize(hugging), forKey: Key.hugging) }
+        if hugging != CGSize(width: 250, height: CGFloat(startingHeightHugging.rawValue)) { coder.encode(__NSStringFromCGSize(hugging), forKey: Key.hugging) }
         let compression = CGSize(width: CGFloat(contentCompressionResistancePriority(for: .horizontal).rawValue),
                                  height: CGFloat(contentCompressionResistancePriority(for: .vertical).rawValue))
         if compression != CGSize(width: 750, height: 750) { coder.encode(__NSStringFromCGSize(compression), forKey: Key.compression) }
