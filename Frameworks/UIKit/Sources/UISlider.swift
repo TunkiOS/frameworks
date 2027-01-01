@@ -9,6 +9,7 @@ extension UISlider {
     /// Reads the Slider's values from an archive, on top of the view's own.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        controlRecord.symbolAnimation = true
         decodeSlider(from: coder)
     }
 
@@ -21,6 +22,24 @@ extension UISlider {
     /// Makes a slider at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        isOpaque = false
+        controlRecord.symbolAnimation = true
+    }
+
+    /// The arrow keys, which move the value by a twentieth of its range.
+    /// QUIRK: right and up add, left and down take away, also while the slider is disabled; observed on Mac Catalyst
+    /// 27.0, pinned by runControlDefaultTests.
+    @objc public override var keyCommands: [UIKeyCommand]? {
+        [UIKeyCommand.inputRightArrow, UIKeyCommand.inputLeftArrow, UIKeyCommand.inputUpArrow, UIKeyCommand.inputDownArrow].map {
+            UIKeyCommand(input: $0, modifierFlags: [], action: #selector(stepWithKey))
+        }
+    }
+
+    @objc private func stepWithKey(_ command: UIKeyCommand) {
+        let step = (maximumValue - minimumValue) / 20
+        let before = value
+        value += command.input == UIKeyCommand.inputRightArrow || command.input == UIKeyCommand.inputUpArrow ? step : -step
+        if value != before { sendActions(for: .valueChanged) }
     }
 
     // MARK: Value
