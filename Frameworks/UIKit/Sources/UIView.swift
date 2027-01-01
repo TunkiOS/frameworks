@@ -542,8 +542,9 @@ extension UIView {
     @objc var backgroundColor: UIColor? {
         get { record.background }
         set {
+            // The layer first: an animation asks for the old color as the layer changes.
+            showBackgroundColor(newValue)
             record.background = newValue
-            showBackgroundColor()
             // QUIRK: a view that draws itself is drawn again for a new background; observed on Mac Catalyst 27.0, pinned by
             // runBlankContentsTests.
             if drawsItself { setNeedsDisplay() }
