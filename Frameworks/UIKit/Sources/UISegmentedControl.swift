@@ -76,9 +76,8 @@ extension UISegmentedControl {
     }
 
     /// Whether selection lasts only while touched.
-    @objc(isMomentary) final func momentaryGetter() -> Bool { segmentRecord.momentary }
     @objc(momentary) var isMomentary: Bool {
-        get { segmentRecord.momentary }
+        @objc(isMomentary) get { segmentRecord.momentary }
         set { segmentRecord.momentary = newValue }
     }
 
