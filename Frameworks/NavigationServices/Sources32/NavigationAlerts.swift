@@ -16,9 +16,10 @@ private func standardAlert(_ type: Int16, _ error: UnsafeRawPointer?, _ explanat
 /// kAlertCautionAlert.
 private let cautionAlert: Int16 = 2
 
-/// A Pascal string in Mac OS Roman, with a question mark for what the encoding lacks.
+/// A Pascal string in Mac OS Roman, its length byte first, with a question mark for what the encoding lacks.
 func pascalBytes(_ text: String) -> [UInt8] {
-    PascalString(bytes: text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined().prefix(PascalString.maximumLength)).bytes
+    let characters = text.map { MacRoman.encode(String($0)) ?? [UInt8(ascii: "?")] }.joined().prefix(PascalString.maximumLength)
+    return [UInt8(characters.count)] + characters
 }
 
 /// The text of a Str255, a length byte and that many characters of Mac OS Roman.
