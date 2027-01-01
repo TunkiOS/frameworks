@@ -29,9 +29,9 @@ extension UIPresentationController {
 
     /// What to show in a window, and by which presentation: this one, or one that stands in for it with the controller the
     /// delegate gives for that.
-    @nonobjc func adapt(for window: UIView) -> (presentation: UIPresentationController, controller: UIViewController) {
+    @nonobjc func adapt(for window: UIView, _ coordinator: TransitionCoordinator?) -> (presentation: UIPresentationController, controller: UIViewController) {
         let traits = environment(in: window)
-        return adapt(to: wantedStyle(in: traits), traits)
+        return adapt(to: wantedStyle(in: traits), traits, coordinator)
     }
 
     /// The style to be shown in, or none for the presentation's own.
@@ -42,10 +42,11 @@ extension UIPresentationController {
         return PresentationAdaptation.changes(own: presentationStyle.rawValue, to: style.rawValue) ? style : .none
     }
 
-    @nonobjc private func adapt(to style: UIModalPresentationStyle, _ traits: UITraitCollection) -> (presentation: UIPresentationController, controller: UIViewController) {
+    @nonobjc private func adapt(to style: UIModalPresentationStyle, _ traits: UITraitCollection,
+                                _ coordinator: TransitionCoordinator? = nil) -> (presentation: UIPresentationController, controller: UIViewController) {
         (adaptedStyle, adaptedIn, adapted) = (style, traits, nil)
         guard style != .none else {
-            delegate?.presentationController?(self, willPresentWithAdaptiveStyle: .none, transitionCoordinator: nil)
+            delegate?.presentationController?(self, willPresentWithAdaptiveStyle: .none, transitionCoordinator: coordinator)
             (self as? UIPopoverPresentationController)?.aboutToShow()
             return (self, presentedViewController)
         }
@@ -60,7 +61,7 @@ extension UIPresentationController {
             controller.presentationRecord.presentationController = made
             presentedViewController.presentationRecord.wrapper = controller
         }
-        delegate?.presentationController?(self, willPresentWithAdaptiveStyle: style, transitionCoordinator: nil)
+        delegate?.presentationController?(self, willPresentWithAdaptiveStyle: style, transitionCoordinator: coordinator)
         return (made, controller)
     }
 
@@ -72,7 +73,7 @@ extension UIPresentationController {
     }
 
     /// Whether the presenter's view is not to be seen behind the presented one.
-    @nonobjc var covers: Bool { presentationStyle == .fullScreen || shouldRemovePresentersView }
+    @nonobjc var covers: Bool { [.fullScreen, .currentContext].contains(presentationStyle) || shouldRemovePresentersView }
 
     /// Starts the presentation in a window, with the view of the controller that is shown.
     @nonobjc func begin(showing controller: UIViewController, from presenter: UIViewController, in window: UIView) {
@@ -80,7 +81,8 @@ extension UIPresentationController {
         // One that was around the controller for another style is done with it.
         if origin == nil { controller.leaveWrapper() }
         controller.presentationRecord.active = true
-        attach(presenting: presenter, container: makeContainer(in: window))
+        let inContext = [.currentContext, .overCurrentContext].contains(presentationStyle) && presenter.state.parent != nil
+        attach(presenting: presenter, container: makeContainer(in: inContext ? presenter.view : window, always: inContext))
         presentationTransitionWillBegin()
         showContent(presentedView ?? controller.view!)
     }
