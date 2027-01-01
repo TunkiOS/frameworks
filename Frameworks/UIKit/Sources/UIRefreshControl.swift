@@ -21,6 +21,8 @@ extension UIRefreshControl {
     /// Makes a control with a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        // QUIRK: as wide as its superview becomes; observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        autoresizingMask = .flexibleWidth
     }
 
     /// Whether a refresh is going on.
