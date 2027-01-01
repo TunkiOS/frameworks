@@ -40,6 +40,7 @@ func runImageExtrasTests() {
     check(based.__hasBaseline && based.__baselineOffsetFromBottom == 3, "a baseline can be given")
     check(!based.imageWithoutBaseline().__hasBaseline, "and taken away")
     check(one.withConfiguration(UIImage.SymbolConfiguration(pointSize: 20)) !== one, "configuring makes a new image")
+    testReplacedConfigurations(one)
 
     let caps = solidImage(CGSize(width: 10, height: 10), scale: 1).stretchableImage(withLeftCapWidth: 3, topCapHeight: 4)
     check(caps.leftCapWidth == 3 && caps.topCapHeight == 4, "stretchable caps are kept")
@@ -142,4 +143,28 @@ func runImageExtrasTests() {
     }
     let nothing: UIImage? = __UIImageReader.default.image(with: Data())
     check(nothing == nil, "no image in empty data")
+}
+
+/// The configurations of an image that is no symbol, and of a symbol, after others are given and applied.
+private func testReplacedConfigurations(_ plain: UIImage) {
+    let sized = UIImage.SymbolConfiguration(pointSize: 20), bold = UIImage.SymbolConfiguration(weight: .bold)
+    let dark = UITraitCollection(userInterfaceStyle: .dark).imageConfiguration
+    func says(_ image: UIImage?, _ kind: UIImage.Configuration.Type, _ size: Bool, _ weight: Bool, _ what: String) {
+        guard let configuration = image?.configuration else { return check(false, what) }
+        let text = configuration.description
+        check(type(of: configuration) == kind && text.contains("pointSize=20") == size && text.contains("weight=Bold") == weight, "\(what): \(text)")
+    }
+    let image = plain.withConfiguration(sized)
+    says(image, UIImage.SymbolConfiguration.self, true, false, "QUIRK: an image that is no symbol takes a symbol's configuration")
+    says(image.withConfiguration(bold), UIImage.SymbolConfiguration.self, false, true, "a configuration replaces the one before")
+    says(image.applyingSymbolConfiguration(bold), UIImage.SymbolConfiguration.self, true, true, "one applied is laid over it")
+    says(image.withConfiguration(dark), UIImage.Configuration.self, false, false, "one of traits leaves no symbol's")
+    check(image.withConfiguration(dark).configuration?.traitCollection?.userInterfaceStyle == .dark, "and has the traits")
+    says(plain.withConfiguration(dark).applyingSymbolConfiguration(sized), UIImage.SymbolConfiguration.self, true, false, "a symbol's applied over traits")
+    check(dark.applying(sized).description == dark.description, "QUIRK: a configuration that is not a symbol's takes no size")
+    let star = UIImage(systemName: "star")?.withConfiguration(sized)
+    says(star, UIImage.SymbolConfiguration.self, true, false, "a symbol of a size")
+    says(star?.withConfiguration(bold), UIImage.SymbolConfiguration.self, false, true, "the next takes the size away")
+    says(star?.applyingSymbolConfiguration(bold), UIImage.SymbolConfiguration.self, true, true, "one applied does not")
+    says(star?.withConfiguration(dark), UIImage.SymbolConfiguration.self, false, false, "and a symbol's stays a symbol's")
 }
