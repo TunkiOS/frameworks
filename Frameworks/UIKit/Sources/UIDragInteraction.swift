@@ -54,7 +54,7 @@ extension UIDragInteraction {
 
     /// An interaction whose delegate, not retained, gives the items.
     @objc(initWithDelegate:) init(delegate: any UIDragInteractionDelegate) {
-        self.delegate = delegate
+        heldDelegate = delegate
         interactionRecord.enabled = UIDragInteraction.isEnabledByDefault
         super.init()
     }
@@ -66,7 +66,8 @@ extension UIDragInteraction {
     }
 
     /// The object that gives the items.
-    @objc private(set) weak var delegate: (any UIDragInteractionDelegate)?
+    @objc weak var delegate: (any UIDragInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIDragInteractionDelegate)?
 
     /// Whether other gestures go on during a lift.
     @objc var allowsSimultaneousRecognitionDuringLift: Bool {
