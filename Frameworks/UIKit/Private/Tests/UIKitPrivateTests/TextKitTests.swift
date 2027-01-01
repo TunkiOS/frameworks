@@ -56,3 +56,12 @@ private func units(_ s: String) -> [UInt16] { Array(s.utf16) }
                                               exclusions: [CGRect(x: 20, y: 0, width: 10, height: 10)])
     #expect(clear.fragment == CGRect(x: 0, y: 20, width: 50, height: 10))
 }
+
+@Test func lineFragmentsWithoutAnEnd() {
+    let proposed = CGRect(x: 20, y: 25, width: 1e7, height: 11)
+    #expect(LineFragmentGeometry.fragment(proposed: proposed, container: CGSize(width: 100, height: 0), exclusions: []).fragment == CGRect(x: 20, y: 25, width: 80, height: 11))
+    #expect(LineFragmentGeometry.fragment(proposed: proposed, container: CGSize(width: 0, height: 30), exclusions: []).fragment == .zero)
+    #expect(LineFragmentGeometry.fragment(proposed: proposed, container: .zero, exclusions: []).fragment == proposed)
+    let above = LineFragmentGeometry.fragment(proposed: CGRect(x: 0, y: -20, width: 50, height: 11), container: CGSize(width: 100, height: 30), exclusions: [])
+    #expect(above.fragment == CGRect(x: 0, y: 0, width: 50, height: 11))
+}
