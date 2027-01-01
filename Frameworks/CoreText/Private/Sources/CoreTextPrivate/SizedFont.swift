@@ -235,13 +235,16 @@ public struct SizedFont: Hashable, Sendable {
         return advance == 0 ? 0 : advance + tracking
     }
 
-    /// How far some glyphs move the pen, each given to `body`.
-    public func advances(_ glyphs: UnsafeBufferPointer<UInt16>, _ body: (Int, Double) -> Void) {
-        guard fixedAdvance == nil, emoji == nil else { return glyphs.indices.forEach { body($0, advance(glyphs[$0])) } }
+    /// How far some glyphs move the pen, stored at each one's place among them.
+    ///
+    /// - Parameter advances: Room for as many as there are glyphs.
+    public func getAdvances(_ glyphs: UnsafeBufferPointer<UInt16>, _ advances: UnsafeMutablePointer<Double>) {
+        guard fixedAdvance == nil, emoji == nil else { return glyphs.indices.forEach { advances[$0] = advance(glyphs[$0]) } }
         let scale = scale * matrix.a, tracking = tracking
-        typeface.face.forEachAdvance(of: glyphs) { index, units in
-            let advance = units * scale
-            body(index, advance == 0 ? 0 : advance + tracking)
+        typeface.face.getAdvances(of: glyphs, advances)
+        for index in glyphs.indices {
+            let advance = advances[index] * scale
+            advances[index] = advance == 0 ? 0 : advance + tracking
         }
     }
 
