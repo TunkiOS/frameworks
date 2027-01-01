@@ -98,7 +98,8 @@ extension UINavigationController {
     @objc var visibleViewController: UIViewController? {
         var current = nav.stack.last
         if let inner = current as? UINavigationController, let visible = inner.visibleViewController { current = visible }
-        while let presented = current?.presentedViewController { current = presented }
+        // QUIRK: a search that goes on is not; observed on Mac Catalyst 27.0, pinned by runContainerProgramTests.
+        while let presented = current?.presentedViewController, !(presented is UISearchController) { current = presented }
         return current
     }
 
@@ -341,7 +342,7 @@ extension UINavigationController {
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         guard let shown = nav.displayed, shown === nav.stack.last, !shown.isShown else { viewIfLoaded?.setNeedsLayout(); return }
-        shown.beginAppearance(animated)
+        shown.beginAppearance(animated, with: self)
         if !state.returns { delegate?.navigationController?(self, willShow: shown, animated: animated) }
     }
 
