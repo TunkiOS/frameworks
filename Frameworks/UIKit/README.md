@@ -2111,8 +2111,9 @@ These items from the list above are now present:
   the locale's short numeric format. A field being edited takes digits, and
   A or P for the half of the day.
 - **Sizes and count-downs.** A picker takes its style's size when the style
-  changes. A compact picker reads a count-down of 0. Count-downs keep at least
-  one step. These were observed on the system.
+  changes. A compact picker and a calendar read a count-down of 0, and wheels of
+  dates the time of day. Count-downs keep at least one step. These were observed
+  on the system.
 - **Picker row views and spinning.** Each column is a scroll view of row
   views, using the scroll view's own dragging and coasting, and comes to rest
   on a row. The delegate is asked for the views of the rows in sight. Only
@@ -2407,7 +2408,9 @@ Where this differs from the system, on purpose:
   the layout of a collection view controller made without one. Here they are
   empty, or the default, so a Swift program does not stop when it reads them;
   a text given to such a content-unavailable configuration is kept, where the
-  system forgets it.
+  system forgets it. Its `updatedConfigurationForState:` has the measures it was
+  given, zero too, and an empty configuration's in place of the others, as the
+  system's has (`runUpdatedConfigurationTests`).
 - A tab group made with `init` takes children, and a tab with no controller can
   be a tab bar controller's; the system raises.
 - `UIWindow` can be made with `init` in a program with no application. The
@@ -2417,9 +2420,6 @@ Where this differs from the system, on purpose:
 
 Not done:
 
-- A content-unavailable configuration made with `init` keeps its zero measures
-  in `updatedConfigurationForState:`, where the system gives the defaults back:
-  it was seen for `init` only, and not how it treats measures that were set.
 - `UIInputView`'s tint is the default one or the one set. The system's is a
   black or white of its own look, whatever is set; that look is not drawn here.
 - The parts of an accessory cell's or a configuration's description that are
@@ -2566,8 +2566,30 @@ inputs:
   (`runLabelResizeTests`, `runSettledLayoutTests`).
 - The headers and footers of an inset grouped table follow its margins and its
   width while they are on show, and are measured at the width of their content
-  (`runHeaderMarginTests`). A content configuration of the delegate's stands 8
-  points into a header, where the system's stands 16 or 20 as a title does.
+  (`runHeaderMarginTests`). A content configuration of the delegate's stands
+  where a title does, 16 points into a header and 32 in an inset grouped table
+  (`runHeaderContentTests`). The labels of a header the delegate makes start at
+  the table's margin, or 16 points from its edge (20 in a table wider than 402)
+  where that is less, and each has its own place down the header
+  (`runHeaderLabelTests`, `runHeaderLabelMarginTests`). A text too long for the
+  table is cut 16 points before the other side; in a grouped table the system's
+  reaches out of the table uncut.
+- While a cell is edited its content moves in by 24 points from the margin and
+  has margins of its own, and a line stands between an accessory and the reorder
+  control (`runEditedCellTests`).
+- Where the text runs from right to left (`Tests/MirroredLayoutTests.swift`): a
+  table cell is the mirror image of one that runs from left to right, in every
+  style, with its image, labels, indentation, accessories, editing and reorder
+  controls, separator and swipe actions, and a section index is at the left.
+  Constraints, margins and guides with a leading and a trailing side change
+  sides, those with a left and a right do not; a distance made with
+  `anchorWithOffset(to:)` goes by the directions of the views at its ends and
+  not by that of the view that holds it (`runMirroredDistanceTests`). A drag
+  across a row of a list shows the actions of the end it uncovers
+  (`runListSwipeTests`). A flow layout turns its places
+  around, and the collection view turns those of a compositional layout and of
+  one that asks for it. Buttons, text fields, sliders, segmented controls, page
+  controls and list content change the sides of their parts.
 - On a Mac the system moves every view that constraints place to a whole point;
   here it is at a whole pixel, as on a screen of an iPhone.
 - The detail, information, add and close kinds of a button draw a picture of
@@ -2577,8 +2599,13 @@ inputs:
   (`Sources/CellGlyphs.swift`); the system's are its symbols.
 - The image of a disabled button that is not a custom one has the gray of its
   disabled title, and a configuration's image the color of its title
-  (`runButtonImageColorTests`). A highlighted button's image fades to 0.7 of its
-  opacity; the system fades a system button's to 0.2 and darkens a custom one's.
+  (`runButtonImageColorTests`). While it is pressed, a custom button's image is
+  darker, and every other kind's fades to 0.2 of its opacity, 0.4 in the dark
+  style; an image of no rendering mode is a template in those
+  (`Tests/PressedButtonTests.swift`).
+- A button with a configuration places its image, title and subtitle by the
+  image's placement, the paddings and both alignments
+  (`runButtonPlacementTests`).
 - A gray made with a white value is in the extended gray space of gamma 2.2
   (`runGrayColorTests`).
 - A search field is 28 points high with a system font of 12 points or its text
@@ -2595,8 +2622,8 @@ inputs:
 - Text typed with `insertText:alternatives:style:` keeps its other readings in a
   text view as the attribute `NSTextAlternatives`, until a letter is typed in or
   next to the word or its end is deleted; a text field keeps none. They go
-  through a secure archive under the system's names, always marked as of low
-  confidence, where the system marks only those of that style
+  through a secure archive under the system's names, marked as of low
+  confidence when they were typed with that style
   (`Sources/TextAlternatives.swift`, `Tests/TextAlternativeTests.swift`).
 - Moving text by a drag within one text is no change to its undo manager, which
   goes on to take back what was typed before by its place
@@ -2640,6 +2667,25 @@ way its views are built, or to the moment it was asked:
 - The parts of a list's or a content-unavailable configuration made with `init`
   are the defaults and not nil; see "Views, lists, tabs and their
   configurations made with `init`".
+- A baseline goes with the height a view has. The system's goes with one it had
+  before, and there is no single rule for how long. After a new height, with no
+  window, a field, an image view, a button and a segmented control keep the old
+  baseline until they are laid out again; in a window an image view and a plain
+  button follow at once, a field's first baseline and a configured button's stay
+  until something unrelated changes, and a segmented control takes one layout
+  more, or several.
+- A table that is turned around while it is shown turns all of its cells. The
+  system moves their labels and separators and leaves the content and the
+  accessories where they were until the rows are loaded again. A collection view
+  turned back to left to right shows its cells as before, where the system leaves
+  them mirrored.
+- The width a text field with a left view asks for from right to left is that of
+  its parts, so that its text fits. The system's is no such sum: with a left view
+  of 20 points a field without a border asks for 110 points for a text of 135,
+  and for -1 for one of 17. With a right view alone both ask for the text's
+  width, the view's and a clear button's room (`runMirroredFieldSizeTests`).
+- Where a button's title and image fill it, the image keeps its width; the
+  system widens both in proportion, and so stretches the image.
 
 Not done:
 
@@ -2649,11 +2695,63 @@ Not done:
 - Where a text set by the program is too short to have the place a change is
   taken back from, or a placeholder was taken out before typed text, the system's
   undo raises an exception. Here what is there is replaced.
-- The system keeps a field's or a stretched image's baseline from before a new
-  height until the next layout; here the layout that changes the height uses the
-  new one.
-- A table cell is not mirrored where the text runs from right to left: its image
-  stays on the left.
+
+## Constraints, stacks, updates and pickers compared step by step
+
+Small programs were run over the system's UIKit on Mac Catalyst 27.0 and over
+this one, with several changes in a row and a layout after each. What they
+showed is pinned in `Tests/UpdateAndStackTests.swift`, in
+`Tests/MirroredLayoutTests.swift` (`runMirroredConstraintTests`,
+`runScrolledConstraintTests`) and in UIKitPrivate's `LayoutTests` and
+`CompositionalLayoutTests`:
+
+- A constraint of a greater priority is held before all those of a smaller one
+  together, however many they are; the solver used to weigh their sum.
+- A multiplied place counts from the superview of the second item, or from the
+  item where it holds the constraint. A constraint tied to a scroll view from
+  inside goes to its content and can give it its size. Only a scroll view's own
+  bounds origin counts.
+- A scroll view that changes size keeps its offset within its content.
+- A stack keeps a hidden view's size across its axis and does not grow for it, and
+  is empty with every view hidden. A proportional fill counts the stack's spacing
+  and not a view's own. Even centers give way to views that resist compression at
+  150 or more.
+- A cell with list content, and the content's view, is never lower than the
+  content's least height: 52 points on a phone, 44 for a sidebar row
+  (`runListCellHeightTests`).
+- A view's background follows the style of the view when that changes. List content
+  has the label colors, and a list's cells the background colors, which follow it
+  too (`Tests/StyleChangeTests.swift`).
+- A table loads its rows again for a new text size, bold text or another scale, and
+  keeps its selection and offset.
+- A stack view is archived with the views it arranges and how, under the system's
+  keys, a switch with its style and a date picker with its limits.
+- A diffable snapshot applied to a view in a window changes the rows that differ,
+  with or without animation, and keeps what stays selected: a table drops the
+  selection of a row that is reloaded, a collection view keeps it.
+- In a compositional layout a group whose items run out takes the length of those
+  it has, a group that scrolls across is measured in the whole container, and the
+  offset of a boundary item makes its section longer or shorter.
+- A picker selects its last row after fewer rows were loaded, at the next layout.
+  A calendar's days have no time zone, and those outside a new range are no longer
+  selected.
+- A slider's images keep their size, 11 points from the track, and count in the
+  slider's.
+
+Left as it is, with what was tried:
+
+- Where nothing says which of a stack's views takes the room left over, the first
+  does, as on the system when the stack is new. In the stacks whose axis was
+  changed after a layout, the system gave it to the view that hugged least along
+  the old axis, which also had it before; which of the two decides was not
+  settled, and here it is the first view again. The last share of a proportional
+  fill moves in the same way.
+- The place of a pinned boundary item that does not make its section longer is 10
+  points off the system's at the trailing side, where it has an offset.
+- The days a picker with wheels shows follow its limits when those cross; the
+  system's wheels keep the last day they had.
+- Under Mac Catalyst the system shows an iPad's rows at 0.77 of their height, so
+  that an empty list cell is 40 points high. Here they have a phone's.
 
 ## Header fidelity: what still differs from the SDK
 
