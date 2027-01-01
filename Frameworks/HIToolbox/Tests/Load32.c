@@ -1260,6 +1260,24 @@ static OSStatus noHelp(ControlRef control, Point mouse, HMContentRequest request
 }
 #endif
 
+extern OSErr AECreateDesc(DescType typeCode, const void *dataPtr, long dataSize, AEDesc *result);
+extern OSErr AEGetDescData(const AEDesc *theAEDesc, void *dataPtr, long maximumSize);
+extern OSErr AEInstallEventHandler(FourCharCode eventClass, FourCharCode eventID, AEEventHandlerUPP handler, SRefCon refcon, Boolean isSysHandler);
+extern OSErr AEPutParamPtr(AppleEvent *event, FourCharCode keyword, DescType type, const void *data, long size);
+extern OSErr AEGetParamPtr(const AppleEvent *event, FourCharCode keyword, DescType desiredType, DescType *type, void *data, long maximumSize, long *size);
+static int eventsHandled;
+// Answers an Apple event with three times the number it carries, and notes that it was the current event.
+static OSErr tripleIt(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
+    SInt32 number = 0;
+    DescType type = 0;
+    long size = 0;
+    AppleEvent current = { 0, NULL };
+    AEGetTheCurrentEvent(&current);
+    eventsHandled += (context == (SRefCon)5) + (current.descriptorType == 'aevt' ? 10 : 0);
+    if (AEGetParamPtr(event, '----', 'long', &type, &number, sizeof number, &size) != 0) return -1701;
+    number *= 3;
+    return AEPutParamPtr(reply, '----', 'long', &number, sizeof number);
+}
 static Boolean fruitName(short item, ScriptCode *script, StringPtr *name, void *context) {
     static unsigned char names[4][8] = { "\4Pear", "\5apple", "\6Banana", "\5banjo" };
     (void)context;
@@ -6471,9 +6489,34 @@ int main(int argc, char **argv) {
             printf("SetStandardDropLocation: %x\n", (unsigned)place);
             failures++;
         }
+        // An Apple event sent to this process reaches the handler installed for it, and its answer comes back.
+        {
+            struct { UInt32 high, low; } self = { 0, 2 };
+            AEDesc target = { 0, NULL };
+            AppleEvent sent = { 0, NULL }, answer = { 0, NULL }, unhandled = { 0, NULL }, none = { 0, NULL };
+            SInt32 carried = 14, answered = 0;
+            DescType answerType = 0;
+            long answerSize = 0;
+            AECreateDesc('psn ', &self, sizeof self, &target);
+            AECreateAppleEvent('Test', 'Trpl', &target, -1, 0, &sent);
+            AECreateAppleEvent('Test', 'None', &target, -1, 0, &unhandled);
+            AEPutParamPtr(&sent, '----', 'long', &carried, sizeof carried);
+            OSErr installed = AEInstallEventHandler('Test', 'Trpl', tripleIt, (SRefCon)5, false);
+            // kAEWaitReply is 3, kAENormalPriority 0.
+            OSErr sentResult = AESend(&sent, &answer, 3, 0, 60, NULL, NULL);
+            OSErr read = AEGetParamPtr(&answer, '----', 'long', &answerType, &answered, sizeof answered, &answerSize);
+            OSErr nobody = AESend(&unhandled, &none, 3, 0, 60, NULL, NULL);
+            if (installed != noError || sentResult != noError || eventsHandled != 11 || read != noError || answered != 42 || nobody != -1708) {
+                printf("AESend: %d, %d, handled %d, read %d, %d; no handler %d\n", installed, sentResult, eventsHandled, read, (int)answered, nobody);
+                failures++;
+            }
+            AEDisposeDesc(&none);
+            AEDisposeDesc(&answer);
+            AEDisposeDesc(&unhandled);
+            AEDisposeDesc(&sent);
+            AEDisposeDesc(&target);
+        }
         // Where the drop landed, as a descriptor: none until one is set, then a copy of it.
-        extern OSErr AECreateDesc(DescType typeCode, const void *dataPtr, long dataSize, AEDesc *result);
-        extern OSErr AEGetDescData(const AEDesc *theAEDesc, void *dataPtr, long maximumSize);
         AEDesc landed = { 'long', NULL }, given = { 0, NULL };
         SInt32 landedAt = 1234, landedRead = 0;
         OSErr unset = GetDropLocation(dropped, &landed);
