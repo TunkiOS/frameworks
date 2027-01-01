@@ -86,6 +86,7 @@ extension UITextField {
     /// control's own values (see TextArchiving.swift).
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        controlRecord.symbolAnimation = true
         decodeTextField(from: coder)
     }
 
@@ -98,6 +99,11 @@ extension UITextField {
     /// Makes an empty field at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        // QUIRK: a new field draws over what is behind it, puts its content on the left and animates symbols;
+        // observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        isOpaque = false
+        controlRecord.horizontalAlignment = .left
+        controlRecord.symbolAnimation = true
     }
 
     // MARK: Text
@@ -107,7 +113,7 @@ extension UITextField {
     @objc var text: String? {
         get { field.content.string }
         set {
-            replaceContent(onOneLine(NSAttributedString(string: newValue ?? "", attributes: plainAttributes())))
+            replaceContent(onOneLine(NSAttributedString(string: newValue ?? "", attributes: plainAttributes())), plain: true)
             field.givenAttributed = false
         }
     }
@@ -567,6 +573,10 @@ extension UITextField {
         set { field.clearsOnInsertion = newValue }
     }
 
+    /// The undo manager of the field's own changes while it is edited, and the one of the responders after it otherwise.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runTextUndoTests.
+    @objc public override var undoManager: UndoManager? { field.editing ? textUndo.manager : super.undoManager }
+
     /// An enabled field takes first responder, to be edited.
     @objc public override var canBecomeFirstResponder: Bool { isEnabled }
 
@@ -764,10 +774,10 @@ extension UITextField {
         input.span(range).map { input.editing.text(in: $0) }
     }
 
-    /// Replaces the text of a range.
+    /// Replaces the text of a range; the insertion point goes after the new text.
     @objc(replaceRange:withText:) func replace(_ range: UITextRange, withText text: String) {
         guard let span = input.span(range) else { return }
-        apply(input.editing.replace(span, with: Self.withoutAttachments(text)))
+        apply(input.editing.replaceRange(span, with: Self.withoutAttachments(text)), as: .replacing)
     }
 
     /// The selection; setting it tells the delegate.
@@ -1036,11 +1046,14 @@ extension UITextField {
     }
 
     /// Puts in new content; the editing model keeps its selection's place, cut to the new text.
-    /// QUIRK: in a field being edited the insertion point goes to the end of a text that is not the one before; observed
-    /// on Mac Catalyst 27.0, pinned by TextPointingTests.
-    @nonobjc final func replaceContent(_ content: NSAttributedString) {
-        let moves = field.editing && content.string != field.content.string
+    /// QUIRK: in a field being edited the insertion point goes to the end, but not when `text` is set to the text there is;
+    /// observed on Mac Catalyst 27.0, pinned by TextPointingTests and runTextUndoTests.
+    /// - Parameter plain: whether it was set without attributes: then a text with the same letters is no other one to undo.
+    @nonobjc final func replaceContent(_ content: NSAttributedString, plain: Bool = false) {
+        let isSame = plain && content.string == field.content.string, moves = field.editing && !isSame
         let selection = moves ? TextSpan(location: content.length, length: 0) : input.editing.selection
+        if !isSame { extras.undo?.textWasSet() }
+        extras.placeholders = []
         field.content = NSMutableAttributedString(attributedString: content)
         field.unshrunk = nil
         input.editing.setText(content.string)
@@ -1169,17 +1182,39 @@ extension UITextField {
     }
 
     /// Applies a change of the editing model to the attributed text, then tells whoever listens.
-    @nonobjc final func apply(_ change: TextChange) {
-        let range = NSRange(location: change.replaced.location, length: change.replaced.length)
+    @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil, as kind: TextUndo.Step.Kind = .typing,
+                              placeholder: TextPlaceholderChange? = nil) {
+        let text = attributed ?? NSAttributedString(string: change.inserted, attributes: typingAttributes ?? plainAttributes())
+        textUndo.record(change, of: undoContent(of: change.replaced), insertedLength: text.length, as: kind, placeholder: placeholder)
+        put(text, in: change.replaced)
+        if case .putting(let placeholder) = placeholder { extras.placeholders.append(FieldPlaceholder(placeholder: placeholder, location: change.replaced.location)) }
+        toldOfChange()
+    }
+
+    /// The part of a span that is in the field's text, and what stands there in the fonts it was given.
+    @nonobjc final func undoContent(of span: TextSpan) -> (span: TextSpan, text: NSAttributedString) {
+        let text = field.unshrunk ?? field.content
+        let start = min(max(span.location, 0), text.length), end = min(max(span.end, start), text.length)
+        return (TextSpan(from: start, to: end), text.attributedSubstring(from: NSRange(location: start, length: end - start)))
+    }
+
+    /// Puts text in place of a span of the field's, which has the fonts it was given back.
+    @nonobjc private func put(_ text: NSAttributedString, in span: TextSpan) {
         if let unshrunk = field.unshrunk {
             field.content = NSMutableAttributedString(attributedString: unshrunk)
             field.unshrunk = nil
             field.shrunkFont = nil
         }
-        field.content.replaceCharacters(in: range, with: NSAttributedString(string: change.inserted, attributes: typingAttributes ?? plainAttributes()))
+        field.content.replaceCharacters(in: NSRange(location: span.location, length: span.length), with: text)
+        extras.placeholders = extras.placeholders.compactMap { $0.after(replacing: span, with: text.length) }
         invalidateIntrinsicContentSize()
         setNeedsLayout()
         setNeedsDisplay()
+    }
+
+    /// Tells the targets and the observers of an edited field, its selection views, its search bar and its delegate
+    /// that the text changed.
+    @nonobjc private func toldOfChange() {
         if field.editing {
             sendActions(for: .editingChanged)
             NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
@@ -1187,6 +1222,22 @@ extension UITextField {
         extras.pointing?.changed()
         field.owner?.fieldDidChange()
         field.delegate?.textFieldDidChangeSelection?(self)
+    }
+
+    /// Makes a change that takes another back, and tells of it.
+    @nonobjc final func remake(_ span: TextSpan, with text: NSAttributedString, selecting selection: TextSpan) {
+        input.editing.unmarkText()
+        put(text, in: input.editing.replace(span, with: text.string).replaced)
+        input.editing.select(selection)
+        toldOfChange()
+    }
+
+    /// What takes the field's changes back, made the first time it is needed.
+    @nonobjc final var textUndo: TextUndo {
+        if let made = extras.undo { return made }
+        let made = TextUndo(self)
+        extras.undo = made
+        return made
     }
 
     /// All of a secure text, while the next change is to take its place.
