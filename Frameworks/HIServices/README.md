@@ -58,9 +58,17 @@ are the program's handles; the resources are CarbonCore's Resource Manager's.
 The labels are the seven of that system, with its names in English: there are
 no preferences for them here. `PlotSICNHandle` draws nothing, as that system
 drew nothing. The three calls that take a point are in `Sources32/Icons.c`,
-since Swift can't spell a structure passed by value. Color icons (`GetCIcon`,
-`PlotCIcon`, `PlotCIconHandle`, `DisposeCIcon`) and Icon Services' `IconRef`
-calls aren't written.
+since Swift can't spell a structure passed by value.
+
+`GetCIcon` reads a 'cicn' resource into a color icon record: a handle whose
+pixel map has a handle of its color table, whose two bitmaps' bits follow the
+record, and whose last field is a handle of the pixels; Graphite's
+`ColorIconStorage` lays it out. `PlotCIcon` plots such a record where its mask
+is, stretched or shrunk to the rectangle, from what `GetCIcon` read: changes a
+program makes to the record's pixels or colors afterwards aren't seen, and a
+record it built itself isn't plotted. `PlotCIconHandle` answers `unimpErr` for
+an alignment or a transform, which aren't applied to color icons here.
+Icon Services' `IconRef` calls aren't written.
 
 ```sh
 Scripts/build-hitoolbox-32-swift.sh i386
