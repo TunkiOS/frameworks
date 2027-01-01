@@ -221,7 +221,7 @@ extension UICommand {
         if !title.isEmpty { parts.append("title = \(title)") }
         parts.append("action: \(NSStringFromSelector(commandRecord.action))")
         if let key = self as? UIKeyCommand {
-            if let input = key.input { parts.append("input: \(input)") }
+            parts.append("input: \(key.input ?? "<none>")")
             if let names = MenuValues.modifierDescription(key.modifierFlags.rawValue) { parts.append("modifierFlags: \(names)") }
         }
         return parts.joined(separator: "; ") + ">"
