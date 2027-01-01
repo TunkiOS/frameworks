@@ -26,7 +26,7 @@ public struct EdgeInsets: Equatable, Sendable {
     }
 }
 
-/// Where a button puts its image and title: the image before the title, the
+/// Where a button puts its image and title: the image before the title (on its right from right to left), the
 /// two side by side as one group, placed in the content rectangle by the
 /// control's alignments. A title or image edge inset moves that part alone.
 public struct ButtonLayout: Equatable {
@@ -41,9 +41,17 @@ public struct ButtonLayout: Equatable {
     /// The insets that move the image.
     public var imageInsets: EdgeInsets
 
+    /// Whether the title is on the left of the image.
+    ///
+    /// QUIRK: the insets are not turned around with the two, and where the alignment fills the button, the image stays on the
+    /// left. Observed with every alignment, with insets and without, on Mac Catalyst 27.0, pinned by `ConfiguredButtonLayoutTests` and
+    /// runMirroredControlTests.
+    public var rightToLeft: Bool
+
     /// Makes a layout.
     public init(horizontalAlignment: Int = 0, verticalAlignment: Int = 0, contentInsets: EdgeInsets = .zero,
-                titleInsets: EdgeInsets = .zero, imageInsets: EdgeInsets = .zero) {
+                titleInsets: EdgeInsets = .zero, imageInsets: EdgeInsets = .zero, rightToLeft: Bool = false) {
+        self.rightToLeft = rightToLeft
         self.horizontalAlignment = horizontalAlignment
         self.verticalAlignment = verticalAlignment
         self.contentInsets = contentInsets
@@ -83,12 +91,12 @@ public struct ButtonLayout: Equatable {
     ///
     /// QUIRK: a title taller than the content is not cut: it reaches out of it, and of the button, on both sides, or past
     /// the edge it is not aligned to. Observed with fonts of 18 and 30 points in buttons 10 to 60 points high, in each
-    /// vertical alignment, on Mac Catalyst 27.0, pinned by `ButtonLayoutTests` and runButtonKindPictureTests.
+    /// vertical alignment, on Mac Catalyst 27.0, pinned by `ConfiguredButtonLayoutTests` and runButtonKindPictureTests.
     public func titleRect(content: Box, titleWidth: Double, titleHeight: Double, imageWidth: Double) -> Box {
         let room = titleInsets.inset(content).width - imageWidth
         let width = max(min(titleWidth, room), 0)
         let group = imageWidth + width
-        var rect = place(width: width, height: titleHeight, groupWidth: group, offset: imageWidth, in: content, insets: titleInsets, fits: false)
+        var rect = place(width: width, height: titleHeight, groupWidth: group, offset: rightToLeft && horizontalAlignment != 3 ? 0 : imageWidth, in: content, insets: titleInsets, fits: false)
         if horizontalAlignment == 3 { rect.x = titleInsets.inset(content).x + imageWidth; rect.width = max(room, 0) }
         return rect
     }
@@ -98,7 +106,7 @@ public struct ButtonLayout: Equatable {
         let area = imageInsets.inset(content)
         let width = min(imageWidth, max(area.width, 0))
         let title = max(min(titleWidth, area.width - width), 0)
-        var rect = place(width: width, height: imageHeight, groupWidth: width + title, offset: 0, in: content, insets: imageInsets, fits: true)
+        var rect = place(width: width, height: imageHeight, groupWidth: width + title, offset: rightToLeft && horizontalAlignment != 3 ? title : 0, in: content, insets: imageInsets, fits: true)
         if horizontalAlignment == 3 { rect.x = area.x; rect.width = width }
         return rect
     }
