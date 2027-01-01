@@ -8,6 +8,7 @@ extension UITabBarController {
     /// controller's own values. No tab is selected until the controller appears.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        setUpAsContainer(from: coder)
         decodeTabs(from: coder)
     }
 
@@ -20,13 +21,20 @@ extension UITabBarController {
     }
 
     /// A tab bar controller with no tabs; the nib is not read.
+    ///
+    /// QUIRK: a tab bar controller made in code has its view loaded, and hears `viewDidLoad`, before this returns;
+    /// observed on Mac Catalyst 27.0, pinned by runControllerDefaultTests.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        setUpAsContainer()
+        loadViewIfNeeded()
     }
 
     /// A tab bar controller showing tabs, with the first selected.
     @objc(initWithTabs:) init(tabs: [UITab]) {
         super.init(nibName: nil, bundle: nil)
+        setUpAsContainer()
+        loadViewIfNeeded()
         setTabs(tabs, animated: false)
     }
 
@@ -67,7 +75,7 @@ extension UITabBarController {
 
     /// The part of the controller's view that no tab bar, sidebar or accessory covers.
     ///
-    /// QUIRK: asking for it loads the view, which owns it, and it is called `UITabBarController.contentLayoutGuide`;
+    /// QUIRK: the view owns it, and it is called `UITabBarController.contentLayoutGuide`;
     /// observed on Mac Catalyst 27.0, pinned by runTabAccessoryTests.
     @available(iOS 26.0, macCatalyst 26.0, *)
     @objc var contentLayoutGuide: UILayoutGuide {
@@ -279,6 +287,28 @@ extension UITabBarController {
         record.displayed.map { [$0] } ?? []
     }
 
+    /// The tabs' controllers get their appearance callbacks from this one, not from their parent's rule.
+    @objc public override var shouldAutomaticallyForwardAppearanceMethods: Bool { false }
+
+    /// The selected controller, then the view.
+    @objc public override var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        (selectedViewController.map { [$0] } ?? []) + super.preferredFocusEnvironments
+    }
+
+    // The selected controller decides for the system's interface; observed on Mac Catalyst 27.0 and pinned by
+    // runControllerDefaultTests.
+
+    /// The selected controller.
+    @objc(childViewControllerForStatusBarStyle) public override var childForStatusBarStyle: UIViewController? { selectedViewController }
+    /// The selected controller.
+    @objc(childViewControllerForStatusBarHidden) public override var childForStatusBarHidden: UIViewController? { selectedViewController }
+    /// The selected controller.
+    @objc(childViewControllerForScreenEdgesDeferringSystemGestures) public override var childForScreenEdgesDeferringSystemGestures: UIViewController? { selectedViewController }
+    /// The selected controller.
+    @objc(childViewControllerForHomeIndicatorAutoHidden) public override var childForHomeIndicatorAutoHidden: UIViewController? { selectedViewController }
+    /// The selected controller.
+    @objc public override var childViewControllerForPointerLock: UIViewController? { selectedViewController }
+
     /// As the controller is about to appear, the selected controller's view is put in place.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -485,9 +515,9 @@ extension UIViewController {
         set { barItems.tabBarItem = newValue }
     }
 
-    /// The nearest tab bar controller above this one, itself if it is one.
+    /// The nearest tab bar controller above this one; a tab bar controller is not its own.
     @objc var tabBarController: UITabBarController? {
-        var current: UIViewController? = self
+        var current = parent
         while let controller = current {
             if let found = controller as? UITabBarController { return found }
             current = controller.parent
