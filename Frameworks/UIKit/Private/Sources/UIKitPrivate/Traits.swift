@@ -161,6 +161,11 @@ public struct TraitValues: Hashable {
         TraitValues(values.merging(other.values) { _, new in new })
     }
 
+    /// The values of the traits named, and no others.
+    public func only(_ identifiers: [String]) -> TraitValues {
+        TraitValues(values.filter { identifiers.contains($0.key) })
+    }
+
     /// Lays a list of collections over each other, later ones winning.
     public static func merged(_ list: [TraitValues]) -> TraitValues {
         list.reduce(TraitValues()) { $0.overlaid(with: $1) }
