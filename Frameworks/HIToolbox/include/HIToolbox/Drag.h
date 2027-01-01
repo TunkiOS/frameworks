@@ -507,6 +507,12 @@ extern OSErr DragPostScroll(DragRef theDrag);
 /// After part of a highlighted window was redrawn.
 extern OSErr UpdateDragHilite(DragRef theDrag, RgnHandle updateRgn);
 
+/// Gives a copy of the descriptor of where a drop landed, a null descriptor until the receiver sets one.
+extern OSErr GetDropLocation(DragRef theDrag, AEDesc *dropLocation);
+
+/// Says where a drop landed, as an Apple event descriptor the drag copies.
+extern OSErr SetDropLocation(DragRef theDrag, const AEDesc *dropLocation);
+
 /// Says which standard place a drop landed in.
 extern OSStatus SetStandardDropLocation(DragRef theDrag, StandardDropLocation dropLocation);
 
