@@ -79,8 +79,10 @@ extension UIViewController {
     /// Starts to present a controller, for the one that was asked to.
     @nonobjc func startPresenting(_ controller: UIViewController, from source: UIViewController, _ animated: Bool, _ completion: (() -> Void)?) {
         guard controller !== self, controller.state.presenting == nil else { return }
+        // QUIRK: a presenter in no window presents nothing, though its view is loaded, and that of one in a style that fills
+        // the window; observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests.
         guard state.presented == nil, let window = state.view?.window else {
-            controller.loadViewIfNeeded()
+            if [.fullScreen, .overFullScreen].contains(controller.presentedStyle) { controller.loadViewIfNeeded() }
             loadViewIfNeeded()
             return
         }
@@ -90,12 +92,21 @@ extension UIViewController {
             animated ? shown.transitioningDelegate?.animationController?(forPresented: shown, presenting: self, source: source) : nil
         }
         var given = animator(for: controller)
+        func interaction(for shown: UIViewController) -> (any UIViewControllerInteractiveTransitioning)? {
+            let asked = given.flatMap { shown.transitioningDelegate?.interactionControllerForPresentation?(using: $0) }
+            UIPercentDrivenInteractiveTransition.awaitStart(asked)
+            return asked
+        }
+        var drives = interaction(for: controller)
         controller.loadViewIfNeeded()
         let coordinator = TransitionCoordinator(from: self, to: controller, animated: animated, duration: PresentationChange.duration)
         coordinator.isPresentation = true
         coordinator.begin()
         let (presentation, incoming) = chosen.adapt(for: window, coordinator)
-        if incoming !== controller { given = animator(for: incoming) }
+        if incoming !== controller {
+            given = animator(for: incoming)
+            drives = interaction(for: incoming)
+        }
         state.presented = incoming
         incoming.state.presenting = self
         incoming.state.beingPresented = true
@@ -104,13 +115,18 @@ extension UIViewController {
         let change = PresentationChange.start()
         let now = TransitionCoordinator.isContainerChanging(in: self)
         change.begin(now: now) { [self] in
+            (presentation as? UIPopoverPresentationController)?.aboutToShow()
+            // QUIRK: without an animation, what is given to the coordinator from now on runs after the view is announced, and
+            // what it was given before first; observed on Mac Catalyst 27.0, pinned by runContainerProgramTests.
+            let early = animated ? nil : coordinator.blocksSoFar()
             presentation.begin(showing: incoming, from: self, in: state.view?.window ?? window)
             let covers = presentation.covers && isShown
             incoming.state.coversPresenter = covers
             if covers { beginDisappearance(animated) }
             incoming.beginAppearance(animated)
-            incoming.runPresentationTransition(presentation, presenting: self, animated: animated, given, change) {
-                coordinator.runAlongside()
+            incoming.runPresentationTransition(presentation, presenting: self, animated: animated, given, drives, change) {
+                defer { coordinator.runAlongside() }
+                if let early { coordinator.runFirst(early) } else { coordinator.runAlongside() }
                 if now { return incoming.announceWhenPlaced() }
                 presentation.container?.layoutIfNeeded()
                 incoming.announceAppearance(animated)
@@ -204,6 +220,8 @@ extension UIViewController {
         }
         // Each is asked for, and the topmost one's goes.
         let animators = pairs.map { animated ? $0.0.transitioningDelegate?.animationController?(forDismissed: $0.0) : nil }
+        let drives = animators[0].flatMap { top.transitioningDelegate?.interactionControllerForDismissal?(using: $0) }
+        UIPercentDrivenInteractiveTransition.awaitStart(drives)
         let coordinator = TransitionCoordinator(from: first, to: self, animated: animated, duration: PresentationChange.duration)
         coordinator.isPresentation = true
         coordinator.style = first.ownActivePresentation?.presentationStyle ?? .none
@@ -214,7 +232,7 @@ extension UIViewController {
             var returned: UIViewController?
             for (leaving, presenter) in pairs {
                 leaving.ownActivePresentation?.dismissalTransitionWillBegin()
-                if let one = returned { one.viewIfLoaded?.layoutIfNeeded(); one.announceAppearance(animated); one.state.beingPresented = false }
+                if let one = returned { one.viewIfLoaded?.layoutIfNeeded(); one.announceReturn(animated); one.state.beingPresented = false }
                 returned = nil
                 if leaving.isShown { leaving.beginDisappearance(animated) }
                 guard leaving.state.coversPresenter else { continue }
@@ -227,10 +245,10 @@ extension UIViewController {
                 presenter.returnToWindow()
                 returned = presenter
             }
-            top.runDismissalTransition(to: self, animated: animated, animators[0], change) {
+            top.runDismissalTransition(to: self, animated: animated, animators[0], drives, change) {
                 if let returned {
                     returned.viewIfLoaded?.layoutIfNeeded()
-                    returned.announceAppearance(animated)
+                    returned.announceReturn(animated)
                 }
                 coordinator.runAlongside()
             } ended: { completed in
@@ -257,6 +275,7 @@ extension UIViewController {
 
     /// Has a controller stay whose dismissal was given up.
     @nonobjc private func keep(_ staying: UIViewController, _ animated: Bool) {
+        staying.ownActivePresentation?.dismissalTransitionDidEnd(false)
         if staying.state.coversPresenter {
             beginDisappearance(animated)
             endDisappearance(animated)
@@ -269,6 +288,5 @@ extension UIViewController {
             staying.endAppearance(animated)
         }
         (staying.state.beingPresented, staying.state.beingDismissed) = (false, false)
-        staying.ownActivePresentation?.dismissalTransitionDidEnd(false)
     }
 }
