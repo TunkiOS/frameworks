@@ -434,6 +434,10 @@ targets.append(.target(name: "ImageCapture32", path: "Frameworks/ImageCapture/So
 // 32-bit processors (Scripts/build-securityhi-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "SecurityHI32", type: .dynamic, targets: ["SecurityHI32"]))
 targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// Print, a Linux library for the 32-bit processors only, has Carbon's printing dialogs, with no printing system to make a session
+// with (Scripts/build-print-32.sh).
+products.append(.library(name: "Print32", type: .dynamic, targets: ["Print32"]))
+targets.append(.target(name: "Print32", path: "Frameworks/Print/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
