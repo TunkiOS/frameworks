@@ -50,10 +50,6 @@ TXNVersionValue (TXNVersionInformation)(TXNFeatureBits *oFeatureFlags) { HIToolb
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
 OSErr (TranslateFile)(const FSSpec *sourceDocument, const FSSpec *destinationDocument, const FileTranslationSpec *howToTranslate) { return unimplemented; }
 OSErr (TranslateScrap)(GetScrapDataUPP sourceDataGetter, void *sourceDataGetterRefCon, ScrapType destinationFormat, Handle destinationData, short progressDialogID) { return unimplemented; }
-void (TypeSelectClear)(TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
-short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr) { HIToolboxPlaceholder(__func__); }
-short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr) { HIToolboxPlaceholder(__func__); }
-Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr) { HIToolboxPlaceholder(__func__); }
 OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 
 // Exported by the 32-bit library but declared by no header of the current SDK.
