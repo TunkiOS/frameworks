@@ -76,6 +76,14 @@ static void timedOut(int signal) {
     _exit(1);
 }
 
+// A crash says which check it came after, and fails the test.
+static void crashed(int signal) {
+    static const char text[] = "FAIL a crash, after: ";
+    (void)signal;
+    if (write(1, text, sizeof text - 1) < 0 || write(1, lastCheck, strlen(lastCheck)) < 0 || write(1, "\n", 1) < 0) _exit(1);
+    _exit(1);
+}
+
 static void check(int passed, const char *what) {
     lastCheck = what;
     if (passed) return;
@@ -113,6 +121,13 @@ static OSErr (*customControl)(void *, int32_t, void *);
 static void (*dialogDispose)(void *);
 static OSErr controlResult, sortResult;
 static int cancelAtStart;
+// What the procedure made of a file dialog's own messages: the idle events it had, the control message it sends
+// from one, the items in the selections it heard of, what kind of descriptor a new place came as, and whether
+// the dialog it hears from has a window.
+static int idleCount, controlAtIdle, selectedTotal, expectsWindow = 1;
+static uint32_t locationType;
+static void *(*dialogWindow)(void *);
+static OSErr (*countListItems)(const AEDesc *, long *);
 
 // The Apple Event Manager's and the File Manager's, for what a reply's selection holds.
 static OSErr (*getNthPtr)(const AEDesc *, long, uint32_t, uint32_t *, uint32_t *, void *, long, long *);
@@ -184,9 +199,20 @@ static void makeFile(const char *folder, const char *name) {
 }
 
 static void events(int32_t message, NavCBRec *record, void *data) {
+    if (message == 0) {
+        // An event, here an idle one: what the procedure asks of the dialog now is done.
+        idleCount++;
+        if (controlAtIdle) controlResult = customControl(record->context, controlAtIdle, NULL);
+        return;
+    }
     if (heardCount < 8) heard[heardCount++] = message;
-    if (record->version == 1 && record->context == expectedDialog && record->window == NULL && data == (void *)&heardCount
+    void *window = dialogWindow != NULL ? dialogWindow(record->context) : NULL;
+    if (record->version == 1 && (expectedDialog != NULL ? record->context == expectedDialog : record->context != NULL)
+        && record->window == window && (window != NULL) == expectsWindow && data == (void *)&heardCount
         && record->userAction == (message == 12 ? expectedAction : record->userAction)) recordsRight++;
+    long selected = 0;
+    if (message == 7 && countListItems != NULL && countListItems(record->eventDataParms, &selected) == 0) selectedTotal += selected;
+    if (message == 5 && record->eventDataParms != NULL) locationType = ((AEDesc *)record->eventDataParms)->descriptorType;
     if (message == 2) {
         sortResult = customControl(record->context, 8, NULL);
         if (terminateAtStart) controlResult = customControl(record->context, 30, NULL);
@@ -236,7 +262,8 @@ int main(int argc, char **argv) {
     // end is canceled, and fails its check, and doesn't wait for ever; what is left is flushed before the next
     // one's keys. The alarm ends a dialog that no key reaches.
     signal(SIGALRM, timedOut);
-    alarm(180);
+    signal(SIGSEGV, crashed);
+    alarm(480);
     setvbuf(stdout, NULL, _IONBF, 0);
     int16_t (*postEvent)(uint16_t, uint32_t) = find("PostEvent");
     void (*flushEvents)(uint16_t, uint16_t) = find("FlushEvents");
@@ -251,13 +278,19 @@ int main(int argc, char **argv) {
     OSErr (*disposeReply)(NavReplyRecord *) = find("NavDisposeReply"), (*completeSave)(NavReplyRecord *, uint32_t) = find("NavCompleteSave");
     OSErr (*translateFile)(NavReplyRecord *, uint32_t) = find("NavTranslateFile");
     NavReplyRecord reply;
+    customControl = find("NavCustomControl");
+    dialogWindow = find("NavDialogGetWindow");
+    countListItems = find("AECountItems");
     memset(&reply, 0x55, sizeof reply);
     flushEvents(everyEvent, 0);
     postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
     check(getFile(NULL, &reply, &options, events, NULL, NULL, NULL, &heardCount) == userCanceled && reply.version == 2 && reply.validRecord == 0
           && reply.replacing == 0 && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL && reply.saveFileName == NULL
-          && reply.reserved[224] == 0 && heardCount == 0 && getFile(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL) == -50, "NavGetFile");
+          && reply.reserved[224] == 0 && heardCount == 4 && heard[0] == 2 && heard[1] == 10 && heard[2] == 12 && heard[3] == 3
+          && recordsRight == 4 && getFile(NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL) == -50, "NavGetFile");
+    heardCount = 0;
+    recordsRight = 0;
     check(completeSave(&reply, 0) == 0 && translateFile(&reply, 0) == 0 && completeSave(NULL, 0) == -50 && translateFile(NULL, 0) == -50,
           "NavCompleteSave, NavTranslateFile");
     check(disposeReply(&reply) == 0 && reply.validRecord == 0 && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL
@@ -324,7 +357,6 @@ int main(int argc, char **argv) {
     uint32_t (*userAction)(void *) = find("NavDialogGetUserAction");
     void *(*getWindow)(void *) = find("NavDialogGetWindow");
     dialogDispose = find("NavDialogDispose");
-    customControl = find("NavCustomControl");
     void *opening = NULL;
     check(createGetFile(&creation, NULL, events, NULL, NULL, &heardCount, &opening) == 0 && opening != NULL
           && createGetFile(&creation, NULL, NULL, NULL, NULL, NULL, NULL) == -50, "NavCreateGetFileDialog");
@@ -333,8 +365,9 @@ int main(int argc, char **argv) {
     flushEvents(everyEvent, 0);
     postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
-    check(run(opening) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3 && sortResult == messageFailed,
-          "NavDialogRun");
+    // The procedure hears the dialog start, its Cancel button, the user's action and the end.
+    check(run(opening) == 0 && heardCount == 4 && heard[0] == 2 && heard[1] == 10 && heard[2] == 12 && heard[3] == 3 && recordsRight == 4
+          && sortResult == messageFailed && getWindow(opening) == NULL, "NavDialogRun");
     memset(&reply, 0x55, sizeof reply);
     check(userAction(opening) == 1 && getReply(opening, &reply) == wrongState && reply.validRecord == 0 && reply.version == 2
           && getReply(opening, NULL) == -50 && getReply(&reply, &reply) == -50, "a canceled dialog's outcome");
@@ -361,7 +394,8 @@ int main(int argc, char **argv) {
     flushEvents(everyEvent, 0);
     postEvent(keyDown, escapeKey);
     postEvent(keyDown, escapeKey);
-    check(run(opening) == 0 && heardCount == 2 && heard[1] == 12 && run(opening) == -50 && userAction(opening) == 0, "NavDialogDispose while running");
+    check(run(opening) == 0 && heardCount == 3 && heard[1] == 10 && heard[2] == 12 && run(opening) == -50 && userAction(opening) == 0,
+          "NavDialogDispose while running");
     disposeAtUserAction = 0;
     dialogDispose(opening);
     dialogDispose(NULL);
@@ -417,6 +451,7 @@ int main(int argc, char **argv) {
         void *saveAlert = NULL;
         check(createAskSave(&creation, 1, events, &heardCount, &saveAlert) == 0 && saveAlert != NULL, "NavCreateAskSaveChangesDialog");
         expectedDialog = saveAlert;
+        expectsWindow = 0;
         heardCount = 0;
         recordsRight = 0;
         expectedAction = 6;
@@ -430,6 +465,7 @@ int main(int argc, char **argv) {
         terminateAtStart = 1;
         check(run(saveAlert) == 0 && heardCount == 2 && userAction(saveAlert) == 0, "a Save Changes alert ended by the program");
         terminateAtStart = 0;
+        expectsWindow = 1;
         dialogDispose(saveAlert);
 
         // The Review Changes alert: its default button reviews.
@@ -623,13 +659,55 @@ int main(int argc, char **argv) {
     postEvent(keyDown, returnKey);
     postEvent(keyDown, escapeKey);
     memset(&reply, 0x55, sizeof reply);
-    check(run(picking) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3
-          && userAction(picking) == 2, "an Open dialog reference, opened");
+    selectedTotal = 0;
+    // Between the start and the end it hears a row selected and the default button.
+    check(run(picking) == 0 && heardCount == 5 && heard[0] == 2 && heard[1] == 7 && heard[2] == 9 && heard[3] == 12 && heard[4] == 3
+          && recordsRight == 5 && selectedTotal == 1 && userAction(picking) == 2, "an Open dialog reference, opened");
     check(getReply(picking, &reply) == 0 && reply.validRecord == 1 && countItems(&reply.selection, &count) == 0 && count == 1
           && pathEnds(&reply, 'fsrf', expected), "an Open dialog reference's reply");
     disposeReply(&reply);
     expectedAction = 1;
     dialogDispose(picking);
+
+    // An older call's procedure hears the same, its record's context being a dialog while the window is up: a
+    // folder selected, the default button, nothing selected in the folder that opens, the new place as an FSSpec,
+    // and the Cancel button.
+    expectedDialog = NULL;
+    heardCount = 0;
+    recordsRight = 0;
+    selectedTotal = 0;
+    locationType = 0;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'f');
+    postEvent(keyDown, returnKey);
+    postEvent(keyDown, escapeKey);
+    postEvent(keyDown, escapeKey);
+    check(getFile(&place, &reply, &options, events, NULL, NULL, NULL, &heardCount) == userCanceled && heardCount == 8 && heard[0] == 2
+          && heard[1] == 7 && heard[2] == 9 && heard[3] == 7 && heard[4] == 5 && heard[5] == 10 && heard[6] == 12 && heard[7] == 3
+          && recordsRight == 8 && selectedTotal == 1 && locationType == 'fss ', "an event procedure hears of the window");
+
+    // It has the idle events, and what it asks of the dialog from one is done: kNavCtlCancel ends it as canceled,
+    // and the Cancel button isn't heard of.
+    heardCount = 0;
+    idleCount = 0;
+    controlAtIdle = 15;
+    flushEvents(everyEvent, 0);
+    check(getFile(&place, &reply, &options, events, NULL, NULL, NULL, &heardCount) == userCanceled && reply.validRecord == 0
+          && idleCount >= 1 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3, "kNavCtlCancel from an idle event");
+    // kNavCtlAccept does what the default button does.
+    heardCount = 0;
+    idleCount = 0;
+    controlAtIdle = 16;
+    expectedAction = 2;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'a');
+    snprintf(expected, sizeof expected, "%s/alpha", folderName);
+    check(getFile(&place, &reply, &options, events, NULL, NULL, NULL, &heardCount) == 0 && reply.validRecord == 1
+          && pathEnds(&reply, 'fss ', expected) && idleCount >= 1 && heardCount == 4 && heard[1] == 7 && heard[2] == 12 && heard[3] == 3,
+          "kNavCtlAccept from an idle event");
+    disposeReply(&reply);
+    controlAtIdle = 0;
+    expectedAction = 1;
     if (makeString != NULL && release != NULL && stringBytes != NULL) {
         void *first = makeString(NULL, "delta.txt", 0x08000100), *second = makeString(NULL, "epsilon", 0x08000100), *saving = NULL;
         char name[64] = "";
@@ -774,9 +852,9 @@ int main(int argc, char **argv) {
     expectedDialog = NULL;
     heardCount = 0;
     check(newEvent(events) == (void *)events && newPreview(preview) == (void *)preview && newFilter(filter) == (void *)filter, "the procedure pointers");
-    invokeEvent(0, &record, &heardCount, events);
-    invokeEvent(0, &record, &heardCount, NULL);
-    check(heardCount == 1 && heard[0] == 0, "InvokeNavEventUPP");
+    invokeEvent(3, &record, &heardCount, events);
+    invokeEvent(3, &record, &heardCount, NULL);
+    check(heardCount == 1 && heard[0] == 3, "InvokeNavEventUPP");
     check(invokePreview(&record, &record, preview) == 1 && invokePreview(&record, &record, NULL) == 0, "InvokeNavPreviewUPP");
     check(invokeFilter(&record, NULL, NULL, 3, filter) == 0 && invokeFilter(&record, NULL, NULL, 3, NULL) == 1, "InvokeNavObjectFilterUPP");
     disposeEvent(events);
