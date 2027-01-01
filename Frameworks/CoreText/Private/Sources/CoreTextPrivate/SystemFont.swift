@@ -116,6 +116,16 @@ public enum SystemRole: Hashable, Sendable {
             self = .monospaced(weight, isItalic: isItalic)
             return
         }
+        // QUIRK: the narrower fonts are named by their weights, the lightest with two capitals, and the one for small screens by
+        // "Italic" alone where it is slanted and of no other weight. Observed on macOS 27.0.1 with CTFontCreateWithName and 104
+        // names; checkDesignNames pins it.
+        for (design, isCompact) in [("Compact-", true), ("Condensed-", false)] where upright.hasPrefix(SystemRole.prefix + design) {
+            let end = String(upright.dropFirst(SystemRole.prefix.count + design.count))
+            let weight = end.isEmpty && isItalic ? .regular : end == "UltraLight" ? .ultralight : end == "Ultralight" ? nil : SystemWeight(rawValue: end)
+            guard let weight, isCompact || !isItalic, !(end == "Regular" && isItalic) else { return nil }
+            self = isCompact ? .compact(weight, isItalic: isItalic) : .condensed(weight)
+            return
+        }
         switch name.dropFirst(SystemRole.prefix.count) {
         case "": self = .regular
         case "Bold", "Emphasized": self = .emphasized
