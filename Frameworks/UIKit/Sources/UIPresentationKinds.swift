@@ -317,8 +317,17 @@ extension UIPercentDrivenInteractiveTransition {
     @nonobjc final var curve = UIView.AnimationCurve(rawValue: 7) ?? .easeInOut
     @nonobjc final var timing: (any UITimingCurveProvider)?
     @nonobjc final var interactiveStart = true
+    /// Whether a change that was asked for, and has not started yet, is to be driven, and how that ended meanwhile.
+    @nonobjc final var awaited = false
+    @nonobjc final var early: Bool?
 
     @objc override init() { super.init() }
+
+    /// Takes note that a change which is going to start has this interaction controller, if it is one of this class.
+    @nonobjc static func awaitStart(_ interaction: (any UIViewControllerInteractiveTransitioning)?) {
+        guard let driven = interaction as? UIPercentDrivenInteractiveTransition else { return }
+        (driven.awaited, driven.early) = (true, nil)
+    }
 
     @objc var duration: CGFloat { animatorDuration }
     @objc var percentComplete: CGFloat { fraction }
@@ -347,10 +356,17 @@ extension UIPercentDrivenInteractiveTransition {
 
     /// Starts driving the transition: the animator runs its animations, which are then moved by percentage, and go on, or
     /// back, once the interaction is finished or cancelled.
+    ///
+    /// QUIRK: one finished or cancelled between the call that asks for the change and its start has the change go on, or
+    /// back, as soon as it starts; a percentage given by then is lost. Observed on Mac Catalyst 27.0, pinned by
+    /// runTransitionCoordinatorTests.
     @objc(startInteractiveTransition:)
     func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) {
         context = transitionContext
         fraction = 0
+        let ends = early
+        (awaited, early) = (false, nil)
+        defer { if let ends { ends ? finish() : cancel() } }
         guard let animator = (transitionContext as? TransitionContext)?.animator else { return }
         animatorDuration = CGFloat(animator.transitionDuration(using: transitionContext))
         (transitionContext as? TransitionContext)?.hold { animator.animateTransition(using: transitionContext) }
@@ -365,7 +381,7 @@ extension UIPercentDrivenInteractiveTransition {
     }
 
     @objc(cancelInteractiveTransition) func cancel() {
-        guard let context else { return }
+        guard let context else { return early = awaited ? false : nil }
         fraction = 0
         (context as? TransitionContext)?.restSpeed = speed
         context.cancelInteractiveTransition()
@@ -373,7 +389,7 @@ extension UIPercentDrivenInteractiveTransition {
     }
 
     @objc(finishInteractiveTransition) func finish() {
-        guard let context else { return }
+        guard let context else { return early = awaited ? true : nil }
         fraction = 1
         (context as? TransitionContext)?.restSpeed = speed
         context.finishInteractiveTransition()
