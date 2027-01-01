@@ -17,6 +17,9 @@ extension NSTextLineFragment {
     private var origin = CGPoint.zero
     @nonobjc private var typeset: CTLine?
 
+    /// A line of no text.
+    @objc override init() { super.init() }
+
     /// A line of the range of the text.
     @objc(initWithAttributedString:range:) init(attributedString: NSAttributedString, range: NSRange) {
         text = attributedString
