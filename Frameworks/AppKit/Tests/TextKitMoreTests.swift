@@ -49,6 +49,17 @@ func runTextKitMoreTests() {
     alternatives.noteSelectedAlternativeString("there")
     NotificationCenter.default.removeObserver(observer)
     check(noted == "there", "choosing an alternative is announced")
+    let worded = NSAttributedString(string: "their", attributes: [NSAttributedString.Key("NSTextAlternatives"): alternatives])
+    if let data = try? NSKeyedArchiver.archivedData(withRootObject: worded, requiringSecureCoding: true),
+       let list = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any], let objects = list["$objects"] as? [Any] {
+        // The value read may be of the class of this name in the system's UIFoundation, when that is loaded too.
+        let read = Result { try NSKeyedUnarchiver.unarchivedObject(ofClass: NSAttributedString.self, from: data) }
+        let back = (try? read.get())?.attribute(NSAttributedString.Key("NSTextAlternatives"), at: 0, effectiveRange: nil) as? NSObject
+        check(back?.value(forKey: "primaryString") as? String == "their" && back?.value(forKey: "alternativeStrings") as? [String] == ["there", "they're"],
+              "alternatives in an archived text are read back: \(read)")
+        let keys = objects.compactMap { $0 as? [String: Any] }.first { $0["NSPrimary"] != nil }.map { $0.keys.sorted() }
+        check(keys == ["$class", "NSAlternatives", "NSIdentifier", "NSLowConfidence", "NSPrimary"], "QUIRK: the keys of archived alternatives: \(keys ?? [])")
+    } else { check(false, "alternatives in an archived text") }
 
     // Font collections
     let collection = NSFontCollection(descriptors: [NSFontDescriptor(fontAttributes: [.family: "Helvetica"])])
