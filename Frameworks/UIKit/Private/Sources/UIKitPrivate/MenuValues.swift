@@ -47,6 +47,13 @@ public enum MenuValues {
         return names.isEmpty ? nil : "(" + names.joined(separator: "|") + ")"
     }
 
+    /// QUIRK: an action's description names its attributes as a menu's names its options; observed on Mac Catalyst 27.0
+    /// through -[UIAction description], pinned by `attributeNamesFollowTheSystemOrder`.
+    public static func attributeDescription(_ attributes: UInt) -> String? {
+        let names = ["Disabled", "Destructive", "Hidden", "KeepsMenuPresented"].enumerated().filter { attributes & (1 << $0.offset) != 0 }.map(\.element)
+        return names.isEmpty ? nil : "(" + names.joined(separator: "|") + ")"
+    }
+
     /// The states the children of a single-selection menu keep when it is
     /// made: the first that is on stays on, later ones go off, and mixed and
     /// off ones are left as they are. States are 0 off, 1 on, 2 mixed.
