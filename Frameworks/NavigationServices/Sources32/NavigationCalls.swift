@@ -1,8 +1,10 @@
 // Navigation.h's older calls in the 32-bit NavigationServices on Linux: the
 // ones that show a dialog and come back with a reply, the defaults for a
-// dialog's options, and a reply's upkeep. A dialog has no window yet, so
-// each of these comes back at once as though the user had canceled it.
+// dialog's options, and a reply's upkeep. The alerts are shown. A file
+// dialog has no window yet, so each of those comes back at once as though
+// the user had canceled it.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
+import GraphiteNavigation
 
 private let parameterError: Int16 = -50
 /// userCanceledErr.
@@ -32,12 +34,13 @@ private func cancel(_ reply: UnsafeMutableRawPointer?) -> Int16 {
     return userCanceled
 }
 
-/// What an alert comes back with: its Cancel button, which is 2 for each of them.
-private func cancelAlert(_ reply: UnsafeMutableRawPointer?) -> Int16 {
-    guard let reply else { return parameterError }
-    reply.storeBytes(of: 2, as: UInt32.self)
-    return 0
+/// A name or a message of a NavDialogOptions, a Str255 at an offset; empty with no options.
+private func text(_ dialogOptions: UnsafeMutableRawPointer?, at offset: Int) -> String {
+    dialogOptions.map { pascalText($0 + offset) } ?? ""
 }
+
+/// NavDialogOptions' savedFileName and message.
+private let savedFileNameOffset = 1034, messageOffset = 1290
 
 // MARK: Versions and defaults
 
@@ -129,27 +132,38 @@ public func navNewFolder(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: U
 
 // MARK: Alerts
 
-/// NavAskSaveChanges: the alert that asks whether to save changes: its Cancel button, kNavAskSaveChangesCancel, so
-/// that nothing is lost. paramErr with no reply.
+/// NavAskSaveChanges: shows the alert that asks whether to save the changes to the options' saved file, for the
+/// reason given, and answers with the button that ended it: Save, Cancel or Don't Save. paramErr with no reply.
 @c(NavAskSaveChanges)
 public func navAskSaveChanges(_ dialogOptions: UnsafeMutableRawPointer?, _ action: UInt32, _ reply: UnsafeMutableRawPointer?,
                               _ eventProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancelAlert(reply)
+    guard let reply else { return parameterError }
+    let asked = NavAlert.saveChanges(action: NavAskSaveChangesAction(rawValue: action) ?? .other,
+                                     documentName: text(dialogOptions, at: savedFileNameOffset))
+    reply.storeBytes(of: (ask(asked).saveChangesResult ?? .cancel).rawValue, as: UInt32.self)
+    return 0
 }
 
-/// NavCustomAskSaveChanges: the same alert with the program's own message: its Cancel button.
+/// NavCustomAskSaveChanges: the same alert with the options' message in place of the question about the document.
 @c(NavCustomAskSaveChanges)
 public func navCustomAskSaveChanges(_ dialogOptions: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                                     _ eventProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancelAlert(reply)
+    guard let reply else { return parameterError }
+    let asked = NavAlert.saveChanges(action: .other, documentName: text(dialogOptions, at: savedFileNameOffset),
+                                     customMessage: text(dialogOptions, at: messageOffset))
+    reply.storeBytes(of: (ask(asked).saveChangesResult ?? .cancel).rawValue, as: UInt32.self)
+    return 0
 }
 
-/// NavAskDiscardChanges: the alert that asks whether to go back to the saved document: its Cancel button,
-/// kNavAskDiscardChangesCancel.
+/// NavAskDiscardChanges: shows the alert that asks whether to go back to the saved version of the options' saved
+/// file, and answers with the button that ended it: Discard or Cancel. paramErr with no reply.
 @c(NavAskDiscardChanges)
 public func navAskDiscardChanges(_ dialogOptions: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?,
                                  _ eventProc: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
-    cancelAlert(reply)
+    guard let reply else { return parameterError }
+    let asked = NavAlert.discardChanges(documentName: text(dialogOptions, at: savedFileNameOffset))
+    reply.storeBytes(of: (ask(asked).discardChangesResult ?? .cancel).rawValue, as: UInt32.self)
+    return 0
 }
 
 // MARK: A reply's upkeep

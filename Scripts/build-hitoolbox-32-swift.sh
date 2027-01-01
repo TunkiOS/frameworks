@@ -109,11 +109,11 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-securityhi-32.sh" "$arch" "$out"
 # Print's dialogs, with no printing system to make a session with, which link nothing of ours.
 "$root/Scripts/build-print-32.sh" "$arch" "$out"
-# Navigation Services' calls, whose dialogs have no window yet, which link AE.
-"$root/Scripts/build-navigationservices-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
     -L "$out" -lHIToolboxPrivate -lCarbonCore -lAE -lHIServices -lCoreGraphics -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
+# Navigation Services, whose alerts are HIToolbox's standard alert, so it is built after it.
+"$root/Scripts/build-navigationservices-32.sh" "$arch" "$out"
 echo "$out/libHIToolbox.so"

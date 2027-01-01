@@ -438,10 +438,14 @@ targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Source
 // with (Scripts/build-print-32.sh).
 products.append(.library(name: "Print32", type: .dynamic, targets: ["Print32"]))
 targets.append(.target(name: "Print32", path: "Frameworks/Print/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
-// NavigationServices, a Linux library for the 32-bit processors only, has Navigation Services' calls, whose dialogs have no
-// window yet (Scripts/build-navigationservices-32.sh).
+// NavigationServices, a Linux library for the 32-bit processors only, has Navigation Services' calls: the alerts, over
+// Graphite's, and the file dialogs, which have no window yet (Scripts/build-navigationservices-32.sh).
 products.append(.library(name: "NavigationServices32", type: .dynamic, targets: ["NavigationServices32"]))
-targets.append(.target(name: "NavigationServices32", path: "Frameworks/NavigationServices/Sources32",
+targets.append(.target(name: "NavigationServices32",
+                       dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
+                           ? [.product(name: "GraphiteToolbox", package: "Graphite")]
+                           : ["GraphiteCore", "GraphiteNavigation"].map { .product(name: $0, package: "Graphite") },
+                       path: "Frameworks/NavigationServices/Sources32",
                        swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
@@ -632,7 +636,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.14", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.69", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.70", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
