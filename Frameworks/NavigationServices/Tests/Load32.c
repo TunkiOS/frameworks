@@ -1,9 +1,11 @@
 // Opens the 32-bit Linux NavigationServices as a loader would, by its path,
 // and calls Navigation Services: the defaults for a dialog's options, the
-// dialogs that give a reply, and the dialog references, which a program can
-// make, configure and run. No dialog has a window yet, so each ends as
-// canceled.
+// dialogs that give a reply, the alerts, and the dialog references, which a
+// program can make, configure and run. The alerts are shown, and a key
+// posted ahead of each answers it. No file dialog has a window yet, so each
+// ends as canceled.
 #include <dlfcn.h>
+#include <unistd.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -90,6 +92,7 @@ static const char *const exports[] = {
 static int32_t heard[8];
 static int heardCount, recordsRight, terminateAtStart, disposeAtUserAction;
 static void *expectedDialog;
+static uint32_t expectedAction = 1;
 static OSErr (*customControl)(void *, int32_t, void *);
 static void (*dialogDispose)(void *);
 static OSErr controlResult, sortResult;
@@ -97,7 +100,7 @@ static OSErr controlResult, sortResult;
 static void events(int32_t message, NavCBRec *record, void *data) {
     if (heardCount < 8) heard[heardCount++] = message;
     if (record->version == 1 && record->context == expectedDialog && record->window == NULL && data == (void *)&heardCount
-        && record->userAction == (message == 12 ? 1 : record->userAction)) recordsRight++;
+        && record->userAction == (message == 12 ? expectedAction : record->userAction)) recordsRight++;
     if (message == 2) {
         sortResult = customControl(record->context, 8, NULL);
         if (terminateAtStart) controlResult = customControl(record->context, 30, NULL);
@@ -164,17 +167,36 @@ int main(int argc, char **argv) {
     memset(&reply, 0x55, sizeof reply);
     check(newFolder(NULL, &reply, NULL, NULL, NULL) == userCanceled && reply.validRecord == 0, "NavNewFolder");
 
-    // The alerts come back with their Cancel button.
+    // The alerts are shown: Return presses the default button and Escape the Cancel button. An alert that nothing
+    // answers would wait for ever, which the alarm ends.
+    alarm(120);
+    int16_t (*postEvent)(uint16_t, uint32_t) = find("PostEvent");
+    enum { keyDown = 3, returnKey = 0x240D, escapeKey = 0x351B };
+    if (postEvent == NULL) return 1;
     OSErr (*askSaveChanges)(NavDialogOptions *, uint32_t, uint32_t *, void *, void *) = find("NavAskSaveChanges");
     OSErr (*askDiscardChanges)(NavDialogOptions *, uint32_t *, void *, void *) = find("NavAskDiscardChanges");
     OSErr (*customAskSaveChanges)(NavDialogOptions *, uint32_t *, void *, void *) = find("NavCustomAskSaveChanges");
     uint32_t answer = 7;
-    check(askSaveChanges(&options, 1, &answer, NULL, NULL) == 0 && answer == 2 && askSaveChanges(&options, 1, NULL, NULL, NULL) == -50,
-          "NavAskSaveChanges");
+    memcpy(options.savedFileName, "\006Letter", 7);
+    memcpy(options.message, "\013Save it now?", 14);
+    postEvent(keyDown, returnKey);
+    check(askSaveChanges(&options, 1, &answer, NULL, NULL) == 0 && answer == 1 && askSaveChanges(&options, 1, NULL, NULL, NULL) == -50,
+          "NavAskSaveChanges, saved");
     answer = 7;
-    check(askDiscardChanges(&options, &answer, NULL, NULL) == 0 && answer == 2, "NavAskDiscardChanges");
+    postEvent(keyDown, escapeKey);
+    check(askSaveChanges(&options, 2, &answer, NULL, NULL) == 0 && answer == 2, "NavAskSaveChanges, canceled");
     answer = 7;
-    check(customAskSaveChanges(&options, &answer, NULL, NULL) == 0 && answer == 2, "NavCustomAskSaveChanges");
+    postEvent(keyDown, returnKey);
+    check(askDiscardChanges(&options, &answer, NULL, NULL) == 0 && answer == 1, "NavAskDiscardChanges, discarded");
+    answer = 7;
+    postEvent(keyDown, escapeKey);
+    check(askDiscardChanges(&options, &answer, NULL, NULL) == 0 && answer == 2, "NavAskDiscardChanges, canceled");
+    answer = 7;
+    postEvent(keyDown, returnKey);
+    check(customAskSaveChanges(&options, &answer, NULL, NULL) == 0 && answer == 1, "NavCustomAskSaveChanges");
+    answer = 7;
+    postEvent(keyDown, escapeKey);
+    check(askSaveChanges(NULL, 0, &answer, NULL, NULL) == 0 && answer == 2, "NavAskSaveChanges with no options");
 
     // A dialog reference: made, run, read and disposed of.
     int32_t (*createGetFile)(const NavDialogCreationOptions *, void *, void *, void *, void *, void *, void **) = find("NavCreateGetFileDialog");
@@ -243,9 +265,39 @@ int main(int argc, char **argv) {
     if (makeString != NULL && release != NULL) {
         void *name = makeString(NULL, "Report.txt", 0x08000100);
         creation.saveFileName = name;
-        check(createAskDiscard(&creation, NULL, NULL, &discarding) == 0 && discarding != NULL && run(discarding) == 0 && userAction(discarding) == 1,
-              "NavCreateAskDiscardChangesDialog");
+        check(createAskDiscard(&creation, NULL, NULL, &discarding) == 0 && discarding != NULL, "NavCreateAskDiscardChangesDialog");
+        postEvent(keyDown, escapeKey);
+        check(run(discarding) == 0 && userAction(discarding) == 1 && getReply(discarding, &reply) == wrongState, "a Discard Changes alert, canceled");
+        postEvent(keyDown, returnKey);
+        memset(&reply, 0x55, sizeof reply);
+        check(run(discarding) == 0 && userAction(discarding) == 8 && getReply(discarding, &reply) == 0 && reply.validRecord == 1
+              && reply.selection.descriptorType == 'null' && reply.selection.dataHandle == NULL, "a Discard Changes alert, discarded");
         dialogDispose(discarding);
+
+        // A Save Changes alert, whose event procedure hears the button; one it ends at the start is never shown.
+        void *saveAlert = NULL;
+        check(createAskSave(&creation, 1, events, &heardCount, &saveAlert) == 0 && saveAlert != NULL, "NavCreateAskSaveChangesDialog");
+        expectedDialog = saveAlert;
+        heardCount = 0;
+        recordsRight = 0;
+        expectedAction = 6;
+        postEvent(keyDown, returnKey);
+        check(run(saveAlert) == 0 && heardCount == 3 && heard[0] == 2 && heard[1] == 12 && heard[2] == 3 && recordsRight == 3
+              && userAction(saveAlert) == 6, "a Save Changes alert, saved");
+        expectedAction = 1;
+        heardCount = 0;
+        terminateAtStart = 1;
+        check(run(saveAlert) == 0 && heardCount == 2 && userAction(saveAlert) == 0, "a Save Changes alert ended by the program");
+        terminateAtStart = 0;
+        dialogDispose(saveAlert);
+
+        // The Review Changes alert: its default button reviews.
+        int32_t (*createAskReview)(const NavDialogCreationOptions *, uint32_t, void *, void *, void **) = find("NavCreateAskReviewDocumentsDialog");
+        void *reviewing = NULL;
+        postEvent(keyDown, returnKey);
+        check(createAskReview(&creation, 3, NULL, NULL, &reviewing) == 0 && run(reviewing) == 0 && userAction(reviewing) == 9,
+              "NavCreateAskReviewDocumentsDialog");
+        dialogDispose(reviewing);
         creation.saveFileName = NULL;
         release(name);
     }
