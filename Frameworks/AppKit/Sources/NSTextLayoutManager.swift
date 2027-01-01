@@ -62,6 +62,17 @@ private func emptyRange() -> NSTextRange { NSTextRange(location: TextOffsetLocat
 extension NSTextRange {
     private var start: any NSTextLocation = TextOffsetLocation.at(0)
     private var end: any NSTextLocation = TextOffsetLocation.at(0)
+    /// Whether the range was made with `init`, and so is nowhere.
+    @nonobjc final var isNowhere = false
+
+    /// A range that is nowhere.
+    ///
+    /// QUIRK: it is not empty, equals only itself, and holds and meets nothing. The system's answers nil for its
+    /// locations, though they are declared as never nil; here they are the start of the text. Observed on macOS 27.0.1, pinned by TextKit2Tests.
+    @objc override init() {
+        super.init()
+        isNowhere = true
+    }
 
     /// A range between the locations; nil if the end comes first.
     @objc(initWithLocation:endLocation:) init?(location: any NSTextLocation, end endLocation: (any NSTextLocation)?) {
@@ -78,7 +89,7 @@ extension NSTextRange {
     }
 
     /// Whether the start and end compare equal.
-    @objc(empty) var isEmpty: Bool { @objc(isEmpty) get { start.compare(end) == .orderedSame } }
+    @objc(empty) var isEmpty: Bool { @objc(isEmpty) get { !isNowhere && start.compare(end) == .orderedSame } }
     /// The start.
     @objc var location: any NSTextLocation { start }
     /// The end.
@@ -86,7 +97,8 @@ extension NSTextRange {
 
     /// Equal starts and equal ends.
     @objc(isEqualToTextRange:) func isEqual(to textRange: NSTextRange) -> Bool {
-        start.compare(textRange.location) == .orderedSame && end.compare(textRange.endLocation) == .orderedSame
+        if isNowhere || textRange.isNowhere { return self === textRange }
+        return start.compare(textRange.location) == .orderedSame && end.compare(textRange.endLocation) == .orderedSame
     }
 
     /// Ranges are equal when their locations are.
@@ -99,22 +111,24 @@ extension NSTextRange {
     @objc public override var hash: Int { (start.hash &* 31) &+ end.hash }
 
     /// The offsets, "start...end".
-    @objc public override var description: String { "\(start)...\(end)" }
+    @objc public override var description: String { isNowhere ? "(null)...(null)" : "\(start)...\(end)" }
 
     /// At or after the start and before the end.
     @objc(containsLocation:) func contains(_ location: any NSTextLocation) -> Bool {
-        location.compare(start) != .orderedAscending && location.compare(end) == .orderedAscending
+        !isNowhere && location.compare(start) != .orderedAscending && location.compare(end) == .orderedAscending
     }
 
     /// QUIRK: an empty range at this range's end is not contained, one at its start is; observed on macOS 27.0.1, pinned by TextKit2Tests.
     @objc(containsRange:) func contains(_ textRange: NSTextRange) -> Bool {
+        if isNowhere || textRange.isNowhere { return false }
         if textRange.isEmpty { return contains(textRange.location) }
         return textRange.location.compare(start) != .orderedAscending && textRange.endLocation.compare(end) != .orderedDescending
     }
 
     /// QUIRK: ranges that only touch, and empty ranges, do not intersect; observed on macOS 27.0.1, pinned by TextKit2Tests.
     @objc(intersectsWithTextRange:) func intersects(_ textRange: NSTextRange) -> Bool {
-        textRange.location.compare(end) == .orderedAscending && start.compare(textRange.endLocation) == .orderedAscending
+        if isNowhere || textRange.isNowhere { return false }
+        return textRange.location.compare(end) == .orderedAscending && start.compare(textRange.endLocation) == .orderedAscending
     }
 
     /// The shared stretch.
@@ -126,7 +140,15 @@ extension NSTextRange {
     }
 
     /// From the earlier start to the later end.
+    ///
+    /// QUIRK: with a range that is nowhere the union is nowhere too. The system answers nil for it unless the other range
+    /// is empty, though the union is declared as never nil; observed on macOS 27.0.1, pinned by TextKit2Tests.
     @objc(textRangeByFormingUnionWithTextRange:) func union(_ textRange: NSTextRange) -> Self {
+        if isNowhere || textRange.isNowhere {
+            let nowhere = Self(location: TextOffsetLocation.at(0), end: nil)!
+            nowhere.isNowhere = true
+            return nowhere
+        }
         let from = start.compare(textRange.location) == .orderedAscending ? start : textRange.location
         let to = end.compare(textRange.endLocation) == .orderedDescending ? end : textRange.endLocation
         return Self(location: from, end: to)!
@@ -793,9 +815,12 @@ extension NSTextViewportLayoutController {
     private var bounds = CGRect.zero
     private var range: NSTextRange?
 
+    /// A controller with no layout manager, which lays nothing out.
+    @objc override init() { super.init() }
+
     /// A controller for the layout manager.
     @objc(initWithTextLayoutManager:) init(textLayoutManager: NSTextLayoutManager) {
-        self.textLayoutManager = textLayoutManager
+        heldLayoutManager = textLayoutManager
         super.init()
     }
 
@@ -803,7 +828,8 @@ extension NSTextViewportLayoutController {
     @objc weak var delegate: (any NSTextViewportLayoutControllerDelegate)?
 
     /// The layout manager.
-    @objc private(set) weak var textLayoutManager: NSTextLayoutManager?
+    @objc weak var textLayoutManager: NSTextLayoutManager? { heldLayoutManager }
+    @nonobjc private final weak var heldLayoutManager: NSTextLayoutManager?
 
     /// Asks the delegate for the visible bounds, lays out the fragments there, hands each to the delegate and tells it before and after.
     @objc func layoutViewport() {
