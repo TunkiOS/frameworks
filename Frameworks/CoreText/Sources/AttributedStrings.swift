@@ -5,6 +5,8 @@ import Foundation
 /// An attributed string, shaped, with the attributes that its runs give back.
 final class ShapedString {
     let text: AttributedText
+    /// The line of all of it, if that was asked for.
+    let line: TextLine?
     /// Its characters, in UTF-16.
     private let characters: [UInt16]
     /// The attributes of each of the text's parts.
@@ -16,15 +18,19 @@ final class ShapedString {
 
     /// Shapes a string.
     ///
-    /// - Parameter level: If not nil, everything runs left to right (0) or right to left (1).
-    init?(_ string: NSAttributedString, level: UInt8? = nil) {
+    /// - Parameters:
+    ///   - level: If not nil, everything runs left to right (0) or right to left (1).
+    ///   - isLine: Whether it is for one line of all of it.
+    init?(_ string: NSAttributedString, level: UInt8? = nil, isLine: Bool = false) {
         var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
         let whole = string.string as NSString
         var index = 0
         while index < string.length {
-            var range = NSRange()
-            let own = string.attributes(at: index, effectiveRange: &range) as NSDictionary
-            let end = min(max(NSMaxRange(range), index + 1), string.length)
+            // Asked for as Core Foundation has them, which makes no Swift dictionary of them. The program's own may still change.
+            var range = CFRange()
+            guard let found = CFAttributedStringGetAttributes(string, index, &range) else { return nil }
+            let own = (found as NSDictionary).copy() as! NSDictionary
+            let end = min(max(range.location + range.length, index + 1), string.length)
             guard let font = (own[kCTFontAttributeName] as AnyObject?).flatMap(NativeFont.of(object:)) ?? NativeFont.standard else { return nil }
             let part = NSRange(location: index, length: end - index)
             var attributes = AttributedText.Attributes(own, font: font.font, text: { whole.substring(with: part) })
@@ -40,7 +46,8 @@ final class ShapedString {
         }
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
-        text = AttributedText(units, pieces: pieces, fonts: fonts.map(\.font), level: level)
+        line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: fonts.map(\.font)) : nil
+        text = line?.text ?? AttributedText(units, pieces: pieces, fonts: fonts.map(\.font), level: level)
         (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
     }
 
@@ -90,8 +97,18 @@ extension NSDictionary {
 }
 
 private extension AttributedText.Attributes {
+    /// Whether an attribute says nothing of how text is laid out.
+    static func isPlain(_ key: AnyObject) -> Bool { key.isEqual(kCTFontAttributeName) || key.isEqual(kCTForegroundColorAttributeName) }
+
     init(_ dictionary: NSDictionary, font: SizedFont, text: () -> String) {
         self.init(font: font)
+        hasVerticalAdvances = font.isVertical
+        // Most text has a font and a color at most.
+        guard dictionary.allKeys.contains(where: { !Self.isPlain($0 as AnyObject) }) else {
+            setLigatures(nil)
+            setGroup(superscript: nil, in: font)
+            return
+        }
         kerning = dictionary.number(kCTKernAttributeName)
         tracking = dictionary.number(kCTTrackingAttributeName)
         setLigatures(dictionary.number(kCTLigatureAttributeName).map { Int($0) })
@@ -99,7 +116,7 @@ private extension AttributedText.Attributes {
         language = dictionary[kCTLanguageAttributeName] as? String
         baselineOffset = dictionary.number(kCTBaselineOffsetAttributeName) ?? 0
         isVertical = dictionary.number(kCTVerticalFormsAttributeName).map { $0 != 0 } ?? false
-        hasVerticalAdvances = font.isVertical && !isVertical
+        if isVertical { hasVerticalAdvances = false }
         // QUIRK: only the first of the directions counts. Observed on macOS 27.0.1 with two of them in every order that differs; checkWritingDirections pins it.
         if let first = (dictionary[kCTWritingDirectionAttributeName] as? [NSNumber])?.first?.intValue, 0 ... 3 ~= first { setDirection(first) }
         if let style = dictionary[kCTParagraphStyleAttributeName] { setParagraph(NativeParagraphStyle.paragraph(style as AnyObject)) }

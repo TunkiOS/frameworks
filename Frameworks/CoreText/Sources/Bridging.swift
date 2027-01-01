@@ -21,13 +21,23 @@ struct Bridge: @unchecked Sendable {
     /// A collection may change in either framework, so what crosses is what it says, not an object to share.
     static let collection = Bridge(make: Selector(("fontCollectionWithCoreTextState:")), held: Selector(("_coreTextState")))
 
-    /// An object of the framework above for one of Core Text's; nil where no framework has one.
-    func wrap(_ object: AnyObject) -> AnyObject? {
+    /// The class that makes such objects; nil where no framework above has one, which one that is loaded later may.
+    var maker: AnyClass? {
         for name in Bridge.makers {
-            guard let type: AnyClass = objc_lookUpClass(name), class_getClassMethod(type, make) != nil else { continue }
-            return (type as AnyObject).perform(make, with: object)?.takeUnretainedValue()
+            if let type: AnyClass = objc_lookUpClass(name), class_getClassMethod(type, make) != nil { return type }
         }
         return nil
+    }
+
+    /// An object of the framework above for one of Core Text's; nil where no framework has one.
+    func wrap(_ object: AnyObject) -> AnyObject? { maker.flatMap { wrap(object, by: $0) } }
+
+    private func wrap(_ object: AnyObject, by maker: AnyClass) -> AnyObject? { (maker as AnyObject).perform(make, with: object)?.takeUnretainedValue() }
+
+    /// Such objects for some of Core Text's; those themselves where no framework has them.
+    func wrap(all objects: [AnyObject]) -> NSArray {
+        guard let maker else { return objects as NSArray }
+        return objects.map { wrap($0, by: maker) ?? $0 } as NSArray
     }
 
     /// What an object of a framework above holds, if it is one that does.
@@ -45,7 +55,7 @@ func bridged(_ object: AnyObject) -> AnyObject {
 }
 
 /// The descriptors as programs are to have them.
-func bridged(_ descriptors: [NativeFontDescriptor]) -> NSArray { descriptors.map { bridged($0) } as NSArray }
+func bridged(_ descriptors: [NativeFontDescriptor]) -> NSArray { Bridge.descriptor.wrap(all: descriptors) }
 
 extension NativeFontCollection {
     /// The keys of what a collection says.

@@ -6,15 +6,15 @@ import Foundation
 
 /// How far a font's lines go above the baseline.
 @c(CTFontGetAscent)
-public func fontAscent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.font.ascent ?? 0 }
+public func fontAscent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.ascent ?? 0 }
 
 /// How far a font's lines go below the baseline.
 @c(CTFontGetDescent)
-public func fontDescent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.font.descent ?? 0 }
+public func fontDescent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.descent ?? 0 }
 
 /// The gap between a font's lines.
 @c(CTFontGetLeading)
-public func fontLeading(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.font.leading ?? 0 }
+public func fontLeading(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.leading ?? 0 }
 
 /// How many of the units glyphs are drawn in make a font's size.
 @c(CTFontGetUnitsPerEm)
@@ -82,12 +82,19 @@ private func isVertical(_ font: NativeFont, _ orientation: UInt32) -> Bool {
 @c(CTFontGetAdvancesForGlyphs)
 public func fontAdvances(_ font: OpaquePointer?, _ orientation: UInt32, _ glyphs: UnsafePointer<UInt16>?, _ advances: UnsafeMutablePointer<CGSize>?, _ count: Int) -> Double {
     guard let font = NativeFont.of(font), let glyphs, count > 0 else { return 0 }
-    let vertical = isVertical(font, orientation)
     var sum = 0.0
-    for index in 0 ..< count {
-        let advance = vertical ? font.font.verticalAdvance(glyphs[index]) : font.font.advance(glyphs[index])
-        advances?[index] = CGSize(width: advance, height: 0)
-        sum += advance
+    withUnsafeTemporaryAllocation(of: Double.self, capacity: count) { found in
+        let glyphs = UnsafeBufferPointer(start: glyphs, count: count)
+        found.initialize(repeating: 0)
+        if isVertical(font, orientation) {
+            for index in glyphs.indices { found[index] = font.font.verticalAdvance(glyphs[index]) }
+        } else {
+            font.font.getAdvances(glyphs, found.baseAddress!)
+        }
+        for index in glyphs.indices {
+            advances?[index] = CGSize(width: found[index], height: 0)
+            sum += found[index]
+        }
     }
     return sum
 }
@@ -282,8 +289,17 @@ func graphicsContext(_ reference: OpaquePointer?) -> CGContext? {
 /// A glyph's outline as a path, moved by a matrix; none for one that draws nothing, or a picture.
 @c(CTFontCreatePathForGlyph)
 public func fontPath(_ font: OpaquePointer?, _ glyph: UInt16, _ matrix: UnsafePointer<CGAffineTransform>?) -> OpaquePointer? {
-    guard let font = NativeFont.of(font), font.font.picture(glyph, pixelsPerEm: 0) == nil else { return nil }
-    return retained(font.path(glyph, matrix?.pointee ?? .identity))
+    guard let font = NativeFont.of(font) else { return nil }
+    if matrix == nil, let path = NativeFont.pathsLock({ _ in font.paths[glyph] }) { return retained(path) }
+    guard font.font.picture(glyph, pixelsPerEm: 0) == nil else { return nil }
+    guard matrix == nil else { return retained(font.path(glyph, matrix!.pointee)) }
+    // It is kept as one that can't be changed, as others get it too.
+    guard let path = font.path(glyph)?.copy() else { return nil }
+    NativeFont.pathsLock { _ in
+        if font.paths.count >= 256 { font.paths = [:] }
+        font.paths[glyph] = path
+    }
+    return retained(path)
 }
 
 /// Draws glyphs at places in a context's text space.

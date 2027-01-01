@@ -58,7 +58,8 @@ private extension FallbackKind {
     var parts: [FallbackPart] {
         #if canImport(Darwin)
         // Symbols come from these before the fonts of any language.
-        let symbols = [FallbackFont("AppleSymbols", for: [0x2200 ... 0x22FF, 0x2A00 ... 0x2AFF]), FallbackFont("ZapfDingbatsITC", for: [0x2700 ... 0x27BF]),
+        let symbols = [FallbackFont("AppleSymbols", for: [0x2200 ... 0x22EE, 0x22F0 ... 0x22FF, 0x2610 ... 0x2612, 0x27C0 ... 0x27EF, 0x2980 ... 0x29FF, 0x2A00 ... 0x2AFF]),
+                       FallbackFont("ZapfDingbatsITC", for: [0x2700 ... 0x2705, 0x270A ... 0x27BF]),
                        FallbackFont("AppleBraille", for: [0x2800 ... 0x28FF])]
         let last: [FallbackFont] = ["NotoSansArmenian-Regular", "EuphemiaUCAS", "Helvetica", "Menlo-Regular", "AppleSymbols", "STIXTwoMath-Regular", "Galvji", "KefaIII-Regular"]
         let emoji = [FallbackFont(isOfSystem ? Typeface.interfaceEmojiName : Typeface.emojiName)]
@@ -78,7 +79,7 @@ private extension FallbackKind {
         let serifIndic: [FallbackFont] = ["KohinoorBangla-Regular", "KohinoorGujarati-Regular", "MuktaMahee-Regular", "KannadaMN", "KhmerMN", "LaoMN", "MalayalamMN", "OriyaMN", "SinhalaMN", "TamilSangamMN",
                           "KohinoorTelugu-Regular"]
         let systemLanguages: [FallbackPart] = [
-            .languages([("ar", [".SFArabic-Regular", ".GeezaProInterface"]), ("ur", [".NotoNastaliqUrduUI"])]),
+            .languages([("ar", [".SFArabic-Regular"]), ("ur", [".NotoNastaliqUrduUI"])]), .fonts([".GeezaProInterface"]),
             .languages([("zh-Hans", [".PingFangUITextSC-Regular", ".CJKSymbolsFallbackSC-Regular"]), ("zh-Hant", [".PingFangUITextTC-Regular", ".CJKSymbolsFallbackTC-Regular"]),
                         ("zh-HK", [".PingFangUITextHK-Regular", ".CJKSymbolsFallbackHK-Regular"]), ("zh-MO", [".PingFangUITextMO-Regular", ".CJKSymbolsFallbackMO-Regular"]),
                         ("ja", [".HiraKakuInterface-W4"]), ("ko", [".AppleSDGothicNeoI-Regular"])]),
@@ -132,7 +133,12 @@ private extension FallbackKind {
 
 extension FontCatalog {
     /// What a character is drawn in depends on.
-    private struct FallbackKey: Hashable { var catalog: ObjectIdentifier, face: Typeface, characters: [Unicode.Scalar], language: String? }
+    private struct FallbackKey: Hashable {
+        /// Most are of one scalar, for which no list is made. Selectors count: one of them asks for a picture, and another for none.
+        enum Characters: Hashable { case one(Unicode.Scalar), some([Unicode.Scalar]) }
+
+        var catalog: ObjectIdentifier, face: Typeface, characters: Characters, language: String?
+    }
 
     /// The fonts found so far that stand in for others, among the fonts there were after some changes to them.
     private static let foundFallbacks = Guarded<(changes: Int, faces: [FallbackKey: Typeface?])>((0, [:]))
@@ -172,21 +178,22 @@ extension FontCatalog {
 
     /// The font to draw a character in that a font hasn't; nil if none has it.
     public func fallback(for character: Character, insteadOf face: Typeface, language: String? = nil) -> Typeface? {
-        // Joiners and variation selectors need no glyph of their own.
-        let needed = Array(character.unicodeScalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }
-        let key = FallbackKey(catalog: ObjectIdentifier(self), face: face, characters: needed, language: language)
+        let scalars = character.unicodeScalars, first = scalars.first!, isOne = scalars.index(after: scalars.startIndex) == scalars.endIndex
+        let key = FallbackKey(catalog: ObjectIdentifier(self), face: face, characters: isOne ? .one(first) : .some(Array(scalars)), language: language)
         let changes = changeCount
         let known = FontCatalog.foundFallbacks { found -> Typeface?? in
             if found.changes != changes { found = (changes, [:]) }
             return found.faces[key]
         }
         if let known { return known }
+        // Joiners and variation selectors need no glyph of their own.
+        let shown = Array(scalars).filter { !$0.properties.isDefaultIgnorableCodePoint && $0.value >= 0x20 }, needed = shown.isEmpty ? Array(scalars) : shown
         // A letter with a mark that is one character isn't taken from a font that only has the two.
         func covers(_ face: Typeface) -> Bool { FontCatalog.covers(face, character) }
         // An emoji is drawn as a picture where there is a font of those.
         let isPicture = needed.first?.properties.isEmojiPresentation == true || character.unicodeScalars.contains("\u{FE0F}")
         let pictures = isPicture ? [FallbackKind(face).isOfSystem ? Typeface.interfaceEmojiName : Typeface.emojiName, "NotoColorEmoji"].compactMap(typeface(named:)) : []
-        let found = pictures.first(where: covers) ?? fallbacks(for: face, language.map { [$0] }, where: { $0.isFor(needed.first) }).first(where: covers) ?? search(needed, for: character, like: face)
+        let found = pictures.first(where: covers) ?? fallbacks(for: face, language.map { [$0] }, where: { $0.isFor(needed.first) }).first(where: covers) ?? search(needed, for: character)
         FontCatalog.foundFallbacks { if $0.changes == changes { $0.faces[key] = .some(found) } }
         return found
     }
@@ -198,15 +205,23 @@ extension FontCatalog {
     }
 
     /// A font that has some characters, of all there are.
-    // QUIRK: it is one of the fonts made for a single script, else the first by name of those that aren't hidden, then of those that are, and at last one
-    // with a box for every character. Observed on macOS 27.0.1 with each character up to U+1FFFF; checkFallback pins it.
-    private func search(_ characters: [Unicode.Scalar], for character: Character, like face: Typeface) -> Typeface? {
+    // QUIRK: it is the first by name, which puts hidden fonts before others, but that a Noto font, which is made for a single script, comes before all for
+    // what is in the blocks of that script, and after all for what is in those of others. Its regular face is used for bold and slanted text too. At last
+    // there is a font with a box for every character. Observed on macOS 27.0.1 with each character up to U+1FFFF in two fonts, and 28 in ten; checkFallback
+    // pins it.
+    private func search(_ characters: [Unicode.Scalar], for character: Character) -> Typeface? {
         let last = "LastResort", names = FontCatalog.names(having: characters)
-        func rank(_ entry: Entry) -> Int { entry.isHidden ? 2 : entry.name.hasPrefix("Noto") || entry.name == "ArialMT" ? 0 : 1 }
-        let found = entries.filter { names.contains($0.name) && $0.name != last }, sorted = found.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }
-        for entry in sorted.map(\.element) {
-            let family = found.filter { $0.family == entry.family }
-            if let face = Typeface.open((FontCatalog.best(family, like: face.traits) ?? entry).location), FontCatalog.covers(face, character) { return face }
+        let value = characters.first?.value ?? 0
+        let isShared = [0 ... 0x58F, 0x1D00 ... 0x2BFF, 0x2E00 ... 0x33FF, 0xA640 ... 0xA7FF, 0xFE00 ... 0xFFFF, 0x1D000 ... 0x1FFFF].contains { $0.contains(value) }
+        // Two marks of one script's block are used in others too.
+        let own = 0x1735 ... 0x1736 ~= value ? "NotoSansHanunoo" : value == 0xA9CF ? "NotoSansJavanese" : "Noto"
+        func rank(_ entry: Entry) -> Int { entry.name.hasPrefix("Noto") ? isShared ? 4 : entry.name.hasPrefix(own) ? 0 : 1 : entry.name.hasPrefix("..") ? 3 : 2 }
+        // The characters of this one aren't in what its file says to other readers.
+        let found = entries.filter { (names.contains($0.name) || $0.name == ".PingFangHK-Regular") && $0.name != last }
+        for entry in found.sorted(by: { (rank($0), $0.name) < (rank($1), $1.name) }) {
+            // The regular one, whatever the font's own weight and slant are.
+            let family = found.filter { $0.family == entry.family }, regular = family.min { (abs($0.traits.weight), $0.traits.slant) < (abs($1.traits.weight), $1.traits.slant) }
+            if let face = Typeface.open((regular ?? entry).location), FontCatalog.covers(face, character) { return face }
         }
         return typeface(named: last)
     }

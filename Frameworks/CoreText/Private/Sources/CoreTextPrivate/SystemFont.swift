@@ -396,18 +396,10 @@ extension SizedFont {
 
     // MARK: Tracking
 
-    /// Whether its letters are set closer or further apart by its size.
-    /// QUIRK: only the fonts of user interfaces are, and those that stand in for them, though others have the table for it. Observed on macOS 27.0.1,
-    /// where the advances of Hoefler Text, Apple Chancery and PingFang SC grow with their sizes; checkTracking and checkSystemFallback pin it.
-    var isTracked: Bool {
-        guard let name = typeface.tables.postScriptName, name.hasPrefix("."), !name.hasPrefix(".SFNSMono") else { return false }
-        return [".SF", ".NewYork", ".PingFangUI", ".CJKSymbolsFallback"].contains(where: name.hasPrefix)
-    }
-
     /// How much further every letter moves the pen at this size than its glyph says, in points.
     var tracking: Double {
         // An emoji is laid out as large as the text, and is wider.
         if let emoji { return ((emoji.side + emoji.room) * matrix.a).rounded() - size * matrix.a }
-        return isTracked ? typeface.tables.tracking(at: size) * scale * matrix.a : 0
+        return typeface.facts.isTracked ? typeface.tables.tracking(at: size) * scale * matrix.a : 0
     }
 }

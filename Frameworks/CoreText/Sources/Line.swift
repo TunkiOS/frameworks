@@ -67,8 +67,8 @@ public func lineTypeID() -> UInt { NativeTextTypeID.line }
 /// Makes one line of an attributed string, however long.
 @c(CTLineCreateWithAttributedString)
 public func createLine(_ string: OpaquePointer?) -> OpaquePointer? {
-    guard let string: NSAttributedString = object(string), let shaped = ShapedString(string) else { return nil }
-    return retained(NativeLine(shaped.text.line(), of: shaped))
+    guard let string: NSAttributedString = object(string), let shaped = ShapedString(string, isLine: true), let line = shaped.line else { return nil }
+    return retained(NativeLine(line, of: shaped))
 }
 
 /// The line with a token in place of what doesn't fit a width; nil if not even that fits.

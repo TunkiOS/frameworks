@@ -6,6 +6,12 @@ import Foundation
 /// What a CTFontRef is to: a face at a size.
 final class NativeFont: NSObject {
     let font: SizedFont
+    /// How far its lines go above and below the baseline, and the gap between them, which programs ask for all the time.
+    let ascent, descent, leading: Double
+    /// The outlines of glyphs that were asked for. It is only used with ``pathsLock``.
+    var paths: [UInt16: CGPath] = [:]
+    /// One for all fonts, as it is only held for as long as it takes to read or set a path.
+    static let pathsLock = Guarded(())
     /// The descriptors of the fonts to try first for what this one hasn't.
     let cascade: [NativeFontDescriptor]
     /// Which font of user interfaces it was made as.
@@ -15,6 +21,7 @@ final class NativeFont: NSObject {
 
     init(_ font: SizedFont, cascade: [NativeFontDescriptor] = [], interfaceType: UInt32? = nil, textStyle: InterfaceStyle? = nil) {
         (self.font, self.cascade, self.textStyle) = (font, cascade, textStyle)
+        (ascent, descent, leading) = (font.ascent, font.descent, font.leading)
         self.interfaceType = interfaceType ?? textStyle?.style.interfaceType ?? font.systemRole.map(NativeFont.interfaceType) ?? .max
     }
 
@@ -105,7 +112,11 @@ final class NativeFont: NSObject {
 
     /// The font a reference is to. One of a framework that holds none of ours is found by its name.
     static func of(_ reference: OpaquePointer?) -> NativeFont? {
-        guard let object: NSObject = CoreText.object(reference) else { return nil }
+        guard let reference else { return nil }
+        // Nearly all are to one of ours, which its class says faster than a cast.
+        let any = Unmanaged<AnyObject>.fromOpaque(UnsafeRawPointer(reference)).takeUnretainedValue()
+        if type(of: any) == NativeFont.self { return unsafeDowncast(any, to: NativeFont.self) }
+        guard let object = any as? NSObject else { return nil }
         if let font = held(by: object) { return font }
         guard object.responds(to: NSSelectorFromString("fontName")), object.responds(to: NSSelectorFromString("pointSize")),
               let name = object.value(forKey: "fontName") as? String, let size = object.value(forKey: "pointSize") as? Double else { return nil }
