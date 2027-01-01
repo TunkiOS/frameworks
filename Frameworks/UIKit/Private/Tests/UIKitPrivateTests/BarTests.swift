@@ -165,21 +165,56 @@ private final class Node {}
     #expect(SplitViewColumns.collapsedStack(toShow: .supplementary, tripleColumn: false) == [])
 }
 
+/// The columns a split view wants in a test: with no widths set, and with those given.
+private func wants(_ columns: [SplitColumn], triple: Bool = false, widths: [SplitColumn: CGFloat] = [:], minimums: [SplitColumn: CGFloat] = [:]) -> [SplitColumn: SplitViewColumns.Want] {
+    Dictionary(uniqueKeysWithValues: columns.map { column in
+        let usual: CGFloat = column == .primary ? (triple ? 286 : 416) : column == .supplementary ? 340 : 364
+        return (column, .init(width: widths[column] ?? usual, minimum: minimums[column] ?? -1,
+                              automatic: SplitViewColumns.automaticMinimum(column, tripleColumn: triple)))
+    })
+}
+
 /// The widths at which the system's split view has side columns beside the secondary one on Mac Catalyst 27.0.
 @Test func splitColumnsBesideTheSecondaryOne() {
-    #expect(SplitViewColumns.tiled([.primary], available: 759) == [] && SplitViewColumns.tiled([.primary], available: 760) == [.primary])
+    func beside(_ wanted: [SplitColumn: SplitViewColumns.Want], _ available: CGFloat, secondary: CGFloat = 448) -> Set<SplitColumn> {
+        SplitViewColumns.room(for: wanted, secondaryLeast: secondary, available: available).beside
+    }
+    /// Checks that a column set shows from a width on, and another just under it.
+    func starts(_ width: CGFloat, _ wanted: [SplitColumn: SplitViewColumns.Want], _ under: Set<SplitColumn>, _ from: Set<SplitColumn>, secondary: CGFloat = 448,
+                line: Int = #line) {
+        #expect(beside(wanted, width - 1, secondary: secondary) == under && beside(wanted, width, secondary: secondary) == from, "line \(line)")
+    }
     let both: Set<SplitColumn> = [.primary, .supplementary]
-    #expect(SplitViewColumns.tiled(both, available: 788) == [] && SplitViewColumns.tiled(both, available: 789) == [.supplementary])
-    #expect(SplitViewColumns.tiled(both, available: 976) == [.supplementary] && SplitViewColumns.tiled(both, available: 977) == both)
-    #expect(SplitViewColumns.tiled([.supplementary], available: 977) == [.supplementary] && SplitViewColumns.tiled([], available: 2000) == [])
+    starts(760, wants([.primary]), [], [.primary])
+    starts(760, wants([.primary], minimums: [.primary: 200]), [], [.primary])
+    starts(798, wants([.primary], minimums: [.primary: 350]), [], [.primary])
+    starts(760, wants([.primary], widths: [.primary: 250]), [], [.primary])
+    starts(612, wants([.primary]), [], [.primary], secondary: 300)
+    starts(912, wants([.primary]), [], [.primary], secondary: 600)
+    let three = wants([.primary, .supplementary], triple: true)
+    starts(789, three, [], [.supplementary])
+    starts(977, three, [.supplementary], both)
+    #expect(beside(wants([.supplementary], triple: true), 977) == [.supplementary] && beside([:], 2000) == [])
+    starts(1039, wants([.primary, .supplementary], triple: true, minimums: [.primary: 250]), [.supplementary], both)
+    starts(939, wants([.primary, .supplementary], triple: true, widths: [.primary: 150]), [.supplementary], both)
+    starts(760, wants([.primary, .supplementary], triple: true, minimums: [.supplementary: 250]), [], [.supplementary])
+    starts(887, wants([.primary, .supplementary], triple: true, minimums: [.supplementary: 250]), [.supplementary], both)
+    starts(789, wants([.primary, .supplementary], triple: true, widths: [.supplementary: 400]), [], [.supplementary])
+    starts(641, three, [], [.supplementary], secondary: 300)
+    starts(829, three, [.supplementary], both, secondary: 300)
     let widths = [977: 188, 980: 191, 1000: 211, 1075: 286, 1330: 286]
     for (available, width) in widths {
-        #expect(SplitViewColumns.primaryWidth(286, besideSupplementary: 340, available: CGFloat(available)) == CGFloat(width))
+        #expect(SplitViewColumns.room(for: three, available: CGFloat(available)).widths == [.primary: CGFloat(width), .supplementary: 340])
+    }
+    // The supplementary column narrows first.
+    let narrows = wants([.primary, .supplementary], triple: true, minimums: [.supplementary: 250])
+    for (available, primary, supplementary) in [(900, 201, 250), (950, 251, 250), (1000, 286, 265), (1050, 286, 315), (1100, 286, 340)] {
+        #expect(SplitViewColumns.room(for: narrows, available: CGFloat(available)).widths == [.primary: CGFloat(primary), .supplementary: CGFloat(supplementary)])
     }
     #expect(SplitViewColumns.displayMode(visibleSideColumns: 1, over: true) == 3 && SplitViewColumns.displayMode(visibleSideColumns: 2, over: true) == 5)
     let bounds = CGRect(x: 0, y: 0, width: 720, height: 700), wanted: [SplitColumn: CGFloat] = [.primary: 286, .supplementary: 340]
     #expect(SplitViewColumns.overlaidFrames([.primary, .supplementary], widths: wanted, bounds: bounds)
-        == [.primary: CGRect(x: 0, y: 0, width: 286, height: 700), .supplementary: CGRect(x: 286, y: 0, width: 340, height: 700)])
+        == [.primary: CGRect(x: 0, y: 0, width: 286, height: 700), .supplementary: CGRect(x: 0, y: 0, width: 626, height: 700)], "the primary is over the supplementary's side")
     #expect(SplitViewColumns.overlaidFrames([.supplementary], widths: wanted, bounds: bounds) == [.supplementary: CGRect(x: 0, y: 0, width: 340, height: 700)])
 }
 
@@ -229,15 +264,46 @@ private final class Node {}
     #expect(width(1400, 300, -1, 320) == 320 && width(1400, 300, -1, -1, 250) == 250 && width(300) == 300)
 }
 
+/// The widths the system's columns have beside an inspector on Mac Catalyst 27.0.
 @Test func inspectorColumnMakesRoom() {
-    func place(_ available: CGFloat, sides: CGFloat = 0, least: CGFloat = 0, wanted: CGFloat = 364, minimum: CGFloat = -1) -> SplitViewColumns.InspectorPlacement {
-        SplitViewColumns.placeInspector(available: available, sides: sides, minimumSides: least, wanted: wanted, minimum: minimum, secondaryMinimum: -1)
+    /// The widths of the primary, the supplementary and the inspector column, nil for one that does not show.
+    func widths(_ wanted: [SplitColumn: SplitViewColumns.Want], _ available: CGFloat, secondary: CGFloat = 448) -> [CGFloat?] {
+        let room = SplitViewColumns.room(for: wanted, secondaryLeast: secondary, available: available)
+        return [SplitColumn.primary, .supplementary, .inspector].map { room.widths[$0] }
     }
-    #expect(place(1400, sides: 350, least: 180) == .init(width: 364, overlays: false, sides: 350))
-    // The side columns narrow first, down to their least, and are then hidden.
-    #expect(place(1100, sides: 300, least: 180) == .init(width: 364, overlays: false, sides: 288))
-    #expect(place(900, sides: 300, least: 180) == .init(width: 364, overlays: false, sides: nil))
-    #expect(place(1000, sides: 250, least: 180, wanted: 600) == .init(width: 552, overlays: false, sides: nil))
-    // What does not fit in the secondary column's room covers it.
-    #expect(place(1000, sides: 250, least: 180, wanted: 600, minimum: 580) == .init(width: 600, overlays: true, sides: nil))
+    let two = wants([.primary, .inspector]), three = wants([.primary, .supplementary, .inspector], triple: true)
+    for (available, primary, inspector) in [(760, nil, 312), (800, nil, 352), (1071, nil, 364), (1072, 312, 312), (1080, 320, 312), (1160, 400, 312), (1180, 416, 316),
+                                            (1240, 416, 364), (1400, 416, 364)] as [(CGFloat, CGFloat?, CGFloat)] {
+        #expect(widths(two, available) == [primary, nil, inspector], "\(available)")
+    }
+    #expect(widths(two, 759) == [nil, nil, nil] && !SplitViewColumns.room(for: two, available: 759).inspectorFits, "it covers the secondary column")
+    for (available, primary, supplementary, inspector) in [(1100, nil, nil, 364), (1101, nil, 340, 312), (1288, nil, 340, 364), (1289, 188, 340, 312), (1340, 239, 340, 312),
+                                                           (1400, 286, 340, 325), (1460, 286, 340, 364)] as [(CGFloat, CGFloat?, CGFloat?, CGFloat)] {
+        #expect(widths(three, available) == [primary, supplementary, inspector], "\(available)")
+    }
+    // Widths and minimums that are set.
+    let wide = wants([.primary, .inspector], widths: [.inspector: 600]), narrow = wants([.primary, .inspector], widths: [.inspector: 200])
+    #expect(widths(wide, 1000) == [nil, nil, 552] && widths(wide, 1080) == [320, nil, 312] && widths(wide, 1400) == [416, nil, 536])
+    #expect(widths(narrow, 700) == [nil, nil, 200] && widths(narrow, 940) == [nil, nil, 200] && widths(narrow, 980) == [332, nil, 200])
+    let least = wants([.primary, .inspector], minimums: [.inspector: 340]), small = wants([.primary, .inspector], minimums: [.primary: 200])
+    #expect(widths(least, 1080) == [nil, nil, 364] && widths(least, 1100) == [312, nil, 340] && widths(least, 1220) == [416, nil, 356])
+    #expect(widths(small, 950) == [nil, nil, 364] && widths(small, 980) == [220, nil, 312] && widths(small, 1100) == [340, nil, 312])
+    #expect(widths(two, 1010, secondary: 300) == [398, nil, 312] && widths(two, 1070, secondary: 300) == [416, nil, 354])
+    #expect(widths(two, 920, secondary: 600) == [nil, nil, 320] && widths(two, 860, secondary: 600) == [nil, nil, nil])
+    #expect(widths(wants([.primary, .inspector], widths: [.inspector: 600], minimums: [.inspector: 580]), 1000) == [nil, nil, nil], "one that cannot be that narrow covers it")
+}
+
+/// The places of the system's columns on Mac Catalyst 27.0.
+@Test func splitColumnsGoOnUnderTheSidebar() {
+    let bounds = CGRect(x: 0, y: 0, width: 1400, height: 700), widths: [SplitColumn: CGFloat] = [.primary: 286, .supplementary: 340, .inspector: 325]
+    func across(_ beside: Set<SplitColumn>, inspector: Bool = false, floats: Bool = true) -> [SplitColumn: [CGFloat]] {
+        let placed = SplitViewColumns.frames(beside: beside, inspector: inspector, widths: widths, floats: floats, bounds: bounds)
+        return placed.frames.reduce(into: [:]) { $0[$1.key] = [$1.value.minX, $1.value.width, placed.covered[$1.key]!.leading, placed.covered[$1.key]!.trailing] }
+    }
+    #expect(across([]) == [.secondary: [0, 1400, 0, 0]] && across([], inspector: true) == [.secondary: [0, 1400, 0, 325]])
+    #expect(across([.primary]) == [.primary: [0, 286, 0, 0], .secondary: [0, 1400, 286, 0]])
+    #expect(across([.supplementary]) == [.supplementary: [0, 340, 0, 0], .secondary: [341, 1059, 0, 0]])
+    #expect(across([.primary, .supplementary], inspector: true) == [.primary: [0, 286, 0, 0], .supplementary: [0, 626, 286, 0], .secondary: [627, 773, 0, 325]])
+    #expect(across([.primary], floats: false) == [.primary: [0, 286, 0, 0], .secondary: [287, 1113, 0, 0]])
+    #expect(across([.primary, .supplementary], floats: false) == [.primary: [0, 286, 0, 0], .supplementary: [287, 340, 0, 0], .secondary: [628, 772, 0, 0]])
 }
