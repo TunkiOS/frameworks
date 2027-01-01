@@ -44,6 +44,8 @@ extension UIButton {
         // QUIRK: only a custom button fades its image while disabled unless told to; observed on Mac Catalyst 27.0, pinned by
         // runButtonImageColorTests.
         buttonRecord.adjustsWhenDisabled = buttonType == .custom
+        // QUIRK: and only a custom one darkens it while pressed; observed there, pinned by runPressedButtonTests.
+        buttonRecord.adjustsWhenHighlighted = buttonType == .custom
         // QUIRK: a close button has its pointer interaction from the start; observed on Mac Catalyst 27.0, pinned by
         // runButtonKindPictureTests.
         if buttonType == .close { isPointerInteractionEnabled = true }
@@ -383,6 +385,7 @@ extension UIButton {
 
     /// The title's place in the content, after the image; nothing without a title.
     @objc(titleRectForContentRect:) func titleRect(forContentRect contentRect: CGRect) -> CGRect {
+        if let frames = buttonRecord.configuredFrames(of: self, in: contentRect) { return frames.titles }
         let title = buttonRecord.titleSize(of: self)
         guard title != .zero || buttonRecord.configuration != nil else { return .zero }
         let image = buttonRecord.imageSize(of: self)
@@ -392,6 +395,9 @@ extension UIButton {
 
     /// The image's place in the content, before the title.
     @objc(imageRectForContentRect:) func imageRect(forContentRect contentRect: CGRect) -> CGRect {
+        if let frames = buttonRecord.configuredFrames(of: self, in: contentRect) {
+            return frames.image ?? CGRect(x: frames.titles.minX, y: contentRect.midY, width: 0, height: 0)
+        }
         let title = buttonRecord.titleSize(of: self)
         let image = buttonRecord.imageSize(of: self)
         return buttonRecord.layout(for: self).imageRect(content: Box(contentRect), imageWidth: Double(image.width),
@@ -464,6 +470,11 @@ final class ButtonRecord {
     /// The image shown: the configuration's or the current state's.
     func shownImage(of button: UIButton) -> UIImage? { configuration?.image ?? button.currentImage }
 
+    /// Whether an image with the automatic rendering mode takes the tint color.
+    /// QUIRK: it does in every kind of button but a custom one, and in none with a configuration; the image itself and a
+    /// background image stay as they are. Observed in the pixels drawn on Mac Catalyst 27.0, pinned by runPressedButtonTests.
+    var prefersTemplate: Bool { type != .custom && configuration == nil }
+
     /// The tint of the button's image, where it is not the button's own.
     /// QUIRK: a configuration's image has the color of its title. Without one, the image of a disabled button that is not a
     /// custom one has the gray of its disabled title, and a close button's cross has the label color while the button is
@@ -481,11 +492,28 @@ final class ButtonRecord {
     /// or close button nor a configuration's image, which are never faded; observed on Mac Catalyst 27.0, pinned by
     /// runButtonImageColorTests.
     func imageAlpha(of button: UIButton) -> CGFloat {
-        if !button.isEnabled {
-            let fades = configuration == nil && type != .detailDisclosure && type != .contactAdd && type != .close
-            return fades && adjustsWhenDisabled ? 0.5 : 1
-        }
-        return button.isHighlighted && adjustsWhenHighlighted ? 0.7 : 1
+        guard !button.isEnabled else { return pressedAlpha(of: button) }
+        let fades = configuration == nil && type != .detailDisclosure && type != .contactAdd && type != .close
+        return fades && adjustsWhenDisabled ? 0.5 : 1
+    }
+
+    /// How opaque the image, the title and the background image are while the button is pressed.
+    /// QUIRK: a button that is not a custom one shows all three at a fifth of their opacity, and at two fifths in the dark
+    /// style, also those the program set for the highlighted state; a custom button, and one with a configuration, whose
+    /// colors change instead, show them whole. Observed in the pixels drawn and with the image view's and title label's
+    /// `alpha` on Mac Catalyst 27.0, pinned by runPressedButtonTests.
+    func pressedAlpha(of button: UIButton) -> CGFloat {
+        guard button.isEnabled, button.isHighlighted, type != .custom, configuration == nil else { return 1 }
+        return button.traitCollection.userInterfaceStyle == .dark ? 0.4 : 0.2
+    }
+
+    /// Whether the image, or the background image, is darkened while the button is pressed.
+    /// QUIRK: `adjustsImageWhenHighlighted`, which is on in a custom button only until it is set, darkens both, but neither
+    /// where the program set one for the highlighted state, and no image of a configuration; observed on Mac Catalyst 27.0,
+    /// pinned by runPressedButtonTests.
+    func darkens(_ images: StateValueTable<UIImage>, of button: UIButton) -> Bool {
+        button.isEnabled && button.isHighlighted && adjustsWhenHighlighted && configuration == nil
+            && images.value(for: button.state.rawValue) === images.value(for: button.state.subtracting(.highlighted).rawValue)
     }
 
     /// The color of a configuration's title, subtitle and marks.
@@ -523,15 +551,54 @@ final class ButtonRecord {
         return styled
     }
 
-    /// Where a configuration's title and subtitle go in the title's rectangle: one over the other, the pair
-    /// centered on the rectangle's middle, each at its own height. Without a subtitle the title takes it all.
+    /// The layout of a configuration's parts at their own sizes, or nil without a configuration.
+    func configuredLayout(of button: UIButton) -> ConfiguredButtonLayout? {
+        guard let record = configuration?.configurationRecord else { return nil }
+        var layout = ConfiguredButtonLayout()
+        layout.placement = ConfiguredButtonLayout.Placement(rawValue: record.imagePlacement.rawValue) ?? .leading
+        layout.titleAlignment = ConfiguredButtonLayout.TitleAlignment(rawValue: record.titleAlignment) ?? .automatic
+        layout.imagePadding = Double(record.imagePadding)
+        layout.titlePadding = Double(record.titlePadding)
+        layout.horizontalAlignment = button.effectiveContentHorizontalAlignment.rawValue
+        layout.verticalAlignment = button.contentVerticalAlignment.rawValue
+        layout.rightToLeft = button.runsRightToLeft
+        layout.scale = max(Double(button.traitCollection.displayScale), 1)
+        let image = imageSize(of: button)
+        if image != .zero { layout.image = image }
+        layout.title = ButtonRecord.size(of: text(of: button), scale: layout.scale)
+        layout.subtitle = ButtonRecord.size(of: subtitleText(of: button), scale: layout.scale)
+        return layout
+    }
+
+    /// The size of a text, up to whole pixels: on one line, or on as many as it takes in a width.
+    private static func size(of text: NSAttributedString?, in width: CGFloat? = nil, scale: Double) -> CGSize? {
+        guard let text, text.length > 0 else { return nil }
+        let size = width.map { text.boundingRect(with: CGSize(width: $0, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin, context: nil).size } ?? text.size()
+        let scale = CGFloat(scale)
+        return CGSize(width: ceil(size.width * scale) / scale, height: ceil(size.height * scale) / scale)
+    }
+
+    /// Where a configuration's parts go in the content rectangle, the texts on several lines where they have less room than
+    /// one line of them takes; nil without a configuration.
+    func configuredFrames(of button: UIButton, in content: CGRect) -> ConfiguredButtonLayout.Frames? {
+        guard var layout = configuredLayout(of: button) else { return nil }
+        let room = CGFloat(layout.titlesWidth(in: Double(content.width)))
+        if room > 0, layout.titlesSize.width > room {
+            if let title = layout.title, title.width > room { layout.title = ButtonRecord.size(of: text(of: button), in: room, scale: layout.scale) }
+            if let subtitle = layout.subtitle, subtitle.width > room {
+                layout.subtitle = ButtonRecord.size(of: subtitleText(of: button), in: room, scale: layout.scale)
+            }
+        }
+        return layout.frames(in: content)
+    }
+
+    /// Where a configuration's title and subtitle go in the title's rectangle, which a subclass may have moved.
     func stackedRects(in rect: CGRect, of button: UIButton) -> (title: CGRect, subtitle: CGRect) {
-        let subtitle = subtitleSize(of: button)
-        guard subtitle != .zero else { return (rect, CGRect(x: rect.minX, y: rect.maxY, width: 0, height: 0)) }
-        let titleHeight = text(of: button).map { ceil($0.size().height) } ?? 0
-        let top = rect.midY - (titleHeight + ButtonContentRecord.subtitleGap + subtitle.height) / 2
-        return (CGRect(x: rect.minX, y: top, width: rect.width, height: titleHeight),
-                CGRect(x: rect.minX, y: top + titleHeight + ButtonContentRecord.subtitleGap, width: rect.width, height: subtitle.height))
+        let content = button.contentRect(forBounds: button.bounds)
+        guard let frames = configuredFrames(of: button, in: content) else { return (rect, CGRect(x: rect.minX, y: rect.maxY, width: 0, height: 0)) }
+        let (x, y) = (rect.minX - frames.titles.minX, rect.minY - frames.titles.minY)
+        return (frames.title?.offsetBy(dx: x, dy: y) ?? CGRect(x: rect.minX, y: rect.minY, width: 0, height: 0),
+                frames.subtitle?.offsetBy(dx: x, dy: y) ?? CGRect(x: rect.minX, y: rect.maxY, width: 0, height: 0))
     }
 
     /// The subtitle's size, rounded up.
@@ -608,17 +675,19 @@ final class ButtonRecord {
 
     /// The layout of the title and image, from the button's alignments and insets.
     func layout(for button: UIButton) -> ButtonLayout {
-        let rtl = false
-        let horizontal = ContentAlignment.effective(button.contentHorizontalAlignment.rawValue, rightToLeft: rtl)
+        let rtl = button.runsRightToLeft
+        let horizontal = button.effectiveContentHorizontalAlignment.rawValue
         var content = edges(contentInsets)
         if isPadded(button) {
             content.top += Double(ButtonRecord.titlePadding)
             content.bottom += Double(ButtonRecord.titlePadding)
         } else if let insets = configuration?.contentInsets {
-            content = EdgeInsets(top: Double(insets.top), left: Double(insets.leading), bottom: Double(insets.bottom), right: Double(insets.trailing))
+            content = EdgeInsets(top: Double(insets.top), left: Double(rtl ? insets.trailing : insets.leading),
+                                 bottom: Double(insets.bottom), right: Double(rtl ? insets.leading : insets.trailing))
         }
         return ButtonLayout(horizontalAlignment: horizontal, verticalAlignment: button.contentVerticalAlignment.rawValue,
-                            contentInsets: content, titleInsets: edges(titleInsets), imageInsets: edges(imageInsets))
+                            contentInsets: content, titleInsets: edges(titleInsets), imageInsets: edges(imageInsets),
+                            rightToLeft: rtl)
     }
 
     /// The size of the content with its insets: at least 30 wide for a title alone, no smaller than the background image, and
@@ -628,15 +697,19 @@ final class ButtonRecord {
     /// 24), 30 with Didot at 12 points (18 and 15) and 33 with the body text style's font (20.02); observed with
     /// `intrinsicContentSize` for 112 fonts and sizes on Mac Catalyst 27.0, pinned by FontMetricsTests.
     func contentSize(of button: UIButton) -> CGSize {
+        let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
+        if let layout = configuredLayout(of: button), let insets = configuration?.contentInsets {
+            return CGSize(width: max(layout.size.width + insets.leading + insets.trailing + mark, ButtonRecord.minimumWidth),
+                          height: layout.size.height + insets.top + insets.bottom)
+        }
         let title = titleSize(of: button)
         let image = imageSize(of: button)
-        let height = title.height > 0 || configuration != nil ? title.height : ceil(CGFloat(titleFont.drawnLine.height))
+        let height = title.height > 0 ? title.height : ceil(CGFloat(titleFont.drawnLine.height))
         let size = layout(for: button).fittingSize(titleWidth: Double(title.width), titleHeight: Double(height),
                                                    imageWidth: Double(image.width), imageHeight: Double(image.height))
-        let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
-        var fitted = CGSize(width: CGFloat(size.width) + mark, height: CGFloat(size.height))
-        if configuration != nil || isPadded(button) { fitted.width = max(fitted.width, ButtonRecord.minimumWidth) }
-        if configuration == nil, let background = button.currentBackgroundImage?.size {
+        var fitted = CGSize(width: CGFloat(size.width), height: CGFloat(size.height))
+        if isPadded(button) { fitted.width = max(fitted.width, ButtonRecord.minimumWidth) }
+        if let background = button.currentBackgroundImage?.size {
             fitted = CGSize(width: max(fitted.width, background.width), height: max(fitted.height, background.height))
         }
         return fitted
@@ -652,15 +725,17 @@ final class ButtonRecord {
             let radius = configuration.cornerStyle == .capsule ? bounds.height / 2 : background.cornerRadius
             if self.content.background == nil { ControlDrawing.fill(background.placement(in: button), radius: radius, color: color, in: ctx) }
         } else if let backgroundImage = button.currentBackgroundImage {
-            backgroundImage.draw(in: button.backgroundRect(forBounds: bounds))
+            let place = button.backgroundRect(forBounds: bounds)
+            let shown = darkens(backgroundImages, of: button) ? backgroundImage.darkened(at: place.size) : backgroundImage
+            shown.draw(in: place, blendMode: .normal, alpha: pressedAlpha(of: button))
         }
         let content = button.contentRect(forBounds: bounds)
         let imageRect = button.imageRect(forContentRect: content)
         if self.content.background == nil { drawMarks(button, in: ctx) }
         if self.content.imageView == nil, configuration?.showsActivityIndicator != true, let image = imageSize(of: button) != .zero ? shownImage(of: button) : nil {
             // A template takes the color the button's image view would give it.
-            let drawn = image.record.renderingMode == .alwaysTemplate && image.record.tintColor == nil ? image.withTintColor(imageTint(of: button) ?? button.tintColor) : image
-            drawn.draw(in: imageRect, blendMode: .normal, alpha: imageAlpha(of: button))
+            let drawn = (image.record.renderingMode == .alwaysTemplate || (prefersTemplate && image.record.renderingMode == .automatic)) && image.record.tintColor == nil ? image.withTintColor(imageTint(of: button) ?? button.tintColor) : image
+            (darkens(images, of: button) ? drawn.darkened(at: imageRect.size) : drawn).draw(in: imageRect, blendMode: .normal, alpha: imageAlpha(of: button))
         }
         let titleRect = button.titleRect(forContentRect: content)
         if configuration != nil {
@@ -668,6 +743,9 @@ final class ButtonRecord {
             if self.content.titleLabel == nil, let text = text(of: button) { text.draw(in: stacked.title) }
             if self.content.subtitleLabel == nil, let text = subtitleText(of: button) { text.draw(in: stacked.subtitle) }
         } else if self.content.titleLabel == nil, let text = text(of: button) {
+            ctx.saveGState()
+            defer { ctx.restoreGState() }
+            ctx.setAlpha(pressedAlpha(of: button))
             if let shadow = button.currentTitleShadowColor {
                 let offset = reversedShadowOffset(of: button)
                 let shadowed = NSMutableAttributedString(attributedString: text)
@@ -686,7 +764,9 @@ final class ButtonRecord {
         if configuration.showsActivityIndicator { drawSpinner(in: button.imageRect(forContentRect: content), color: color, ctx: ctx) }
         guard showsMenuIndicator else { return }
         let title = button.titleRect(forContentRect: content)
-        drawMenuMark(at: CGPoint(x: min(title.maxX + ButtonContentRecord.menuIndicatorWidth / 2, bounds.maxX - 8), y: title.midY),
+        let beyond = ButtonContentRecord.menuIndicatorWidth / 2
+        let x = button.runsRightToLeft ? max(title.minX - beyond, bounds.minX + 8) : min(title.maxX + beyond, bounds.maxX - 8)
+        drawMenuMark(at: CGPoint(x: x, y: title.midY),
                      color: color, ctx: ctx)
     }
 
