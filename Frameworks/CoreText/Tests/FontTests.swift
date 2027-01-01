@@ -28,6 +28,7 @@ func checkFonts() {
     checkFeatures()
     checkInterfaceFonts()
     checkSystemNames()
+    checkDesignNames()
     checkSystemWeights()
     checkSystemWidths()
     checkMonospacedSystemFonts()
@@ -311,6 +312,28 @@ private func checkSystemNames() {
 }
 
 private func fontName(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+
+/// The narrower fonts of the system by their names: one for each weight, the lightest spelled with two capitals; the one of small
+/// screens slanted too, and named by "Italic" alone where it is of the regular weight. Observed on macOS 27.0.1.
+private func checkDesignNames() {
+    func made(_ end: String) -> (name: String, family: String) {
+        let font = CTFontCreateWithName((".AppleSystemUIFont" + end) as CFString, 14, nil)
+        return (CTFontCopyPostScriptName(font) as String, CTFontCopyFamilyName(font) as String)
+    }
+    for (asked, weight) in [("UltraLight", "Ultralight"), ("Thin", "Thin"), ("Light", "Light"), ("Regular", "Regular"), ("Medium", "Medium"),
+                            ("Semibold", "Semibold"), ("Bold", "Bold"), ("Heavy", "Heavy"), ("Black", "Black")] {
+        check(made("Compact-" + asked) == (".SFCompact-" + weight, ".AppleSystemUIFontCompact"), "compact \(asked)")
+        check(made("Condensed-" + asked) == (".SFNS-SemiCondensed" + weight, ".AppleSystemUIFont"), "condensed \(asked)")
+        check(made("Condensed-" + asked + "Italic").name == "Helvetica", "condensed \(asked) italic")
+        if asked != "Regular" { check(made("Compact-" + asked + "Italic").name == ".SFCompact-" + weight + "Italic", "compact \(asked) italic") }
+    }
+    check(made("Compact-Italic").name == ".SFCompact-RegularItalic", "compact italic")
+    for other in ["Compact-RegularItalic", "Compact-Ultralight", "Condensed-Ultralight", "Compact", "Condensed", "Compact-Demi", "Condensed-Italic"] {
+        check(made(other).name == "Helvetica", other)
+    }
+    let traits = CTFontCopyTraits(CTFontCreateWithName(".AppleSystemUIFontCondensed-Bold" as CFString, 14, nil)) as NSDictionary
+    check((traits[kCTFontWidthTrait] as? Double).map { abs($0 + 0.2) < 0.001 } == true && (traits[kCTFontSymbolicTrait] as? UInt32).map { $0 & 0x42 == 0x42 } == true, "condensed traits")
+}
 
 /// A copy of a font in a weight.
 private func weighed(_ font: CTFont, _ weight: Double) -> CTFont {
