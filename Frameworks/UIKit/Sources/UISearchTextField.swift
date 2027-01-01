@@ -36,6 +36,14 @@ extension UISearchTextField {
         clearButtonMode = .whileEditing
         leftView = UIImageView(image: UIImage(systemName: "magnifyingglass"))
         leftViewMode = .always
+        adjustsFontForContentSizeCategory = true
+    }
+
+    /// As high as a text field of its look, and as wide as it is given.
+    /// QUIRK: a search field has no width of its own, whatever it holds; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc public override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: super.intrinsicContentSize.height)
     }
 
     /// A field read from an archive: a text field's values, then whether tokens may be copied and
