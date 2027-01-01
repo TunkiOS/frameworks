@@ -213,7 +213,9 @@ public func fontTypeID() -> UInt { NativeTextTypeID.font }
 /// Makes the font of a name, or one that stands in for it.
 @c(CTFontCreateWithName)
 public func createFont(named name: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?) -> OpaquePointer? {
-    retained(SizedFont(named: string(name) ?? "", size: size, matrix: FontMatrix(matrix) ?? .identity).map { NativeFont($0) })
+    let name = string(name) ?? "", matrix = FontMatrix(matrix) ?? .identity
+    if FontCatalog.isHidden(name) { return retained(FontCatalog.shared.hiddenStandIn.map { NativeFont(SizedFont($0, size: size, matrix: matrix).settingForSize()) }) }
+    return retained(SizedFont(named: name, size: size, matrix: matrix).map { NativeFont($0) })
 }
 
 /// Makes the font of a name. The options are about finding fonts that aren't installed, which this never does.

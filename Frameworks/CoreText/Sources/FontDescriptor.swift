@@ -134,6 +134,9 @@ final class NativeFontDescriptor: NSObject {
         return request
     }
 
+    /// Whether a name is of no font for a descriptor. Those of the system's text styles aren't told here.
+    private static func isHidden(_ name: String) -> Bool { FontCatalog.isHidden(name) && !name.hasPrefix(".AppleSystemUIFace") }
+
     /// The font's file, where the descriptor gives it.
     private var file: Typeface.Location.Source? {
         let url = self[kCTFontURLAttribute] as? URL ?? (self[kCTFontURLAttribute] as? NSURL).map { $0 as URL }
@@ -149,6 +152,7 @@ final class NativeFontDescriptor: NSObject {
             let faces = Typeface.faces(file)
             if let face = faces.first(where: { face in request.name.map { face.name == $0 } ?? true }) { return face }
         }
+        if let name = request.name, NativeFontDescriptor.isHidden(name) { return FontCatalog.shared.hiddenStandIn }
         // QUIRK: a descriptor that asks for nothing is matched by the font that stands in for others. Observed on
         // macOS 27.0.1 with one that has a size alone; checkMatching pins it.
         if request.isEmpty { return FontCatalog.shared.defaultTypeface }
@@ -219,7 +223,7 @@ final class NativeFontDescriptor: NSObject {
     private func face(mandatory: Set<String>?) -> NativeFontDescriptor? {
         if let file { return (location.flatMap(Typeface.open) ?? Typeface.faces(file).first).map { NativeFontDescriptor(FontCatalog.entry($0)) } }
         let request = request()
-        if request.isEmpty || systemRole != nil { return typeface.map { NativeFontDescriptor(FontCatalog.entry($0)) } }
+        if request.isEmpty || systemRole != nil || request.name.map(NativeFontDescriptor.isHidden) == true { return typeface.map { NativeFontDescriptor(FontCatalog.entry($0)) } }
         return FontCatalog.shared.best(request, needsTraits: mandatory?.contains(kCTFontTraitsAttribute as String) == true).map { NativeFontDescriptor($0) }
     }
 
