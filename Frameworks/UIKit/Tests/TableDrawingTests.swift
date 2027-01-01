@@ -233,7 +233,8 @@ func runTableSelfSizingTests() {
     }
     let list = makeTable(listed)
     list.layoutIfNeeded()
-    check(list.rectForRow(at: ip(0, 0)).height == bodyLine + 31, "a content configuration's row")
+    // The text and margins are 50.5 points, and a cell's content is at least 52 on a phone; the separator is one more.
+    check(bodyLine + 30 < 52 && list.rectForRow(at: ip(0, 0)).height == 53, "a content configuration's row: \(list.rectForRow(at: ip(0, 0)))")
     check(list.rectForRow(at: ip(0, 1)).height > 70, "with a secondary text")
     let cell = list.cellForRow(at: ip(0, 0))!
     var taller = cell.contentConfiguration as! UIListContentConfiguration
@@ -579,6 +580,25 @@ func runTableSwipeTests() {
     check(table.contentOffset.y > 50, "a drag down the table still scrolls it")
     up.up(at: 10082.2)
     window.isHidden = true
+
+    // From right to left the actions of the row's end come from the left, as documented.
+    let turned = SwipeSource(), third = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 440))
+    turned.counts = [3]
+    let mirrored = makeTable(turned, height: 440)
+    mirrored.semanticContentAttribute = .forceRightToLeft
+    third.addSubview(mirrored)
+    third.makeKeyAndVisible()
+    mirrored.layoutIfNeeded()
+    turned.log = []
+    swipe(third, from: 70, by: 100, y: 60, at: 10090)
+    let row = mirrored.cellForRow(at: ip(0, 1))!
+    check(turned.log == ["begin1"] && row.showingDeleteConfirmation && row.bounds.origin.x < 0, "a drag to the right opens a turned row: \(turned.log)")
+    let removal = row.subviews.flatMap(\.subviews).first { $0.accessibilityLabel == "Remove" }
+    check(removal.map { $0.convert($0.bounds, to: mirrored).minX } == 0, "with the first action at the left edge")
+    Finger(third, 250, 20, at: 10095).up(at: 10095.05)
+    swipe(third, from: 250, by: -100, y: 60, at: 10096)
+    check(!row.showingDeleteConfirmation && row.bounds.origin.x > 0, "and one to the left the leading actions")
+    third.isHidden = true
 
     // With no actions given, a data source that commits edits gets a delete button.
     let editing = EditingSource()
