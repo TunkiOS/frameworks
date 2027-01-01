@@ -107,6 +107,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-imagecapture-32.sh" "$arch" "$out"
 # SecurityHI's URL Access and keychain calls, with neither manager, which link nothing of ours.
 "$root/Scripts/build-securityhi-32.sh" "$arch" "$out"
+# Print's dialogs, with no printing system to make a session with, which link nothing of ours.
+"$root/Scripts/build-print-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \

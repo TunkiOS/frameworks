@@ -751,6 +751,8 @@ jobs:
       - run: Scripts/test-imagecapture-32.sh ${{ matrix.arch }}
       # SecurityHI: the URL Access Manager and the keychain calls, with neither manager.
       - run: Scripts/test-securityhi-32.sh ${{ matrix.arch }}
+      # Print: the printing dialogs, with no printing system to make a session with.
+      - run: Scripts/test-print-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,
