@@ -345,14 +345,15 @@ extension UIPercentDrivenInteractiveTransition {
         set { interactiveStart = newValue }
     }
 
-    /// Starts driving the transition: the animator runs its animations, which are then moved by percentage.
+    /// Starts driving the transition: the animator runs its animations, which are then moved by percentage, and go on, or
+    /// back, once the interaction is finished or cancelled.
     @objc(startInteractiveTransition:)
     func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) {
         context = transitionContext
         fraction = 0
         guard let animator = (transitionContext as? TransitionContext)?.animator else { return }
         animatorDuration = CGFloat(animator.transitionDuration(using: transitionContext))
-        animator.animateTransition(using: transitionContext)
+        (transitionContext as? TransitionContext)?.hold { animator.animateTransition(using: transitionContext) }
     }
 
     @objc(pauseInteractiveTransition) func pause() { context?.pauseInteractiveTransition() }
@@ -366,6 +367,7 @@ extension UIPercentDrivenInteractiveTransition {
     @objc(cancelInteractiveTransition) func cancel() {
         guard let context else { return }
         fraction = 0
+        (context as? TransitionContext)?.restSpeed = speed
         context.cancelInteractiveTransition()
         self.context = nil
     }
@@ -373,6 +375,7 @@ extension UIPercentDrivenInteractiveTransition {
     @objc(finishInteractiveTransition) func finish() {
         guard let context else { return }
         fraction = 1
+        (context as? TransitionContext)?.restSpeed = speed
         context.finishInteractiveTransition()
         self.context = nil
     }
