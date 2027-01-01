@@ -6578,6 +6578,37 @@ int main(int argc, char **argv) {
             AEDisposeDesc(&sent);
             AEDisposeDesc(&target);
         }
+        // A drag holds a pasteboard: the one it was made with, or one of its own.
+        {
+            extern OSStatus PasteboardCreate(CFStringRef name, PasteboardRef *pasteboard);
+            extern OSStatus PasteboardClear(PasteboardRef pasteboard);
+            extern OSStatus PasteboardPutItemFlavor(PasteboardRef pasteboard, void *item, CFStringRef flavor, CFDataRef data, UInt32 flags);
+            extern OSStatus PasteboardGetItemCount(PasteboardRef pasteboard, ItemCount *count);
+            PasteboardRef own = NULL, ownAgain = NULL, senders = NULL, held = NULL;
+            DragRef carrying = NULL;
+            ItemCount carried = 0;
+            CFStringRef flavor = CFStringCreateWithCString(NULL, "org.tunki.test.flavor", kCFStringEncodingUTF8);
+            CFDataRef bytes = CFDataCreate(NULL, (const UInt8 *)"abc", 3);
+            OSStatus ownResult = GetDragPasteboard(dropped, &own);
+            GetDragPasteboard(dropped, &ownAgain);
+            PasteboardCreate(NULL, &senders);
+            PasteboardClear(senders);
+            PasteboardPutItemFlavor(senders, (void *)1, flavor, bytes, 0);
+            OSStatus made = NewDragWithPasteboard(senders, &carrying);
+            OSStatus got = GetDragPasteboard(carrying, &held);
+            // The sender may let go of its own reference; the drag keeps the pasteboard.
+            CFRelease(senders);
+            OSStatus counted = held ? PasteboardGetItemCount(held, &carried) : -1;
+            if (ownResult != noError || own == NULL || own != ownAgain || made != noError || carrying == NULL || got != noError
+                || held != senders || own == held || counted != noError || carried != 1
+                || NewDragWithPasteboard(NULL, &carrying) == noError || GetDragPasteboard(NULL, &held) == noError) {
+                printf("GetDragPasteboard: %d, %d, %d, count %d and %d items\n", (int)ownResult, (int)made, (int)got, (int)counted, (int)carried);
+                failures++;
+            }
+            if (made == noError) DisposeDrag(carrying);
+            CFRelease(bytes);
+            CFRelease(flavor);
+        }
         // Where the drop landed, as a descriptor: none until one is set, then a copy of it.
         AEDesc landed = { 'long', NULL }, given = { 0, NULL };
         SInt32 landedAt = 1234, landedRead = 0;

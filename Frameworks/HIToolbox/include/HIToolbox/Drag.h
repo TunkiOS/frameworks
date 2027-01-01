@@ -507,6 +507,16 @@ extern OSErr DragPostScroll(DragRef theDrag);
 /// After part of a highlighted window was redrawn.
 extern OSErr UpdateDragHilite(DragRef theDrag, RgnHandle updateRgn);
 
+struct OpaquePasteboardRef;
+/// A reference to a pasteboard of the Pasteboard Manager.
+typedef struct OpaquePasteboardRef *PasteboardRef;
+
+/// Makes an empty drag that holds a pasteboard the sender made, and keeps a reference to it until the drag is disposed of.
+extern OSStatus NewDragWithPasteboard(PasteboardRef inPasteboard, DragRef *outDrag);
+
+/// Gives the pasteboard a drag holds, which the drag keeps: its sender's, or one of the drag's own.
+extern OSStatus GetDragPasteboard(DragRef inDrag, PasteboardRef *outPasteboard);
+
 /// Gives a copy of the descriptor of where a drop landed, a null descriptor until the receiver sets one.
 extern OSErr GetDropLocation(DragRef theDrag, AEDesc *dropLocation);
 

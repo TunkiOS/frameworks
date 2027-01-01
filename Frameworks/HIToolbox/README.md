@@ -1622,8 +1622,13 @@ landed, made by the Apple Event Manager (`libAE.so`, which the library
 links), and `GetDropLocation` gives a copy of it, a null descriptor until one
 is set.
 
-Not yet written: `NewDragWithPasteboard` and `GetDragPasteboard`, which need
-a pasteboard.
+A drag holds a pasteboard of HIServices' Pasteboard Manager:
+`NewDragWithPasteboard` keeps the sender's until the drag is disposed of, and
+`GetDragPasteboard` gives it, or for a drag made with `NewDrag` a pasteboard
+of the drag's own, made the first time. The pasteboard's items and the
+items and flavors added through the Drag Manager are kept apart: what is put
+one way isn't seen the other way, since nothing here maps four-character
+flavor types to the pasteboard's type identifiers.
 
 ### Scrap Manager
 

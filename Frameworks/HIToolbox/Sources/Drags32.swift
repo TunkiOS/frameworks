@@ -48,7 +48,21 @@ private final class DragState {
     var standardLocation = UInt32(kDragStandardDropLocationUnknown)
     /// The drag's own copy of the descriptor the receiver gave for where the drop landed; a null one until then.
     var location = AEDesc(descriptorType: nullType, dataHandle: nil)
+    /// The pasteboard the drag holds a reference to: the one it was made with, or its own, made when first asked for.
+    var pasteboard: OpaquePointer?
 }
+
+// HIServices' and Core Foundation's.
+@_silgen_name("PasteboardCreate")
+private func createPasteboard(_ name: UnsafeRawPointer?, _ output: UnsafeMutablePointer<OpaquePointer?>) -> Int32
+@_silgen_name("PasteboardGetTypeID")
+private func pasteboardType() -> UInt
+@_silgen_name("CFGetTypeID")
+private func type(of object: OpaquePointer) -> UInt
+@_silgen_name("CFRetain")
+private func retain(_ object: OpaquePointer) -> OpaquePointer
+@_silgen_name("CFRelease")
+private func release(_ object: OpaquePointer)
 
 /// typeNull.
 private let nullType: UInt32 = 0x6E75_6C6C
@@ -106,10 +120,40 @@ public func newDrag(_ output: UnsafeMutablePointer<DragRef?>?) -> Int16 {
 public func disposeDrag(_ drag: DragRef?) -> Int16 {
     guard let found = drags.removeValue(forKey: UInt(bitPattern: drag)) else { return badDrag }
     _ = AEDisposeDesc(&found.location)
+    if let pasteboard = found.pasteboard { release(pasteboard) }
     return noError
 }
 
 // MARK: Where the drop landed
+
+/// NewDragWithPasteboard: an empty drag that holds the sender's pasteboard, kept until the drag is disposed of.
+@c(NewDragWithPasteboard)
+public func newDragWithPasteboard(_ pasteboard: OpaquePointer?, _ output: UnsafeMutablePointer<DragRef?>?) -> Int32 {
+    guard let output else { return Int32(parameterError) }
+    output.pointee = nil
+    guard let pasteboard, type(of: pasteboard) == pasteboardType() else { return Int32(parameterError) }
+    let result = newDrag(output)
+    guard result == noError, let made = state(output.pointee) else { return Int32(result) }
+    made.pasteboard = retain(pasteboard)
+    return 0
+}
+
+/// GetDragPasteboard: the pasteboard the drag holds, which stays the drag's. A drag made without one gets a
+/// pasteboard of its own, of a unique name, the first time.
+@c(GetDragPasteboard)
+public func getDragPasteboard(_ drag: DragRef?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return Int32(parameterError) }
+    output.pointee = nil
+    guard let found = state(drag) else { return Int32(badDrag) }
+    if found.pasteboard == nil {
+        var made: OpaquePointer?
+        let result = createPasteboard(nil, &made)
+        guard result == 0 else { return result }
+        found.pasteboard = made
+    }
+    output.pointee = found.pasteboard
+    return 0
+}
 
 /// SetDropLocation: the drag keeps a copy of the descriptor, in place of the one it had.
 @c(SetDropLocation)
