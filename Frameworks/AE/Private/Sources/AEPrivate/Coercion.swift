@@ -19,27 +19,19 @@ private let integerTypes: [UInt32: IntegerType] = [
 private let textTypes: Set<UInt32> = [Code.text, Code.utf8Text, Code.unicodeText, Code.utf16External]
 private let codeTypes: Set<UInt32> = [Code.type, Code.enumerated]
 
-private func littleEndianValue(_ bytes: [UInt8]) -> UInt64 {
-    bytes.reversed().reduce(0) { $0 << 8 | UInt64($1) }
-}
-
-private func littleEndianBytes(_ value: UInt64, count: Int) -> [UInt8] {
-    (0..<count).map { UInt8(truncatingIfNeeded: value >> (8 * UInt64($0))) }
-}
-
 extension Descriptor {
     /// The number in a descriptor of a number type whose data has that type's size.
     var number: Number? {
         guard case .data(let bytes) = content else { return nil }
         if let integer = integerTypes[type] {
             guard bytes.count == integer.size else { return nil }
-            let raw = littleEndianValue(bytes)
+            let raw = memoryValue(bytes)
             guard integer.isSigned else { return .unsigned(raw) }
             let shift = UInt64(64 - 8 * integer.size)
             return .signed(Int64(bitPattern: raw << shift) >> Int64(shift))
         }
-        if type == Code.float, bytes.count == 4 { return .real(Double(Float(bitPattern: UInt32(littleEndianValue(bytes))))) }
-        if type == Code.double, bytes.count == 8 { return .real(Double(bitPattern: littleEndianValue(bytes))) }
+        if type == Code.float, bytes.count == 4 { return .real(Double(Float(bitPattern: UInt32(memoryValue(bytes))))) }
+        if type == Code.double, bytes.count == 8 { return .real(Double(bitPattern: memoryValue(bytes))) }
         return nil
     }
 
@@ -68,7 +60,7 @@ extension Descriptor {
             return String(decoding: bytes, as: UTF8.self)
         case Code.unicodeText:
             guard bytes.count % 2 == 0 else { return nil }
-            return String(decoding: stride(from: 0, to: bytes.count, by: 2).map { UInt16(bytes[$0]) | UInt16(bytes[$0 + 1]) << 8 }, as: UTF16.self)
+            return String(decoding: stride(from: 0, to: bytes.count, by: 2).map { UInt16(memoryValue(bytes[$0..<$0 + 2])) }, as: UTF16.self)
         case Code.utf16External:
             guard bytes.count % 2 == 0 else { return nil }
             var units = stride(from: 0, to: bytes.count, by: 2).map { UInt16(bytes[$0]) << 8 | UInt16(bytes[$0 + 1]) }
@@ -86,7 +78,7 @@ extension Descriptor {
     private static func text(_ string: String, as type: UInt32) -> Descriptor {
         switch type {
         case Code.unicodeText:
-            return Descriptor(type: type, bytes: string.utf16.flatMap { [UInt8(truncatingIfNeeded: $0), UInt8(truncatingIfNeeded: $0 >> 8)] })
+            return Descriptor(type: type, bytes: string.utf16.flatMap { memoryBytes(UInt64($0), count: 2) })
         case Code.utf16External:
             return Descriptor(type: type, bytes: [0xFE, 0xFF] + string.utf16.flatMap { [UInt8(truncatingIfNeeded: $0 >> 8), UInt8(truncatingIfNeeded: $0)] })
         default:
@@ -163,7 +155,7 @@ extension Descriptor {
             }
             if codeTypes.contains(target) {
                 guard bytes.count == 4 else { throw .coercion }
-                return Descriptor(type: target, bytes: bytes.reversed())
+                return Descriptor(type: target, bytes: memoryOrder(bytes))
             }
             if integerTypes[target] != nil || target == Code.float || target == Code.double {
                 return try number(fromText: string, as: target)
@@ -174,17 +166,17 @@ extension Descriptor {
             return text(string, as: target)
         }
         if codeTypes.contains(source.type), bytes.count == 4, textTypes.contains(target) {
-            return text(String(decoding: bytes.reversed(), as: UTF8.self), as: target)
+            return text(String(decoding: memoryOrder(bytes), as: UTF8.self), as: target)
         }
         throw .coercion
     }
 
     private static func number(_ value: Number, as target: UInt32) throws(Failure) -> Descriptor {
         if target == Code.double {
-            return Descriptor(type: target, bytes: littleEndianBytes(real(value).bitPattern, count: 8))
+            return Descriptor(type: target, bytes: memoryBytes(real(value).bitPattern, count: 8))
         }
         if target == Code.float {
-            return Descriptor(type: target, bytes: littleEndianBytes(UInt64(Float(real(value)).bitPattern), count: 4))
+            return Descriptor(type: target, bytes: memoryBytes(UInt64(Float(real(value)).bitPattern), count: 4))
         }
         guard let integer = integerTypes[target] else { throw .coercion }
         let bits = 8 * integer.size
@@ -197,7 +189,7 @@ extension Descriptor {
                 return try integerDescriptor(signed, bits: bits, isSigned: true, as: target)
             }
             guard bits == 64 || whole < 1 << UInt64(bits) else { throw .coercion }
-            return Descriptor(type: target, bytes: littleEndianBytes(whole, count: integer.size))
+            return Descriptor(type: target, bytes: memoryBytes(whole, count: integer.size))
         case .real(let fraction):
             let rounded = fraction.rounded(.toNearestOrEven)
             guard rounded.isFinite, rounded >= -9.2e18, rounded <= 9.2e18 else { throw .coercion }
@@ -214,7 +206,7 @@ extension Descriptor {
         } else {
             guard whole >= 0, bits == 64 || whole < Int64(1) << Int64(bits) else { throw .coercion }
         }
-        return Descriptor(type: target, bytes: littleEndianBytes(UInt64(bitPattern: whole), count: bits / 8))
+        return Descriptor(type: target, bytes: memoryBytes(UInt64(bitPattern: whole), count: bits / 8))
     }
 
     private static func real(_ value: Number) -> Double {
@@ -251,6 +243,6 @@ extension Descriptor {
         // Out of the type's reach: the lowest value of a signed type, and no value of an unsigned one.
         guard integer.isSigned, fraction.isFinite else { throw .coercion }
         let lowest = integer.size == 8 ? Int64.min : -(Int64(1) << Int64(8 * integer.size - 1))
-        return Descriptor(type: target, bytes: littleEndianBytes(UInt64(bitPattern: lowest), count: integer.size))
+        return Descriptor(type: target, bytes: memoryBytes(UInt64(bitPattern: lowest), count: integer.size))
     }
 }
