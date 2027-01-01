@@ -76,10 +76,6 @@ enum {
     kEventControlArbitraryMessage = 201,
 };
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
-extern AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef inHIObject, UInt64 inIdentifier);
-extern HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement);
-extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier);
-extern void (AXNotificationHIObjectNotify)(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
 extern OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData);
 extern OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow, AXUIElementRef inDesiredTopLevelUIElement);
 extern OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc);

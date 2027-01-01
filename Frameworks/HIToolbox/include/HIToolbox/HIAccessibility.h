@@ -80,6 +80,20 @@ extern CFStringRef HICopyAccessibilityRoleDescription(CFStringRef inRole, CFStri
 
 /// What an action is called for the user; the caller releases it. NULL if it isn't known.
 extern CFStringRef HICopyAccessibilityActionDescription(CFStringRef inAction);
+
+/// A new element for the accessible object that an object and an identifier name, which the caller releases; NULL
+/// without an object. Two elements of the same object and identifier are equal to CFEqual.
+extern AXUIElementRef AXUIElementCreateWithHIObjectAndIdentifier(HIObjectRef inHIObject, UInt64 inIdentifier);
+
+/// The object of an element made with AXUIElementCreateWithHIObjectAndIdentifier; NULL for any other.
+extern HIObjectRef AXUIElementGetHIObject(AXUIElementRef inUIElement);
+
+/// Writes the identifier of an element made with AXUIElementCreateWithHIObjectAndIdentifier; 0 for any other.
+extern void AXUIElementGetIdentifier(AXUIElementRef inUIElement, UInt64 *outIdentifier);
+
+/// Tells whoever watches the interface that something happened to the accessible object that an object and an
+/// identifier name.
+extern void AXNotificationHIObjectNotify(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
