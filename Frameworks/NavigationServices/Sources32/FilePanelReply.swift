@@ -28,6 +28,11 @@ private func dataSize(_ descriptor: UnsafeRawPointer) -> Int
 private func data(_ descriptor: UnsafeRawPointer, _ data: UnsafeMutableRawPointer, _ maximumSize: Int) -> Int16
 @_silgen_name("AECoerceDesc")
 private func coerce(_ descriptor: UnsafeRawPointer, _ type: UInt32, _ result: UnsafeMutableRawPointer) -> Int16
+@_silgen_name("AECountItems")
+private func countItems(_ list: UnsafeRawPointer, _ count: UnsafeMutablePointer<Int>) -> Int16
+@_silgen_name("AEGetNthDesc")
+private func item(_ list: UnsafeRawPointer, _ index: Int, _ type: UInt32, _ keyword: UnsafeMutablePointer<UInt32>?,
+                  _ result: UnsafeMutableRawPointer) -> Int16
 @_silgen_name("AEDisposeDesc")
 private func dispose(_ descriptor: UnsafeMutableRawPointer) -> Int16
 @_silgen_name("CFStringCreateWithCString")
@@ -133,12 +138,47 @@ func fillReply(_ reply: UnsafeMutableRawPointer, with result: FilePanelResult, a
     return true
 }
 
+/// Makes an AEDesc of the item at a path, an FSSpec or an FSRef, which the caller disposes of. False, with
+/// nothing made, for a path that names nothing.
+func makeDescriptor(_ descriptor: UnsafeMutableRawPointer, ofPath path: String, asSpec: Bool) -> Bool {
+    guard let found = reference(ofPath: path), let item = asSpec ? spec(of: found) : found else { return false }
+    return createDescriptor(asSpec ? specType : referenceType, item, item.count, descriptor) == 0
+}
+
+/// Makes an AEDescList of the items at some paths, FSSpecs or FSRefs, which the caller disposes of: an empty list
+/// for no paths. A path that names nothing is left out.
+func makeList(_ list: UnsafeMutableRawPointer, ofPaths paths: [String], asSpecs: Bool) -> Bool {
+    guard createList(nil, 0, 0, list) == 0 else { return false }
+    var count = 0
+    for path in paths {
+        guard let found = reference(ofPath: path), let item = asSpecs ? spec(of: found) : found,
+              put(list, count + 1, asSpecs ? specType : referenceType, item, item.count) == 0 else { continue }
+        count += 1
+    }
+    return true
+}
+
+/// The paths of the items a program's list names, each as folderPath(ofDescriptor:) reads one. An item that
+/// names nothing is left out; a descriptor that isn't a list counts as the one item.
+func paths(ofList list: UnsafeRawPointer) -> [String] {
+    var count = 0
+    guard countItems(list, &count) == 0 else { return folderPath(ofDescriptor: list).map { [$0] } ?? [] }
+    var found: [String] = []
+    for index in 0 ..< max(count, 0) {
+        var held = [UInt32](repeating: 0, count: 2)
+        // typeWildCard: the item as it is.
+        guard item(list, index + 1, 0x2A2A_2A2A, nil, &held) == 0 else { continue }
+        if let path = folderPath(ofDescriptor: held) { found.append(path) }
+        _ = dispose(&held)
+    }
+    return found
+}
+
 /// Gives a body a descriptor of the item at a path, an FSSpec or an FSRef, for as long as it runs. The body isn't
 /// run for a path that names nothing.
 func withDescriptor(ofPath path: String, asSpec: Bool, _ body: (UnsafeMutableRawPointer) -> Void) {
-    guard let found = reference(ofPath: path), let item = asSpec ? spec(of: found) : found else { return }
     var descriptor = [UInt32](repeating: 0, count: 2)
-    guard createDescriptor(asSpec ? specType : referenceType, item, item.count, &descriptor) == 0 else { return }
+    guard makeDescriptor(&descriptor, ofPath: path, asSpec: asSpec) else { return }
     descriptor.withUnsafeMutableBytes { body($0.baseAddress!) }
     _ = dispose(&descriptor)
 }
@@ -147,13 +187,7 @@ func withDescriptor(ofPath path: String, asSpec: Bool, _ body: (UnsafeMutableRaw
 /// empty list for no paths. A path that names nothing is left out.
 func withList(ofPaths paths: [String], asSpecs: Bool, _ body: (UnsafeMutableRawPointer) -> Void) {
     var list = [UInt32](repeating: 0, count: 2)
-    guard createList(nil, 0, 0, &list) == 0 else { return }
-    var count = 0
-    for path in paths {
-        guard let found = reference(ofPath: path), let item = asSpecs ? spec(of: found) : found,
-              put(&list, count + 1, asSpecs ? specType : referenceType, item, item.count) == 0 else { continue }
-        count += 1
-    }
+    guard makeList(&list, ofPaths: paths, asSpecs: asSpecs) else { return }
     list.withUnsafeMutableBytes { body($0.baseAddress!) }
     _ = dispose(&list)
 }
