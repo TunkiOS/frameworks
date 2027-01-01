@@ -11,14 +11,13 @@ public struct ShapeInsets: Equatable, Sendable {
 
     public static let zero = ShapeInsets(top: 0, left: 0, bottom: 0, right: 0)
 
-    public static func + (a: ShapeInsets, b: ShapeInsets) -> ShapeInsets {
-        ShapeInsets(top: a.top + b.top, left: a.left + b.left, bottom: a.bottom + b.bottom, right: a.right + b.right)
-    }
+    /// The smallest of the four.
+    public var smallest: Double { min(top, left, bottom, right) }
 
-    /// The rectangle with its edges moved; never narrower or shorter than nothing.
+    /// The rectangle with its edges moved. Edges that pass one another leave a rectangle of less than no width or height.
     public func apply(to rect: LayoutRect) -> LayoutRect {
         LayoutRect(x: rect.x + left, y: rect.y + top,
-                   width: max(0, rect.width - left - right), height: max(0, rect.height - top - bottom))
+                   width: rect.width - left - right, height: rect.height - top - bottom)
     }
 }
 
@@ -78,58 +77,52 @@ public struct ResolvedShapeGeometry: Equatable, Sendable {
         (self.rect, self.cornerRadius, self.corners) = (rect, cornerRadius, corners)
     }
 
-    /// The same shape with its edges moved in: the corners shrink with the
-    /// smallest inset and never go below a square corner.
+    /// The same shape with its edges moved in, or out by negative insets: the corners shrink or grow by the smallest
+    /// inset. They shrink to a square corner, and a square corner stays square.
     public func inset(by insets: ShapeInsets) -> ResolvedShapeGeometry {
-        let smallest = min(insets.top, insets.left, insets.bottom, insets.right)
-        let rect = insets.apply(to: self.rect)
-        let radius = max(0, min(cornerRadius - smallest, min(rect.width, rect.height) / 2))
-        return ResolvedShapeGeometry(rect: rect, cornerRadius: radius, corners: corners)
+        ResolvedShapeGeometry(rect: insets.apply(to: rect), cornerRadius: cornerRadius == 0 ? 0 : max(0, cornerRadius - insets.smallest), corners: corners)
     }
+
+    /// The corner radius that can be drawn: no more than half the shorter side.
+    public var drawnCornerRadius: Double { min(cornerRadius, min(abs(rect.width), abs(rect.height)) / 2) }
 }
 
-/// A shape and the insets applied to it.
+/// A shape and the insets applied to it, each to what the ones before it left.
 public struct ShapeGeometry: Equatable, Sendable {
     public static let allCorners: UInt = 0xF
 
     public var kind: ShapeKind
-    public var insets: ShapeInsets
+    public var insets: [ShapeInsets]
 
-    public init(kind: ShapeKind, insets: ShapeInsets = .zero) {
+    public init(kind: ShapeKind, insets: [ShapeInsets] = []) {
         self.kind = kind
         self.insets = insets
     }
 
-    /// The same shape with more insets.
+    /// The same shape with its edges moved once more.
     public func inset(by more: ShapeInsets) -> ShapeGeometry {
-        ShapeGeometry(kind: kind, insets: insets + more)
+        ShapeGeometry(kind: kind, insets: insets + [more])
     }
 
-    /// What the shape comes to for content of the bounds.
+    /// What the shape comes to for content of the bounds: what the kind comes to, with the insets applied one by one.
     public func resolve(in bounds: LayoutRect) -> ResolvedShapeGeometry {
-        let plain: ResolvedShapeGeometry
+        insets.reduce(resolvedKind(in: bounds)) { $0.inset(by: $1) }
+    }
+
+    private func resolvedKind(in bounds: LayoutRect) -> ResolvedShapeGeometry {
+        let side = min(bounds.width, bounds.height)
         switch kind {
         case let .rect(radius, _, corners):
-            plain = ResolvedShapeGeometry(rect: bounds, cornerRadius: min(radius, min(bounds.width, bounds.height) / 2), corners: corners)
+            return ResolvedShapeGeometry(rect: bounds, cornerRadius: radius, corners: corners)
         case .capsule:
-            plain = ResolvedShapeGeometry(rect: bounds, cornerRadius: min(bounds.width, bounds.height) / 2, corners: Self.allCorners)
+            return ResolvedShapeGeometry(rect: bounds, cornerRadius: side / 2, corners: Self.allCorners)
         case .circle:
-            let side = min(bounds.width, bounds.height)
             let rect = LayoutRect(x: bounds.x + (bounds.width - side) / 2, y: bounds.y + (bounds.height - side) / 2, width: side, height: side)
-            plain = ResolvedShapeGeometry(rect: rect, cornerRadius: side / 2, corners: Self.allCorners)
+            return ResolvedShapeGeometry(rect: rect, cornerRadius: side / 2, corners: Self.allCorners)
         case let .fixedRect(rect, radius, _, corners):
-            plain = ResolvedShapeGeometry(rect: rect, cornerRadius: min(radius, min(rect.width, rect.height) / 2), corners: corners)
+            return ResolvedShapeGeometry(rect: rect, cornerRadius: radius, corners: corners)
         case let .path(rect):
-            plain = ResolvedShapeGeometry(rect: rect, cornerRadius: 0, corners: 0)
+            return ResolvedShapeGeometry(rect: rect, cornerRadius: 0, corners: 0)
         }
-        guard insets != .zero else { return plain }
-        if case .capsule = kind {
-            let rect = insets.apply(to: plain.rect)
-            return ResolvedShapeGeometry(rect: rect, cornerRadius: min(rect.width, rect.height) / 2, corners: Self.allCorners)
-        }
-        if case .circle = kind {
-            return ShapeGeometry(kind: .circle).resolve(in: insets.apply(to: bounds))
-        }
-        return plain.inset(by: insets)
     }
 }
