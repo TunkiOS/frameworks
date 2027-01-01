@@ -80,7 +80,19 @@ public struct Paragraph: Hashable, Sendable {
 
     var tabStops: TabStops {
         TabStops(tabs.map { tabs in
-            tabs.map { TabStop(at: $0.location, alignment: $0.alignment == 2 ? .center : $0.alignment == 1 ? .end : .start, terminators: $0.terminators) }
+            tabs.map { TabStop(at: $0.location, alignment: Self.tabAlignment($0.alignment), terminators: $0.terminators) }
         }, interval: tabInterval)
+    }
+
+    /// QUIRK: A stop's left and right are sides of the line, so in a paragraph that runs right to left the text after a tab ends at a left stop
+    /// and starts at a right one. Natural and justified stops are where the text starts in both. Observed on macOS 27.0.1 with each alignment
+    /// in both directions; `checkTabSides` in the CoreText tests pins it.
+    private static func tabAlignment(_ number: Int) -> TabStop.Alignment {
+        switch number {
+        case 0: .left
+        case 1: .right
+        case 2: .center
+        default: .start
+        }
     }
 }
