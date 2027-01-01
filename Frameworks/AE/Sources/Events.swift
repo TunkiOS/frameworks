@@ -1,5 +1,11 @@
 import AEPrivate
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 
 // Apple events: making them, the handlers for them, and sending them. No other process takes part: an event for
 // this process goes straight to its handlers, and an event for another fails as it would for a process that is
@@ -104,7 +110,7 @@ public func managerInfo(_ keyword: UInt32, _ result: UnsafeMutablePointer<Int>?)
 /// current process.
 private func isOwnProcess(_ target: Descriptor) -> Bool {
     guard case .data(let bytes) = target.content else { return false }
-    func number(_ range: Range<Int>) -> Int32 { bytes[range].reversed().reduce(0) { $0 << 8 | Int32($1) } }
+    func number(_ range: Range<Int>) -> Int32 { bytes[range].withUnsafeBytes { $0.loadUnaligned(as: Int32.self) } }
     switch target.type {
     case Code.processID:
         return bytes.count == 4 && number(0..<4) == getpid()
@@ -176,6 +182,7 @@ public func decodeMessage(_ header: UnsafeMutableRawPointer?, _ event: UnsafeMut
 
 // MARK: Processes elsewhere
 
+#if canImport(Darwin)
 /// What an AERemoteProcessResolverRef points to: the address it was made for. Nothing is asked over a network.
 final class RemoteProcessResolver {
     let url: CFURL?
@@ -187,6 +194,17 @@ final class RemoteProcessResolver {
 public func createRemoteProcessResolver(_ allocator: CFAllocator?, _ url: CFURL?) -> UnsafeMutableRawPointer? {
     Unmanaged.passRetained(RemoteProcessResolver(url: url)).toOpaque()
 }
+#else
+/// What an AERemoteProcessResolverRef points to. The address it was made for isn't kept off Apple platforms, where
+/// Core Foundation's types aren't Swift's to hold; nothing is asked of it.
+final class RemoteProcessResolver {}
+
+/// Makes a resolver for the processes at an address.
+@_cdecl("AECreateRemoteProcessResolver")
+public func createRemoteProcessResolver(_ allocator: UnsafeRawPointer?, _ url: UnsafeRawPointer?) -> UnsafeMutableRawPointer? {
+    Unmanaged.passRetained(RemoteProcessResolver()).toOpaque()
+}
+#endif
 
 /// Lets go of a resolver.
 @_cdecl("AEDisposeRemoteProcessResolver")
@@ -197,11 +215,13 @@ public func disposeRemoteProcessResolver(_ resolver: UnsafeMutableRawPointer?) {
 
 /// The processes a resolver found: none, with an error that says the operation is not supported.
 @_cdecl("AERemoteProcessResolverGetProcesses")
-public func remoteProcessResolverGetProcesses(_ resolver: UnsafeMutableRawPointer?, _ error: UnsafeMutablePointer<CFStreamError>?) -> Unmanaged<CFArray>? {
-    error?.pointee = CFStreamError(domain: 1, error: ENOTSUP)
+public func remoteProcessResolverGetProcesses(_ resolver: UnsafeMutableRawPointer?, _ error: UnsafeMutableRawPointer?) -> UnsafeRawPointer? {
+    // A CFStreamError: the POSIX domain, 1, in a CFIndex, and the error's number after it.
+    error?.storeBytes(of: 1, as: Int.self)
+    error?.storeBytes(of: ENOTSUP, toByteOffset: MemoryLayout<Int>.size, as: Int32.self)
     return nil
 }
 
 /// Asks a resolver to tell a function when it is done. It never is, so the function is not called.
 @_cdecl("AERemoteProcessResolverScheduleWithRunLoop")
-public func remoteProcessResolverSchedule(_ resolver: UnsafeMutableRawPointer?, _ runLoop: CFRunLoop?, _ mode: CFString?, _ callback: UnsafeRawPointer?, _ context: UnsafeRawPointer?) {}
+public func remoteProcessResolverSchedule(_ resolver: UnsafeMutableRawPointer?, _ runLoop: UnsafeRawPointer?, _ mode: UnsafeRawPointer?, _ callback: UnsafeRawPointer?, _ context: UnsafeRawPointer?) {}
