@@ -172,6 +172,24 @@ final class NativeFont: NSObject {
         self.init(font, cascade: cascade)
     }
 
+    /// A font of a style of text made bold or italic or neither: the font of the style's heavier or slanted one, in the same design.
+    // QUIRK: a style without a slanted one keeps its name and its font is slanted all the same. Observed on macOS 27.0.1 with
+    // CTFontCreateCopyWithSymbolicTraits over ten styles and three designs; checkTextStyleVariants pins it.
+    func restyled(traits value: UInt32, _ mask: UInt32) -> NativeFont? {
+        let both = FontTraits.bold | FontTraits.italic
+        guard let textStyle, let role = font.systemRole, mask & both != 0 else { return nil }
+        let style = textStyle.style, now = (style.isEmphasized ? FontTraits.bold : 0) | (role.isItalic || style.isItalic ? FontTraits.italic : 0)
+        let wanted = now & ~mask | value & mask, isItalic = wanted & FontTraits.italic != 0
+        let other = style.with(isEmphasized: wanted & FontTraits.bold != 0, isItalic: isItalic)
+        guard let plain = SizedFont(system: SystemRole(design: role.design, weight: other.weight, isItalic: isItalic), size: font.size, width: font.systemWidth) else { return nil }
+        var made = plain.weighing(other.weight) ?? plain
+        (made.matrix, made.features, made.lineHeight) = (font.matrix, font.features, font.lineHeight)
+        return NativeFont(made, cascade: cascade, textStyle: InterfaceStyle(style: other, category: textStyle.category, design: textStyle.design))
+    }
+
+    /// The traits as bits, with those a style of text gives whatever the face is.
+    var symbolicTraits: UInt32 { font.symbolicTraits | (textStyle?.style.symbolicTraits ?? 0) }
+
     /// The font with changes, keeping what goes with it.
     func changed(size: Double, matrix: UnsafePointer<CGAffineTransform>?, _ change: (SizedFont) -> SizedFont? = { $0 }) -> NativeFont? {
         guard var font = change(font) else { return nil }
@@ -292,7 +310,9 @@ public func copyFont(_ font: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePo
 /// Copies a font with some symbolic traits changed; none where its family has no such face.
 @c(CTFontCreateCopyWithSymbolicTraits)
 public func copyFont(_ font: OpaquePointer?, _ size: CGFloat, _ matrix: UnsafePointer<CGAffineTransform>?, traits value: UInt32, _ mask: UInt32) -> OpaquePointer? {
-    retained(NativeFont.of(font)?.changed(size: size, matrix: matrix) { $0.changing(traits: value, mask: mask) })
+    guard let font = NativeFont.of(font) else { return nil }
+    if let other = font.restyled(traits: value, mask) { return retained(other.changed(size: size, matrix: matrix)) }
+    return retained(font.changed(size: size, matrix: matrix) { $0.changing(traits: value, mask: mask) })
 }
 
 /// Copies a font as another family has it; none where there is no such family.
