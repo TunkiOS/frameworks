@@ -17,6 +17,9 @@ final class TableCellPlacement {
     var bottomLine: UIView?
     /// The margins the cell was given for its table.
     var givenMargins: UIEdgeInsets?
+    /// The margins its content view was given, and whether that is moved in for editing.
+    var givenContentMargins: UIEdgeInsets?
+    var contentIsIndented = false
 
     init(table: UITableView) { self.table = table }
 }
@@ -36,21 +39,37 @@ extension UITableViewCell {
         let untouched = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         let margins = Self.tableMargins(in: table), given = placement.givenMargins
         if let given, insetsEqual(given, margins) { return }
-        for view in [self, contentView] where !(view is UIListContentView) && insetsEqual(view.ownMargins, given ?? untouched) {
-            view.layoutMargins = margins
-        }
+        if insetsEqual(ownMargins, given ?? untouched) { layoutMargins = margins }
         placement.givenMargins = margins
+        giveContentMargins(indented: placement.contentIsIndented)
         setNeedsLayout()
     }
 
-    /// Takes on the margins and background of a cell in a table, unless the program set its own.
+    /// Gives the content view the margins it has beside what the table puts around it, unless the program set its own.
+    ///
+    /// QUIRK: they are 8 points, and 16 at the side where the content begins when it is moved in for editing; where the
+    /// content reaches the cell's edge the cell's own margin counts as well. Observed on Mac Catalyst 27.0 with tables and
+    /// cells of margins from 0 to 50, pinned by runEditedCellTests.
+    @nonobjc func giveContentMargins(indented: Bool) {
+        guard let placement = cell.placement, !(contentView is UIListContentView) else { return }
+        placement.contentIsIndented = indented
+        let leading: CGFloat = indented ? 16 : 8, mirrored = runsRightToLeft
+        let margins = UIEdgeInsets(top: 15, left: mirrored ? 8 : leading, bottom: 15, right: mirrored ? leading : 8)
+        let given = placement.givenContentMargins ?? UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+        if !insetsEqual(given, margins), insetsEqual(contentView.ownMargins, given) { contentView.layoutMargins = margins }
+        placement.givenContentMargins = margins
+    }
+
+    /// Takes on the margins and background of a cell in a table, unless the program set its own, and the table's direction.
     @nonobjc func join(_ table: UITableView) {
+        followDirection(of: table)
         guard cell.placement?.table !== table else { return }
-        let given = cell.placement?.givenMargins
+        let given = cell.placement?.givenMargins, givenContent = cell.placement?.givenContentMargins
         cell.placement?.topLine?.removeFromSuperview()
         cell.placement?.bottomLine?.removeFromSuperview()
         cell.placement = TableCellPlacement(table: table)
         cell.placement?.givenMargins = given
+        cell.placement?.givenContentMargins = givenContent
         followMargins(of: table)
         if backgroundColor == nil, !showsBackgroundConfiguration, cell.backgroundView == nil {
             backgroundColor = table.style == .plain ? .systemBackground : .secondarySystemGroupedBackground
@@ -60,13 +79,17 @@ extension UITableViewCell {
 
     // MARK: Separators
 
-    /// How far the separator's ends are from the cell's edges.
+    /// How far the separator's ends are from the cell's edges: the left one is where the line begins.
+    ///
+    /// QUIRK: in a cell that runs from right to left the left of a separator's inset is its right; observed on Mac Catalyst
+    /// 27.0, pinned by runMirroredCellTests.
     @nonobjc var separatorEnds: (left: CGFloat, right: CGFloat) {
-        let margins = layoutMargins
+        let margins = sideMargins(of: self)
         // QUIRK: a line that was given no inset starts at the title of a cell with an image, which the editing controls
         // move, and not past the indentation; observed on Mac Catalyst 27.0, pinned by runCellImageAndSubtitleTests.
         let afterImage = shownImageSize.map { image in
-            (cell.placement == nil ? 0 : cell.contentView.frame.minX) + cell.contentView.layoutMargins.left + image.width + CellLabelLayout.imageSpacing
+            (cell.placement == nil ? 0 : directed(cell.contentView.frame, in: restingBounds).minX) + sideMargins(of: contentView).left
+                + image.width + CellLabelLayout.imageSpacing
         }
         guard let table = cell.placement?.table else {
             let left = cell.separatorInsetIsSet ? nil : afterImage
@@ -79,11 +102,20 @@ extension UITableViewCell {
         // view's if they are deeper than 16 points. The rows of an inset grouped table are already inside the table's, and
         // those 16 points are from the table's edge. Observed on Mac Catalyst 27.0, pinned by runTableCellMarginTests and
         // runInsetGroupedMarginTests.
-        return TableSeparators.insets(given: given.map { ($0.left, $0.right) },
+        // QUIRK: the line ends at the table's section index; observed on Mac Catalyst 27.0, pinned by runEditedCellTests.
+        var ends = TableSeparators.insets(given: given.map { ($0.left, $0.right) },
                                       fromMargins: table.separatorInsetReference == .fromAutomaticInsets,
                                       margins: (margins.left, margins.right),
-                                      leadingMargins: [table.style == .insetGrouped ? 0 : table.layoutMargins.left, contentView.layoutMargins.left],
-                                      leastLeading: TableSeparators.automaticLeading - table.rowMargins.left, afterImage: afterImage)
+                                      leadingMargins: [table.style == .insetGrouped ? 0 : sideMargins(of: table).left, sideMargins(of: contentView).left],
+                                      leastLeading: TableSeparators.automaticLeading - (runsRightToLeft ? table.rowMargins.right : table.rowMargins.left), afterImage: afterImage)
+        if given == nil { ends.right = max(ends.right, indexWidth) }
+        return (ends.left, ends.right)
+    }
+
+    /// A view's side margins, the left one being where the cell's content begins.
+    @nonobjc func sideMargins(of view: UIView) -> (left: CGFloat, right: CGFloat) {
+        let margins = view.layoutMargins
+        return runsRightToLeft ? (margins.right, margins.left) : (margins.left, margins.right)
     }
 
     /// The inset the cell was given, or else its table.
@@ -97,7 +129,8 @@ extension UITableViewCell {
         layOutSectionCorners(placement.corners)
         let ends = separatorEnds
         func show(_ line: inout UIView?, _ kind: TableSeparators.Line, atTop: Bool) {
-            guard let frame = TableSeparators.frame(kind, atTop: atTop, in: besideIndex(restingBounds), leading: ends.left, trailing: ends.right) else {
+            guard let frame = TableSeparators.frame(kind, atTop: atTop, in: restingBounds, leading: ends.left, trailing: ends.right)
+                .map({ directed($0, in: restingBounds) }) else {
                 line?.removeFromSuperview()
                 line = nil
                 return
@@ -144,28 +177,46 @@ extension UITableViewCell {
 
     // MARK: Accessories and editing controls
 
-    /// Where the content view and what is beside it go at a size.
+    /// Where the content view and what is beside it go at a size. A cell that runs from right to left is the other way
+    /// round as a whole, its table's section index included.
     @nonobjc func parts(in whole: CGRect) -> CellLayout.Parts {
-        let bounds = besideIndex(whole)
         let accessory = cell.editing ? cell.editingAccessoryView : cell.accessoryView
         let type = cell.editing ? cell.editingAccessoryType : cell.accessoryType
-        let inTable = cell.placement != nil
-        return CellLayout.parts(
-            in: bounds, accessoryType: type.rawValue, accessoryViewSize: accessory?.frame.size, margin: inTable ? 16 : CellLayout.accessoryMargin,
+        let inTable = cell.placement != nil, margins = sideMargins(of: self), index = indexWidth
+        let parts = CellLayout.parts(
+            in: whole, accessoryType: type.rawValue, accessoryViewSize: accessory?.frame.size,
+            margin: inTable ? max(16, margins.right, index) : CellLayout.accessoryMargin,
+            leadingMargin: inTable ? max(16, margins.left) : 16, reserved: index,
             editControlSize: cell.editing && cell.editingStyle != .none ? CellGlyph.delete.size : nil,
             indents: cell.editing && cell.shouldIndentWhileEditing,
             reorderControlWidth: cell.editing && cell.showsReorderControl && cell.movable ? CellGlyph.reorder.size.width : nil)
+        return runsRightToLeft ? parts.mirrored(in: whole) : parts
     }
 
-    /// The part of a cell's rectangle that the table's section index leaves.
-    @nonobjc private func besideIndex(_ whole: CGRect) -> CGRect {
-        CGRect(x: whole.minX, y: whole.minY, width: max(0, whole.width - (cell.placement?.table?.sectionIndexWidth ?? 0)), height: whole.height)
+    /// The width of the table's section index where it is over the cell.
+    ///
+    /// QUIRK: the rows of an inset grouped table are laid out as without one, and in the others the cell's margin at that side
+    /// is part of it; observed on Mac Catalyst 27.0, pinned by runEditedCellTests.
+    @nonobjc private var indexWidth: CGFloat {
+        guard let table = cell.placement?.table, table.style != .insetGrouped else { return 0 }
+        return table.sectionIndexWidth
     }
 
     /// Places the content view, the accessory and the editing controls.
     @nonobjc func layOutParts() {
         let parts = parts(in: restingBounds)
         cell.contentView.frame = parts.content
+        giveContentMargins(indented: cell.editing && (cell.editingStyle != .none || cell.shouldIndentWhileEditing))
+        if let frame = parts.reorderLine {
+            let line = cell.reorderLine ?? UIView(frame: frame)
+            cell.reorderLine = line
+            line.backgroundColor = .separator
+            line.frame = frame
+            if line.superview !== self { addSubview(line) }
+        } else {
+            cell.reorderLine?.removeFromSuperview()
+            cell.reorderLine = nil
+        }
         let accessory = cell.editing ? cell.editingAccessoryView : cell.accessoryView
         for view in [cell.accessoryView, cell.editingAccessoryView] where view !== accessory {
             if view?.superview === self { view?.removeFromSuperview() }
@@ -178,7 +229,7 @@ extension UITableViewCell {
         if let frame = parts.mark {
             let view = cell.mark ?? UIImageView(frame: frame)
             cell.mark = view
-            view.image = (type == .checkmark ? CellGlyph.checkmark : .disclosure).image
+            view.image = type == .checkmark ? CellGlyph.checkmark.image : CellGlyph.disclosureImage(mirrored: runsRightToLeft)
             view.tintColor = type == .checkmark ? nil : .tertiaryLabel
             view.frame = frame
             if view.superview !== self { addSubview(view) }
