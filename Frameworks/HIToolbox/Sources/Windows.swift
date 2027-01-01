@@ -728,6 +728,12 @@ public func changeWindowPropertyAttributes(_ window: OpaquePointer?, _ creator: 
 @c(GetWindowPort)
 public func getWindowPort(_ window: OpaquePointer?) -> CGrafPtr? { model(window).flatMap(port(of:)) }
 
+/// GetWindowStructurePort: the port a window's frame is drawn in. Graphite
+/// draws the frame itself and a window has one port, its content's, which
+/// is the answer here.
+@c(GetWindowStructurePort)
+public func getWindowStructurePort(_ window: OpaquePointer?) -> CGrafPtr? { getWindowPort(window) }
+
 @c(GetWindowFromPort)
 public func getWindowFromPort(_ port: CGrafPtr?) -> OpaquePointer? {
     pointer(WindowList.shared.model(withPort: UInt(bitPattern: port.map { UnsafeRawPointer($0) })))
