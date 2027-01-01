@@ -9,17 +9,19 @@ import Glibc
 // superview's margins into account, and the dimmed form of a tint color.
 
 public enum ViewInsets {
-    /// The part of an inset band of the superview that a view covers: for each side, how far the superview's inset
-    /// edge reaches into the view's frame (never negative). `frame` is the view's in the superview's bounds coordinates.
+    /// The part of an inset band of the superview that reaches into a view: for each side, the superview's inset less the
+    /// view's distance from that edge. `frame` is the view's in the superview's bounds coordinates.
+    ///
+    /// QUIRK: a view that goes past the superview's edge has the inset and no more, and one that is smaller than the inset
+    /// has all of it, even outside the superview; observed on Mac Catalyst 27.0, pinned by
+    /// `inheritedInsetsAreNoMoreThanTheSuperviews`.
     public static func inherited(_ insets: LayoutInsets, superviewBounds bounds: (x: Double, y: Double, width: Double, height: Double),
                                  frame: (x: Double, y: Double, width: Double, height: Double)) -> LayoutInsets {
-        let innerLeft = bounds.x + insets.left, innerTop = bounds.y + insets.top
-        let innerRight = bounds.x + bounds.width - insets.right, innerBottom = bounds.y + bounds.height - insets.bottom
-        func clamp(_ value: Double, _ limit: Double) -> Double { min(max(value, 0), max(limit, 0)) }
-        return LayoutInsets(top: clamp(innerTop - frame.y, frame.height),
-                            left: clamp(innerLeft - frame.x, frame.width),
-                            bottom: clamp(frame.y + frame.height - innerBottom, frame.height),
-                            right: clamp(frame.x + frame.width - innerRight, frame.width))
+        func reach(_ inset: Double, gap: Double) -> Double { min(inset, max(0, inset - gap)) }
+        return LayoutInsets(top: reach(insets.top, gap: frame.y - bounds.y),
+                            left: reach(insets.left, gap: frame.x - bounds.x),
+                            bottom: reach(insets.bottom, gap: bounds.y + bounds.height - frame.y - frame.height),
+                            right: reach(insets.right, gap: bounds.x + bounds.width - frame.x - frame.width))
     }
 
     /// Adds two sets of insets side by side.
