@@ -381,6 +381,11 @@ targets.append(.target(name: "HIServices32",
                        path: "Frameworks/HIServices/Sources32",
                        exclude: clangFiles(in: "Frameworks/HIServices/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
+// The Apple Event Manager on Linux is the framework's own Swift sources over AEPrivate (Scripts/build-ae-32.sh, for 32-bit and
+// 64-bit processors). On Apple platforms Scripts/build-implemented-framework.sh builds them, since the SDK has a module of the name.
+products.append(.library(name: "AE32", type: .dynamic, targets: ["AE32"]))
+targets.append(.target(name: "AE32", dependencies: ["AEPrivate"], path: "Frameworks/AE/Sources",
+                       exclude: clangFiles(in: "Frameworks/AE/Sources"), swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
