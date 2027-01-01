@@ -57,11 +57,14 @@ extension UITableViewRowAction {
     @nonobjc final var actionHandler: (UITableViewRowAction, IndexPath) -> Void = { _, _ in }
     @nonobjc final var customBackground: UIColor?
     @nonobjc final var backgroundSet = false
+    /// Whether the action was made with a style.
+    @nonobjc final var configured = false
 
     /// Gives a new action its style, title and handler.
     @objc(_compatConfigureWithStyle:title:handler:)
     func _compatConfigure(style: UITableViewRowAction.Style, title: String?, handler: @escaping (UITableViewRowAction, IndexPath) -> Void) {
         actionStyle = style
+        configured = true
         self.title = title
         actionHandler = handler
     }
@@ -81,9 +84,10 @@ extension UITableViewRowAction {
     @objc var backgroundEffect: UIVisualEffect?
 
     /// The button's background: the one set, or system red for the default style and system gray 3
-    /// for the normal one.
+    /// for the normal one, and none for an action made without a style.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
     @objc var backgroundColor: UIColor? {
-        get { backgroundSet ? customBackground : (actionStyle == .normal ? UIColor.systemGray3 : UIColor.systemRed) }
+        get { backgroundSet || !configured ? customBackground : (actionStyle == .normal ? UIColor.systemGray3 : UIColor.systemRed) }
         set {
             customBackground = newValue
             backgroundSet = true
@@ -94,6 +98,7 @@ extension UITableViewRowAction {
     @objc(copyWithZone:) func copy(with zone: NSZone?) -> Any {
         let copy = UITableViewRowAction()
         copy._compatConfigure(style: actionStyle, title: title, handler: actionHandler)
+        copy.configured = configured
         copy.customBackground = customBackground
         copy.backgroundSet = backgroundSet
         copy.backgroundEffect = backgroundEffect
