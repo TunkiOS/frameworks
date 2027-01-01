@@ -60,6 +60,7 @@ func runTableDrawingTests() {
     runTableTitleTests()
     runTableSelfSizingTests()
     runTableSeparatorTests()
+    runTableCellMarginTests()
     runTableAccessoryTests()
     runTableSwipeTests()
     runTableReorderTests()
@@ -306,6 +307,42 @@ private func lines(_ cell: UITableViewCell?) -> [CGRect] {
     guard let cell else { return [] }
     cell.layoutIfNeeded()
     return cell.subviews.filter { $0.frame.height == 1 && $0.alpha > 0 }.map(\.frame)
+}
+
+/// A cell's label and separator go by the margins the table gives it, and by its own where they are deeper.
+private func runTableCellMarginTests() {
+    func found(_ style: UITableView.Style, _ margins: (CGFloat, CGFloat), _ tableInset: UIEdgeInsets? = nil, _ change: @escaping (UITableViewCell) -> Void = { _ in }) -> String {
+        let source = DrawingSource()
+        source.make = { _, _ in
+            let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
+            cell.textLabel?.text = "Title"
+            change(cell)
+            return cell
+        }
+        let table = makeTable(source, style)
+        table.layoutMargins = UIEdgeInsets(top: 0, left: margins.0, bottom: 0, right: margins.1)
+        if let tableInset { table.separatorInset = tableInset }
+        table.layoutIfNeeded()
+        guard let cell = table.cellForRow(at: ip(0, 0)) else { return "no cell" }
+        cell.layoutIfNeeded()
+        let title = cell.textLabel!.frame, inset = cell.separatorInset
+        let line = cell.subviews.filter { $0 !== cell.contentView && $0.frame.height == 1 && $0.frame.minY > 1 }.map(\.frame).first ?? .zero
+        return [title.minX, title.maxX, inset.left, inset.right, line.minX, line.maxX].map { "\(Int($0))" }.joined(separator: " ")
+    }
+    let inset = UIEdgeInsets(top: 0, left: 20, bottom: 0, right: 5), deep = UIEdgeInsets(top: 0, left: 60, bottom: 0, right: 5)
+    let fifty = UIEdgeInsets(top: 0, left: 50, bottom: 0, right: 50)
+    for style in [UITableView.Style.plain, .grouped] {
+        let all = [
+            found(style, (40, 40)), found(style, (40, 30)), found(style, (2, 2)), found(style, (40, 40), inset), found(style, (40, 40), deep),
+            found(style, (40, 40)) { $0.separatorInset = inset }, found(style, (40, 40)) { $0.separatorInset = deep },
+            found(style, (40, 40)) { $0.preservesSuperviewLayoutMargins = false }, found(style, (40, 40)) { $0.contentView.preservesSuperviewLayoutMargins = false },
+            found(style, (16, 16)) { $0.layoutMargins = fifty }, found(style, (16, 16)) { $0.contentView.layoutMargins = fifty },
+            found(style, (40, 40)) { $0.indentationLevel = 2 },
+        ]
+        check(all == ["40 280 40 40 40 280", "40 290 40 30 40 290", "16 312 16 8 16 312", "40 280 20 5 20 315", "60 280 60 5 60 315",
+                      "40 280 20 5 20 315", "60 280 60 5 60 315", "40 312 40 8 40 312", "40 312 40 40 40 280",
+                      "50 270 50 50 50 270", "50 270 50 16 50 304", "60 280 40 40 40 280"], "\(style.rawValue): labels and separators go by the margins: \(all)")
+    }
 }
 
 func runTableSeparatorTests() {
