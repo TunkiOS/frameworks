@@ -732,3 +732,24 @@ func checkCurvesSize() {
         check(abs(box.height - path.height) < 2 && abs(box.width - path.width) < 2, "\(glyph): \(box), \(path)")
     }
 }
+
+/// What a font says of the size it is made for: "auto" for one of the system that goes with its size, its size for another of the
+/// system's own, and 0 for any other. A descriptor says nothing of it unless it was given it. Observed on macOS 27.0.1.
+func checkOpticalSizeAttribute() {
+    func told(_ font: CTFont) -> Any? { CTFontCopyAttribute(font, kCTFontOpticalSizeAttribute) }
+    for size in [9, 12, 19.5, 20, 40] as [CGFloat] {
+        let system = CTFontCreateUIFontForLanguage(.system, size, nil)!
+        check(told(system) as? String == "auto" && told(CTFontCreateCopyWithAttributes(system, size * 2, nil, nil)) as? String == "auto", "\(size)")
+        check(CTFontDescriptorCopyAttribute(CTFontCopyFontDescriptor(system), kCTFontOpticalSizeAttribute) == nil, "\(size)")
+        check(told(CTFontCreateWithName("Helvetica" as CFString, size, nil)) as? Double == 0, "\(size)")
+        for text in ["\u{3042}", "\u{6F22}"] {
+            let other = CTFontCreateForString(system, text as CFString, CFRange(location: 0, length: 1))
+            // Another font has them where another language is preferred.
+            guard (CTFontCopyPostScriptName(other) as String).hasPrefix(".") else { continue }
+            check(told(other) as? Double == Double(size), "\(size) \(text)")
+        }
+        // Where a program put it on the axis of sizes doesn't count.
+        let moved = CTFontDescriptorCreateCopyWithAttributes(CTFontCopyFontDescriptor(system), [kCTFontVariationAttribute: [0x6F70_737A: 24]] as CFDictionary)
+        check(told(CTFontCreateWithFontDescriptor(moved, size, nil)) as? Double == Double(size), "\(size)")
+    }
+}
