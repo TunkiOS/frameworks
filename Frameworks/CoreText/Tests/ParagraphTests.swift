@@ -227,3 +227,31 @@ private func checkSuggestedSizes() {
     check(CFGetTypeID(framesetter) == CTFramesetterGetTypeID() && CFGetTypeID(typesetter) == CTTypesetterGetTypeID())
     check(starts(CTFramesetterCreateFrame(CTFramesetterCreateWithTypesetter(typesetter), CFRange(), column, nil)).count == 9)
 }
+
+/// Text whose paragraph is given no stops has twelve at the left: in a paragraph that runs right to left the text after a tab ends at
+/// one. So it is with no paragraph style, with an empty one, and with one that has a direction or an interval only.
+func checkStandardTabs() {
+    func width(_ text: String, _ style: CTParagraphStyle?) -> CGFloat {
+        var attributes: [CFString: Any] = [kCTFontAttributeName: font("Menlo-Regular", 10)]
+        attributes[kCTParagraphStyleAttributeName] = style
+        return CTLineGetTypographicBounds(line(text, attributes), nil, nil, nil)
+    }
+    func style(_ direction: CTWritingDirection, interval: CGFloat? = nil) -> CTParagraphStyle {
+        var direction = direction.rawValue, interval = interval
+        return withUnsafePointer(to: &direction) { direction in
+            var settings = [CTParagraphStyleSetting(spec: .baseWritingDirection, valueSize: 1, value: direction)]
+            guard interval != nil else { return CTParagraphStyleCreate(settings, 1) }
+            return withUnsafePointer(to: &interval) { interval in
+                settings.append(CTParagraphStyleSetting(spec: .defaultTabInterval, valueSize: MemoryLayout<CGFloat>.size, value: interval))
+                return CTParagraphStyleCreate(settings, 2)
+            }
+        }
+    }
+    let hebrew = "\u{5D0}\u{5D1}\t\u{5D2}\u{5D3}\t\u{5D4}\u{5D5}", mixed = "\u{5D0}\u{5D1}\taa\tb"
+    let turned = style(.rightToLeft), natural = style(.natural), across = style(.leftToRight)
+    for (text, widths) in [("a\tb\tc\td", [90.02, 90.02, 84, 90.02, 90.02]), ("aa\tbb", [40.04, 40.04, 28, 40.04, 40.04]), ("ab \t", [28, 28, 28, 28, 28]),
+                           (hebrew, [56, 56, 56, 68, 56]), ("aa\t\u{5D0}\u{5D1}", [40, 40, 28, 40, 40]), (mixed, [56, 56, 56, 62.02, 56])] as [(String, [CGFloat])] {
+        let found = [width(text, nil), width(text, natural), width(text, turned), width(text, across), width(text, style(.natural, interval: 28))]
+        check(isNear(found, widths), "\(text.unicodeScalars.map(\.value)) \(found)")
+    }
+}
