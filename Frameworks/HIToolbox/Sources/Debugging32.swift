@@ -103,6 +103,26 @@ public func debugPrintControlHierarchy(_ window: OpaquePointer?) {
     printError(DebugListing.text(control: facts(root), embedded: true))
 }
 
+/// DumpControlHierarchy: the same description in a file, whose text it
+/// replaces. Its format was never documented, so this one is our own.
+@c(DumpControlHierarchy)
+public func dumpControlHierarchy(_ window: OpaquePointer?, _ file: UnsafePointer<FSSpec>?) -> Int16 {
+    guard let file else { return -50 }                                  // paramErr
+    guard let owner = windowModel(window) else { return -5600 }         // errInvalidWindowPtr
+    guard let root = ControlRegistry.shared.root(of: owner.address) else { return -30586 }  // errNoRootControl
+    let text = Array(DebugListing.text(control: facts(root), embedded: true).utf8)
+    let made = FSpCreate(file, 0x7474_7874, 0x5445_5854, 0)             // 'ttxt', 'TEXT'
+    guard made == 0 || made == -48 else { return made }                 // dupFNErr: it is there
+    var reference: Int16 = 0
+    let opened = FSpOpenDF(file, 3, &reference)
+    guard opened == 0 else { return opened }
+    var count = text.count
+    var status = FSWrite(reference, &count, text)
+    if status == 0 { status = SetEOF(reference, count) }
+    let closed = FSClose(reference)
+    return status == 0 ? closed : status
+}
+
 /// DebugPrintDialogInfo: a dialog's window, its default, cancel and
 /// focused items, and each item's type and box.
 @c(DebugPrintDialogInfo)
