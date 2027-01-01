@@ -74,10 +74,16 @@ struct InputTraitValues {
     var enablesReturnKeyAutomatically = false
     var secure = false
     var contentType: UITextContentType?
+    /// The numbers of the types newer than the system the module is built for: 0 leaves the choice to the system, 1 is no.
+    var inlinePrediction = 0
+    var mathCompletion = 0
+    var grammarChecking = 0
+    var numberPadPopover = true
+    var passwordRules: UITextInputPasswordRules?
 
     /// Hides or shows the text. Hiding it turns off what would read or change the text as it is typed.
     /// QUIRK: once a text turns secure it capitalizes nothing and corrects, checks and rewrites nothing, whatever was
-    /// set before; those traits can be set again afterwards, setting the flag a second time leaves them alone, and a
+    /// set before, completes and predicts nothing, and keeps the number pad a keyboard; those traits can be set again afterwards, setting the flag a second time leaves them alone, and a
     /// text that is secure no longer keeps them as they are. The keyboard, the Return key and the content type stay.
     /// Observed by reading the traits of text fields, text views and search bars on Mac Catalyst 27.0, pinned by
     /// runSecureEntryTraitTests.
@@ -90,6 +96,10 @@ struct InputTraitValues {
         smartQuotes = .no
         smartDashes = .no
         smartInsertDelete = .no
+        inlinePrediction = 1
+        mathCompletion = 1
+        grammarChecking = 1
+        numberPadPopover = false
     }
 }
 

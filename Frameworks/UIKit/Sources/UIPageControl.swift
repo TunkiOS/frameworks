@@ -23,6 +23,8 @@ extension UIPageControl {
     /// pinned by runPageControlTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        // QUIRK: a new control is as wide as its superview becomes; observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        autoresizingMask = .flexibleWidth
     }
 
     /// How many pages there are.

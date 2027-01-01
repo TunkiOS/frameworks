@@ -17,9 +17,17 @@ extension UIStackView {
     @nonobjc private var baselineRelative = false
     @nonobjc private var marginsRelative = false
 
-    @objc(initWithFrame:) override init(frame: CGRect) { super.init(frame: frame) }
+    @objc(initWithFrame:) override init(frame: CGRect) {
+        super.init(frame: frame)
+        // QUIRK: a stack view's margins are zero until they are set; observed on Mac Catalyst 27.0, pinned by
+        // runControlDefaultTests.
+        layoutRecord.margins = .zero
+    }
 
-    @objc(initWithCoder:) public required init(coder: NSCoder) { super.init(frame: .zero) }
+    @objc(initWithCoder:) public required init(coder: NSCoder) {
+        super.init(frame: .zero)
+        layoutRecord.margins = .zero
+    }
 
     @objc(initWithArrangedSubviews:) convenience init(arrangedSubviews views: [UIView]) {
         self.init(frame: .zero)
@@ -90,6 +98,10 @@ extension UIStackView {
         @objc(setLayoutMarginsRelativeArrangement:) set { marginsRelative = newValue; constraintsChanged(near: self) }
     }
 
+    /// The view whose baseline is the stack's: one of the arranged views, or the stack while it has none to show.
+    @objc(viewForFirstBaselineLayout) public override var forFirstBaselineLayout: UIView { baselineView(first: true) { $0.frame.height } }
+    @objc(viewForLastBaselineLayout) public override var forLastBaselineLayout: UIView { baselineView(first: false) { $0.frame.height } }
+
     /// A subview taken out of the stack leaves the arrangement too.
     @objc public override func willRemoveSubview(_ subview: UIView) {
         super.willRemoveSubview(subview)
@@ -110,6 +122,14 @@ extension UIStackView {
         // The model numbers alignments fill 0, leading 1, first baseline 2, center 3, trailing 4, last baseline 5.
         description.alignment = alignment.rawValue
         description.marginsRelative = isLayoutMarginsRelativeArrangement
+        description.baselineRelative = isBaselineRelativeArrangement
+        if horizontal, alignment == .firstBaseline || alignment == .lastBaseline {
+            let first = alignment == .firstBaseline
+            description.withText = Set(zip(indices, arrangedSubviews).filter { entry in
+                let source = entry.1.baselineSource(first: first)
+                return source !== entry.1 || source.textBaselines(in: source.bounds.size) != nil
+            }.map(\.0))
+        }
         func resolved(_ value: CGFloat) -> Double {
             value == UIStackView.spacingUseSystem ? StackArrangement.systemSpacing : Double(value)
         }

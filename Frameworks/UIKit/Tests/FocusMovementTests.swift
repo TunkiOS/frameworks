@@ -238,17 +238,32 @@ private func addGuide(to view: UIView, leadingTo target: UIView) {
 
 @MainActor
 private func runFocusValueTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 400))
+    func shown<V: UIView>(_ view: V) -> V { window.addSubview(view); return view }
     let field = UITextField()
-    check(field.canBecomeFocused && UITextView().canBecomeFocused && UISearchTextField().canBecomeFocused, "text fields and text views can have focus")
+    check(!field.canBecomeFocused && !UITextView().canBecomeFocused && !UISearchTextField().canBecomeFocused, "nothing outside a window can have focus")
+    check(shown(field).canBecomeFocused && shown(UITextView()).canBecomeFocused && shown(UISearchTextField()).canBecomeFocused, "text fields and text views in one can")
     field.isEnabled = false
     check(!field.canBecomeFocused, "but not a disabled field")
-    check(!UIButton().canBecomeFocused && !UISwitch().canBecomeFocused && !UIScrollView().canBecomeFocused && !UITableView().canBecomeFocused, "no other control or scroll view can")
+    check(!shown(UIButton()).canBecomeFocused && !shown(UISwitch()).canBecomeFocused && !shown(UIScrollView()).canBecomeFocused
+          && !shown(UITableView()).canBecomeFocused, "no other control or scroll view can")
     check(!UITextView().isTransparentFocusItem && !UITableView().isTransparentFocusItem && field.isTransparentFocusItem && UIButton().isTransparentFocusItem,
           "text views and tables are not transparent")
     check(field.focusItemDeferralMode == .always && UITextView().focusItemDeferralMode == .always && UIButton().focusItemDeferralMode == .automatic, "text always defers")
     let button = UIButton()
     let address = String(describing: Unmanaged.passUnretained(button).toOpaque())
-    check(button.focusGroupIdentifier == "<UIButton: \(address)>", "a control is its own group: \(button.focusGroupIdentifier ?? "nil")")
-    check(UIScrollView().focusGroupIdentifier != nil && UILabel().focusGroupIdentifier == nil && UIDatePicker().focusGroupIdentifier == nil
-          && UIPickerView().focusGroupIdentifier == nil, "and so is a scroll view, but not other views")
+    check(button.focusGroupIdentifier == nil && UIScrollView().focusGroupIdentifier == nil, "outside a window a control has no group")
+    check(shown(button).focusGroupIdentifier == "<UIButton: \(address)>", "in one it is its own group: \(button.focusGroupIdentifier ?? "nil")")
+    check(shown(UIScrollView()).focusGroupIdentifier != nil && shown(UILabel()).focusGroupIdentifier == nil && shown(UIDatePicker()).focusGroupIdentifier == nil
+          && shown(UIPickerView()).focusGroupIdentifier == nil, "and so is a scroll view, but not other views")
+    button.focusGroupIdentifier = "mine"
+    check(button.focusGroupIdentifier == "mine", "a control takes another group")
+    button.focusGroupIdentifier = nil
+    check(button.focusGroupIdentifier == nil, "or none, for good")
+    check(UITextField().focusEffect == nil && UITextView().focusEffect == nil && UISegmentedControl().focusEffect == nil, "text and segments have no effect")
+    check(UISearchTextField().focusEffect is UIFocusHaloEffect && UIButton().focusEffect != nil && !(UIButton().focusEffect is UIFocusHaloEffect),
+          "a search field has a ring, a button a plain effect")
+    let ringed = UITextField()
+    ringed.focusEffect = UIFocusHaloEffect.effect()
+    check(ringed.focusEffect is UIFocusHaloEffect, "a field takes one")
 }

@@ -5,16 +5,16 @@ import ObjectiveC
 extension UIView {
     /// A plain view cannot hold focus.
     ///
-    /// QUIRK: of UIKit's own views, a text field can while it is enabled, and a text view, but no other control,
+    /// QUIRK: of UIKit's own views, a text field in a window can while it is enabled, and a text view in one, but no other control,
     /// scroll view or table; observed on Mac Catalyst 27.0, pinned by runFocusValueTests. A cell can in a table or
     /// collection view that lets it, whatever its selection style and whether or not the list allows selection;
     /// observed on Mac Catalyst 27.0, pinned by runListFocusValueTests.
     @objc var canBecomeFocused: Bool {
-        if let field = self as? UITextField { return field.isEnabled }
+        if let field = self as? UITextField { return field.window != nil && field.isEnabled }
         if self is UITableViewCell || self is UICollectionViewCell, let list = superview as? any ListFocusing {
             return list.focusPath(of: self).map { list.mayFocus($0) } ?? false
         }
-        return self is UITextView
+        return self is UITextView && window != nil
     }
 
     /// Whether the focus system of the view's scene has the view focused.
@@ -22,16 +22,19 @@ extension UIView {
 
     /// The name of the view's focus group.
     ///
-    /// QUIRK: a control and a scroll view are a group of their own, named by their class and address, but not a
-    /// date picker or a picker view; other views have none. Observed on Mac Catalyst 27.0, pinned by
-    /// runFocusValueTests.
+    /// QUIRK: a control and a scroll view in a window are a group of their own, named by their class and address, but
+    /// not a date picker or a picker view; other views have none. Setting nil leaves a view without a group for good.
+    /// Observed on Mac Catalyst 27.0, pinned by runFocusValueTests.
     @objc var focusGroupIdentifier: String? {
         get {
-            if let name = focusValues.groupIdentifier { return name }
-            guard (self is UIControl && !(self is UIDatePicker)) || self is UIScrollView else { return nil }
+            if focusValues.groupSet { return focusValues.groupIdentifier }
+            guard window != nil, (self is UIControl && !(self is UIDatePicker)) || self is UIScrollView else { return nil }
             return "<\(NSStringFromClass(type(of: self))): \(Unmanaged.passUnretained(self).toOpaque())>"
         }
-        set { focusValues.groupIdentifier = newValue }
+        set {
+            focusValues.groupIdentifier = newValue
+            focusValues.groupSet = true
+        }
     }
 
     /// The priority of the view's group.
@@ -43,9 +46,16 @@ extension UIView {
     /// QUIRK: a view with no effect set gives a new plain effect each time it
     /// is asked, never nil; observed through -[UIView focusEffect] on Mac
     /// Catalyst 27.0, pinned by runInteractionTests. A cell's is a ring; observed
-    /// there too, pinned by runListFocusValueTests.
+    /// there too, pinned by runListFocusValueTests. A search field's is a ring
+    /// as well, and a text field, a text view and a segmented control have none
+    /// until one is set; observed there too, pinned by runFocusValueTests.
     @objc var focusEffect: UIFocusEffect? {
-        get { focusValues.effect ?? (self is UITableViewCell || self is UICollectionViewCell ? UIFocusHaloEffect.effect() : UIFocusEffect.effect()) }
+        get {
+            if let effect = focusValues.effect { return effect }
+            if self is UITableViewCell || self is UICollectionViewCell || self is UISearchTextField { return UIFocusHaloEffect.effect() }
+            if self is UITextField || self is UITextView || self is UISegmentedControl { return nil }
+            return UIFocusEffect.effect()
+        }
         set { focusValues.effect = newValue?.copy() as? UIFocusEffect }
     }
 
@@ -121,6 +131,8 @@ extension UIView {
 /// The focus values a view keeps.
 final class ViewFocusValues {
     var groupIdentifier: String?
+    /// Whether the program set the identifier, to nil too.
+    var groupSet = false
     var groupPriority = UIFocusGroupPriority(rawValue: 0)
     var effect: UIFocusEffect?
     var deferralMode: UIFocusItemDeferralMode?

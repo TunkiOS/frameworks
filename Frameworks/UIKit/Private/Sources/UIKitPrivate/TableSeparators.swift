@@ -56,12 +56,14 @@ public struct TableSeparators: Equatable, Sendable {
     /// The left and right ends of a cell's inset separator, from its edges.
     ///
     /// - Parameters:
-    ///   - given: the inset the cell or its table was given, or nil or negative to leave it automatic: 16 points at the left
-    ///     and the cell's margin at the right.
+    ///   - given: the inset the cell or its table was given, or nil or negative to leave it automatic: 16 points at the left,
+    ///     or the deepest of the margins there, and the cell's margin at the right.
+    ///   - leadingMargins: the left margins an automatic inset is no smaller than: the table's and the content view's.
     ///   - fromMargins: whether a given inset is measured from the automatic one's margins, not the edges.
-    public static func insets(given: (left: CGFloat, right: CGFloat)?, fromMargins: Bool, margins: (left: CGFloat, right: CGFloat))
+    public static func insets(given: (left: CGFloat, right: CGFloat)?, fromMargins: Bool, margins: (left: CGFloat, right: CGFloat),
+                              leadingMargins: [CGFloat] = [])
         -> (left: CGFloat, right: CGFloat) {
-        guard let given, given.left >= 0, given.right >= 0 else { return (automaticLeading, margins.right) }
+        guard let given, given.left >= 0, given.right >= 0 else { return (leadingMargins.reduce(automaticLeading, max), margins.right) }
         return fromMargins ? (given.left + margins.left, given.right + margins.right) : given
     }
 

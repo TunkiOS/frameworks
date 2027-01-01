@@ -369,7 +369,7 @@ extension TextDragController: UIDropInteractionDelegate {
 
 // MARK: The texts
 
-extension UITextField: DraggableText {
+extension UITextField: DraggableText, UndoableText {
     @nonobjc final var dragExtras: TextEditingExtras { extras }
     @nonobjc final var dragState: TextEditingState { input.editing }
     @nonobjc final var keepsTextSecret: Bool { input.traits.secure }
@@ -412,7 +412,7 @@ extension UITextField: DraggableText {
     }
 }
 
-extension UITextView: DraggableText {
+extension UITextView: DraggableText, UndoableText {
     @nonobjc final var dragExtras: TextEditingExtras { extras }
     @nonobjc final var dragState: TextEditingState { input.editing }
     @nonobjc final var keepsTextSecret: Bool { input.traits.secure }

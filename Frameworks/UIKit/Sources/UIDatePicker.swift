@@ -22,6 +22,8 @@ extension UIDatePicker {
     /// QUIRK: a date picker made with any frame is 188 by 20 points; observed on Mac Catalyst 27.0, pinned by runDatePickerTests.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: CGRect(origin: frame.origin, size: DatePickerRecord.initialSize))
+        // QUIRK: observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        layoutRecord.preservesSuperviewMargins = true
     }
 
     /// What the picker chooses; an inline picker going between a time and a calendar takes the new size.

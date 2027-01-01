@@ -546,6 +546,14 @@ func laidOutSize(of text: NSAttributedString, width: CGFloat?, height: CGFloat? 
     return CGSize(width: set.width, height: set.height)
 }
 
+/// The baselines of the first and the last line of a label's text laid out as `laidOutSize` does; nil for text in blocks.
+func laidOutBaselines(of text: NSAttributedString, width: CGFloat?, lines: Int) -> ViewBaselines? {
+    if width != nil || !holdsTable(text), BlockText(text, width: width, height: nil, lines: lines, isLabel: true) != nil { return nil }
+    let set = setLines(text, width: width, maxHeight: nil, truncatesLast: false, maxLines: lines, isLabel: true).0
+    guard let first = set.lines.first, let last = set.lines.last else { return nil }
+    return ViewBaselines(first: first.baseline, last: last.height - last.baseline)
+}
+
 /// Draws a label's text in a rectangle in at most a number of lines (0 for any), lines that do not fit its height left out.
 func drawLaidOut(_ text: NSAttributedString, in rect: CGRect, lines: Int) {
     drawText(text, in: rect, wraps: true, options: [], context: nil, maxLines: lines, isLabel: true)

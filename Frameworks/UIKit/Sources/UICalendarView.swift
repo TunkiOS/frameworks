@@ -10,6 +10,9 @@ extension UICalendarView {
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
+        // QUIRK: observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        layoutRecord.margins = UIEdgeInsets(top: 16, left: 8, bottom: 16, right: 8)
+        layoutRecord.preservesSuperviewMargins = true
     }
 
     /// Reads the view's own values from an archive; the calendar's settings start at their defaults.

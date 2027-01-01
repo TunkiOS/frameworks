@@ -9,6 +9,7 @@ extension UIButton {
     /// Makes a custom button at a frame.
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
+        isOpaque = false
         followState()
     }
 
@@ -258,6 +259,21 @@ extension UIButton {
         if buttonRecord.content.titleLabel != nil || buttonRecord.content.imageView != nil { setNeedsLayout() }
     }
 
+    /// The view whose first line others line up with: the title's, or the image view in a button that has an image or was
+    /// asked for its image view and has no title.
+    /// QUIRK: a button with a configuration is that view itself; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc(viewForFirstBaselineLayout) public override var forFirstBaselineLayout: UIView { baselineView }
+    @objc(viewForLastBaselineLayout) public override var forLastBaselineLayout: UIView { baselineView }
+
+    @nonobjc private final var baselineView: UIView {
+        guard buttonRecord.configuration == nil else { return self }
+        if currentTitle == nil, currentAttributedTitle == nil, buttonRecord.content.imageView != nil || buttonRecord.shownImage(of: self) != nil {
+            return imageView ?? self
+        }
+        return titleLabel ?? self
+    }
+
     /// The tint, kept and inherited as any view's is.
     @objc public override var tintColor: UIColor! {
         get { super.tintColor }
@@ -360,9 +376,10 @@ extension UIButton {
         buttonRecord.layout(for: self).contentRect(bounds: Box(bounds)).cgRect
     }
 
-    /// The title's place in the content, after the image.
+    /// The title's place in the content, after the image; nothing without a title.
     @objc(titleRectForContentRect:) func titleRect(forContentRect contentRect: CGRect) -> CGRect {
         let title = buttonRecord.titleSize(of: self)
+        guard title != .zero || buttonRecord.configuration != nil else { return .zero }
         let image = buttonRecord.imageSize(of: self)
         return buttonRecord.layout(for: self).titleRect(content: Box(contentRect), titleWidth: Double(title.width),
                                                          titleHeight: Double(title.height), imageWidth: Double(image.width)).cgRect
@@ -546,12 +563,20 @@ final class ButtonRecord {
         return image.size(adjustedFor: button.traitCollection)
     }
 
+    /// Whether the button keeps room above and below its title, and a least width.
+    /// QUIRK: only a title alone has them, in a button without a configuration, insets, or an image or background: one with
+    /// an image is as large as the two parts, and the slightest content inset takes the room away. Observed with images of
+    /// 10 to 40 points and insets on each side on Mac Catalyst 27.0, pinned by runButtonGeometryTests.
+    func isPadded(_ button: UIButton) -> Bool {
+        configuration == nil && edges(contentInsets) == EdgeInsets() && shownImage(of: button) == nil && button.currentBackgroundImage == nil
+    }
+
     /// The layout of the title and image, from the button's alignments and insets.
     func layout(for button: UIButton) -> ButtonLayout {
         let rtl = false
         let horizontal = ContentAlignment.effective(button.contentHorizontalAlignment.rawValue, rightToLeft: rtl)
         var content = edges(contentInsets)
-        if configuration == nil {
+        if isPadded(button) {
             content.top += Double(ButtonRecord.titlePadding)
             content.bottom += Double(ButtonRecord.titlePadding)
         } else if let insets = configuration?.contentInsets {
@@ -561,7 +586,8 @@ final class ButtonRecord {
                             contentInsets: content, titleInsets: edges(titleInsets), imageInsets: edges(imageInsets))
     }
 
-    /// The size of the content with its insets: at least 30 wide, and with no title as tall as a line of the title font.
+    /// The size of the content with its insets: at least 30 wide for a title alone, no smaller than the background image, and
+    /// with no title as tall as a line of the title font.
     /// QUIRK: that line is the one the font has in drawn text, taken up to a whole point, and not the font's line
     /// height: a button without a title is 37 points high with the 21-point system font (a line of 25, line height
     /// 24), 30 with Didot at 12 points (18 and 15) and 33 with the body text style's font (20.02); observed with
@@ -573,7 +599,12 @@ final class ButtonRecord {
         let size = layout(for: button).fittingSize(titleWidth: Double(title.width), titleHeight: Double(height),
                                                    imageWidth: Double(image.width), imageHeight: Double(image.height))
         let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
-        return CGSize(width: max(CGFloat(size.width) + mark, ButtonRecord.minimumWidth), height: CGFloat(size.height))
+        var fitted = CGSize(width: CGFloat(size.width) + mark, height: CGFloat(size.height))
+        if configuration != nil || isPadded(button) { fitted.width = max(fitted.width, ButtonRecord.minimumWidth) }
+        if configuration == nil, let background = button.currentBackgroundImage?.size {
+            fitted = CGSize(width: max(fitted.width, background.width), height: max(fitted.height, background.height))
+        }
+        return fitted
     }
 
     /// Draws a button.

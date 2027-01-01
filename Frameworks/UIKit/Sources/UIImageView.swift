@@ -154,10 +154,16 @@ extension UIImageView {
         shownSize ?? .zero
     }
 
-    /// The image's size, or no intrinsic size without one.
+    /// The image's size without what its alignment leaves out, or no intrinsic size without an image.
     @objc public override var intrinsicContentSize: CGSize {
-        shownSize ?? CGSize(width: -1, height: -1)
+        guard let size = shownSize else { return CGSize(width: -1, height: -1) }
+        let insets = alignmentRectInsets
+        return CGSize(width: size.width - insets.left - insets.right, height: size.height - insets.top - insets.bottom)
     }
+
+    /// The image's alignment insets, as they are whatever the size of the view.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runBaselineTests.
+    @objc public override var alignmentRectInsets: UIEdgeInsets { imageRecord.image?.alignmentRectInsets ?? .zero }
 }
 
 extension UIImageView {

@@ -502,7 +502,10 @@ extension UILabel {
         textAlignment = NSTextAlignment(AlignmentArchive.viewAlignment(coder.decodedInteger("UITextAlignment", default: TextAlignmentName.left.iOSNumber)))
         numberOfLines = coder.decodedInteger("UINumberOfLines", default: 1)
         lineBreakMode = NSLineBreakMode(rawValue: coder.decodedInteger("UILineBreakMode", default: NSLineBreakMode.byTruncatingTail.rawValue)) ?? .byTruncatingTail
-        lineBreakStrategy = NSParagraphStyle.LineBreakStrategy(rawValue: UInt(coder.decodeInteger(forKey: "UILineBreakStrategy")))
+        // QUIRK: a missing strategy is the standard one, and none is written as 0; observed on Mac Catalyst 27.0,
+        // pinned by runControlDefaultTests.
+        lineBreakStrategy = coder.containsValue(forKey: "UILineBreakStrategy")
+            ? NSParagraphStyle.LineBreakStrategy(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "UILineBreakStrategy"))) : .standard
         isEnabled = coder.decodedBool("UIEnabled", default: true)
         adjustsFontSizeToFitWidth = coder.decodeBool(forKey: "UIAdjustsFontSizeToFit")
         minimumScaleFactor = CGFloat(coder.decodeDouble(forKey: "UIMinimumScaleFactor"))
@@ -527,7 +530,7 @@ extension UILabel {
         coder.encode(textAlignment.viewArchiveNumber, forKey: "UITextAlignment")
         if numberOfLines != 1 { coder.encode(numberOfLines, forKey: "UINumberOfLines") }
         if lineBreakMode != .byTruncatingTail { coder.encode(lineBreakMode.rawValue, forKey: "UILineBreakMode") }
-        if !lineBreakStrategy.isEmpty { coder.encode(Int(lineBreakStrategy.rawValue), forKey: "UILineBreakStrategy") }
+        if lineBreakStrategy != .standard { coder.encode(Int(lineBreakStrategy.rawValue), forKey: "UILineBreakStrategy") }
         if !isEnabled { coder.encode(false, forKey: "UIEnabled") }
         coder.encodeFlag(adjustsFontSizeToFitWidth, forKey: "UIAdjustsFontSizeToFit")
         if minimumScaleFactor != 0 { coder.encode(Double(minimumScaleFactor), forKey: "UIMinimumScaleFactor") }

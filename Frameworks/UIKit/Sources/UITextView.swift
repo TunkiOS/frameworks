@@ -101,7 +101,7 @@ extension UITextView {
     /// QUIRK: the new text takes the view's color, and its font only when one was set; the storage a text view makes leaves characters without a font, unlike a storage made alone; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
     @objc var text: String! {
         get { textView.storage.string }
-        set { setContent(NSAttributedString(string: newValue ?? "", attributes: baseAttributes())) }
+        set { setContent(NSAttributedString(string: newValue ?? "", attributes: baseAttributes()), plain: true) }
     }
 
     /// The text's font, or nil for TextKit's default; setting one sets it over the whole text.
@@ -303,14 +303,7 @@ extension UITextView {
     /// fonts and sizes on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
         let inset = textView.inset
-        let storage = NSTextStorage(attributedString: textView.storage)
-        let layoutManager = NSLayoutManager()
-        let container = NSTextContainer(size: CGSize(width: max(size.width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
-        container.lineFragmentPadding = textView.container.lineFragmentPadding
-        layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
-        layoutManager.attachmentViewBounds = attachmentViewBounds
-        layoutManager.addTextContainer(container)
-        storage.addLayoutManager(layoutManager)
+        let (storage, layoutManager, container) = laidOut(width: size.width)
         let scale = traitCollection.displayScale > 0 ? traitCollection.displayScale : 1
         if storage.length == 0 {
             let width = inset.left + inset.right + (layoutManager.measuresAsTextKit2 ? 0 : container.lineFragmentPadding * 2)
@@ -322,6 +315,20 @@ extension UITextView {
         // `sizeThatFits(_:)` on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
         return CGSize(width: ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
                       height: ((used.height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
+    }
+
+    /// The text laid out by itself in a view of a width, with no limit to its height.
+    @nonobjc final func laidOut(width: CGFloat) -> (storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer) {
+        let inset = textView.inset
+        let storage = NSTextStorage(attributedString: textView.storage)
+        let layoutManager = NSLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: max(width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = textView.container.lineFragmentPadding
+        layoutManager.measuresAsTextKit2 = textView.textLayoutManager != nil
+        layoutManager.attachmentViewBounds = attachmentViewBounds
+        layoutManager.addTextContainer(container)
+        storage.addLayoutManager(layoutManager)
+        return (storage, layoutManager, container)
     }
 
     /// The height of the one line a text without characters has: that of a space with the typing attributes, where the
@@ -349,6 +356,10 @@ extension UITextView {
     }
 
     // MARK: Editing
+
+    /// The undo manager of the view's own changes, whether or not it is edited.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runTextUndoTests.
+    @objc public override var undoManager: UndoManager? { textUndo.manager }
 
     /// A text view that can be edited or selected takes first responder.
     @objc public override var canBecomeFirstResponder: Bool { textView.editable || textView.selectable }
@@ -478,10 +489,10 @@ extension UITextView {
         input.span(range).map { input.editing.text(in: $0) }
     }
 
-    /// Replaces the text of a range.
+    /// Replaces the text of a range; the insertion point goes after the new text.
     @objc(replaceRange:withText:) func replace(_ range: UITextRange, withText text: String) {
         guard let span = input.span(range) else { return }
-        apply(input.editing.replace(span, with: text))
+        apply(input.editing.replaceRange(span, with: text), as: .replacing)
     }
 
     /// The selection.
@@ -823,9 +834,14 @@ extension UITextView {
     }
 
     /// Replaces the whole text; the insertion point goes to its end.
-    @nonobjc final func setContent(_ content: NSAttributedString) {
+    /// QUIRK: but it stays when `text` is set to the text there is; observed on Mac Catalyst 27.0, pinned by
+    /// runTextUndoTests.
+    /// - Parameter plain: whether it was set without attributes: then a text with the same letters is no other one to undo.
+    @nonobjc final func setContent(_ content: NSAttributedString, plain: Bool = false) {
+        let isSame = plain && content.string == textView.storage.string
+        if !isSame { extras.undo?.textWasSet() }
         textView.storage.setAttributedString(content)
-        input.editing.setText(content.string)
+        if !isSame { input.editing.setText(content.string) }
         textChanged()
     }
 
@@ -851,9 +867,41 @@ extension UITextView {
     }
 
     /// Applies a change of the editing model to the text storage; while editing, the delegate and the observers hear of it.
-    @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil) {
+    @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil, as kind: TextUndo.Step.Kind = .typing,
+                              placeholder: TextPlaceholderChange? = nil) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
-        textView.storage.replaceCharacters(in: range, with: attributed ?? NSAttributedString(string: change.inserted, attributes: typingAttributes))
+        let inserted = attributed ?? NSAttributedString(string: change.inserted, attributes: typingAttributes)
+        textUndo.record(change, of: undoContent(of: change.replaced), insertedLength: inserted.length, as: kind, placeholder: placeholder)
+        textView.storage.replaceCharacters(in: range, with: inserted)
+        toldOfChange()
+    }
+
+    /// The part of a span that is in the text, and what stands there.
+    @nonobjc final func undoContent(of span: TextSpan) -> (span: TextSpan, text: NSAttributedString) {
+        let text = textView.storage
+        let start = min(max(span.location, 0), text.length), end = min(max(span.end, start), text.length)
+        return (TextSpan(from: start, to: end), text.attributedSubstring(from: NSRange(location: start, length: end - start)))
+    }
+
+    /// Makes a change that takes another back, and tells of it.
+    @nonobjc final func remake(_ span: TextSpan, with text: NSAttributedString, selecting selection: TextSpan) {
+        input.editing.unmarkText()
+        let made = input.editing.replace(span, with: text.string)
+        textView.storage.replaceCharacters(in: NSRange(location: made.replaced.location, length: made.replaced.length), with: text)
+        input.editing.select(selection)
+        toldOfChange()
+    }
+
+    /// What takes the view's changes back, made the first time it is needed.
+    @nonobjc final var textUndo: TextUndo {
+        if let made = extras.undo { return made }
+        let made = TextUndo(self)
+        extras.undo = made
+        return made
+    }
+
+    /// Lays out again; while editing, the delegate and the observers hear that the text changed.
+    @nonobjc private func toldOfChange() {
         textChanged()
         extras.pointing?.changed()
         if textView.editing {

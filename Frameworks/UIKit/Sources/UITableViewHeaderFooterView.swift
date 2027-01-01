@@ -102,6 +102,9 @@ extension UITableViewHeaderFooterView {
 extension UITableViewHeaderFooterView {
     @nonobjc fileprivate func setUpHeaderFooter() {
         let content = UIView(frame: bounds)
+        // As a cell's do.
+        layoutRecord.preservedMarginEdges = [.left, .right]
+        content.layoutRecord.preservedMarginEdges = [.left, .right]
         headerFooter.contentView = content
         addSubview(content)
     }

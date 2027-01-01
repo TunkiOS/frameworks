@@ -84,9 +84,39 @@ func runButtonGeometryTests() {
     check(fitted.width == title.width && fitted.height == title.height + 12, "fits the title: \(fitted) \(title)")
     button.contentEdgeInsets = UIEdgeInsets(top: 1, left: 10, bottom: 1, right: 10)
     check(button.sizeThatFits(.zero).width == title.width + 20, "content insets widen the button")
+    check(button.sizeThatFits(.zero).height == title.height + 2, "and take the place of the room around the title: \(button.sizeThatFits(.zero))")
     button.contentHorizontalAlignment = .left
     let left = button.titleRect(forContentRect: button.contentRect(forBounds: button.bounds))
     check(left.minX == 10, "left aligned title: \(left)")
+
+    // Observed: with an image, a background or insets there is no room around the content, and no least width.
+    func made(_ title: String?, image: CGSize? = nil, background: CGSize? = nil, insets: UIEdgeInsets = .zero) -> UIButton {
+        let button = UIButton(type: .custom)
+        func picture(_ size: CGSize) -> UIImage { UIGraphicsImageRenderer(size: size).image { _ in } }
+        button.titleLabel?.font = UIFont(name: "Helvetica", size: 20)!
+        button.setTitle(title, for: .normal)
+        button.setImage(image.map(picture), for: .normal)
+        button.setBackgroundImage(background.map(picture), for: .normal)
+        button.contentEdgeInsets = insets
+        return button
+    }
+    func expect(_ button: UIButton, size: CGSize, title: CGRect, image: CGRect, _ what: String) {
+        let found = button.intrinsicContentSize, content = button.contentRect(forBounds: CGRect(origin: .zero, size: found))
+        let places = (button.titleRect(forContentRect: content), button.imageRect(forContentRect: content))
+        check(found == size && places.0 == title && places.1 == image, "\(what): \(found) \(places)")
+    }
+    func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: height) }
+    let small = CGSize(width: 12, height: 10), tall = CGSize(width: 12, height: 40)
+    expect(made("Hello"), size: CGSize(width: 46, height: 36), title: rect(0, 6, 46, 24), image: rect(0, 18, 0, 0), "a title")
+    expect(made("i"), size: CGSize(width: 30, height: 36), title: rect(12.5, 6, 5, 24), image: rect(12.5, 18, 0, 0), "a short title")
+    expect(made("Hello", image: small), size: CGSize(width: 58, height: 24), title: rect(12, 0, 46, 24), image: rect(0, 7, 12, 10), "a title and a small image")
+    expect(made("Hello", image: tall), size: CGSize(width: 58, height: 40), title: rect(12, 8, 46, 24), image: rect(0, 0, 12, 40), "a title and a tall image")
+    expect(made(nil, image: small), size: CGSize(width: 12, height: 24), title: .zero, image: rect(0, 7, 12, 10), "a small image")
+    expect(made(nil, image: tall), size: CGSize(width: 12, height: 40), title: .zero, image: rect(0, 0, 12, 40), "a tall image")
+    expect(made("Hello", insets: UIEdgeInsets(top: 1, left: 0, bottom: 0, right: 0)), size: CGSize(width: 46, height: 25), title: rect(0, 1, 46, 24), image: rect(0, 13, 0, 0), "an inset above")
+    expect(made("i", insets: UIEdgeInsets(top: 0, left: 2, bottom: 0, right: 0)), size: CGSize(width: 7, height: 24), title: rect(2, 0, 5, 24), image: rect(2, 12, 0, 0), "an inset at the left")
+    expect(made(nil, insets: UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)), size: CGSize(width: 6, height: 28), title: .zero, image: rect(2, 13, 0, 0), "insets around nothing")
+    expect(made("Hello", background: CGSize(width: 5, height: 60)), size: CGSize(width: 46, height: 60), title: rect(0, 18, 46, 24), image: rect(0, 30, 0, 0), "a background")
 }
 
 final class ButtonCounter: NSObject {

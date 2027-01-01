@@ -89,7 +89,7 @@ extension UIView {
         }
         if coder.containsValue(forKey: Key.margins) { layoutMargins = coder.decodeUIEdgeInsets(forKey: Key.margins) }
         if coder.containsValue(forKey: Key.preservesSpecificMargins) {
-            preservesSuperviewLayoutMargins = coder.decodeInteger(forKey: Key.preservesSpecificMargins) != 0
+            layoutRecord.preservedMarginEdges = UIRectEdge(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: Key.preservesSpecificMargins))).intersection(.all)
         }
         if coder.containsValue(forKey: Key.insetsFromSafeArea) {
             insetsLayoutMarginsFromSafeArea = coder.decodeInteger(forKey: Key.insetsFromSafeArea) != 0
@@ -169,10 +169,10 @@ extension UIView {
         let compression = CGSize(width: CGFloat(contentCompressionResistancePriority(for: .horizontal).rawValue),
                                  height: CGFloat(contentCompressionResistancePriority(for: .vertical).rawValue))
         if compression != CGSize(width: 750, height: 750) { coder.encode(__NSStringFromCGSize(compression), forKey: Key.compression) }
-        if !insetsEqual(layoutMargins, UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)) { coder.encode(__NSStringFromUIEdgeInsets(layoutMargins), forKey: Key.margins) }
+        if !insetsEqual(ownMargins, UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)) { coder.encode(__NSStringFromUIEdgeInsets(ownMargins), forKey: Key.margins) }
         if preservesSuperviewLayoutMargins {
-            // All four edges, as a mask.
-            coder.encode(15, forKey: Key.preservesSpecificMargins)
+            // The edges, as a mask.
+            coder.encode(Int(layoutRecord.preservedMarginEdges.intersection(.all).rawValue), forKey: Key.preservesSpecificMargins)
             coder.encode(true, forKey: Key.preservesMargins)
         }
         if !insetsLayoutMarginsFromSafeArea { coder.encode(0, forKey: Key.insetsFromSafeArea) }

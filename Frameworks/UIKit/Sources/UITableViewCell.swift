@@ -333,6 +333,10 @@ extension UITableViewCell {
 extension UITableViewCell {
     @nonobjc fileprivate func setUpCell() {
         let content = UIView(frame: bounds)
+        // QUIRK: a cell and its content keep to the margins of the list on the left and the right; observed on Mac
+        // Catalyst 27.0, pinned by runControlDefaultTests.
+        layoutRecord.preservedMarginEdges = [.left, .right]
+        content.layoutRecord.preservedMarginEdges = [.left, .right]
         cell.contentView = content
         addSubview(content)
         setUpLabels()

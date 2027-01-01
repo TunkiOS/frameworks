@@ -22,13 +22,19 @@ extension UISegmentedControl {
     @objc(initWithFrame:) override init(frame: CGRect) {
         super.init(frame: frame)
         isOpaque = false
+        clipsToBounds = true
     }
+
+    /// QUIRK: the control's alignment rectangle leaves out its lowest point; observed on Mac Catalyst 27.0, pinned by
+    /// runControlDefaultTests.
+    @objc public override var alignmentRectInsets: UIEdgeInsets { UIEdgeInsets(top: 0, left: 0, bottom: 1, right: 0) }
 
     /// Makes a control with a segment for each string or image, sized to fit them.
     /// QUIRK: the control is as wide as its segments need and 32 points high; observed on Mac Catalyst 27.0, pinned by runSegmentedControlTests.
     @objc(initWithItems:) init(items: [Any]?) {
         super.init(frame: .zero)
         isOpaque = false
+        clipsToBounds = true
         for item in items ?? [] {
             var segment = SegmentItem()
             if let image = item as? UIImage { segment.image = image } else if let title = item as? String { segment.title = title }

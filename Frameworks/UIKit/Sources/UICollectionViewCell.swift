@@ -87,6 +87,11 @@ extension UICollectionViewCell {
         super.init(frame: frame)
         collectionCell.contentView.frame = CGRect(origin: .zero, size: frame.size)
         addSubview(collectionCell.contentView)
+        guard self is UICollectionViewListCell else { return }
+        // QUIRK: a list cell and its content keep to the margins of the list on the left and the right, another cell to
+        // none; observed on Mac Catalyst 27.0, pinned by runControlDefaultTests.
+        layoutRecord.preservedMarginEdges = [.left, .right]
+        collectionCell.contentView.layoutRecord.preservedMarginEdges = [.left, .right]
     }
 
     /// The view the content goes in; it fills the cell.

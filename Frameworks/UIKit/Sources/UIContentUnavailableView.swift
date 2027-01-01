@@ -56,7 +56,7 @@ extension UIContentUnavailableView {
 
     /// The margins and the widest part across, with the stack's height.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
-        guard unavailable.configured else { return CGSize(width: 0, height: layoutMargins.top + layoutMargins.bottom) }
+        guard unavailable.configured else { return CGSize(width: 0, height: ownMargins.top + ownMargins.bottom) }
         let width = size.width > 0 ? size.width : CGFloat.greatestFiniteMagnitude
         return placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize
     }
@@ -64,7 +64,7 @@ extension UIContentUnavailableView {
     /// The size the parts need with no limit across.
     @objc public override var intrinsicContentSize: CGSize {
         guard unavailable.configured else {
-            return CGSize(width: UIView.noIntrinsicMetric, height: layoutMargins.top + layoutMargins.bottom)
+            return CGSize(width: UIView.noIntrinsicMetric, height: ownMargins.top + ownMargins.bottom)
         }
         return placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
     }

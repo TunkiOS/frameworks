@@ -26,7 +26,7 @@ final class LabelValues {
     var baselineAdjustment = UIBaselineAdjustment.alignBaselines
     var minimumScaleFactor: CGFloat = 0
     var tightening = true
-    var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy = []
+    var lineBreakStrategy: NSParagraphStyle.LineBreakStrategy = .standard
     var preferredMaxLayoutWidth: CGFloat = 0
     var showsExpansionText = false
     var adjustsForContentSizeCategory = false
@@ -286,6 +286,7 @@ extension UILabel {
         isUserInteractionEnabled = false
         // The label draws its text over what is behind it.
         isOpaque = false
+        contentMode = .left
     }
 
     @nonobjc private var hasText: Bool { (label.content?.length ?? 0) > 0 }
@@ -349,6 +350,16 @@ extension UILabel {
 
     @nonobjc private func drawingText(scale: Double) -> NSAttributedString {
         filled(label.content ?? NSAttributedString(), forDrawing: true, scale: scale)
+    }
+
+    /// How far the first line's baseline is below the top of the text, and the last one's above its bottom, wrapped at a
+    /// width; those of a line of the label's font without text.
+    @nonobjc func lineBaselines(width: CGFloat) -> ViewBaselines {
+        let preferred = label.preferredMaxLayoutWidth
+        let room = width > 0 ? width : preferred > 0 ? preferred : nil
+        if hasText, let lines = laidOutBaselines(of: drawingText(scale: 1), width: label.numberOfLines == 1 ? nil : room, lines: label.numberOfLines) { return lines }
+        let line = label.font.drawnLine
+        return ViewBaselines(first: CGFloat(line.ascent), last: CGFloat(line.descent))
     }
 
     /// Measures the text as it is drawn.

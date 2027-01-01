@@ -23,6 +23,10 @@ private enum InputTraitKey {
     static let smartInsertDelete = "UITextSmartInsertDeleteType"
     static let smartQuotes = "UITextSmartQuotesType"
     static let smartDashes = "UITextSmartDashesType"
+    static let inlinePrediction = "UITextInlinePredictionType"
+    static let grammarChecking = "UITextGrammarCheckingType"
+    static let mathCompletion = "UITextMathExpressionCompletionType"
+    static let passwordRules = "UITextInputPasswordRules"
 }
 
 extension InputTraitValues {
@@ -76,6 +80,33 @@ extension InputTraitValues {
         write(smartInsertDelete.rawValue, defaults.smartInsertDelete.rawValue, Key.smartInsertDelete)
         write(smartQuotes.rawValue, defaults.smartQuotes.rawValue, Key.smartQuotes)
         write(smartDashes.rawValue, defaults.smartDashes.rawValue, Key.smartDashes)
+    }
+}
+
+/// The two classes whose archives have the newer traits, each with some of them.
+enum TextInputKind { case field, view }
+
+extension InputTraitValues {
+    /// Reads the newer traits; a secure text has turned them off, whatever the archive says.
+    /// QUIRK: both classes archive the inline prediction and the grammar checking, a field also its password rules, a
+    /// text view its math completion; the rest reads back as a new object's. Observed on Mac Catalyst 27.0, pinned by
+    /// runTextInputOptionTests.
+    mutating func decodeNewer(from coder: NSCoder, of kind: TextInputKind) {
+        typealias Key = InputTraitKey
+        if kind == .field { passwordRules = coder.decoded(Key.passwordRules, as: UITextInputPasswordRules.self) }
+        guard !secure else { return }
+        inlinePrediction = coder.decodeInteger(forKey: Key.inlinePrediction)
+        grammarChecking = coder.decodeInteger(forKey: Key.grammarChecking)
+        if kind == .view { mathCompletion = coder.decodeInteger(forKey: Key.mathCompletion) }
+    }
+
+    /// Writes the newer traits a class archives, those that are not zero.
+    func encodeNewer(to coder: NSCoder, of kind: TextInputKind) {
+        typealias Key = InputTraitKey
+        if inlinePrediction != 0 { coder.encode(inlinePrediction, forKey: Key.inlinePrediction) }
+        if grammarChecking != 0 { coder.encode(grammarChecking, forKey: Key.grammarChecking) }
+        if kind == .view, mathCompletion != 0 { coder.encode(mathCompletion, forKey: Key.mathCompletion) }
+        if kind == .field { coder.encodeIfPresent(passwordRules, forKey: Key.passwordRules) }
     }
 }
 
@@ -149,6 +180,7 @@ extension UITextField {
         background = coder.decoded("UITextFieldBackground")
         disabledBackground = coder.decoded("UITextFieldDisabledBackground")
         input.traits.decode(from: coder, defaults: InputTraitValues.archiveDefaults)
+        input.traits.decodeNewer(from: coder, of: .field)
         field.keepsTextColor = coder.decodeBool(forKey: "UIDisableTextColorUpdateOnTraitCollectionChange")
     }
 
@@ -184,6 +216,7 @@ extension UITextField {
         // Catalyst 27.0, pinned by runTextArchivingTests.
         coder.encode("{3, 1}", forKey: "UIClearButtonOffset")
         input.traits.encode(to: coder, defaults: InputTraitValues.archiveDefaults)
+        input.traits.encodeNewer(to: coder, of: .field)
         // QUIRK: the flag says whether the program set a color, the label color included, and setting nil
         // clears it; a field from an archive has the archive's flag whatever its color. Observed by archiving
         // and decoding fields on Mac Catalyst 27.0, pinned by runTextArchivingTests.
@@ -217,6 +250,9 @@ extension UITextView {
         }
         dataDetectorTypes = UIDataDetectorTypes(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "UIDataDetectorTypes")))
         input.traits.decode(from: coder, defaults: InputTraitValues())
+        input.traits.decodeNewer(from: coder, of: .view)
+        extras.writingToolsBehavior = UIWritingToolsBehavior(rawValue: coder.decodeInteger(forKey: "UIWritingToolsBehavior")) ?? .default
+        extras.writingToolsResults = UIWritingToolsResultOptions(rawValue: UInt(truncatingIfNeeded: coder.decodeInteger(forKey: "UIAllowedWritingToolsResultOptions")))
         usesStandardTextScaling = coder.decodeBool(forKey: "UITextViewUsesStandardTextScaling")
     }
 
@@ -234,6 +270,9 @@ extension UITextView {
         if !dataDetectorTypes.isEmpty { coder.encode(Int(dataDetectorTypes.rawValue), forKey: "UIDataDetectorTypes") }
         if !textView.selectable { coder.encode(false, forKey: "UISelectable") }
         input.traits.encode(to: coder, defaults: InputTraitValues())
+        input.traits.encodeNewer(to: coder, of: .view)
+        if extras.writingToolsBehavior != .default { coder.encode(extras.writingToolsBehavior.rawValue, forKey: "UIWritingToolsBehavior") }
+        if extras.writingToolsResults != [] { coder.encode(Int(extras.writingToolsResults.rawValue), forKey: "UIAllowedWritingToolsResultOptions") }
         coder.encodeFlag(textView.standardScaling, forKey: "UITextViewUsesStandardTextScaling")
         // QUIRK: the number pad popover flag is written, always set; observed by archiving text views on Mac
         // Catalyst 27.0, pinned by runTextArchivingTests.
