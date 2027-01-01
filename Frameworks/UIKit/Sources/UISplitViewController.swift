@@ -18,13 +18,24 @@ extension UISplitViewController {
     }
 
     /// A classic-style split view controller; the nib is not read.
+    ///
+    /// QUIRK: its automatic presentation style reads as custom; observed on Mac Catalyst 27.0, pinned by
+    /// runSplitDefaultTests.
     @objc(initWithNibName:bundle:) override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         super.init(nibName: nibNameOrNil, bundle: nibBundleOrNil)
+        state.automaticStyle = .custom
     }
 
-    /// A split view controller of a style.
+    /// A split view controller of a column style. The classic style raises NSInternalInconsistencyException.
+    ///
+    /// QUIRK: the exception was observed on Mac Catalyst 27.0, pinned by runSplitDefaultTests.
     @objc(initWithStyle:) init(style: UISplitViewController.Style) {
         super.init(nibName: nil, bundle: nil)
+        if style == .unspecified {
+            NSException(name: .internalInconsistencyException,
+                        reason: "The unspecified style is that of a split view controller made with init; initWithStyle: takes a column style",
+                        userInfo: nil).raise()
+        }
         split.style = style.rawValue
     }
 
@@ -36,8 +47,14 @@ extension UISplitViewController {
     /// The delegate, which is not retained.
     @objc weak var delegate: (any UISplitViewControllerDelegate)?
 
-    /// Whether a button that shows only the secondary column is offered.
-    @objc var showsSecondaryOnlyButton = false
+    // QUIRK: in the classic style, everything that is about a column other than the primary one raises, read or set;
+    // observed on Mac Catalyst 27.0, pinned by runSplitDefaultTests.
+
+    /// Whether a button that shows only the secondary column is offered. Raises an exception in the classic style.
+    @objc var showsSecondaryOnlyButton: Bool {
+        get { requireColumns(); return split.secondaryOnlyButton }
+        set { requireColumns(); split.secondaryOnlyButton = newValue }
+    }
 
     /// The split behavior wanted. Raises an exception in the classic style.
     @objc var preferredSplitBehavior: UISplitViewController.SplitBehavior {
@@ -52,12 +69,13 @@ extension UISplitViewController {
     }
 
     /// Puts a controller in a column. In the primary, supplementary and secondary columns a controller
-    /// that is not a navigation controller goes in a new one. Does nothing in the classic style.
+    /// that is not a navigation controller goes in a new one. Raises an exception in the classic style.
     ///
     /// QUIRK: an inspector column that shows stays on screen with a new controller, and one given its first controller is
     /// hidden; observed on Mac Catalyst 27.0, pinned by runInspectorColumnTests.
     @objc(setViewController:forColumn:) func setViewController(_ vc: UIViewController?, for column: UISplitViewController.Column) {
-        guard split.style != 0, let key = SplitColumn(rawValue: column.rawValue) else { return }
+        requireColumns()
+        guard let key = SplitColumn(rawValue: column.rawValue) else { return }
         let hidesInspector = key == .inspector && vc == nil && visibleColumns().contains(key)
         if hidesInspector { delegate?.splitViewController?(self, willHide: column) }
         if key == .inspector, vc == nil || split.given[key] == nil { split.hidden.insert(key) }
@@ -72,23 +90,18 @@ extension UISplitViewController {
         if hidesInspector, #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
     }
 
-    /// The controller set for a column, as it was given.
+    /// The controller set for a column, as it was given. Raises an exception in the classic style.
     @objc(viewControllerForColumn:) func viewController(for column: UISplitViewController.Column) -> UIViewController? {
-        if split.style == 0 {
-            switch column {
-            case .primary: return split.classic.first
-            case .secondary: return split.classic.count > 1 ? split.classic.last : nil
-            default: return nil
-            }
-        }
+        requireColumns()
         return SplitColumn(rawValue: column.rawValue).flatMap { split.given[$0] }
     }
 
-    /// Hides a side column, telling the delegate before and after, or the inspector.
+    /// Hides a side column, telling the delegate before and after, or the inspector. Raises an exception in the classic style.
     ///
     /// QUIRK: the delegate does not hear of the inspector column's showing and hiding beside the others; observed on
     /// Mac Catalyst 27.0, pinned by runInspectorColumnTests.
     @objc(hideColumn:) func hide(_ column: UISplitViewController.Column) {
+        requireColumns()
         guard let key = SplitColumn(rawValue: column.rawValue), key != .secondary, !split.hidden.contains(key) else { return }
         if key == .inspector { return showInspector(false) }
         delegate?.splitViewController?(self, willHide: column)
@@ -97,8 +110,9 @@ extension UISplitViewController {
         if #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
     }
 
-    /// Shows a column, telling the delegate before and after.
+    /// Shows a column, telling the delegate before and after. Raises an exception in the classic style.
     @objc(showColumn:) func show(_ column: UISplitViewController.Column) {
+        requireColumns()
         guard let key = SplitColumn(rawValue: column.rawValue), split.hidden.contains(key) else { return }
         if key == .inspector { return showInspector(true) }
         delegate?.splitViewController?(self, willShow: column)
@@ -107,8 +121,9 @@ extension UISplitViewController {
         if #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didShow: column) }
     }
 
-    /// Whether a column has a controller and is not hidden.
+    /// Whether a column has a controller and is not hidden. Raises an exception in the classic style.
     @objc(isShowingColumn:) func isShowing(_ column: UISplitViewController.Column) -> Bool {
+        requireColumns()
         guard let key = SplitColumn(rawValue: column.rawValue) else { return false }
         return visibleColumns().contains(key)
     }
@@ -184,51 +199,69 @@ extension UISplitViewController {
 
     /// The primary column's width for the controller's width, or the screen's before it has a view.
     @objc var primaryColumnWidth: CGFloat {
-        SplitViewColumns.width(available: availableWidth, preferred: preferredPrimaryColumnWidth,
+        SplitViewColumns.width(.primary, tripleColumn: split.style == 2, available: availableWidth, preferred: preferredPrimaryColumnWidth,
                                fraction: preferredPrimaryColumnWidthFraction,
                                minimum: minimumPrimaryColumnWidth, maximum: maximumPrimaryColumnWidth)
     }
 
-    /// The supplementary column's share of the width wanted, or the automatic value.
-    @objc var preferredSupplementaryColumnWidthFraction = SplitViewColumns.automaticDimension
-    /// The supplementary column's width wanted, or the automatic value.
-    @objc var preferredSupplementaryColumnWidth = SplitViewColumns.automaticDimension
-    /// The narrowest the supplementary column gets, or the automatic value.
-    @objc var minimumSupplementaryColumnWidth = SplitViewColumns.automaticDimension
-    /// The widest the supplementary column gets, or the automatic value.
-    @objc var maximumSupplementaryColumnWidth = SplitViewColumns.automaticDimension
-
-    /// The supplementary column's width, zero for a style without one.
-    @objc var supplementaryColumnWidth: CGFloat {
-        guard split.style == 2 else { return 0 }
-        return SplitViewColumns.width(available: availableWidth, preferred: preferredSupplementaryColumnWidth,
-                                      fraction: preferredSupplementaryColumnWidthFraction,
-                                      minimum: minimumSupplementaryColumnWidth, maximum: maximumSupplementaryColumnWidth)
+    /// The supplementary column's share of the width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredSupplementaryColumnWidthFraction: CGFloat {
+        get { requireColumns(); return split.supplementary.fraction }
+        set { requireColumns(); split.supplementary.fraction = newValue }
+    }
+    /// The supplementary column's width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredSupplementaryColumnWidth: CGFloat {
+        get { requireColumns(); return split.supplementary.preferred }
+        set { requireColumns(); split.supplementary.preferred = newValue }
+    }
+    /// The narrowest the supplementary column gets, or the automatic value. Raises an exception in the classic style.
+    @objc var minimumSupplementaryColumnWidth: CGFloat {
+        get { requireColumns(); return split.supplementary.minimum }
+        set { requireColumns(); split.supplementary.minimum = newValue }
+    }
+    /// The widest the supplementary column gets, or the automatic value. Raises an exception in the classic style.
+    @objc var maximumSupplementaryColumnWidth: CGFloat {
+        get { requireColumns(); return split.supplementary.maximum }
+        set { requireColumns(); split.supplementary.maximum = newValue }
     }
 
-    /// The secondary column's share of the width wanted, or the automatic value.
-    @objc var preferredSecondaryColumnWidthFraction = SplitViewColumns.automaticDimension
-    /// The secondary column's width wanted, or the automatic value.
-    @objc var preferredSecondaryColumnWidth = SplitViewColumns.automaticDimension
-    /// The narrowest the secondary column gets, or the automatic value.
-    @objc var minimumSecondaryColumnWidth = SplitViewColumns.automaticDimension {
-        didSet { layoutColumns() }
+    /// The supplementary column's width, zero for a style without one. Raises an exception in the classic style.
+    @objc var supplementaryColumnWidth: CGFloat { requireColumns(); return supplementaryWidth }
+
+    /// The secondary column's share of the width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredSecondaryColumnWidthFraction: CGFloat {
+        get { requireColumns(); return split.secondary.fraction }
+        set { requireColumns(); split.secondary.fraction = newValue }
     }
-    /// The inspector column's share of the width wanted, or the automatic value.
-    @objc var preferredInspectorColumnWidthFraction = SplitViewColumns.automaticDimension {
-        didSet { layoutColumns() }
+    /// The secondary column's width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredSecondaryColumnWidth: CGFloat {
+        get { requireColumns(); return split.secondary.preferred }
+        set { requireColumns(); split.secondary.preferred = newValue }
     }
-    /// The inspector column's width wanted, or the automatic value.
-    @objc var preferredInspectorColumnWidth = SplitViewColumns.automaticDimension {
-        didSet { layoutColumns() }
+    /// The narrowest the secondary column gets, or the automatic value. Raises an exception in the classic style.
+    @objc var minimumSecondaryColumnWidth: CGFloat {
+        get { requireColumns(); return split.secondary.minimum }
+        set { requireColumns(); split.secondary.minimum = newValue; layoutColumns() }
     }
-    /// The narrowest the inspector column gets, or the automatic value.
-    @objc var minimumInspectorColumnWidth = SplitViewColumns.automaticDimension {
-        didSet { layoutColumns() }
+    /// The inspector column's share of the width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredInspectorColumnWidthFraction: CGFloat {
+        get { requireColumns(); return split.inspector.fraction }
+        set { requireColumns(); split.inspector.fraction = newValue; layoutColumns() }
     }
-    /// The widest the inspector column gets, or the automatic value.
-    @objc var maximumInspectorColumnWidth = SplitViewColumns.automaticDimension {
-        didSet { layoutColumns() }
+    /// The inspector column's width wanted, or the automatic value. Raises an exception in the classic style.
+    @objc var preferredInspectorColumnWidth: CGFloat {
+        get { requireColumns(); return split.inspector.preferred }
+        set { requireColumns(); split.inspector.preferred = newValue; layoutColumns() }
+    }
+    /// The narrowest the inspector column gets, or the automatic value. Raises an exception in the classic style.
+    @objc var minimumInspectorColumnWidth: CGFloat {
+        get { requireColumns(); return split.inspector.minimum }
+        set { requireColumns(); split.inspector.minimum = newValue; layoutColumns() }
+    }
+    /// The widest the inspector column gets, or the automatic value. Raises an exception in the classic style.
+    @objc var maximumInspectorColumnWidth: CGFloat {
+        get { requireColumns(); return split.inspector.maximum }
+        set { requireColumns(); split.inspector.maximum = newValue; layoutColumns() }
     }
 
     /// The side the primary column is on.
@@ -260,6 +293,24 @@ extension UISplitViewController {
         }
     }
 
+    /// The columns' controllers in order once the view is loaded, then the view.
+    @objc public override var preferredFocusEnvironments: [any UIFocusEnvironment] {
+        guard isViewLoaded else { return [] }
+        return split.displayed as [any UIFocusEnvironment] + super.preferredFocusEnvironments
+    }
+
+    /// The size set, or while that is zero the one the columns want together.
+    ///
+    /// QUIRK: every column with a controller counts, also one that does not show, and what the controllers themselves
+    /// prefer does not; observed on Mac Catalyst 27.0, pinned by runSplitDefaultTests.
+    @objc public override var preferredContentSize: CGSize {
+        get {
+            let set = super.preferredContentSize
+            return set == .zero ? columnsSize : set
+        }
+        set { super.preferredContentSize = newValue }
+    }
+
     /// What is drawn behind the primary column.
     @objc var primaryBackgroundStyle: UISplitViewController.BackgroundStyle = .sidebar
 
@@ -289,6 +340,35 @@ extension UISplitViewController {
         NSException(name: .invalidArgumentException,
                     reason: "This API requires initializing the UISplitViewController with -initWithStyle:",
                     userInfo: nil).raise()
+    }
+
+    /// The supplementary column's width, zero for a style without one.
+    @nonobjc fileprivate var supplementaryWidth: CGFloat {
+        guard split.style == 2 else { return 0 }
+        let set = split.supplementary
+        return SplitViewColumns.width(.supplementary, tripleColumn: true, available: availableWidth, preferred: set.preferred, fraction: set.fraction,
+                                      minimum: set.minimum, maximum: set.maximum)
+    }
+
+    /// The size the columns want together, in the width of the screen for those that want a fraction.
+    @nonobjc fileprivate var columnsSize: CGSize {
+        let whole = UIScreen.main.bounds.width, supplementary = split.supplementary, inspector = split.inspector
+        var sides: [SplitColumn: CGFloat] = [:]
+        if split.style == 0 ? !split.classic.isEmpty : split.given[.primary] != nil {
+            sides[.primary] = SplitViewColumns.wantedWidth(.primary, tripleColumn: split.style == 2, available: whole,
+                                                           preferred: preferredPrimaryColumnWidth, fraction: preferredPrimaryColumnWidthFraction,
+                                                           minimum: minimumPrimaryColumnWidth, maximum: maximumPrimaryColumnWidth)
+        }
+        if split.style == 2, split.given[.supplementary] != nil {
+            sides[.supplementary] = SplitViewColumns.wantedWidth(.supplementary, tripleColumn: true, available: whole,
+                                                                 preferred: supplementary.preferred, fraction: supplementary.fraction,
+                                                                 minimum: supplementary.minimum, maximum: supplementary.maximum)
+        }
+        if split.given[.inspector] != nil {
+            sides[.inspector] = SplitViewColumns.inspectorWidth(available: whole, preferred: inspector.preferred, fraction: inspector.fraction,
+                                                                minimum: inspector.minimum, maximum: inspector.maximum)
+        }
+        return SplitViewColumns.wantedSize(sides: sides, secondary: split.secondary.preferred, secondaryMinimum: split.secondary.minimum)
     }
 
     /// The width the columns share.
@@ -375,7 +455,7 @@ extension UISplitViewController {
         let present = controllers()
         var widths: [SplitColumn: CGFloat] = [:]
         widths[.primary] = primaryColumnWidth
-        widths[.supplementary] = supplementaryColumnWidth
+        widths[.supplementary] = supplementaryWidth
         let inspector = placeInspector(&widths, in: container.bounds)
         let visible = visibleColumns().filter { $0 != .inspector }
         let ordered = primaryEdge == .trailing ? Array(visible.reversed()) : visible
@@ -415,18 +495,13 @@ extension UISplitViewController {
             return nil
         }
         let sides = [SplitColumn.primary, .supplementary].filter { split.shown[$0] != nil && !split.hidden.contains($0) }
-        let least = [.primary: minimumPrimaryColumnWidth, .supplementary: minimumSupplementaryColumnWidth] as [SplitColumn: CGFloat]
+        let least = [.primary: minimumPrimaryColumnWidth, .supplementary: split.supplementary.minimum] as [SplitColumn: CGFloat]
         func minimum(_ column: SplitColumn) -> CGFloat { min(least[column]! >= 0 ? least[column]! : SplitViewColumns.defaultMinimum, widths[column] ?? 0) }
-        // The widths a program sets are there from iOS 26 on.
-        var preferred = SplitViewColumns.automaticDimension, fraction = preferred, narrowest = preferred, widest = preferred, secondary = preferred
-        if #available(iOS 26.0, macCatalyst 26.0, *) {
-            (preferred, fraction) = (preferredInspectorColumnWidth, preferredInspectorColumnWidthFraction)
-            (narrowest, widest, secondary) = (minimumInspectorColumnWidth, maximumInspectorColumnWidth, minimumSecondaryColumnWidth)
-        }
-        let wanted = SplitViewColumns.inspectorWidth(available: bounds.width, preferred: preferred, fraction: fraction, minimum: narrowest, maximum: widest)
+        let set = split.inspector
+        let wanted = SplitViewColumns.inspectorWidth(available: bounds.width, preferred: set.preferred, fraction: set.fraction, minimum: set.minimum, maximum: set.maximum)
         let placed = SplitViewColumns.placeInspector(available: bounds.width, sides: sides.reduce(0) { $0 + (widths[$1] ?? 0) },
                                                      minimumSides: sides.reduce(0) { $0 + minimum($1) }, wanted: wanted,
-                                                     minimum: narrowest, secondaryMinimum: secondary)
+                                                     minimum: set.minimum, secondaryMinimum: split.secondary.minimum)
         if let room = placed.sides {
             var over = sides.reduce(0) { $0 + (widths[$1] ?? 0) } - room
             for column in sides where over > 0 {
@@ -530,6 +605,14 @@ extension UIViewController {
     }
 }
 
+/// The widths a program asks for a column, each the automatic value until it is set.
+struct ColumnWidths {
+    var preferred = SplitViewColumns.automaticDimension
+    var fraction = SplitViewColumns.automaticDimension
+    var minimum = SplitViewColumns.automaticDimension
+    var maximum = SplitViewColumns.automaticDimension
+}
+
 /// A split view controller's values, in an object of their own.
 final class SplitRecord {
     var style = 0
@@ -541,6 +624,10 @@ final class SplitRecord {
     var makesRoom = false
     /// The inspector's controller while a collapsed split view presents it.
     var sheet: UIViewController?
+    var secondaryOnlyButton = false
+    var supplementary = ColumnWidths()
+    var secondary = ColumnWidths()
+    var inspector = ColumnWidths()
     var preferredMode = 0
     var preferredBehavior = 0
     var buttonVisibility = 0
@@ -577,6 +664,7 @@ extension UISplitViewController {
         typealias Key = SplitArchiveKey
         func width(_ key: String) -> CGFloat? { coder.containsValue(forKey: key) ? CGFloat(coder.decodeDouble(forKey: key)) : nil }
         split.style = coder.decodeInteger(forKey: Key.style)
+        if split.style == 0 { state.automaticStyle = .custom }
         let listed = children
         if !listed.isEmpty {
             for child in listed { child.state.parent = self }
@@ -588,13 +676,13 @@ extension UISplitViewController {
         if let value = width(Key.primaryWidth) { preferredPrimaryColumnWidth = value }
         if let value = width(Key.primaryMaximum) { maximumPrimaryColumnWidth = value }
         if let value = width(Key.primaryMinimum) { minimumPrimaryColumnWidth = value }
-        if let value = width(Key.supplementaryFraction) { preferredSupplementaryColumnWidthFraction = value }
-        if let value = width(Key.supplementaryWidth) { preferredSupplementaryColumnWidth = value }
-        if let value = width(Key.supplementaryMaximum) { maximumSupplementaryColumnWidth = value }
-        if let value = width(Key.supplementaryMinimum) { minimumSupplementaryColumnWidth = value }
+        if let value = width(Key.supplementaryFraction) { split.supplementary.fraction = value }
+        if let value = width(Key.supplementaryWidth) { split.supplementary.preferred = value }
+        if let value = width(Key.supplementaryMaximum) { split.supplementary.maximum = value }
+        if let value = width(Key.supplementaryMinimum) { split.supplementary.minimum = value }
         if coder.containsValue(forKey: Key.edge) { primaryEdge = PrimaryEdge(rawValue: coder.decodeInteger(forKey: Key.edge)) ?? .leading }
         if coder.containsValue(forKey: Key.gesture) { presentsWithGesture = coder.decodeBool(forKey: Key.gesture) }
-        if coder.containsValue(forKey: Key.secondaryOnlyButton) { showsSecondaryOnlyButton = coder.decodeBool(forKey: Key.secondaryOnlyButton) }
+        if coder.containsValue(forKey: Key.secondaryOnlyButton) { split.secondaryOnlyButton = coder.decodeBool(forKey: Key.secondaryOnlyButton) }
         if coder.containsValue(forKey: Key.background) {
             primaryBackgroundStyle = BackgroundStyle(rawValue: coder.decodeInteger(forKey: Key.background)) ?? .sidebar
         }
@@ -613,13 +701,13 @@ extension UISplitViewController {
         write(preferredPrimaryColumnWidth, Key.primaryWidth)
         write(maximumPrimaryColumnWidth, Key.primaryMaximum)
         write(minimumPrimaryColumnWidth, Key.primaryMinimum)
-        write(preferredSupplementaryColumnWidthFraction, Key.supplementaryFraction)
-        write(preferredSupplementaryColumnWidth, Key.supplementaryWidth)
-        write(maximumSupplementaryColumnWidth, Key.supplementaryMaximum)
-        write(minimumSupplementaryColumnWidth, Key.supplementaryMinimum)
+        write(split.supplementary.fraction, Key.supplementaryFraction)
+        write(split.supplementary.preferred, Key.supplementaryWidth)
+        write(split.supplementary.maximum, Key.supplementaryMaximum)
+        write(split.supplementary.minimum, Key.supplementaryMinimum)
         coder.encode(primaryEdge.rawValue, forKey: Key.edge)
         coder.encode(presentsWithGesture, forKey: Key.gesture)
-        coder.encode(showsSecondaryOnlyButton, forKey: Key.secondaryOnlyButton)
+        coder.encode(split.secondaryOnlyButton, forKey: Key.secondaryOnlyButton)
         coder.encode(false, forKey: Key.extraWide)
         coder.encode(split.style, forKey: Key.style)
         coder.encode(primaryBackgroundStyle.rawValue, forKey: Key.background)
