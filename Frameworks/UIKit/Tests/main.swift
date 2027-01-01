@@ -256,6 +256,10 @@ runNewRendererTests()
 MainActor.assumeIsolated { runValueArchivingTests() }
 MainActor.assumeIsolated { runGestureArchivingTests() }
 runClassCreationTests()
+MainActor.assumeIsolated { runTextInputOptionTests() }
+MainActor.assumeIsolated { runTextUndoTests() }
+MainActor.assumeIsolated { runControlDefaultTests() }
+MainActor.assumeIsolated { runBaselineTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
