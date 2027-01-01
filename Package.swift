@@ -430,6 +430,10 @@ targets.append(.target(name: "HTMLRendering32", path: "Frameworks/HTMLRendering/
 // (Scripts/build-imagecapture-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "ImageCapture32", type: .dynamic, targets: ["ImageCapture32"]))
 targets.append(.target(name: "ImageCapture32", path: "Frameworks/ImageCapture/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// SecurityHI on Linux has the URL Access Manager's calls and the Keychain Manager's that it holds, with neither there, for the
+// 32-bit processors (Scripts/build-securityhi-32.sh). On Apple platforms it is the framework's placeholders.
+products.append(.library(name: "SecurityHI32", type: .dynamic, targets: ["SecurityHI32"]))
+targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
