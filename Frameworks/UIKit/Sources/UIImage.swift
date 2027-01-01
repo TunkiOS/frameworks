@@ -84,6 +84,22 @@ final class ImageRecord: @unchecked Sendable {
     }
 }
 
+extension ImageRecord {
+    /// Whether another image's values are the same but for where it is from.
+    func drawsAs(_ other: ImageRecord) -> Bool {
+        guard symbolName == other.symbolName, symbolName != nil || cgImage === other.cgImage, ciImage === other.ciImage else { return false }
+        guard scale == other.scale, orientation == other.orientation, renderingMode == other.renderingMode, flipsForRightToLeft == other.flipsForRightToLeft,
+              isSymbol == other.isSymbol, baseline == other.baseline else { return false }
+        guard isResizable == other.isResizable, resizingMode == other.resizingMode,
+              ImageRecord.edges(capInsets) == ImageRecord.edges(other.capInsets),
+              ImageRecord.edges(alignmentInsets) == ImageRecord.edges(other.alignmentInsets) else { return false }
+        return tintColor == other.tintColor && configuration == other.configuration && duration == other.duration && images == other.images
+    }
+
+    /// The four insets, which cannot be compared themselves where this is built without the Swift overlay.
+    private static func edges(_ insets: UIEdgeInsets) -> [CGFloat] { [insets.top, insets.left, insets.bottom, insets.right] }
+}
+
 /// The images registered by name.
 enum ImageRegistry {
     private static let lock = NSLock()
@@ -221,9 +237,14 @@ extension UIImage {
         resizableImage(withCapInsets: capInsets, resizingMode: .tile)
     }
 
-    /// A copy with caps and a way of filling the middle.
+    /// A copy with caps and a way of filling the middle, which the frames of an animation have too.
     @objc(resizableImageWithCapInsets:resizingMode:) func resizableImage(withCapInsets capInsets: UIEdgeInsets, resizingMode: UIImage.ResizingMode) -> UIImage {
-        variant { $0.capInsets = capInsets; $0.resizingMode = resizingMode; $0.isResizable = true }
+        variant {
+            $0.capInsets = capInsets
+            $0.resizingMode = resizingMode
+            $0.isResizable = true
+            $0.images = $0.images?.map { $0.resizableImage(withCapInsets: capInsets, resizingMode: resizingMode) }
+        }
     }
 
     /// A copy with another rendering mode.
@@ -284,23 +305,43 @@ extension UIImage {
         context.restoreGState()
     }
 
-    /// Fills a rectangle with the image repeated at its own size; the tiles line up with the context's origin.
+    /// Fills a rectangle with the image repeated at its own size.
+    /// QUIRK: in a context UIKit made the tiles line up with its top left, and not with the origin where that was moved; observed on Mac
+    /// Catalyst 27.0, pinned by runImageDrawingTests.
     @objc(drawAsPatternInRect:) func drawAsPattern(in rect: CGRect) {
-        guard GraphicsContexts.current != nil, drawableImage != nil else { return }
+        guard let context = GraphicsContexts.current, drawableImage != nil else { return }
         let tile = size
         guard tile.width > 0, tile.height > 0 else { return }
-        GraphicsContexts.current?.saveGState()
-        GraphicsContexts.current?.clip(to: rect)
-        var y = (rect.minY / tile.height).rounded(.down) * tile.height
+        let origin = GraphicsContexts.isOwn(context) ? CGPoint(x: 0, y: CGFloat(context.height)).applying(context.ctm.inverted()) : .zero
+        context.saveGState()
+        context.clip(to: rect)
+        var y = origin.y + ((rect.minY - origin.y) / tile.height).rounded(.down) * tile.height
         while y < rect.maxY {
-            var x = (rect.minX / tile.width).rounded(.down) * tile.width
+            var x = origin.x + ((rect.minX - origin.x) / tile.width).rounded(.down) * tile.width
             while x < rect.maxX {
                 draw(in: CGRect(origin: CGPoint(x: x, y: y), size: tile))
                 x += tile.width
             }
             y += tile.height
         }
-        GraphicsContexts.current?.restoreGState()
+        context.restoreGState()
+    }
+
+    // MARK: Comparing
+
+    /// Whether another image draws the same pixels in the same way, and has the same frames and configuration. A system symbol is the same as
+    /// another of its name.
+    /// QUIRK: the pixels are the same when the Core Graphics images are one object; observed on Mac Catalyst 27.0, pinned by
+    /// runImageDrawingTests.
+    @objc(isEqual:) public override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? UIImage else { return false }
+        return other === self || record.drawsAs(other.record)
+    }
+
+    /// The same for images that are equal.
+    @objc public override var hash: Int {
+        if let name = record.symbolName { return (name as NSString).hash }
+        return record.cgImage.map { ObjectIdentifier($0).hashValue } ?? 0
     }
 }
 
@@ -327,50 +368,71 @@ extension UIImage {
         return other
     }
 
-    /// Paints the image in a rectangle of the current (top-left) context: whole, or in nine parts if it has caps.
+    /// A part of an image along one axis, and where it is drawn on it.
+    private struct Slice {
+        var source: (start: CGFloat, length: CGFloat)
+        var target: (start: CGFloat, length: CGFloat)
+        /// Whether it is repeated at its own size to fill that, in place of stretched.
+        var repeats = false
+    }
+
+    /// The parts of a resizable image along one axis.
+    ///
+    /// QUIRK: a cap is as long as asked, whatever the image has. Where the two leave nothing between them that is left empty, and where
+    /// they overlap it is filled with what both have. A target shorter than the caps has the first of them whole if it fits, and what fits of the
+    /// second: its beginning where the image is tiled, and all of it pressed together where it is stretched. An image tiled with nothing, or no more than
+    /// a point each way, between its caps is stretched. Caps that add up to the image but for rounding leave nothing between them. Observed by drawing images with eleven insets at eleven sizes on Mac Catalyst
+    /// 27.0, pinned by runImageDrawingTests.
+    private static func slices(_ first: CGFloat, _ last: CGFloat, of length: CGFloat, over start: CGFloat, _ room: CGFloat, tiled: Bool, pixel: CGFloat) -> [Slice] {
+        let (near, far) = (min(first, length), max(length - last, 0))
+        let before = tiled ? first : min(first, room), after = tiled ? last : min(last, room - before)
+        // The caps are decimal fractions of a point as a rule, so what they leave can be off by some 1e-15.
+        let between = abs(far - near) < 1e-6 ? 0 : far - near
+        let middle = (start: min(near, far), length: abs(between))
+        return [Slice(source: (0, near), target: (start, before)),
+                Slice(source: first >= length || last >= length ? (near, max(between, 0)) : middle, target: (start + first, room - first - last),
+                      // Less than a pixel looks the same stretched.
+                      repeats: tiled && between >= pixel),
+                Slice(source: (far, length - far), target: (start + max(room - last, before), after))]
+    }
+
+    /// Paints the image in a rectangle of the current (top-left) context: whole, or in parts if it is resizable.
     @nonobjc fileprivate func paint(in rect: CGRect, context: CGContext) {
         let whole = CGRect(origin: .zero, size: size)
         let caps = record.capInsets
         let hasCaps = caps.top > 0 || caps.left > 0 || caps.bottom > 0 || caps.right > 0
-        guard hasCaps, caps.left + caps.right < whole.width, caps.top + caps.bottom < whole.height else {
+        let tiled = record.resizingMode == .tile && (whole.width - caps.left - caps.right > 1 || whole.height - caps.top - caps.bottom > 1)
+        guard record.isResizable || hasCaps, hasCaps || tiled, !tiled || rect.size != whole.size else {
             drawPart(whole, into: rect, context: context)
             return
         }
-        // The columns and rows of the source and the destination; the outer ones keep their size.
-        let sourceX = [0, caps.left, whole.width - caps.right]
-        let sourceW = [caps.left, whole.width - caps.left - caps.right, caps.right]
-        let sourceY = [0, caps.top, whole.height - caps.bottom]
-        let sourceH = [caps.top, whole.height - caps.top - caps.bottom, caps.bottom]
-        let targetX = [rect.minX, rect.minX + caps.left, rect.maxX - caps.right]
-        let targetW = [caps.left, max(0, rect.width - caps.left - caps.right), caps.right]
-        let targetY = [rect.minY, rect.minY + caps.top, rect.maxY - caps.bottom]
-        let targetH = [caps.top, max(0, rect.height - caps.top - caps.bottom), caps.bottom]
-        for row in 0..<3 {
-            for column in 0..<3 {
-                let source = CGRect(x: sourceX[column], y: sourceY[row], width: sourceW[column], height: sourceH[row])
-                let target = CGRect(x: targetX[column], y: targetY[row], width: targetW[column], height: targetH[row])
-                guard source.width > 0, source.height > 0, target.width > 0, target.height > 0 else { continue }
-                if record.resizingMode == .tile {
-                    tile(source, into: target, context: context)
-                } else {
-                    drawPart(source, into: target, context: context)
-                }
+        context.saveGState()
+        context.clip(to: rect)
+        let pixel = scale > 0 ? 1 / scale : 1
+        for row in UIImage.slices(caps.top, caps.bottom, of: whole.height, over: rect.minY, rect.height, tiled: tiled, pixel: pixel) {
+            for column in UIImage.slices(caps.left, caps.right, of: whole.width, over: rect.minX, rect.width, tiled: tiled, pixel: pixel) {
+                let source = CGRect(x: column.source.start, y: row.source.start, width: column.source.length, height: row.source.length)
+                let target = CGRect(x: column.target.start, y: row.target.start, width: column.target.length, height: row.target.length)
+                guard source.width > 0, source.height > 0, column.target.length > 0, row.target.length > 0 else { continue }
+                // One part, stretched along the axes it is not repeated on.
+                let size = CGSize(width: column.repeats ? source.width : target.width, height: row.repeats ? source.height : target.height)
+                fill(target, with: source, size: size, context: context)
             }
         }
+        context.restoreGState()
     }
 
-    /// Repeats a part of the image over a target at its own size.
-    @nonobjc private func tile(_ source: CGRect, into target: CGRect, context: CGContext) {
+    /// Repeats a part of the image over a target, each at a size.
+    @nonobjc private func fill(_ target: CGRect, with source: CGRect, size: CGSize, context: CGContext) {
+        guard size.width > 0, size.height > 0 else { return }
+        func count(_ length: CGFloat, _ step: CGFloat) -> Int { Int(min((length / step).rounded(.up), 1_000_000)) }
         context.saveGState()
         context.clip(to: target)
-        var y = target.minY
-        while y < target.maxY {
-            var x = target.minX
-            while x < target.maxX {
-                drawPart(source, into: CGRect(origin: CGPoint(x: x, y: y), size: source.size), context: context)
-                x += source.width
+        for row in 0..<max(count(target.height, size.height), 0) {
+            for column in 0..<max(count(target.width, size.width), 0) {
+                let place = CGPoint(x: target.minX + CGFloat(column) * size.width, y: target.minY + CGFloat(row) * size.height)
+                drawPart(source, into: CGRect(origin: place, size: size), context: context)
             }
-            y += source.height
         }
         context.restoreGState()
     }
