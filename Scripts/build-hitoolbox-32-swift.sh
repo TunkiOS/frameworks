@@ -114,6 +114,6 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
     -L "$out" -lHIToolboxPrivate -lCarbonCore -lAE -lHIServices -lCoreGraphics -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libHIToolbox.so -Xlinker -rpath -Xlinker '$ORIGIN'
-# Navigation Services, whose alerts are HIToolbox's standard alert, so it is built after it.
+# Navigation Services, whose alerts and file dialogs are HIToolbox's, so it is built after it.
 "$root/Scripts/build-navigationservices-32.sh" "$arch" "$out"
 echo "$out/libHIToolbox.so"
