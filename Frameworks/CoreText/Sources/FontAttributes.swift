@@ -130,7 +130,7 @@ public func fontAttribute(_ font: OpaquePointer?, _ key: OpaquePointer?) -> Opaq
 
 /// A font's size, before its matrix.
 @c(CTFontGetSize)
-public func fontSize(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.font.size ?? 0 }
+public func fontSize(_ font: OpaquePointer?) -> CGFloat { NativeFont.number(of: font) { $0.font.size } }
 
 /// A font's matrix.
 @c(CTFontGetMatrix)
