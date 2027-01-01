@@ -38,6 +38,7 @@ extension UITextInputAssistantItem {
 
 @objc @implementation
 extension UITextPlaceholder {
+    /// Where the placeholder is; none until a text input that made it says so.
     @objc var rects: [UITextSelectionRect] { [] }
 }
 
