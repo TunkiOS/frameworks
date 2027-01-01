@@ -6471,6 +6471,24 @@ int main(int argc, char **argv) {
             printf("SetStandardDropLocation: %x\n", (unsigned)place);
             failures++;
         }
+        // Where the drop landed, as a descriptor: none until one is set, then a copy of it.
+        extern OSErr AECreateDesc(DescType typeCode, const void *dataPtr, long dataSize, AEDesc *result);
+        extern OSErr AEGetDescData(const AEDesc *theAEDesc, void *dataPtr, long maximumSize);
+        AEDesc landed = { 'long', NULL }, given = { 0, NULL };
+        SInt32 landedAt = 1234, landedRead = 0;
+        OSErr unset = GetDropLocation(dropped, &landed);
+        DescType unsetType = landed.descriptorType;
+        AECreateDesc('long', &landedAt, sizeof landedAt, &given);
+        OSErr set = SetDropLocation(dropped, &given);
+        AEDisposeDesc(&given);
+        OSErr got = GetDropLocation(dropped, &landed);
+        if (got == noError) AEGetDescData(&landed, &landedRead, sizeof landedRead);
+        if (unset != noError || unsetType != 'null' || set != noError || got != noError || landed.descriptorType != 'long' || landedRead != 1234
+            || SetDropLocation(dropped, NULL) != parameterError || GetDropLocation(NULL, &landed) == noError) {
+            printf("SetDropLocation: %d, type %x; %d, %d, read %d\n", unset, (unsigned)unsetType, set, got, (int)landedRead);
+            failures++;
+        }
+        AEDisposeDesc(&landed);
         DisposeDrag(dropped);
         Rect small = { 0, 0, 10, 10 };
         if (GetStandardDropLocation(dropped, &place) == noError || HIGetScaleFactor() != 1 || GetApplicationScript() != 0
