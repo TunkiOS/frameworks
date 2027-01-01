@@ -17,6 +17,8 @@ extension NSTextLineFragment {
     @nonobjc private var typeset: CTLine?
     /// How far from its start the line's tab stops are measured.
     @nonobjc private var tabOffset: CGFloat = 0
+    /// How the characters stand in the container's lines.
+    @nonobjc private var turned = TurnedText(in: [], isTextKit2: true)
 
     /// A line of no text.
     @objc override init() { super.init() }
@@ -56,7 +58,8 @@ extension NSTextLineFragment {
     @objc var glyphOrigin: CGPoint { origin }
 
     /// Places the line in its layout fragment.
-    @nonobjc final func place(bounds: CGRect, glyphOrigin: CGPoint, tabOffset: CGFloat = 0) {
+    @nonobjc final func place(bounds: CGRect, glyphOrigin: CGPoint, tabOffset: CGFloat = 0, in container: NSTextContainer? = nil) {
+        if let container { (turned, typeset) = (TurnedText(in: [container], isTextKit2: true), nil) }
         self.bounds = bounds
         origin = glyphOrigin
         if tabOffset != self.tabOffset { (self.tabOffset, typeset) = (tabOffset, nil) }
@@ -68,7 +71,8 @@ extension NSTextLineFragment {
     /// The Core Text line of the characters.
     @nonobjc final var line: CTLine {
         if let typeset { return typeset }
-        let typesetter = CTTypesetterCreateWithAttributedString(coreTextPrepared(text.attributedSubstring(from: range)) as CFAttributedString)
+        let own = text.attributedSubstring(from: range)
+        let typesetter = CTTypesetterCreateWithAttributedString(turned.marked(coreTextPrepared(own), from: own) as CFAttributedString)
         let made = CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: 0, length: range.length), Double(tabOffset))
         typeset = made
         return made
@@ -88,9 +92,11 @@ extension NSTextLineFragment {
     /// Draws the characters with their baseline at the glyph origin from the point; the context is taken as flipped, as a view's is.
     @objc(drawAtPoint:inContext:) func draw(at point: CGPoint, in context: CGContext) {
         context.saveGState()
-        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-        context.textPosition = CGPoint(x: point.x + bounds.minX + origin.x, y: point.y + bounds.minY + origin.y)
-        CTLineDraw(line, context)
+        context.translateBy(x: point.x + bounds.minX + origin.x, y: point.y + bounds.minY + origin.y)
+        context.scaleBy(x: 1, y: -1)
+        context.textMatrix = .identity
+        context.textPosition = .zero
+        TextShadows.draw(line, in: context)
         context.restoreGState()
     }
 
