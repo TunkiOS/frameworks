@@ -498,9 +498,12 @@ final class DropSessionObject: NSObject, UIDropSession {
         let group = DispatchGroup()
         for (index, provider) in providers.enumerated() {
             group.enter()
+            // QUIRK: a provider may answer one load more than once, and only the first answer counts. Observed on
+            // macOS 27.0.1 through NSItemProvider's public interface: a loader that calls its completion twice has
+            // loadObject(ofClass:) call its handler twice, and so may a load that is cancelled as its data arrives
+            // (once with the object, once with an error). Pinned by runDropProgressTests.
             let child = provider.loadObject(ofClass: aClass) { object, _ in
-                results.set(object, at: index)
-                group.leave()
+                if results.set(object, at: index) { group.leave() }
             }
             overall.addChild(child, withPendingUnitCount: 1)
         }
@@ -528,13 +531,21 @@ final class DropSessionObject: NSObject, UIDropSession {
 final class LoadResults: @unchecked Sendable {
     private let lock = NSLock()
     private var slots: [(any NSItemProviderReading)?]
+    private var answered: [Bool]
 
-    init(count: Int) { slots = Array(repeating: nil, count: count) }
+    init(count: Int) {
+        slots = Array(repeating: nil, count: count)
+        answered = Array(repeating: false, count: count)
+    }
 
-    func set(_ object: (any NSItemProviderReading)?, at index: Int) {
+    /// Keeps an item's first answer, and says whether this was it.
+    func set(_ object: (any NSItemProviderReading)?, at index: Int) -> Bool {
         lock.lock()
+        defer { lock.unlock() }
+        guard !answered[index] else { return false }
+        answered[index] = true
         slots[index] = object
-        lock.unlock()
+        return true
     }
 
     var objects: [any NSItemProviderReading] {
