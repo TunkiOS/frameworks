@@ -27,8 +27,13 @@ and `HIShapeSetQDClip` use QuickDraw's regions in the same Graphite library, and
 
 A pasteboard reference is a Core Foundation object over Graphite's `Pasteboard`.
 References of one name share their contents, which live in the process: no other
-program sees them, they are gone when it ends, and the clipboard pasteboard is
-not the Scrap Manager's clipboard yet. The reference that cleared a pasteboard
+program sees them, and they are gone when it ends. The clipboard pasteboard and
+the Scrap Manager's clipboard are one, through Graphite's `ClipboardLink`, and
+so are the find pasteboard and the find scrap: the scrap's flavors are those
+of the first item, for the four-character types that Apple's list of
+system-declared identifiers gives an identifier; other types and items stay
+on the side that put them. A change through the scrap leaves the pasteboard
+with no owner. How the two show through each other is our own rule. The reference that cleared a pasteboard
 last owns it and may put flavors; another reference is answered
 `badPasteboardSyncErr` by the calls that read items until it calls
 `PasteboardSynchronize`. Which calls answer that, and `paramErr` from
