@@ -160,9 +160,8 @@ extension UITextView {
     }
 
     /// Whether the text can be changed.
-    @objc(isEditable) final func editableGetter() -> Bool { textView.editable }
     @objc(editable) var isEditable: Bool {
-        get { textView.editable }
+        @objc(isEditable) get { textView.editable }
         set {
             textView.editable = newValue
             if !newValue, textView.editing { _ = resignFirstResponder() }
@@ -172,9 +171,8 @@ extension UITextView {
     }
 
     /// Whether the text can be selected.
-    @objc(isSelectable) final func selectableGetter() -> Bool { textView.selectable }
     @objc(selectable) var isSelectable: Bool {
-        get { textView.selectable }
+        @objc(isSelectable) get { textView.selectable }
         set { textView.selectable = newValue }
     }
 
@@ -407,7 +405,7 @@ extension UITextView {
     @objc(insertText:) func insertText(_ text: String) {
         let target = input.editing.marked ?? input.editing.selection
         guard mayChange(target, to: text) else { return }
-        apply(input.editing.insert(text))
+        apply(input.editing.insert(text), typed: true)
     }
 
     /// Deletes the selection, or the character before the insertion point.
@@ -420,7 +418,7 @@ extension UITextView {
             target = selection.isEmpty ? input.editing.characterSpan(extending: selection.location, forward: false) : selection
         }
         guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
-        if let change = input.editing.deleteBackward() { apply(change) }
+        if let change = input.editing.deleteBackward() { apply(change, typed: true) }
     }
 
     // MARK: Editing actions
@@ -868,11 +866,12 @@ extension UITextView {
 
     /// Applies a change of the editing model to the text storage; while editing, the delegate and the observers hear of it.
     @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil, as kind: TextUndo.Step.Kind = .typing,
-                              placeholder: TextPlaceholderChange? = nil) {
+                              placeholder: TextPlaceholderChange? = nil, typed: Bool = false) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
         let inserted = attributed ?? NSAttributedString(string: change.inserted, attributes: typingAttributes)
         textUndo.record(change, of: undoContent(of: change.replaced), insertedLength: inserted.length, as: kind, placeholder: placeholder)
         textView.storage.replaceCharacters(in: range, with: inserted)
+        if typed { forgetAlternatives() }
         toldOfChange()
     }
 
