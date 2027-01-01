@@ -95,7 +95,8 @@ func runControllerTests() {
     parent.log = []
     parent.addChild(childA)
     check(childA.parent === parent && parent.children.count == 1 && childA.log == ["willMove parent"], "addChild makes a child and calls willMove")
-    check(childA.isMovingToParentViewController, "a new child is moving to its parent")
+    // Corrected to what was observed: a controller says so inside its appearance callbacks only (runParentMoveTests).
+    check(!childA.isMovingToParentViewController, "a new child does not say it moves before it appears (Mac Catalyst 27.0)")
     parent.view.addSubview(childA.view)
     childA.didMove(toParent: parent)
     check(childA.log.last == "didMove parent" && childA.next === parent.view, "the child's next responder is its view's superview")
