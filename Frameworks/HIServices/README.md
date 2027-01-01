@@ -19,10 +19,21 @@ every function and method stops the program when it is called.
 
 `Scripts/build-hiservices-32.sh` builds HIServices for Linux, for 32-bit i386 and
 ppc and for the machine's own x86_64 or aarch64,
-with HIView's shapes (`HIShape.h`) and nothing else so far. A shape is a Core
+with HIView's shapes (`HIShape.h`) and the Pasteboard Manager (`Pasteboard.h`),
+and nothing else so far. A shape is a Core
 Foundation object over Graphite's `Shape`; `HIShapeGetAsQDRgn`, `HIShapeCreateWithQDRgn`
 and `HIShapeSetQDClip` use QuickDraw's regions in the same Graphite library, and
 `HIShapeReplacePathInCGContext` our Core Graphics for Linux.
+
+A pasteboard reference is a Core Foundation object over Graphite's `Pasteboard`.
+References of one name share their contents, which live in the process: no other
+program sees them, they are gone when it ends, and the clipboard pasteboard is
+not the Scrap Manager's clipboard yet. The reference that cleared a pasteboard
+last owns it and may put flavors; another reference is answered
+`badPasteboardSyncErr` by the calls that read items until it calls
+`PasteboardSynchronize`. Which calls answer that, and `paramErr` from
+`PasteboardCopyPasteLocation` with no location set, are ours: Apple's reference
+doesn't say.
 
 ```sh
 Scripts/build-hitoolbox-32-swift.sh i386
