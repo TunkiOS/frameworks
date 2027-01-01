@@ -113,9 +113,26 @@ static void pasteboards(void) {
     // A promised flavor's data comes from the owner's keeper when it is first asked for.
     int context = 0;
     check(setKeeper(writer, keepPromise, &context) == 0 && putFlavor(writer, first, late, NULL, 0) == 0, "PasteboardSetPromiseKeeper");
-    check(copyFlavors(reader, first, &flavors) == 0 && flavors && arrayCount(flavors) == 2 && equal(arrayValue(flavors, 0), text)
-          && equal(arrayValue(flavors, 1), late), "PasteboardCopyItemFlavors");
+    // After the item's own flavors come the other plain text flavors its text can be given in.
+    const void *unicode = string(NULL, "public.utf16-plain-text", 0x08000100), *roman = string(NULL, "com.apple.traditional-mac-plain-text", 0x08000100);
+    check(copyFlavors(reader, first, &flavors) == 0 && flavors && arrayCount(flavors) == 5 && equal(arrayValue(flavors, 0), text)
+          && equal(arrayValue(flavors, 1), late) && equal(arrayValue(flavors, 2), unicode) && equal(arrayValue(flavors, 4), roman),
+          "PasteboardCopyItemFlavors");
     if (flavors) release(flavors);
+    // kPasteboardFlavorSystemTranslated is 1 << 8. The second item has no text, so none of these.
+    const void *translated = NULL;
+    flags = 99;
+    check(flavorFlags(reader, first, roman, &flags) == 0 && flags == 0x100 && flavorFlags(reader, second, roman, &flags) == -25133,
+          "a translated flavor's flags");
+    check(copyData(reader, first, roman, &translated) == 0 && translated && dataLength(translated) == 5
+          && memcmp(dataBytes(translated), "hello", 5) == 0, "text in another plain text flavor");
+    if (translated) release(translated);
+    translated = NULL;
+    check(copyData(reader, first, unicode, &translated) == 0 && translated && dataLength(translated) == 10
+          && ((const uint8_t *)dataBytes(translated))[0] + ((const uint8_t *)dataBytes(translated))[1] == 'h', "text as UTF-16");
+    if (translated) release(translated);
+    release(unicode);
+    release(roman);
     // kPasteboardFlavorPromised is 1 << 9.
     check(flavorFlags(reader, first, late, &flags) == 0 && flags == 1 << 9 && kept == 0, "a promised flavor's flags");
     data = NULL;

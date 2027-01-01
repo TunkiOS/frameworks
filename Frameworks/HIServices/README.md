@@ -33,7 +33,11 @@ so are the find pasteboard and the find scrap: the scrap's flavors are those
 of the first item, for the four-character types that Apple's list of
 system-declared identifiers gives an identifier; other types and items stay
 on the side that put them. A change through the scrap leaves the pasteboard
-with no owner. How the two show through each other is our own rule. The reference that cleared a pasteboard
+with no owner. How the two show through each other is our own rule. An item
+with plain text gives it in the other plain text flavors too (UTF-16, UTF-8,
+UTF-16 with a byte order mark and classic Mac text), listed after its own and
+flagged `kPasteboardFlavorSystemTranslated`; which flavors stand in for which
+is also ours. The reference that cleared a pasteboard
 last owns it and may put flavors; another reference is answered
 `badPasteboardSyncErr` by the calls that read items until it calls
 `PasteboardSynchronize`. Which calls answer that, and `paramErr` from
