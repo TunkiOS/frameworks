@@ -20,7 +20,10 @@ import UIKit
     var content = cell
     content.text = "Title"
     let view = UIListContentView(configuration: content)
-    view.frame = CGRect(x: 0, y: 0, width: 320, height: view.sizeThatFits(CGSize(width: 320, height: 0)).height)
+    let fitting = view.sizeThatFits(CGSize(width: 320, height: 0)).height
+    check(fitting == 52, "the least height of a cell's content on a phone: \(fitting)")
+    // As high as its text and its margins.
+    view.frame = CGRect(x: 0, y: 0, width: 320, height: 30 + (view.subviews.compactMap { $0 as? UILabel }.first?.intrinsicContentSize.height ?? 0))
     view.layoutIfNeeded()
     // Guides exist only for the parts shown.
     check(view.textLayoutGuide != nil && view.secondaryTextLayoutGuide == nil && view.imageLayoutGuide == nil, "list content guides")

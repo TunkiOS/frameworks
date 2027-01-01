@@ -24,7 +24,16 @@ extension UIView {
     /// What the content means for its direction.
     @objc var semanticContentAttribute: UISemanticContentAttribute {
         get { record.additions.semantic }
-        set { record.additions.semantic = newValue }
+        set {
+            guard record.additions.semantic != newValue else {
+                if let content = contentOfElement { takeDirection(content) }
+                return
+            }
+            let before = effectiveUserInterfaceLayoutDirection
+            record.additions.semantic = newValue
+            passDirectionOn()
+            if effectiveUserInterfaceLayoutDirection != before { layoutDirectionChanged() }
+        }
     }
 
     /// The direction an attribute gives in a left-to-right interface.

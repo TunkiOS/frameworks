@@ -62,11 +62,13 @@ extension UICalendarView {
 
     /// The dates the view can show.
     /// QUIRK: a shown month outside the new range moves to the range's nearest end; observed on Mac
-    /// Catalyst 27.0, pinned by runCalendarViewTests.
+    /// Catalyst 27.0, pinned by runCalendarViewTests. Days that were selected outside it are no longer selected, and the
+    /// delegate is not told; observed the same way, pinned by runCalendarRangeTests.
     @objc var availableDateRange: DateInterval {
         get { calendarRecord.availableRange }
         set {
             calendarRecord.availableRange = newValue
+            calendarRecord.selection?.keepDays { isInRange($0) }
             let shown = firstDayShown()
             if let shown, shown > newValue.end { show(dayOf: newValue.end) }
             else if let shown, let last = workingCalendar.date(byAdding: .month, value: 1, to: shown), last <= newValue.start { show(dayOf: newValue.start) }
@@ -74,12 +76,11 @@ extension UICalendarView {
         }
     }
 
-    /// The month shown, with the view's calendar and time zone.
+    /// The month shown, with the view's calendar and no time zone, as observed on Mac Catalyst 27.0.
     @objc var visibleDateComponents: DateComponents {
         get {
             var month = DateComponents()
             month.calendar = calendar
-            month.timeZone = workingCalendar.timeZone
             month.era = calendarRecord.era
             month.year = calendarRecord.year
             month.month = calendarRecord.month
@@ -263,10 +264,15 @@ extension UICalendarView {
 
     /// Whether a day is in the available range and the selection lets it be picked.
     @nonobjc func isSelectable(_ day: DateComponents) -> Bool {
+        isInRange(day) && calendarRecord.selection?.canSelect(day) ?? true
+    }
+
+    /// Whether any of a day is in the available range.
+    @nonobjc func isInRange(_ day: DateComponents) -> Bool {
         guard let date = workingCalendar.date(from: day) else { return false }
         let range = calendarRecord.availableRange
-        guard let end = workingCalendar.date(byAdding: .day, value: 1, to: date), end > range.start, date <= range.end else { return false }
-        return calendarRecord.selection?.canSelect(day) ?? true
+        guard let end = workingCalendar.date(byAdding: .day, value: 1, to: date) else { return false }
+        return end > range.start && date <= range.end
     }
 
     /// The decoration of a day, asked of the delegate once until reloaded.

@@ -557,7 +557,9 @@ extension UICollectionView {
         layout.layoutState.prepared = true
         _ = counts
         layout.prepare()
+        turnCoordinates()
         contentSize = layout.collectionViewContentSize
+        startAtLeadingEdge()
     }
 
     @nonobjc func takeReusable(_ key: ReuseKey) -> UICollectionReusableView? {
@@ -723,6 +725,8 @@ extension UICollectionView {
             let indexPath = IndexPath(path)
             let held = takeHeldCell(at: path) as? UICollectionViewCell
             let cell = held ?? dataSource.collectionView(self, cellForItemAt: indexPath)
+            cell.followDirection(of: self)
+            turn(cell)
             cell.apply(attributes)
             place(cell, at: path)
             if let dragging = collection.dragging { cell.setDragState(dragging.state(of: path)) }
@@ -753,6 +757,8 @@ extension UICollectionView {
             }
             guard let dataSource,
                   let view = dataSource.collectionView?(self, viewForSupplementaryElementOfKind: key.kind, at: key.indexPath) else { continue }
+            view.followDirection(of: self)
+            turn(view)
             view.apply(attributes)
             if let cell = view as? UICollectionViewCell { place(cell, kind: key.kind, section: key.indexPath.first ?? 0) }
             if measure(view, attributes) { changed = true }
@@ -787,6 +793,7 @@ extension UICollectionView {
                     continue
                 }
                 collection.decorationViews[key] = view
+                turn(view)
             }
             view.apply(attributes)
             if view.superview !== self { insertSubview(view, at: collection.backgroundView == nil ? 0 : 1) }
@@ -981,6 +988,9 @@ struct SupplementaryKey: Hashable, Comparable {
 
 /// The state of a collection view.
 final class CollectionRecord {
+    /// Whether the layout's frames are counted from the right edge, and whether the view has been laid out with content.
+    var countsFromRight = false
+    var hasStarted = false
     var layout: UICollectionViewLayout?
     var prefetchingEnabled = true
     var springLoading: ListSpringLoading?
@@ -1017,6 +1027,10 @@ final class CollectionRecord {
     var reusableViews: [ReuseKey: [UICollectionReusableView]] = [:]
     var visibleCells: [RowPath: UICollectionViewCell] = [:]
     var visibleSupplementaryViews: [SupplementaryKey: UICollectionReusableView] = [:]
+    /// The cells, supplementary and decoration views on show.
+    var shownElements: [UICollectionReusableView] {
+        visibleCells.values.map { $0 as UICollectionReusableView } + Array(visibleSupplementaryViews.values) + Array(decorationViews.values)
+    }
     var decorationViews: [SupplementaryKey: UICollectionReusableView] = [:]
     var reconfiguring: UICollectionViewCell?
 

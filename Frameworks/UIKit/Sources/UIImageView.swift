@@ -9,6 +9,10 @@ import UIKitPrivate
 
 /// What an image view holds besides the view's own state.
 final class ImageViewRecord {
+    /// Whether the image is shown darker, as in a custom button that is pressed.
+    var darkens = false
+    /// Whether an image that leaves it to the view is shown as a template, as in a system button.
+    var prefersTemplate = false
     var image: UIImage?
     var highlightedImage: UIImage?
     var symbolConfiguration: UIImage.SymbolConfiguration?
@@ -204,10 +208,27 @@ extension UIImageView {
             return
         }
         layer.contentsScale = image.scale
-        if image.drawsAsTemplate, let tint = tintColor {
-            layer.contents = tinted(image, with: tint)
-        } else {
-            layer.contents = image.cgImage
+        let shown = image.drawsAsTemplate || (imageRecord.prefersTemplate && image.renderingMode == .automatic) ? tintColor.flatMap { tinted(image, with: $0) } ?? image.cgImage : image.cgImage
+        layer.contents = imageRecord.darkens ? shown.map { UIImage(cgImage: $0, scale: image.scale, orientation: .up).darkened(at: image.size).cgImage } ?? shown : shown
+    }
+
+    /// Whether the image is shown darker.
+    @nonobjc var darkensImage: Bool {
+        get { imageRecord.darkens }
+        set {
+            guard newValue != imageRecord.darkens else { return }
+            imageRecord.darkens = newValue
+            refresh()
+        }
+    }
+
+    /// Whether an image with the automatic rendering mode is shown as a template.
+    @nonobjc var prefersTemplate: Bool {
+        get { imageRecord.prefersTemplate }
+        set {
+            guard newValue != imageRecord.prefersTemplate else { return }
+            imageRecord.prefersTemplate = newValue
+            refresh()
         }
     }
 
@@ -241,5 +262,22 @@ extension UIImageView {
         imageRecord.timer = nil
         imageRecord.animation = nil
         imageRecord.started = nil
+    }
+}
+
+extension UIImage {
+    /// The image drawn at a size, with its colors at 136 of 255 of their light, as opaque as it was.
+    /// QUIRK: the share was read from the pixels of a custom button that is pressed, with images of four colors, on Mac
+    /// Catalyst 27.0, pinned by runPressedButtonTests.
+    @nonobjc func darkened(at size: CGSize) -> UIImage {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            let whole = CGRect(origin: .zero, size: size)
+            draw(in: whole)
+            context.cgContext.setBlendMode(.sourceAtop)
+            context.cgContext.setFillColor(UIColor(white: 0, alpha: 119.0 / 255).cgColor)
+            context.cgContext.fill(whole)
+        }.withRenderingMode(.alwaysOriginal)
     }
 }

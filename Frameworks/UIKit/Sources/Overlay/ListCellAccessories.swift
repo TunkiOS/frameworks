@@ -70,13 +70,14 @@ extension UICollectionViewListCell {
         return true
     }
 
-    /// Where the row's line starts: with the text of list content, at the margin of other content, and at the edge
+    /// How far from the row's leading edge its line starts: with the text of list content, at the margin of other content, and at the edge
     /// without a content configuration.
     @nonobjc func separatorStart(content: CGRect) -> CGFloat {
         guard showsContentConfiguration else { return 0 }
-        guard let list = contentView as? UIListContentView else { return content.minX + ListSeparators.trailingInset }
+        let start = directed(content, in: bounds).minX
+        guard let list = contentView as? UIListContentView else { return start + ListSeparators.trailingInset }
         list.layoutIfNeeded()
-        return content.minX + (list.textLayoutGuide?.layoutFrame.minX ?? list.directionalLayoutMargins.leading)
+        return start + (list.textLayoutGuide.map { list.directed($0.layoutFrame, in: list.bounds).minX } ?? list.directionalLayoutMargins.leading)
     }
 
     /// The accessories on show at an edge, from the leading end: the standard ones in their order, then custom views
@@ -189,8 +190,11 @@ extension UICollectionViewListCell {
             }
             control.show(glyph(of: accessory), tint: accessory.tint ?? color)
             if accessory is __UICellAccessoryOutlineDisclosure {
-                // An open item's indicator points down.
-                control.glyphView.transform = isExpanded ? CGAffineTransform(rotationAngle: .pi / 2) : .identity
+                // An open item's indicator points down, a closed one's at the end of the line.
+                control.glyphView.transform = isExpanded ? CGAffineTransform(rotationAngle: .pi / 2)
+                    : runsRightToLeft ? CGAffineTransform(scaleX: -1, y: 1) : .identity
+            } else if accessory is __UICellAccessoryDisclosureIndicator {
+                control.glyphView.transform = runsRightToLeft ? CGAffineTransform(scaleX: -1, y: 1) : .identity
             }
         case let image as UIImageView where accessory is __UICellAccessoryCheckmark: image.tintColor = accessory.tint
         default: if let tint = accessory.tint { shown.view.tintColor = tint }
@@ -202,7 +206,7 @@ extension UICollectionViewListCell {
         let (layout, leading, trailing) = accessoryLayout(in: bounds.size)
         var shown: Set<ObjectIdentifier> = []
         for (accessory, frame) in zip(leading + trailing, layout.leading + layout.trailing) {
-            accessory.view.frame = frame
+            accessory.view.frame = directed(frame, in: bounds)
             if accessory.view.superview !== self { addSubview(accessory.view) }
             shown.insert(ObjectIdentifier(accessory.view))
         }
@@ -213,13 +217,13 @@ extension UICollectionViewListCell {
             let line = listCell.divider ?? UIView(frame: frame)
             listCell.divider = line
             line.backgroundColor = .separator
-            line.frame = frame
+            line.frame = directed(frame, in: bounds)
             if line.superview !== self { addSubview(line) }
         } else {
             listCell.divider?.removeFromSuperview()
             listCell.divider = nil
         }
-        return layout.content
+        return directed(layout.content, in: bounds)
     }
 
     /// Forgets the views of accessories the cell no longer has.

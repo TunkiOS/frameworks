@@ -25,8 +25,29 @@ extension UIStackView {
     }
 
     @objc(initWithCoder:) public required init(coder: NSCoder) {
-        super.init(frame: .zero)
-        layoutRecord.margins = .zero
+        super.init(coder: coder)!
+        if !coder.containsValue(forKey: ViewArchiveKey.margins) { layoutRecord.margins = .zero }
+        axisValue = NSLayoutConstraint.Axis(rawValue: coder.decodeInteger(forKey: "UIStackViewAxis")) ?? .horizontal
+        distributionValue = UIStackView.Distribution(rawValue: coder.decodeInteger(forKey: "UIStackViewDistribution")) ?? .fill
+        alignmentValue = UIStackView.Alignment(rawValue: coder.decodeInteger(forKey: "UIStackViewAlignment")) ?? .fill
+        spacingValue = CGFloat(coder.decodeDouble(forKey: "UIStackViewSpacing"))
+        baselineRelative = coder.decodeBool(forKey: "UIStackViewBaselineRelative")
+        marginsRelative = coder.decodeBool(forKey: "UIStackViewLayoutMarginsRelative")
+        for view in coder.decoded("UIStackViewArrangedSubviews", as: NSArray.self) as? [UIView] ?? [] { addArrangedSubview(view) }
+    }
+
+    /// Writes the arrangement after the view's own values.
+    /// QUIRK: the spaces that views have of their own are left out; observed on Mac Catalyst 27.0, pinned by
+    /// runStackArchiveTests.
+    @objc(encodeWithCoder:) public override func encode(with coder: NSCoder) {
+        super.encode(with: coder)
+        coder.encode(axisValue.rawValue, forKey: "UIStackViewAxis")
+        coder.encode(distributionValue.rawValue, forKey: "UIStackViewDistribution")
+        coder.encode(alignmentValue.rawValue, forKey: "UIStackViewAlignment")
+        coder.encode(Double(spacingValue), forKey: "UIStackViewSpacing")
+        coder.encode(baselineRelative, forKey: "UIStackViewBaselineRelative")
+        coder.encode(marginsRelative, forKey: "UIStackViewLayoutMarginsRelative")
+        if !arranged.isEmpty { coder.encode(arranged as NSArray, forKey: "UIStackViewArrangedSubviews") }
     }
 
     @objc(initWithArrangedSubviews:) convenience init(arrangedSubviews views: [UIView]) {
@@ -141,6 +162,7 @@ extension UIStackView {
         description.spacingAfter = arrangedSubviews.enumerated().map { index, view in
             resolved(customSpacing(after: view) == UIStackView.spacingUseDefault ? spacing : customSpacing(after: view), after: index)
         }
+        if spacing != UIStackView.spacingUseSystem { description.spacing = Double(spacing) }
         description.hidden = Set(zip(indices, arrangedSubviews).filter { $0.1.isHidden }.map { $0.0 })
         description.intrinsicLengths = arrangedSubviews.map { view in
             let size = view.intrinsicContentSize

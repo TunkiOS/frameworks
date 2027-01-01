@@ -255,6 +255,38 @@ private func described(_ object: NSObject) -> String {
     }
 }
 
+/// What the configuration for a state has of one made with init: an empty one's measures where none was given.
+@MainActor private func runUpdatedConfigurationTests() {
+    typealias Configuration = __UIContentUnavailableConfiguration
+    func measures(_ value: Configuration) -> [CGFloat] {
+        let margins = value.directionalLayoutMargins
+        return [value.imageToTextPadding, value.textToSecondaryTextPadding, value.textToButtonPadding, value.buttonToSecondaryButtonPadding,
+                margins.top, margins.leading, margins.bottom, margins.trailing, CGFloat(value.axesPreservingSuperviewLayoutMargins.rawValue)]
+    }
+    let state = __UIViewConfigurationState(traitCollection: UITraitCollection())
+    func updated(copied: Bool = false, _ change: (Configuration) -> Void) -> [CGFloat] {
+        var made = (NSClassFromString("UIContentUnavailableConfiguration") as! NSObject.Type).init() as! Configuration
+        change(made)
+        if copied { made = made.copy() as! Configuration }
+        return measures(made.updatedConfiguration(for: state))
+    }
+    let usual = [15, 3, 20, 15, 16, 32, 16, 32, 1] as [CGFloat]
+    func changed(_ places: [Int: CGFloat]) -> [CGFloat] { usual.enumerated().map { places[$0.offset] ?? $0.element } }
+    check(updated { _ in } == usual, "QUIRK: measures that were not given are an empty configuration's: \(updated { _ in })")
+    for copied in [false, true] {
+        for (expected, change) in [
+            ([0: 0], { $0.imageToTextPadding = 0 }), ([1: 7], { $0.textToSecondaryTextPadding = 7 }), ([2: 0], { $0.textToButtonPadding = 0 }),
+            ([3: 9], { $0.buttonToSecondaryButtonPadding = 9 }), ([4: 0, 5: 0, 6: 0, 7: 0], { $0.directionalLayoutMargins = NSDirectionalEdgeInsets() }),
+            ([8: 0], { $0.axesPreservingSuperviewLayoutMargins = [] }),
+        ] as [([Int: CGFloat], (Configuration) -> Void)] {
+            check(updated(copied: copied, change) == changed(expected), "QUIRK: one that was given stays, zero too: \(updated(copied: copied, change)) for \(expected)")
+        }
+    }
+    let empty = Configuration.empty()
+    empty.imageToTextPadding = 0
+    check(measures(empty.updatedConfiguration(for: state))[0] == 0, "an empty configuration keeps all it has")
+}
+
 @MainActor private func testMadeUnavailableConfiguration() {
     let made = (NSClassFromString("UIContentUnavailableConfiguration") as! NSObject.Type).init() as! __UIContentUnavailableConfiguration
     check(made.imageToTextPadding == 0 && made.textToSecondaryTextPadding == 0 && made.textToButtonPadding == 0 && made.buttonToSecondaryButtonPadding == 0
@@ -262,6 +294,8 @@ private func described(_ object: NSObject) -> String {
           "QUIRK: a configuration made with init has no margins or paddings")
     made.text = "t"
     check(made.text == "t" && (made.copy() as! NSObject).isEqual(made) && (made.makeContentView() as UIView).subviews.count == 1, "it keeps and shows a text")
+
+    runUpdatedConfigurationTests()
 
     let full = __UIContentUnavailableConfiguration.empty()
     check(described(full).hasPrefix("<UIContentUnavailableConfiguration: P; buttonProperties = none; secondaryButtonProperties = none; Base Style = Empty; "

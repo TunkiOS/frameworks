@@ -131,7 +131,9 @@ extension UICollectionViewFlowLayout {
                     ?? flow.footerReferenceSize))
         }
         flow.breadth = breadth
-        flow.frames = FlowLayout(sections: sections, breadth: max(breadth, 0), vertical: vertical)
+        let frames = FlowLayout(sections: sections, breadth: max(breadth, 0), vertical: vertical)
+        flow.mirrors = collectionView.runsRightToLeft && !layoutState.flips
+        flow.frames = flow.mirrors ? frames.mirrored : frames
     }
 
     /// The attributes of the items, headers and footers that meet a rectangle, section by section.
@@ -304,6 +306,8 @@ final class FlowLayoutRecord {
     var breadth: CGFloat = -1
     /// The sizes cells asked for.
     var measured: [RowPath: CGSize] = [:]
+    /// Whether the frames run from right to left.
+    var mirrors = false
     /// Whether the next preparation can keep the items' frames.
     var keepsMetrics = false
 

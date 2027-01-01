@@ -78,7 +78,7 @@ extension __UIBackgroundConfiguration {
         let values = BackgroundPreset(rawValue: preset) ?? .clear
         let record = backgroundRecord
         record.preset = values
-        record.backgroundColor = UIColor(white: CGFloat(values.backgroundColor.white), alpha: CGFloat(values.backgroundColor.alpha))
+        record.backgroundColor = values.startingColor
         record.cornerRadius = CGFloat(values.cornerRadius)
         record.strokeColor = UIColor(white: CGFloat(values.strokeColor.white), alpha: CGFloat(values.strokeColor.alpha))
         record.strokeWidth = CGFloat(values.strokeWidth)
@@ -234,4 +234,20 @@ final class BackgroundRecord {
             && strokeWidth == other.strokeWidth && strokeOutset == other.strokeOutset
             && marginEdges == other.marginEdges && imageContentMode == other.imageContentMode && shadow.isEqual(other.shadow)
     }
+}
+
+extension BackgroundPreset {
+    /// The fill color a factory starts with, which follows the style.
+    /// QUIRK: a list's cells have the color of a plain background, black or nearly so in the dark style, and a grouped list's a
+    /// lighter one; observed in both styles on Mac Catalyst 27.0, pinned by runDarkStyleTests.
+    var startingColor: UIColor {
+        switch self {
+        case .listCell, .listPlainCell: return .systemBackground
+        case .listGroupedCell: return .secondarySystemGroupedBackground
+        default: return UIColor(white: CGFloat(backgroundColor.white), alpha: CGFloat(backgroundColor.alpha))
+        }
+    }
+
+    /// The gray of a selected cell, light and dark.
+    static let selectedColor = UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.275 : 0.863, alpha: 1) }
 }

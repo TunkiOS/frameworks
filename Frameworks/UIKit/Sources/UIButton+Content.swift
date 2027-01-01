@@ -91,6 +91,7 @@ extension UIButton {
             label.shadowOffset = buttonRecord.reversedShadowOffset(of: self)
             label.frame = buttonRecord.stackedRects(in: titleRect, of: self).title
             label.isHidden = (label.text ?? "").isEmpty
+            label.alpha = buttonRecord.pressedAlpha(of: self)
         }
         if let label = content.subtitleLabel, buttonRecord.configuration != nil {
             show(buttonRecord.subtitleText(of: self), in: label)
@@ -98,7 +99,9 @@ extension UIButton {
             label.isHidden = buttonRecord.subtitleSize(of: self) == .zero
         }
         if let view = content.imageView {
+            view.prefersTemplate = buttonRecord.prefersTemplate
             view.image = buttonRecord.shownImage(of: self)
+            view.darkensImage = buttonRecord.darkens(buttonRecord.images, of: self)
             // QUIRK: a tint the program gave the view stays until the button's state asks for another one, and is not put back
             // after it; observed on Mac Catalyst 27.0, pinned by runButtonImageColorTests.
             let tint = buttonRecord.imageTint(of: self)
@@ -143,6 +146,7 @@ extension UIButton {
 
     /// Puts a configuration's styled text in a label, which takes its font and color from its start.
     @nonobjc private func show(_ text: NSAttributedString?, in label: UILabel) {
+        if label.numberOfLines != 0 { label.numberOfLines = 0 }
         label.attributedText = text.flatMap { $0.length > 0 ? $0 : nil }
     }
 }

@@ -22,6 +22,18 @@ private func rect(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -
         #expect(TextFieldLayout.searchHeight(lineHeight: 62, usualLineHeight: nil) == 28)
     }
 
+    /// A view of 20 leads and one of 30 trails, in a field without a border.
+    @Test func fromRightToLeft() {
+        func text(_ leading: Double?, _ trailing: Double?, clear: Bool = false) -> CGRect {
+            TextFieldLayout.mirroredTextRect(bounds: rect(0, 0, 200, 34), insets: none, leadingWidth: leading, trailingWidth: trailing, showsClearButton: clear, scale: 2)
+        }
+        #expect(text(nil, nil) == rect(0, 0, 200, 34) && text(20, nil) == rect(0, 0, 180, 34))
+        #expect(text(nil, 30) == rect(57, 0, 143, 34) && text(20, 30) == rect(57, 0, 123, 34))
+        #expect(TextFieldLayout.clearButtonRect(bounds: rect(0, 0, 200, 34), rightToLeft: true).minX == 5)
+        #expect(TextFieldLayout.sideWidth(leading: nil, trailing: 30, showsClearButton: false, trailingInset: 0, scale: 2, rightToLeft: true) == 57)
+        #expect(TextFieldLayout.sideWidth(leading: nil, trailing: 10.3, showsClearButton: true, trailingInset: 7, scale: 2, rightToLeft: true) == 37)
+    }
+
     @Test func textRectKeepsTheInsetsWhereTheyFit() {
         for (insets, expected) in [(none, rect(0, 0, 200, 40)), (line, rect(2, 2, 196, 36)), (bezel, rect(7, 4, 186, 35)), (rounded, rect(7, 2, 186, 36))] {
             #expect(TextFieldLayout.textRect(bounds: rect(0, 0, 200, 40), insets: insets, scale: 2) == expected)

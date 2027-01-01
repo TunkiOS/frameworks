@@ -308,10 +308,13 @@ extension UISegmentedControl {
             let selected = index == segmentRecord.selected || index == segmentRecord.touched
             // QUIRK: the divider image is the one set for the very states of the segments on its sides, and where none was set
             // for them the room stays empty; observed on Mac Catalyst 27.0, pinned by runSegmentImageTests.
+            // The segment before this one is on its right from right to left.
+            let edge = runsRightToLeft ? frame.maxX : frame.minX
             if index > 0, segmentRecord.dividerWidth > 0 {
-                let place = CGRect(x: frame.minX - CGFloat(segmentRecord.dividerWidth), y: frame.minY,
+                let place = CGRect(x: runsRightToLeft ? edge : edge - CGFloat(segmentRecord.dividerWidth), y: frame.minY,
                                    width: CGFloat(segmentRecord.dividerWidth), height: frame.height)
-                dividerImage(forLeftSegmentState: segmentState(index - 1), rightSegmentState: segmentState(index), barMetrics: .default)?.draw(in: place)
+                let (left, right) = runsRightToLeft ? (index, index - 1) : (index - 1, index)
+                dividerImage(forLeftSegmentState: segmentState(left), rightSegmentState: segmentState(right), barMetrics: .default)?.draw(in: place)
             }
             if hasBackground {
                 (backgroundImage(for: segmentState(index), barMetrics: .default) ?? backgroundImage(for: .normal, barMetrics: .default))?.draw(in: frame)
@@ -319,7 +322,7 @@ extension UISegmentedControl {
                 ControlDrawing.fill(frame.insetBy(dx: 2, dy: 2), radius: 7, color: segmentRecord.selectedTint ?? ControlDrawing.knob, in: ctx)
             } else if index > 0, index - 1 != segmentRecord.selected, segmentRecord.dividerWidth == 0 {
                 ctx.setFillColor(ControlDrawing.secondary.withAlphaComponent(0.3).cgColor)
-                ctx.fill(CGRect(x: frame.minX - 0.5, y: frame.minY + 8, width: 1, height: max(frame.height - 16, 0)))
+                ctx.fill(CGRect(x: edge - 0.5, y: frame.minY + 8, width: 1, height: max(frame.height - 16, 0)))
             }
             let segment = segmentRecord.segments[index]
             let enabled = isEnabled && segment.enabled
@@ -368,14 +371,14 @@ extension UISegmentedControl {
     /// The segment under a point.
     @nonobjc final func segment(at point: CGPoint) -> Int? {
         guard point.y >= bounds.minY, point.y < bounds.maxY else { return nil }
-        return SegmentGeometry.segment(atX: Double(point.x - bounds.minX), widths: segmentRecord.widths(totalWidth: Double(bounds.width)),
+        return SegmentGeometry.segment(atX: Double(runsRightToLeft ? bounds.maxX - point.x : point.x - bounds.minX), widths: segmentRecord.widths(totalWidth: Double(bounds.width)),
                                        divider: segmentRecord.dividerWidth)
     }
 
     /// A segment's rectangle.
     @nonobjc final func segmentRect(_ index: Int, widths: [Double]) -> CGRect {
-        CGRect(x: bounds.minX + CGFloat(SegmentGeometry.offset(of: index, widths: widths, divider: segmentRecord.dividerWidth)), y: bounds.minY,
-               width: CGFloat(widths[index]), height: bounds.height)
+        let offset = CGFloat(SegmentGeometry.offset(of: index, widths: widths, divider: segmentRecord.dividerWidth)), width = CGFloat(widths[index])
+        return CGRect(x: runsRightToLeft ? bounds.maxX - offset - width : bounds.minX + offset, y: bounds.minY, width: width, height: bounds.height)
     }
 
     /// What a tap on a segment does: selects it, sends value changed and runs its action. A disabled one does nothing.

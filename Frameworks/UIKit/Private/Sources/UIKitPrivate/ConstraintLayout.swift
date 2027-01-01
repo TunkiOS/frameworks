@@ -81,8 +81,13 @@ public struct ConstraintModel {
     public indirect enum Anchor {
         case view(Int, Int)
         case guide(Int, Int)
+        /// A scroll view as the views in it see it, by the guide that stands for its content: its edges are the content's,
+        /// its center and its size those of what it shows when it is not scrolled.
+        case content(Int, Int)
         /// The second anchor's value minus the first's: a distance between two edges.
         case difference(Anchor, Anchor)
+        /// A place mirrored at a line across the root view: as far to the left of it as the anchor is to the right.
+        case mirrored(Anchor, at: Double)
     }
 
     /// `first relation second * multiplier + constant`, at a priority.
@@ -96,6 +101,8 @@ public struct ConstraintModel {
         public var priority: Float
         /// A weight that overrides the priority's, for the framework's own tie-breaking constraints.
         public var strength: Double?
+        /// The index of the view that holds it, which decides where a multiplier other than 1 counts from.
+        public var holder: Int?
 
         public init(_ first: Anchor, _ relation: Int = 0, _ second: Anchor? = nil, multiplier: Double = 1, constant: Double = 0,
                     priority: Float = 1000, strength: Double? = nil) {
@@ -258,9 +265,46 @@ public enum ConstraintLayout {
             case .guide(let index, let attribute):
                 guard model.guides.indices.contains(index) else { return nil }
                 return attributeExpression(guideBoxes[index], attribute, alignment: .zero, margins: .zero, baselines: nil)
+            case .content(let index, let attribute):
+                guard model.guides.indices.contains(index) else { return nil }
+                let guide = guideBoxes[index], owner = boxes[model.guides[index].owner], margins = model.views[model.guides[index].owner].margins
+                switch attribute {
+                case 7: return owner.w
+                case 8: return owner.h
+                case 9: return guide.l + owner.w * 0.5
+                case 10: return guide.t + owner.h * 0.5
+                default: return attributeExpression(guide, attribute, alignment: .zero, margins: margins, baselines: nil)
+                }
             case .difference(let from, let to):
                 guard let start = expression(from), let end = expression(to) else { return nil }
                 return end - start
+            case .mirrored(let place, let line): return expression(place).map { LayoutExpression() - $0 + LayoutScalar(2 * line) }
+            }
+        }
+        // Where a multiplied place counts from, along either line.
+        // QUIRK: it is the view that the second item stands in, whose place is then added as it is, or the item itself where
+        // that holds the constraint; observed on Mac Catalyst 27.0 with a superview, a sibling and views further off, pinned by
+        // ConstraintDirectionTests and runMirroredConstraintTests.
+        func origin(of anchor: ConstraintModel.Anchor, holder: Int?) -> LayoutExpression {
+            let base: Int, attribute: Int
+            switch anchor {
+            case .view(let index, let named): (base, attribute) = (index == holder ? index : model.views[index].parent ?? index, named)
+            case .guide(let index, let named): (base, attribute) = (model.guides[index].owner, named)
+            case .content(let index, let named):
+                let owner = model.guides[index].owner
+                (base, attribute) = (owner == holder ? owner : model.views[owner].parent ?? owner, named)
+            case .difference, .mirrored: return LayoutExpression()
+            }
+            // The content of a scroll view is where it would be without having been scrolled, for the multiplier too.
+            var inner = model.views[base].boundsOrigin
+            if case .content(let index, _) = anchor {
+                let scrolled = model.views[model.guides[index].owner].boundsOrigin
+                inner = CGPoint(x: (base == model.guides[index].owner ? 0 : inner.x) + scrolled.x, y: (base == model.guides[index].owner ? 0 : inner.y) + scrolled.y)
+            }
+            switch attribute {
+            case 1, 2, 5, 6, 9, 13, 14, 17, 18, 19: return boxes[base].l + -LayoutScalar(inner.x)
+            case 3, 4, 10, 11, 12, 15, 16, 20: return boxes[base].t + -LayoutScalar(inner.y)
+            default: return LayoutExpression()
             }
         }
         for constraint in model.constraints {
@@ -269,6 +313,9 @@ public enum ConstraintLayout {
             if let anchor = constraint.second {
                 guard let other = expression(anchor) else { continue }
                 second = other * LayoutScalar(constraint.multiplier)
+                if constraint.multiplier != 1, constraint.holder != nil {
+                    second = second + origin(of: anchor, holder: constraint.holder) * LayoutScalar(1 - constraint.multiplier)
+                }
             }
             let relation: LayoutSolver.Relation = constraint.relation < 0 ? .lessOrEqual : constraint.relation > 0 ? .greaterOrEqual : .equal
             add(first - (second + LayoutScalar(constraint.constant)), relation, constraint.strength ?? strength(constraint.priority))

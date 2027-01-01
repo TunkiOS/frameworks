@@ -529,26 +529,32 @@ struct SectionSolver {
         }
 
         var along = start + description.spaceBefore
+        func alongOffset(_ b: CompositionalBoundary) -> CGFloat { vertical ? b.offset.y : b.offset.x }
         // Boundary items at the start that move the content.
-        var startDepth: CGFloat = 0
-        for b in description.boundaries where isStart(b) && b.extendsBoundary {
-            let size = boundarySize(b, across: boundaryAcross, section: section)
-            addBoundary(b, frame: rect(along: along + (vertical ? b.offset.y : b.offset.x),
+        // QUIRK: each ends where the content begins, moved by its offset, and the section begins with the one that reaches
+        // furthest; those at the end are the same the other way round. Observed on Mac Catalyst 27.0 with one and two items and
+        // offsets either way, pinned by boundariesWithOffsets.
+        let starts = description.boundaries.filter { isStart($0) && $0.extendsBoundary }.map { ($0, boundarySize($0, across: boundaryAcross, section: section)) }
+        let startDepth = starts.map { alongLength($0.1) - alongOffset($0.0) }.reduce(0, max)
+        for (b, size) in starts {
+            addBoundary(b, frame: rect(along: along + startDepth - alongLength(size) + alongOffset(b),
                                        across: acrossOffset(b, length: acrossLength(size)) + (vertical ? b.offset.x : b.offset.y), size: size))
-            startDepth = max(startDepth, alongLength(size))
         }
         along += startDepth
 
         if count > 0 {
             along += vertical ? insets.top : insets.leading
-            let contentRoom = vertical ? CGSize(width: contentAcross, height: container.height)
-                                       : CGSize(width: container.width, height: contentAcross)
+            let orthogonal = description.orthogonalScrolling != .none
+            // QUIRK: the groups of a section that scrolls across are measured by the whole container, and not by what the
+            // section's insets leave of it; observed on Mac Catalyst 27.0 with groups of 0.4, 0.45 and 0.9 of the width and every
+            // kind of scrolling, pinned by orthogonalGroupsTakeTheContainersWidth.
+            let room = orthogonal ? fullAcross : contentAcross
+            let contentRoom = vertical ? CGSize(width: room, height: container.height) : CGSize(width: container.width, height: room)
             var cursor = 0
             var groupAlong = along
             var groupAcross = contentAcrossStart
             var deepest: CGFloat = 0
             var first = true
-            let orthogonal = description.orthogonalScrolling != .none
             while cursor < count {
                 let before = cursor
                 let groupSize = description.group.size.resolved(in: contentRoom)
@@ -572,8 +578,9 @@ struct SectionSolver {
                     placed.supplementaries.append(element)
                 }
                 if cursor == before { break }
-                // A group whose items ran out is only as long as its placed children reach.
-                let length = cursor >= count && outcome.partial ? outcome.extent : alongLength(frame.size)
+                let length = cursor >= count && outcome.partial
+                    ? partialLength(of: description.group, size: groupSize, frame: frame, from: before, section: section, reached: sink)
+                    : alongLength(frame.size)
                 if orthogonal {
                     groupAcross += acrossLength(frame.size)
                     deepest = max(deepest, length)
@@ -591,7 +598,7 @@ struct SectionSolver {
             let size = boundarySize(b, across: boundaryAcross, section: section)
             addBoundary(b, frame: rect(along: along + (vertical ? b.offset.y : b.offset.x),
                                        across: acrossOffset(b, length: acrossLength(size)) + (vertical ? b.offset.x : b.offset.y), size: size))
-            endDepth = max(endDepth, alongLength(size))
+            endDepth = max(endDepth, alongLength(size) + alongOffset(b))
         }
         along += endDepth
 
@@ -618,6 +625,20 @@ struct SectionSolver {
         return placed
     }
 
+    /// The length of a group whose items ran out.
+    ///
+    /// QUIRK: it is as much shorter than the inside of a full group as the items reach less far than a full group's would, so
+    /// what a full group leaves after its items is left here too, and its own insets are not counted. Observed on Mac Catalyst
+    /// 27.0 with 24 kinds of groups of 1 to 9 items, pinned by groupsThatRunOut.
+    func partialLength(of group: CompositionalNode, size: CGSize, frame: CGRect, from cursor: Int, section: Int, reached: Sink) -> CGFloat {
+        func length(_ size: CGSize) -> CGFloat { vertical ? size.height : size.width }
+        func reach(_ sink: Sink) -> CGFloat { sink.frames.map { vertical ? $0.1.maxY : $0.1.maxX }.max() ?? 0 }
+        if (vertical ? group.size.height : group.size.width).isEstimated { return length(frame.size) }
+        var whole = CGRect(origin: frame.origin, size: size), next = cursor, full = Sink(section: section, count: .max)
+        _ = layOut(group, in: &whole, cursor: &next, sink: &full)
+        return max(0, length(group.contentInsets.inset(whole).size) + reach(reached) - reach(full))
+    }
+
     /// What a layout pass writes.
     struct Sink {
         let section: Int
@@ -634,14 +655,7 @@ struct SectionSolver {
     struct Outcome {
         /// Whether items ran out before the node was full.
         var partial: Bool
-        /// How far along the scrolling axis the placed children reach from the node's start, and where
-        /// the first of them starts.
-        var reach: CGFloat
-        var start: CGFloat
         var placedAny: Bool
-
-        /// The length of a node whose items ran out.
-        var extent: CGFloat { placedAny ? reach + start : 0 }
     }
 
     /// The measured size of an item, for its estimated dimensions.
@@ -658,7 +672,7 @@ struct SectionSolver {
     func layOut(_ node: CompositionalNode, in frame: inout CGRect, cursor: inout Int, sink: inout Sink) -> Outcome {
         switch node.arrangement {
         case .item:
-            guard cursor < sink.count else { return Outcome(partial: true, reach: 0, start: 0, placedAny: false) }
+            guard cursor < sink.count else { return Outcome(partial: true, placedAny: false) }
             let item = cursor
             cursor += 1
             frame.size = measuredSize(node, item: item, section: sink.section, resolved: frame.size)
@@ -668,12 +682,11 @@ struct SectionSolver {
             let itemFrame = node.contentInsets.inset(frame)
             sink.frames.append((item, itemFrame))
             attachSupplementaries(node, to: itemFrame, item: item, sink: &sink)
-            return Outcome(partial: false, reach: vertical ? frame.height : frame.width, start: 0, placedAny: true)
+            return Outcome(partial: false, placedAny: true)
         case .custom(let provider):
             let content = node.contentInsets.inset(frame)
             let frames = provider(content.size)
             var placed = 0
-            var reach: CGFloat = 0, startOffset: CGFloat = .greatestFiniteMagnitude
             for custom in frames {
                 guard cursor < sink.count else { break }
                 placed += 1
@@ -682,10 +695,8 @@ struct SectionSolver {
                 let itemFrame = custom.frame.offsetBy(dx: content.minX, dy: content.minY)
                 sink.frames.append((item, itemFrame))
                 sink.zIndexes.append((item, custom.zIndex))
-                reach = max(reach, vertical ? custom.frame.maxY : custom.frame.maxX)
-                startOffset = min(startOffset, vertical ? custom.frame.minY : custom.frame.minX)
             }
-            return Outcome(partial: placed < frames.count, reach: reach, start: placed > 0 ? startOffset : 0, placedAny: placed > 0)
+            return Outcome(partial: placed < frames.count, placedAny: placed > 0)
         case .horizontal, .vertical:
             return layOutGroup(node, in: &frame, cursor: &cursor, sink: &sink)
         }
@@ -719,8 +730,11 @@ struct SectionSolver {
             func fits(_ n: Int) -> Bool {
                 let space = room(for: n)
                 var total = spacing * CGFloat(n - 1)
-                for child in candidates(n) {
-                    total += lengthOf(child.size.resolved(in: space)) + (leadingSpace(child)?.points ?? 0) + (trailingSpace(child)?.points ?? 0)
+                // QUIRK: items of an estimated length are counted at the lengths found so far, so a row takes as many as fit it;
+                // observed on Mac Catalyst 27.0 with cells of growing widths, pinned by compositionalRowsOfMeasuredWidths.
+                for (index, child) in candidates(n).enumerated() {
+                    let guess = child.size.resolved(in: space)
+                    total += lengthOf(child.isItem ? measuredSize(child, item: cursor + index, section: sink.section, resolved: guess) : guess) + (leadingSpace(child)?.points ?? 0) + (trailingSpace(child)?.points ?? 0)
                 }
                 return total <= length + 0.001
             }
@@ -763,8 +777,6 @@ struct SectionSolver {
         var position = rowGroup ? content.minX : content.minY
         var placedAny = false
         var partial = false
-        var reach: CGFloat = 0
-        var startOffset: CGFloat = .greatestFiniteMagnitude
         var deepest: CGFloat = 0
         for (index, child) in children.enumerated() {
             if index > 0 { position += spacing + (node.interItemSpacing?.isFlexible == true ? share : 0) }
@@ -784,13 +796,7 @@ struct SectionSolver {
             var childFrame = rowGroup ? CGRect(x: position, y: across, width: sizes[index].width, height: sizes[index].height)
                                       : CGRect(x: across, y: position, width: sizes[index].width, height: sizes[index].height)
             let outcome = layOut(child, in: &childFrame, cursor: &cursor, sink: &sink)
-            if outcome.placedAny {
-                placedAny = true
-                let relative = vertical ? childFrame.minY - content.minY : childFrame.minX - content.minX
-                let childLength = vertical ? childFrame.height : childFrame.width
-                reach = max(reach, relative + (outcome.partial ? outcome.reach : childLength))
-                startOffset = min(startOffset, relative + (outcome.partial ? outcome.start : 0))
-            }
+            if outcome.placedAny { placedAny = true }
             if outcome.partial { partial = true }
             deepest = max(deepest, depthOf(childFrame.size))
             position += lengthOf(childFrame.size)
@@ -810,12 +816,7 @@ struct SectionSolver {
             if rowGroup { frame.size.width = need } else { frame.size.height = need }
         }
         if placedAny { attachSupplementaries(node, to: frame, item: nil, sink: &sink) }
-        // A group laid out across the scrolling axis keeps its length inside its insets when its items
-        // run out; only a group along the axis is cut short.
-        if partial && placedAny && rowGroup == vertical {
-            return Outcome(partial: true, reach: vertical ? content.height : content.width, start: 0, placedAny: true)
-        }
-        return Outcome(partial: partial, reach: reach, start: placedAny ? startOffset : 0, placedAny: placedAny)
+        return Outcome(partial: partial, placedAny: placedAny)
     }
 
     func attachSupplementaries(_ node: CompositionalNode, to frame: CGRect, item: Int?, sink: inout Sink) {

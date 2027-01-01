@@ -48,12 +48,13 @@ public struct LayoutExpression {
 public final class LayoutSolver {
     public enum Relation { case lessOrEqual, equal, greaterOrEqual }
 
-    /// Strengths: a required constraint must hold; the others are weighed
-    /// by priority, each step of priority outweighing the one below.
+    /// Strengths: a required constraint must hold; of the others, those of
+    /// the greatest strength are held first, and all the weaker ones
+    /// together never move them.
     public static let required: Double = 1_001_001_000
 
-    /// A constraint priority's strength: required at 1000, else a weight
-    /// that grows with it.
+    /// A constraint priority's strength: required at 1000, else one that
+    /// grows with it.
     public static func strength(_ priority: Float) -> Double {
         priority >= 1000 ? required : Double(max(priority, 1)) * 1000
     }
@@ -114,8 +115,19 @@ public final class LayoutSolver {
     private var nextID = 1
     private var symbols: [ObjectIdentifier: (variable: LayoutVariable, symbol: Symbol)] = [:]
     private var rows: [Symbol: Row] = [:]
-    private let objective = Row(0)
+    /// What each strength is short of, the greatest strength first. An
+    /// earlier row is made small before a later one counts.
+    private var objective: [(strength: Double, row: Row)] = []
     private var artificial: Row?
+
+    /// The row of a strength, made where there is none yet.
+    private func shortfall(of strength: Double) -> Row {
+        let index = objective.firstIndex { $0.strength <= strength } ?? objective.count
+        if index < objective.count, objective[index].strength == strength { return objective[index].row }
+        let row = Row(0)
+        objective.insert((strength, row), at: index)
+        return row
+    }
 
     private func makeSymbol(_ kind: Kind) -> Symbol {
         defer { nextID += 1 }
@@ -149,7 +161,7 @@ public final class LayoutSolver {
                 let error = makeSymbol(.error)
                 other = error
                 row.insert(error, -sign)
-                objective.insert(error, strength)
+                shortfall(of: strength).insert(error)
             }
         case .equal:
             if strength < LayoutSolver.required {
@@ -158,8 +170,8 @@ public final class LayoutSolver {
                 other = minus
                 row.insert(plus, -1)
                 row.insert(minus, 1)
-                objective.insert(plus, strength)
-                objective.insert(minus, strength)
+                shortfall(of: strength).insert(plus)
+                shortfall(of: strength).insert(minus)
             } else {
                 marker = makeSymbol(.dummy)
                 row.insert(marker)
@@ -179,7 +191,7 @@ public final class LayoutSolver {
         } else if !addWithArtificialVariable(row) {
             return false
         }
-        return optimize(objective)
+        return optimize(objective.map(\.row))
     }
 
     private func chooseSubject(_ row: Row, marker: Symbol, other: Symbol?) -> Symbol? {
@@ -193,7 +205,7 @@ public final class LayoutSolver {
         let symbol = makeSymbol(.slack)
         rows[symbol] = Row(copying: row)
         artificial = Row(copying: row)
-        _ = optimize(artificial!)
+        _ = optimize([artificial!])
         let success = abs(artificial!.constant) < 1e-8
         artificial = nil
         if let basic = rows.removeValue(forKey: symbol) {
@@ -204,22 +216,32 @@ public final class LayoutSolver {
             rows[entering] = basic
         }
         for basic in rows.values { basic.cells[symbol] = nil }
-        objective.cells[symbol] = nil
+        for level in objective { level.row.cells[symbol] = nil }
         return success
     }
 
     private func substitute(_ symbol: Symbol, _ row: Row) {
         for basic in rows.values { basic.substitute(symbol, row) }
-        objective.substitute(symbol, row)
+        for level in objective { level.row.substitute(symbol, row) }
         artificial?.substitute(symbol, row)
     }
 
-    /// Pivots until the objective cannot be reduced; false if unbounded.
-    private func optimize(_ objective: Row) -> Bool {
-        for _ in 0..<10_000 {
-            guard let entering = objective.sortedSymbols.first(where: { $0.kind != .dummy && objective.cells[$0]! < 0 }) else {
-                return true
+    /// The first symbol that makes one of the levels smaller and none before it larger.
+    private func entering(_ levels: [Row]) -> Symbol? {
+        var found: Symbol?
+        for (index, level) in levels.enumerated() {
+            for (symbol, coefficient) in level.cells where coefficient < 0 && symbol.kind != .dummy {
+                if let found, found < symbol { continue }
+                if levels[..<index].allSatisfy({ $0.cells[symbol] == nil }) { found = symbol }
             }
+        }
+        return found
+    }
+
+    /// Pivots until no level can be reduced; false if unbounded.
+    private func optimize(_ levels: [Row]) -> Bool {
+        for _ in 0..<10_000 {
+            guard let entering = entering(levels) else { return true }
             var leaving: Symbol?
             var best = Double.greatestFiniteMagnitude
             for symbol in rows.keys.sorted() where symbol.kind != .external {

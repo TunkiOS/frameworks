@@ -250,6 +250,79 @@ import Testing
         #expect(solution.contentSize.height == 210)
     }
 
+    @Test func groupsThatRunOut() {
+        // The length of a section whose last group is not full, in the container the other values here were read in.
+        func lengths(_ group: CompositionalNode, _ counts: [Int]) -> [CGFloat] {
+            counts.map { solve([CompositionalSection(group: group)], [$0]).contentSize.height }
+        }
+        func inset(_ node: CompositionalNode, _ top: CGFloat, _ bottom: CGFloat) -> CompositionalNode {
+            var node = node
+            node.contentInsets = CompositionalInsets(top: top, leading: 0, bottom: bottom, trailing: 0)
+            return node
+        }
+        let full = CompositionalDimension.fractionalWidth(1), line = item(full, .absolute(25))
+        #expect(lengths(column(full, .absolute(90), [line]), [1, 2, 3, 4]) == [40, 65, 90, 130])
+        #expect(lengths(column(full, .absolute(90), [line], spacing: .fixed(3)), [1, 2, 3, 4]) == [34, 62, 90, 124])
+        #expect(lengths(inset(column(full, .absolute(100), [line], spacing: .fixed(3)), 5, 7), [1, 2, 3, 4]) == [32, 60, 100, 132])
+        #expect(lengths(inset(column(full, .absolute(100), [inset(line, 2, 4)], spacing: .fixed(3)), 5, 7), [1, 2, 3, 4]) == [32, 60, 100, 132])
+        #expect(lengths(column(full, .absolute(90), [line], spacing: .flexible(3)), [1, 2, 3, 4]) == [25, 57.5, 90, 115])
+        let mixed = [30, 40, 20].map { item(.fractionalWidth(0.3), .absolute($0)) }
+        #expect(lengths(row(full, .absolute(50), mixed), [1, 2, 3, 4, 5]) == [40, 50, 50, 90, 100])
+        #expect(lengths(row(full, .absolute(50), [item(.fractionalWidth(0.3), .fractionalHeight(1))], insets: CompositionalInsets(top: 5, leading: 0, bottom: 7, trailing: 0)),
+                        [1, 2, 3, 4]) == [38, 38, 50, 88])
+        let nested = row(full, .absolute(100), [inset(item(.fractionalWidth(0.7), .fractionalHeight(1)), 1, 3),
+                                                CompositionalNode(arrangement: .vertical, size: CompositionalSize(width: .fractionalWidth(0.3), height: .fractionalHeight(1)),
+                                                                  subitems: [item(full, .fractionalHeight(0.5))], repeatCount: 2, interItemSpacing: .fixed(6))])
+        #expect(lengths(nested, [1, 2, 3, 4, 7]) == [97, 97, 100, 197, 297])
+        func custom(_ tops: [CGFloat]) -> CompositionalNode {
+            CompositionalNode(arrangement: .custom({ _ in tops.map { CompositionalCustomFrame(frame: CGRect(x: 0, y: $0, width: 40, height: 20)) } }),
+                              size: CompositionalSize(width: full, height: .absolute(60)))
+        }
+        #expect(lengths(custom([0, 10, 20]), [1, 2, 3, 4]) == [40, 50, 60, 100])
+        #expect(lengths(custom([30, 20, 10]), [1, 2, 3, 4]) == [60, 60, 60, 120])
+    }
+
+    @Test func orthogonalGroupsTakeTheContainersWidth() {
+        var section = CompositionalSection(group: row(.fractionalWidth(0.4), .absolute(50), [item(.fractionalWidth(0.4), .fractionalHeight(1))], spacing: .fixed(5)))
+        section.orthogonalScrolling = .continuous
+        section.interGroupSpacing = 6
+        section.contentInsets = CompositionalInsets(top: 3, leading: 20, bottom: 3, trailing: 4)
+        let solution = solve([section], [3], container: CGSize(width: 300, height: 400))
+        #expect(solution.sections[0].items == [CGRect(x: 20, y: 3, width: 46, height: 50), CGRect(x: 71, y: 3, width: 46, height: 50),
+                                               CGRect(x: 146, y: 3, width: 46, height: 50)])
+    }
+
+    @Test func boundariesWithOffsets() {
+        func section(_ boundaries: [(Int, CGFloat, CGFloat)]) -> CompositionalLayoutSolution {
+            var section = CompositionalSection(group: row(.fractionalWidth(1), .absolute(60), [item(.fractionalWidth(1), .fractionalHeight(1))]))
+            section.contentInsets = CompositionalInsets(top: 8, leading: 10, bottom: 12, trailing: 14)
+            section.boundaries = boundaries.map { CompositionalBoundary(size: CompositionalSize(width: .absolute(50), height: .absolute($0.1)), kind: "h",
+                                                                        alignment: $0.0, offset: CGPoint(x: 0, y: $0.2)) }
+            return solve([section], [2], container: CGSize(width: 300, height: 400))
+        }
+        func places(_ solution: CompositionalLayoutSolution) -> [CGFloat] {
+            solution.sections[0].boundaries.sorted { $0.frame.minX < $1.frame.minX }.map(\.frame.minY) + [solution.sections[0].items[0].minY, solution.contentSize.height]
+        }
+        let (start, startAfter) = (CompositionalAlignment.topLeading, CompositionalAlignment.topTrailing)
+        let (end, endAfter) = (CompositionalAlignment.bottomLeading, CompositionalAlignment.bottomTrailing)
+        #expect(places(section([(start, 16, 4)])) == [0, 20, 152])
+        #expect(places(section([(start, 16, -4)])) == [0, 28, 160])
+        #expect(places(section([(end, 16, 4)])) == [144, 8, 160])
+        #expect(places(section([(end, 16, -4)])) == [136, 8, 152])
+        #expect(places(section([(start, 16, 4), (startAfter, 24, -2)])) == [14, 0, 34, 166])
+        #expect(places(section([(end, 16, 10), (endAfter, 20, 0)])) == [150, 140, 8, 166])
+    }
+
+    @Test func compositionalRowsOfMeasuredWidths() {
+        let section = CompositionalSection(group: row(.fractionalWidth(1), .estimated(50), [item(.estimated(80), .estimated(50))], spacing: .fixed(4)))
+        var measured = CompositionalMeasurements()
+        for (index, width) in [40, 51, 62, 73, 84, 95, 106].enumerated() { measured.items[RowPath(section: 0, row: index)] = CGSize(width: width, height: 30 + 7 * index) }
+        let solution = CompositionalLayoutSolution(sections: [section], counts: [7], container: CGSize(width: 300, height: 400), measured: measured)
+        #expect(solution.sections[0].items.map(\.minX) == [0, 44, 99, 165, 0, 88, 187])
+        #expect(solution.sections[0].items.map(\.minY) == [0, 0, 0, 0, 51, 51, 51])
+        #expect(solution.contentSize.height == 123)
+    }
+
     @Test func dimensionsAndAnchors() {
         #expect(CompositionalDimension.fractionalWidth(0.25).resolved(in: CGSize(width: 320, height: 100)) == 80)
         #expect(CompositionalDimension.fractionalHeight(0.5).resolved(in: CGSize(width: 320, height: 100)) == 50)

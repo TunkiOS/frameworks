@@ -178,7 +178,7 @@ extension UITableViewCell {
     }
 
     /// Whether the row's trailing actions are uncovered.
-    @objc var showingDeleteConfirmation: Bool { cell.swipe?.edge == .trailing }
+    @objc var showingDeleteConfirmation: Bool { cell.swipe?.isTrailing == true }
 
     /// Does nothing itself; subclasses override it to hear the cell is about to change state.
     @objc(willTransitionToState:) func willTransition(to state: UITableViewCell.StateMask) {}
@@ -386,6 +386,8 @@ final class CellRecord {
     var detailButton: CellControl?
     var editControl: CellControl?
     var reorderControl: CellControl?
+    /// The line between the accessory and the reorder control.
+    var reorderLine: UIView?
     var reorderHandler: TableReorderHandler?
     /// The open row the cell is; the table's swipe controller keeps it, and it keeps the cell.
     weak var swipe: SwipedRow?

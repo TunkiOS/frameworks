@@ -4,13 +4,12 @@
 import Foundation
 import UIKitPrivate
 
-/// The colors list content starts from, as the system's label colors resolve
-/// on Mac Catalyst in the light appearance.
+/// The colors list content starts from: the system's label colors, which follow the style.
 enum _UIListContentColors {
-  static let primary = UIColor(white: 0, alpha: 0.847)
-  static let secondary = UIColor(white: 0, alpha: 0.498)
-  static let tertiary = UIColor(white: 0, alpha: 0.259)
-  static let quaternary = UIColor(white: 0, alpha: 0.098)
+  static let primary = UIColor.label
+  static let secondary = UIColor.secondaryLabel
+  static let tertiary = UIColor.tertiaryLabel
+  static let quaternary = UIColor.quaternaryLabel
 }
 
 /// Whether two optional objects are equal by `isEqual(_:)`.

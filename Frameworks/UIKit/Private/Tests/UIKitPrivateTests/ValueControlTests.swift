@@ -72,14 +72,29 @@ import Testing
     #expect(SliderGeometry.fraction(atThumbCenter: 100, track: track) == 0.5)
     #expect(SliderGeometry.fraction(atThumbCenter: 900, track: track) == 1)
     let withImages = SliderGeometry.trackRect(bounds: bounds, minimumImageWidth: 20, maximumImageWidth: 10)
-    #expect(withImages == Box(x: 28, y: 14, width: 154, height: 6))
+    #expect(withImages == Box(x: 31, y: 14, width: 148, height: 6))
     let image = SliderGeometry.valueImageRect(bounds: bounds, imageWidth: 40, imageHeight: 68, atMaximumEnd: true)
-    #expect(image == Box(x: 180, y: 0, width: 20, height: 34))
+    #expect(image == Box(x: 160, y: -17, width: 40, height: 68))
     #expect(SliderGeometry.valueImageRect(bounds: bounds, imageWidth: 0, imageHeight: 0, atMaximumEnd: false) == .zero)
+    #expect(SliderGeometry.fittingSize(minimumImage: (40, 68), maximumImage: (40, 68)) == (139, 68))
+    #expect(SliderGeometry.fittingSize(minimumImage: (0, 0), maximumImage: (0, 0)) == (37, 34))
 }
 
 @Test func boxEdges() {
     let box = Box(x: 1, y: 2, width: 10, height: 20)
     #expect(box.maxX == 11 && box.maxY == 22 && box.midX == 6 && box.midY == 12)
     #expect(box.contains(x: 1, y: 2) && !box.contains(x: 11, y: 5))
+}
+
+/// From right to left the slider's low end and the image before it are at the right; read on Mac Catalyst 27.0.
+@Test func sliderGeometryFromRightToLeft() {
+    let bounds = Box(x: 0, y: 0, width: 200, height: 34)
+    let track = SliderGeometry.trackRect(bounds: bounds)
+    #expect(SliderGeometry.thumbRect(bounds: bounds, track: track, fraction: 0, rightToLeft: true).x == 163)
+    #expect(SliderGeometry.thumbRect(bounds: bounds, track: track, fraction: 1, rightToLeft: true).x == 0)
+    #expect(SliderGeometry.fraction(atThumbCenter: 18.5, track: track, rightToLeft: true) == 1)
+    #expect(SliderGeometry.fraction(atThumbCenter: 900, track: track, rightToLeft: true) == 0)
+    let usual = SliderGeometry.trackRect(bounds: bounds, minimumImageWidth: 20, maximumImageWidth: 10)
+    let turned = SliderGeometry.trackRect(bounds: bounds, minimumImageWidth: 20, maximumImageWidth: 10, rightToLeft: true)
+    #expect(turned.x == 200 - usual.maxX && turned.width == usual.width)
 }

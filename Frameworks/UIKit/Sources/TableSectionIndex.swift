@@ -2,7 +2,7 @@ import UIKitPrivate
 import Foundation
 import CoreGraphics
 
-/// The section index titles down the right side of a table; a touch or drag on them scrolls to their sections.
+/// The section index titles down the side of a table where its lines end; a touch or drag on them scrolls to their sections.
 final class TableIndexView: UIControl {
     /// QUIRK: the index is 30 points wide and as tall as the table, over its right side in every style, and the
     /// cells' content ends where it starts; observed on Mac Catalyst 27.0, pinned by runTableIndexTests.
@@ -118,7 +118,7 @@ extension UITableView {
     /// Keeps the index over the visible part, before the views that scroll.
     @nonobjc func layOutSectionIndex() {
         guard let index = table.sectionIndex else { return }
-        index.frame = CGRect(x: bounds.maxX - TableIndexView.width, y: bounds.minY, width: TableIndexView.width, height: bounds.height)
+        index.frame = directed(CGRect(x: bounds.maxX - TableIndexView.width, y: bounds.minY, width: TableIndexView.width, height: bounds.height), in: bounds)
         index.layer.zPosition = 1
         if index.superview !== self { addSubview(index) }
     }

@@ -137,7 +137,10 @@ import Testing
         #expect(TableMetrics.placeholderHeight(measured: nil, estimate: -1) == 40.04)
         #expect(TableMetrics.viewHeight(style: .plain, section: 0, header: true, hasLabels: false) == 28)
         #expect(TableMetrics.viewHeight(style: .grouped, section: 0, header: true, hasLabels: true) == 55.5)
-        #expect(TableMetrics.viewHeight(style: .grouped, section: 1, header: true, hasLabels: true) == 28)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 1, header: true, hasLabels: true) == 38)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 1, header: true, hasLabels: true, hasDetail: true) == 52.5)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 0, header: true, hasLabels: true, hasDetail: true) == 70)
+        #expect(TableMetrics.viewHeight(style: .grouped, section: 1, header: false, hasLabels: true) == 30)
         #expect(TableMetrics.viewHeight(style: .grouped, section: 0, header: true, hasLabels: false) == 17.5)
     }
 }
@@ -235,6 +238,46 @@ import Testing
         #expect(parts.reorderControl == CGRect(x: 277, y: 0, width: 27, height: 44))
         #expect(parts.content == CGRect(x: 40, y: 0, width: 237, height: 44))
         #expect(CellLayout.parts(in: bounds, accessoryType: 0, accessoryViewSize: nil, margin: 16, indents: true).content.minX == 40)
+    }
+}
+
+/// A cell's parts while it is edited, with an accessory, and from right to left; read on Mac Catalyst 27.0.
+@Suite struct EditedCellLayoutTests {
+    let bounds = CGRect(x: 0, y: 0, width: 400, height: 44)
+
+    func parts(margin: CGFloat = 16, reserved: CGFloat = 0) -> CellLayout.Parts {
+        CellLayout.parts(in: bounds, accessoryType: 1, accessoryViewSize: nil, margin: margin, leadingMargin: margin, reserved: reserved,
+                         editControlSize: CGSize(width: 26, height: 26), indents: true, reorderControlWidth: 27)
+    }
+
+    @Test func aLineStandsBeforeTheReorderControl() {
+        #expect(parts().reorderControl?.minX == 357 && parts().reorderLine == CGRect(x: 348, y: 0, width: 1, height: 44))
+        #expect(parts().mark?.minX == 329.5 && parts().content == CGRect(x: 40, y: 0, width: 289.5, height: 44))
+        let plain = CellLayout.parts(in: bounds, accessoryType: 0, accessoryViewSize: nil, margin: 16, reorderControlWidth: 27)
+        #expect(plain.reorderLine == nil)
+    }
+
+    @Test func aWiderMarginMovesTheEditControl() {
+        #expect(parts(margin: 18).editControl?.minX == 17 && parts(margin: 18).content.minX == 42)
+        #expect(parts(margin: 50).editControl?.minX == 49 && parts(margin: 50).content.minX == 74)
+    }
+
+    @Test func rightToLeftIsTheMirrorImage() {
+        let turned = parts().mirrored(in: bounds)
+        #expect(turned.content == CGRect(x: 70.5, y: 0, width: 289.5, height: 44))
+        #expect(turned.reorderControl?.minX == 16 && turned.reorderLine?.minX == 51 && turned.mark?.minX == 60 && turned.editControl?.minX == 359)
+    }
+}
+
+/// Where the labels of a header or footer stand, with lines of 21 and 17 points; read on Mac Catalyst 27.0.
+@Suite struct HeaderLabelTopTests {
+    @Test func tops() {
+        func tops(_ style: TableStyle?, header: Bool = true, height: CGFloat, detail: CGFloat? = nil) -> (text: CGFloat, detail: CGFloat?) {
+            TableMetrics.labelTops(style: style, section: 1, header: header, height: height, text: 21, detail: detail)
+        }
+        #expect(tops(.plain, height: 28).text == 4 && tops(.plain, height: 40).text == 10)
+        #expect(tops(nil, height: 40).text == 9.5 && tops(nil, height: 28).text == -2.5)
+        #expect(tops(.plain, height: 28, detail: 17).detail == nil && tops(nil, height: 28, detail: 17).detail == nil)
     }
 }
 

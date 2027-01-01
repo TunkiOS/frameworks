@@ -15,6 +15,8 @@ final class LayerState {
     var transform = CATransform3DMakeTranslation(0, 0, 0)
     var sublayerTransform = CATransform3DMakeTranslation(0, 0, 0)
     var geometryFlipped = false
+    /// Whether what the layer holds is laid out from its right edge.
+    var flipsHorizontalAxis = false
     var doubleSided = true
     var hidden = false
     var autoresizingMask: CAAutoresizingMask = []
@@ -101,7 +103,7 @@ final class LayerState {
         bounds = other.bounds; position = other.position; zPosition = other.zPosition
         anchorPoint = other.anchorPoint; anchorPointZ = other.anchorPointZ
         transform = other.transform; sublayerTransform = other.sublayerTransform
-        geometryFlipped = other.geometryFlipped; doubleSided = other.doubleSided; hidden = other.hidden
+        geometryFlipped = other.geometryFlipped; flipsHorizontalAxis = other.flipsHorizontalAxis; doubleSided = other.doubleSided; hidden = other.hidden
         autoresizingMask = other.autoresizingMask
         contents = other.contents; contentsRect = other.contentsRect; contentsCenter = other.contentsCenter
         contentsGravity = other.contentsGravity; contentsScale = other.contentsScale
@@ -457,6 +459,15 @@ extension CALayer {
     @objc var sublayerTransform: CATransform3D {
         get { state.sublayerTransform }
         set { assign("sublayerTransform", \.sublayerTransform, newValue, equal: { CATransform3DEqualToTransform($0, $1) }) }
+    }
+
+    /// Whether the layer's own coordinates are mirrored across its bounds, with all it holds.
+    /// QUIRK: no header declares the property, which the runtime lists; the system's UIKit sets it on a collection view whose
+    /// layout is turned from right to left, and on its cells, which are so mirrored twice and read as ever. Observed with
+    /// layers' public conversions on Mac Catalyst 27.0, pinned by the conversion tests in LayerTests.
+    @objc(flipsHorizontalAxis) final var flipsHorizontalAxis: Bool {
+        get { state.flipsHorizontalAxis }
+        set { assign("flipsHorizontalAxis", \.flipsHorizontalAxis, newValue) }
     }
 
     /// The getter of `geometryFlipped`, under the name the header gives it.
@@ -1039,6 +1050,9 @@ extension CALayer {
         var m = CGAffineTransform(translationX: -anchor.x, y: -anchor.y)
             .concatenating(planar(state.transform))
             .concatenating(CGAffineTransform(translationX: state.position.x, y: state.position.y))
+        if state.flipsHorizontalAxis {
+            m = CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: b.minX + b.maxX, ty: 0).concatenating(m)
+        }
         if state.geometryFlipped {
             m = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: b.minY + b.maxY).concatenating(m)
         }

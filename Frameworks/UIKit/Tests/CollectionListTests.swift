@@ -182,7 +182,7 @@ func runCollectionSizingTests() {
     list.layoutIfNeeded()
     let one = cell(list, 0)?.frame ?? .zero
     let title = list.supplementaryView(forElementKind: UICollectionView.elementKindSectionHeader, at: ip(0, 0))
-    check(one.width == 320 && abs(one.height - 50.5) <= 0.5 && cell(list, 1)?.frame.minY == one.maxY, "a list's row fits its text: \(one)")
+    check(one.width == 320 && one.height == 52 && cell(list, 1)?.frame.minY == one.maxY, "a list's row fits its text, and is at least 52 points high on a phone: \(one)")
     check(title?.frame.minY == 22 && abs((title?.frame.height ?? 0) - 40.5) <= 0.5 && title?.frame.maxY == one.minY, "and its header: \(String(describing: title?.frame))")
     if let first = cell(list, 0) {
         var content = first.defaultContentConfiguration()
@@ -511,6 +511,47 @@ func runListSwipeTests() {
     list.layoutIfNeeded()
     Finger(window, 28, row.midY, at: 40030).up(at: 40030.05)
     check((cell(list, 1)?.bounds.minX ?? 0) > 40, "a delete accessory uncovers them too")
+    window.isHidden = true
+    for rightToLeft in [false, true] { runListSwipeSideTests(rightToLeft: rightToLeft) }
+}
+
+/// Which end's actions a drag asks for, and where they and the content go, in a list of either direction. As documented, the
+/// leading actions are those a drag away from the leading edge shows.
+private func runListSwipeSideTests(rightToLeft: Bool) {
+    let source = ListSource()
+    var asked: [String] = []
+    var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
+    func provider(_ name: String) -> (IndexPath) -> UISwipeActionsConfiguration? {
+        { _ in
+            asked.append(name)
+            return UISwipeActionsConfiguration(actions: [UIContextualAction(style: .normal, title: name) { _, _, done in done(true) }])
+        }
+    }
+    configuration.leadingSwipeActionsConfigurationProvider = provider("leading")
+    configuration.trailingSwipeActionsConfigurationProvider = provider("trailing")
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480)), list = makeList(configuration, source)
+    if rightToLeft { list.semanticContentAttribute = .forceRightToLeft }
+    window.addSubview(list)
+    window.makeKeyAndVisible()
+    list.layoutIfNeeded()
+    guard let row = cell(list, 1) else { return check(false, "a row") }
+    let y = row.convert(row.bounds, to: nil).midY
+    for (index, distance) in [100, -100].enumerated() as EnumeratedSequence<[CGFloat]> {
+        asked = []
+        let time = 41000 + Double(index) * 20, finger = Finger(window, 160, y, at: time)
+        for step in 1...10 { finger.move(160 + distance * CGFloat(step) / 10, y, at: time + Double(step) * 0.2) }
+        let name = "right to left \(rightToLeft), a drag by \(distance)"
+        check(asked == [(distance > 0) != rightToLeft ? "leading" : "trailing"], "the end asked, \(name): \(asked)")
+        let middle = row.contentView.convert(CGPoint(x: row.contentView.bounds.midX, y: 0), to: nil).x
+        check(abs(middle - (160 + distance)) < 1, "the content follows the finger, \(name): \(middle)")
+        let strip = row.subviews.last.map { $0.convert($0.bounds, to: nil) } ?? .null
+        check(distance > 0 ? abs(strip.minX) < 1 && abs(strip.maxX - 100) < 1 : abs(strip.minX - 220) < 1 && abs(strip.maxX - 320) < 1,
+              "the button is where the content was, \(name): \(strip)")
+        finger.up(at: time + 2.2)
+        check(distance > 0 ? row.bounds.minX < -40 : row.bounds.minX > 40, "the row stays open, \(name): \(row.bounds)")
+        Finger(window, 160, y + 100, at: time + 10).up(at: time + 10.05)
+        check(row.bounds.minX == 0, "and closes, \(name)")
+    }
     window.isHidden = true
 }
 

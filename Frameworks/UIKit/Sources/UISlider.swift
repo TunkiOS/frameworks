@@ -160,39 +160,42 @@ extension UISlider {
 
     // MARK: Geometry
 
-    /// The minimum value image's place, at the left end.
+    /// The minimum value image's place, at the left end, or the right one from right to left.
     @objc(minimumValueImageRectForBounds:) func minimumValueImageRect(forBounds bounds: CGRect) -> CGRect {
         let size = minimumValueImage?.size ?? .zero
-        return SliderGeometry.valueImageRect(bounds: Box(bounds), imageWidth: Double(size.width), imageHeight: Double(size.height), atMaximumEnd: false).cgRect
+        return SliderGeometry.valueImageRect(bounds: Box(bounds), imageWidth: Double(size.width), imageHeight: Double(size.height), atMaximumEnd: runsRightToLeft).cgRect
     }
 
-    /// The maximum value image's place, at the right end.
+    /// The maximum value image's place, at the other end.
     @objc(maximumValueImageRectForBounds:) func maximumValueImageRect(forBounds bounds: CGRect) -> CGRect {
         let size = maximumValueImage?.size ?? .zero
-        return SliderGeometry.valueImageRect(bounds: Box(bounds), imageWidth: Double(size.width), imageHeight: Double(size.height), atMaximumEnd: true).cgRect
+        return SliderGeometry.valueImageRect(bounds: Box(bounds), imageWidth: Double(size.width), imageHeight: Double(size.height), atMaximumEnd: !runsRightToLeft).cgRect
     }
 
     /// The track, between any value images.
     @objc(trackRectForBounds:) func trackRect(forBounds bounds: CGRect) -> CGRect {
         SliderGeometry.trackRect(bounds: Box(bounds), minimumImageWidth: Double(minimumValueImageRect(forBounds: bounds).width),
-                                 maximumImageWidth: Double(maximumValueImageRect(forBounds: bounds).width)).cgRect
+                                 maximumImageWidth: Double(maximumValueImageRect(forBounds: bounds).width), rightToLeft: runsRightToLeft).cgRect
     }
 
     /// The thumb for a value.
     @objc(thumbRectForBounds:trackRect:value:) func thumbRect(forBounds bounds: CGRect, trackRect rect: CGRect, value: Float) -> CGRect {
         var range = sliderRecord.range
         range.setValue(value)
-        return SliderGeometry.thumbRect(bounds: Box(bounds), track: Box(rect), fraction: Double(range.fraction)).cgRect
+        return SliderGeometry.thumbRect(bounds: Box(bounds), track: Box(rect), fraction: Double(range.fraction), rightToLeft: runsRightToLeft).cgRect
     }
 
     /// A slider's own size: its thumb's width and height when asked for nothing.
-    /// QUIRK: sizeThatFits: answers 37 by 34 points; observed on Mac Catalyst 27.0, pinned by runValueControlTests.
+    /// QUIRK: sizeThatFits: answers 37 by 34 points, more with value images; observed on Mac Catalyst 27.0, pinned by
+    /// runValueControlTests and runMirroredControlTests.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
-        CGSize(width: SliderGeometry.thumbWidth, height: SliderGeometry.height)
+        let (least, most) = (minimumValueImage?.size ?? .zero, maximumValueImage?.size ?? .zero)
+        let fitting = SliderGeometry.fittingSize(minimumImage: (Double(least.width), Double(least.height)), maximumImage: (Double(most.width), Double(most.height)))
+        return CGSize(width: fitting.width, height: fitting.height)
     }
 
-    /// No width of its own, the slider's height.
-    @objc public override var intrinsicContentSize: CGSize { CGSize(width: -1, height: SliderGeometry.height) }
+    /// No width of its own, the slider's height or that of a taller value image.
+    @objc public override var intrinsicContentSize: CGSize { CGSize(width: -1, height: sizeThatFits(.zero).height) }
 
     // MARK: Tracking
 
@@ -222,7 +225,7 @@ extension UISlider {
     /// Moves the value to where the thumb's middle is dragged to.
     @nonobjc final func drag(to x: CGFloat) {
         let track = trackRect(forBounds: bounds)
-        let fraction = SliderGeometry.fraction(atThumbCenter: Double(x - sliderRecord.grabOffset), track: Box(track))
+        let fraction = SliderGeometry.fraction(atThumbCenter: Double(x - sliderRecord.grabOffset), track: Box(track), rightToLeft: runsRightToLeft)
         let old = value
         setValue(sliderRecord.range.value(atFraction: Float(fraction)), animated: false)
         guard value != old else { return }
@@ -243,12 +246,14 @@ extension UISlider {
         guard let ctx = UIGraphicsGetCurrentContext() else { return }
         let track = trackRect(forBounds: bounds)
         let thumb = thumbRect(forBounds: bounds, trackRect: track, value: value)
-        let split = sliderRecord.style == SliderRecord.thumbless ? track.minX + track.width * CGFloat(sliderRecord.range.fraction) : thumb.midX
-        let before = CGRect(x: track.minX, y: track.minY, width: max(split - track.minX, 0), height: track.height)
+        func along(_ fraction: CGFloat) -> CGFloat { runsRightToLeft ? track.maxX - track.width * fraction : track.minX + track.width * fraction }
+        let split = sliderRecord.style == SliderRecord.thumbless ? along(CGFloat(sliderRecord.range.fraction)) : thumb.midX
+        let before = runsRightToLeft ? CGRect(x: split, y: track.minY, width: max(track.maxX - split, 0), height: track.height)
+                                     : CGRect(x: track.minX, y: track.minY, width: max(split - track.minX, 0), height: track.height)
         ControlDrawing.fill(track, radius: track.height / 2, color: maximumTrackTintColor ?? ControlDrawing.track, in: ctx)
         let fill = ControlDrawing.dimmed(minimumTrackTintColor ?? tintColor, enabled: isEnabled)
         if let configuration = sliderRecord.track {
-            let neutral = track.minX + track.width * CGFloat(min(max(configuration.neutralValue, 0), 1))
+            let neutral = along(CGFloat(min(max(configuration.neutralValue, 0), 1)))
             let filled = CGRect(x: min(neutral, split), y: track.minY, width: abs(split - neutral), height: track.height)
             ControlDrawing.fill(filled, radius: track.height / 2, color: fill, in: ctx)
             drawTicks(of: configuration, on: track, in: ctx)
@@ -286,7 +291,7 @@ extension UISlider {
     @nonobjc func drawTicks(of configuration: SliderTrack, on track: CGRect, in ctx: CGContext) {
         let side = UISlider.tickDiameter
         for position in configuration.tickPositions where (0...1).contains(position) {
-            let x = track.minX + track.width * CGFloat(position)
+            let x = runsRightToLeft ? track.maxX - track.width * CGFloat(position) : track.minX + track.width * CGFloat(position)
             let mark = CGRect(x: x - side / 2, y: track.midY - side / 2, width: side, height: side)
             ControlDrawing.fillCircle(mark, color: ControlDrawing.dimmed(ControlDrawing.secondary, enabled: isEnabled), in: ctx)
         }

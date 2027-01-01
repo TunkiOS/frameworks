@@ -346,6 +346,19 @@ private func runCoordinateTests() {
     top.isGeometryFlipped = false
     inner.isGeometryFlipped = false
 
+    // QUIRK: a layer whose horizontal axis is flipped mirrors its own coordinates in its bounds; read on Mac Catalyst 27.0.
+    top.setValue(true, forKey: "flipsHorizontalAxis")
+    check(top.convert(CGPoint(x: 1, y: 1), to: nil) == CGPoint(x: 349, y: 251), "a layer flipped across reflects its points: \(top.convert(CGPoint(x: 1, y: 1), to: nil))")
+    check(inner.convert(CGPoint(x: 1, y: 1), to: top) == CGPoint(x: 16, y: 16), "a sublayer's points convert to it unchanged: \(inner.convert(CGPoint(x: 1, y: 1), to: top))")
+    check(inner.convert(CGPoint(x: 1, y: 1), to: nil) == CGPoint(x: 334, y: 266), "and are reflected on the way out: \(inner.convert(CGPoint(x: 1, y: 1), to: nil))")
+    inner.setValue(true, forKey: "flipsHorizontalAxis")
+    check(inner.convert(CGPoint(x: 1, y: 1), to: top) == CGPoint(x: 24, y: 16), "a sublayer flipped too reflects within its own bounds")
+    check(inner.convert(CGPoint(x: 1, y: 1), to: nil) == CGPoint(x: 326, y: 266), "and reads as ever in a mirrored place")
+    check(top.hitTest(CGPoint(x: 328, y: 268)) === inner && top.hitTest(CGPoint(x: 268, y: 268)) !== inner, "where it is hit")
+    inner.setValue(false, forKey: "flipsHorizontalAxis")
+    top.setValue(false, forKey: "flipsHorizontalAxis")
+    check(inner.convert(CGPoint(x: 1, y: 1), to: nil) == CGPoint(x: 266, y: 266), "and is put back")
+
     // Transforms of the top layer apply to its own space.
     top.transform = CATransform3DMakeScale(2, 2, 1)
     check(top.convert(CGPoint(x: 1, y: 1), to: nil) == CGPoint(x: 202, y: 202), "a scaled top layer")

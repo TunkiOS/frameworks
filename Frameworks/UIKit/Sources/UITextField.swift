@@ -356,6 +356,12 @@ extension UITextField {
     /// and LineTruncationTests.
     @objc(textRectForBounds:) func textRect(forBounds bounds: CGRect) -> CGRect {
         let insets = TextFieldValues.insets(field.borderStyle)
+        if runsRightToLeft {
+            return TextFieldLayout.mirroredTextRect(
+                bounds: bounds, insets: .init(top: Double(insets.top), left: Double(insets.left), bottom: Double(insets.bottom), right: Double(insets.right)),
+                leadingWidth: showsLeftView ? field.leftView.map { Double($0.bounds.width) } : nil,
+                trailingWidth: showsRightView ? field.rightView.map { Double($0.bounds.width) } : nil, showsClearButton: showsClearButton, scale: pixelScale)
+        }
         let trailing: TextFieldLayout.Trailing
         if showsRightView, field.rightView != nil {
             trailing = .view(minX: Double(rightViewRect(forBounds: bounds).minX))
@@ -407,17 +413,19 @@ extension UITextField {
     /// A 19-point square 24 points in from the trailing edge, centered from top to bottom, on whole points
     /// (`TextFieldLayout.clearButtonRect`).
     /// QUIRK: the square's size and place do not depend on the border style; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
-    @objc(clearButtonRectForBounds:) func clearButtonRect(forBounds bounds: CGRect) -> CGRect { TextFieldLayout.clearButtonRect(bounds: bounds) }
+    @objc(clearButtonRectForBounds:) func clearButtonRect(forBounds bounds: CGRect) -> CGRect { TextFieldLayout.clearButtonRect(bounds: bounds, rightToLeft: runsRightToLeft) }
 
     /// The leading view's size, centered from top to bottom, from a whole pixel.
     /// QUIRK: the rectangle starts at 0, whatever the bounds' origin, and without a view it has no size and sits at the middle; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// QUIRK: from right to left the left view is at the right, and this is the rectangle of the right view, which is at the
+    /// left; observed on Mac Catalyst 27.0, pinned by runMirroredControlTests.
     @objc(leftViewRectForBounds:) func leftViewRect(forBounds bounds: CGRect) -> CGRect {
-        TextFieldLayout.sideRect(size: field.leftView?.bounds.size ?? .zero, minX: 0, bounds: bounds, scale: pixelScale)
+        TextFieldLayout.sideRect(size: (runsRightToLeft ? field.rightView : field.leftView)?.bounds.size ?? .zero, minX: 0, bounds: bounds, scale: pixelScale)
     }
 
     /// The trailing view's size against the trailing edge, centered from top to bottom, from a whole pixel.
     @objc(rightViewRectForBounds:) func rightViewRect(forBounds bounds: CGRect) -> CGRect {
-        let size = field.rightView?.bounds.size ?? .zero
+        let size = (runsRightToLeft ? field.leftView : field.rightView)?.bounds.size ?? .zero
         return TextFieldLayout.sideRect(size: size, minX: Double(bounds.maxX - size.width), bounds: bounds, scale: pixelScale)
     }
 
@@ -458,8 +466,9 @@ extension UITextField {
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
         fitFont()
-        for (view, shows, rect) in [(field.leftView, showsLeftView, leftViewRect(forBounds: bounds)),
-                                    (field.rightView, showsRightView, rightViewRect(forBounds: bounds))] {
+        let (atLeft, atRight) = (leftViewRect(forBounds: bounds), rightViewRect(forBounds: bounds))
+        for (view, shows, rect) in [(field.leftView, showsLeftView, runsRightToLeft ? atRight : atLeft),
+                                    (field.rightView, showsRightView, runsRightToLeft ? atLeft : atRight)] {
             guard let view else { continue }
             if shows {
                 if view.superview !== self { addSubview(view) }
@@ -493,7 +502,8 @@ extension UITextField {
         size.width += CGFloat(TextFieldLayout.sideWidth(
             leading: showsLeftView ? field.leftView.map { Double($0.bounds.width) } : nil,
             trailing: showsRightView ? field.rightView.map { Double($0.bounds.width) } : nil,
-            showsClearButton: showsClearButton, trailingInset: Double(TextFieldValues.insets(field.borderStyle).right), scale: pixelScale))
+            showsClearButton: showsClearButton, trailingInset: Double(TextFieldValues.insets(field.borderStyle).right), scale: pixelScale,
+            rightToLeft: runsRightToLeft))
         return size
     }
 

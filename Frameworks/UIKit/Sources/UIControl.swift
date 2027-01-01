@@ -82,7 +82,7 @@ extension UIControl {
 
     /// The horizontal alignment with leading and trailing made left or right; the layout is left to right.
     @objc var effectiveContentHorizontalAlignment: UIControl.ContentHorizontalAlignment {
-        UIControl.ContentHorizontalAlignment(rawValue: ContentAlignment.effective(controlRecord.horizontalAlignment.rawValue, rightToLeft: false)) ?? .center
+        UIControl.ContentHorizontalAlignment(rawValue: ContentAlignment.effective(controlRecord.horizontalAlignment.rawValue, rightToLeft: runsRightToLeft)) ?? .center
     }
 
     /// Whether a touch is being followed.

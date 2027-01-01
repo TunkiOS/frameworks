@@ -60,7 +60,7 @@ extension UIListContentView {
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize {
         guard listContent.configured else { return CGSize(width: 0, height: ownMargins.top + ownMargins.bottom) }
         let width = size.width > 0 ? size.width : CGFloat.greatestFiniteMagnitude
-        return placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize
+        return atLeast(placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize)
     }
 
     /// The size the content needs on one unbounded line.
@@ -68,15 +68,20 @@ extension UIListContentView {
         guard listContent.configured else {
             return CGSize(width: UIView.noIntrinsicMetric, height: ownMargins.top + ownMargins.bottom)
         }
-        return placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize
+        return atLeast(placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize)
     }
 
     /// Places the image and labels by the configuration.
     @objc open override func layoutSubviews() {
         super.layoutSubviews()
         guard listContent.configured else { return }
-        let frames = placement(in: bounds)
+        var frames = placement(in: bounds)
         let record = listContent
+        if runsRightToLeft {
+            frames.image = frames.image?.mirrored(in: bounds)
+            frames.text = frames.text?.mirrored(in: bounds)
+            frames.secondaryText = frames.secondaryText?.mirrored(in: bounds)
+        }
         record.imageView.frame = frames.image ?? .zero
         record.textLabel.frame = frames.text ?? .zero
         record.secondaryLabel.frame = frames.secondaryText ?? .zero
@@ -87,6 +92,14 @@ extension UIListContentView {
 }
 
 extension UIListContentView {
+    /// A size no lower than the content's least height.
+    ///
+    /// QUIRK: it has that height whatever its text and margins, in a cell or a header and on its own; observed on Mac Catalyst
+    /// 27.0, pinned by runListCellHeightTests.
+    @nonobjc func atLeast(_ size: CGSize) -> CGSize {
+        CGSize(width: size.width, height: max(size.height, listContent.value._minimumHeight(for: traitCollection)))
+    }
+
     /// Whether a configuration is list content, the only kind the view shows.
     @objc(supportsConfiguration:) func __supportsConfiguration(_ configuration: any __UIContentConfiguration) -> Bool {
         configuration is __UIListContentConfiguration
@@ -99,6 +112,10 @@ extension UIListContentView {
         record.value = value
         record.configured = true
         directionalLayoutMargins = value.directionalLayoutMargins
+        var preserved: UIRectEdge = []
+        if value.axesPreservingSuperviewLayoutMargins.contains(.horizontal) { preserved.formUnion([.left, .right]) }
+        if value.axesPreservingSuperviewLayoutMargins.contains(.vertical) { preserved.formUnion([.top, .bottom]) }
+        layoutRecord.preservedMarginEdges = preserved
         alpha = value._alpha
         configure(record.textLabel, text: value.text, attributed: value.attributedText, properties: value.textProperties)
         configure(record.secondaryLabel, text: value.secondaryText, attributed: value.secondaryAttributedText,
@@ -156,6 +173,22 @@ extension UIListContentView {
     }
 
     /// Where the shown parts go in a rectangle, by UIKitPrivate's list content rules.
+    /// The margins around the content: the configuration's, or those of the view it is in on the axes that keep them, where
+    /// they are larger.
+    @nonobjc private var shownMargins: (top: CGFloat, leading: CGFloat, bottom: CGFloat, trailing: CGFloat) {
+        var margins = effectiveMargins
+        if insetsLayoutMarginsFromSafeArea {
+            margins.top -= safeAreaInsets.top; margins.bottom -= safeAreaInsets.bottom
+            margins.left -= safeAreaInsets.left; margins.right -= safeAreaInsets.right
+        }
+        if let header = superview as? UITableViewHeaderFooterView, header.superview == nil, layoutRecord.preservedMarginEdges.contains(.left) {
+            // A header is measured before it is in the table whose margins it will keep.
+            margins.left = max(margins.left, header.headerFooter.tableMargins.left)
+            margins.right = max(margins.right, header.headerFooter.tableMargins.right)
+        }
+        return runsRightToLeft ? (margins.top, margins.right, margins.bottom, margins.left) : (margins.top, margins.left, margins.bottom, margins.right)
+    }
+
     @nonobjc func placement(in rect: CGRect) -> ListContentLayout.Frames {
         let record = listContent
         let value = record.value
@@ -169,8 +202,7 @@ extension UIListContentView {
         }
         let reserved = value.imageProperties.reservedLayoutSize
         let content = ListContentLayout.Content(
-            margins: (value.directionalLayoutMargins.top, value.directionalLayoutMargins.leading,
-                      value.directionalLayoutMargins.bottom, value.directionalLayoutMargins.trailing),
+            margins: shownMargins,
             imageSize: imageSize,
             reservedImageSize: CGSize(width: max(0, reserved.width), height: max(0, reserved.height)),
             imageToTextPadding: value.imageToTextPadding, horizontalPadding: value.textToSecondaryTextHorizontalPadding,

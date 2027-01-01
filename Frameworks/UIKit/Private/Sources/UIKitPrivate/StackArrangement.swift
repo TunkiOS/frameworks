@@ -19,6 +19,8 @@ public struct StackDescription {
     public var alignment = 0
     /// The space after each arranged view, in the order of `arranged`.
     public var spacingAfter: [Double] = []
+    /// The stack's own spacing, which a proportional fill counts whatever a view's own space is.
+    public var spacing: Double?
     /// Whether the views keep within the stack's layout margins rather than its edges.
     public var marginsRelative = false
     /// Whether the space between views that run down is from the last baseline of one to the first of the next.
@@ -77,10 +79,20 @@ public enum StackArrangement {
             if let before {
                 made.append(C(of(view, leading), 0, of(before, trailing), constant: (spacing(after: before) / 2).rounded()))
             } else {
-                made.append(C(of(view, leading), 0, edge(leading)))
+                made.append(C(of(view, leading), 0, edge(visible.isEmpty ? trailing : leading)))
             }
-            made.append(C(of(view, near), 0, edge(near)))
-            made.append(C(of(view, far), 0, edge(far)))
+            // QUIRK: across the axis it stands where its alignment puts it, at its own size, and does not make the stack
+            // thicker; observed on Mac Catalyst 27.0 with views of 20, 35 and 10 points and the second hidden, pinned by
+            // stackHiddenAcross and runStackRuleTests.
+            switch description.alignment {
+            case 1, 2: made.append(C(of(view, near), 0, edge(near)))
+            case 3: made.append(C(of(view, middle), 0, edge(middle)))
+            case 4, 5: made.append(C(of(view, far), 0, edge(far)))
+            default:
+                made.append(C(of(view, near), 0, edge(near)))
+                // A stack with nothing on show is empty across too.
+                if !visible.isEmpty { made.append(C(of(view, far), 0, edge(far))) }
+            }
         }
         guard let first = visible.first, let last = visible.last else { return made }
 
@@ -108,11 +120,17 @@ public enum StackArrangement {
                 guard let index = description.arranged.firstIndex(of: view), index < description.intrinsicLengths.count else { return 0 }
                 return max(description.intrinsicLengths[index] ?? 0, 0)
             }
-            let gaps = pairs.reduce(0.0) { $0 + spacing(after: $1.0) }
+            // QUIRK: the space a view has of its own counts as the stack's spacing; observed on Mac Catalyst 27.0 with a space
+            // of 15 among 6, pinned by stackProportionsWithASpace and runStackRuleTests.
+            let gaps = pairs.reduce(0.0) { $0 + (description.spacing ?? spacing(after: $1.0)) }
             let total = lengths.reduce(0, +) + gaps
             if total > 0 {
-                for (view, own) in zip(visible.dropLast(), lengths) {
-                    made.append(C(of(view, length), 0, .difference(edge(leading), edge(trailing)), multiplier: own / total, priority: 999))
+                // QUIRK: the last is held to its share too, less than the others, so that a stack whose views have spaces of their
+                // own asks for the length where every share and space fits; observed on Mac Catalyst 27.0 with views of 30, 50
+                // and 20 points, pinned by stackProportionsWithASpace and runStackRuleTests.
+                for (index, (view, own)) in zip(visible, lengths).enumerated() {
+                    made.append(C(of(view, length), 0, .difference(edge(leading), edge(trailing)), multiplier: own / total,
+                                  priority: index == visible.count - 1 ? 998 : 999))
                 }
             }
         case 3:
@@ -125,9 +143,11 @@ public enum StackArrangement {
         case 4:
             if pairs.count > 1 {
                 let center = horizontal ? 9 : 10
+                // QUIRK: views that resist being compressed at 150 or more are not for the sake of it; observed on Mac Catalyst
+                // 27.0 with priorities of 20 to 999, pinned by stackCenteringGivesWay and runStackRuleTests.
                 let step = ConstraintModel.Anchor.difference(of(pairs[0].0, center), of(pairs[0].1, center))
                 for (before, after) in pairs.dropFirst() {
-                    made.append(C(.difference(of(before, center), of(after, center)), 0, step, priority: 999))
+                    made.append(C(.difference(of(before, center), of(after, center)), 0, step, priority: 149.5))
                 }
             }
         default:

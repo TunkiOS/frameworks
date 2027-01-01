@@ -231,6 +231,7 @@ extension UIView {
             layer.frame = newValue
             sizeChanged(from: old)
             safeAreaMayHaveMoved(whole: old != layer.bounds.size)
+            if old != layer.bounds.size { (self as? UIScrollView)?.keepOffsetInRange() }
         }
     }
 
@@ -241,7 +242,9 @@ extension UIView {
             let old = layer.bounds.size
             layer.bounds = newValue
             sizeChanged(from: old)
-            if old != newValue.size { safeAreaMayHaveMoved(whole: true) }
+            guard old != newValue.size else { return }
+            safeAreaMayHaveMoved(whole: true)
+            (self as? UIScrollView)?.keepOffsetInRange()
         }
     }
 
@@ -540,7 +543,7 @@ extension UIView {
         get { record.background }
         set {
             record.background = newValue
-            layer.backgroundColor = newValue?.cgColor
+            showBackgroundColor()
             // QUIRK: a view that draws itself is drawn again for a new background; observed on Mac Catalyst 27.0, pinned by
             // runBlankContentsTests.
             if drawsItself { setNeedsDisplay() }
@@ -762,6 +765,8 @@ final class ViewRecord {
     var tag = 0
     var interactive = true
     var background: UIColor?
+    /// The color last given to the layer for it.
+    var shownBackground: CGColor?
     var autoresizing: UIView.AutoresizingMask = []
     var autoresizesSubviews = true
     var needsLayout = true

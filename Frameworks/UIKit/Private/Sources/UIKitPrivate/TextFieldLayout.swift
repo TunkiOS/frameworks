@@ -20,6 +20,8 @@ public enum TextFieldLayout {
         /// A view that starts at a place across.
         case view(minX: Double)
         case clearButton
+        /// A view of a width, and the room of a clear button after the text.
+        case viewAndRoom(width: Double)
     }
 
     /// The width a clear button that shows takes from the text: the button's 19 points, the 5 after it and 3 before.
@@ -63,10 +65,24 @@ public enum TextFieldLayout {
             case .nothing: break
             case .view(let edge): maxX = max(edge, minX)
             case .clearButton: maxX = max(maxX - clearButtonRoom, minX)
+            case .viewAndRoom(let width): maxX = max(maxX - clearButtonRoom - width, minX)
             }
         }
         let room = LineTruncation.textRoom(minX: minX, minY: minY, maxX: maxX, maxY: maxY, scale: scale)
         return CGRect(x: room.minX, y: room.minY, width: room.maxX - room.minX, height: room.maxY - room.minY)
+    }
+
+    /// The text's rectangle in a field that runs from right to left: what leads is at the right and what trails at the left.
+    /// QUIRK: a trailing view that shows also takes the room of a clear button, whether one may show or not: in a field 200
+    /// points wide one of 30 leaves the text 143 points from 57, where it has 170 from left to right. Observed with
+    /// `textRect(forBounds:)` for every border style, with and without each view, on Mac Catalyst 27.0, pinned by
+    /// TextFieldLayoutTests and runMirroredControlTests.
+    public static func mirroredTextRect(bounds: CGRect, insets: Insets, leadingWidth: Double? = nil, trailingWidth: Double? = nil,
+                                        showsClearButton: Bool = false, scale: Double) -> CGRect {
+        let turned = Insets(top: insets.top, left: insets.right, bottom: insets.bottom, right: insets.left)
+        let rect = textRect(bounds: bounds, insets: turned, leadingWidth: leadingWidth,
+                            trailing: trailingWidth.map { .viewAndRoom(width: $0) } ?? (showsClearButton ? .clearButton : .nothing), scale: scale)
+        return CGRect(x: bounds.minX + bounds.maxX - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
     }
 
     /// A span with room taken from both ends; where the ends would cross, the middle between them.
@@ -80,8 +96,9 @@ public enum TextFieldLayout {
     /// and 30 high, at 77 in bounds 100.5 wide; observed with `clearButtonRect(forBounds:)` for 1350 bounds on Mac
     /// Catalyst 27.0, pinned by TextFieldLayoutTests and TextLayoutMetricsTests. (There a corner that comes out at
     /// exactly half a point goes to 0 and not to 1, which is not done here.)
-    public static func clearButtonRect(bounds: CGRect) -> CGRect {
-        CGRect(x: (bounds.maxX - 24).rounded(), y: (bounds.midY - 9.5).rounded(), width: 19, height: 19)
+    /// From right to left it is 5 points after the left edge.
+    public static func clearButtonRect(bounds: CGRect, rightToLeft: Bool = false) -> CGRect {
+        CGRect(x: rightToLeft ? (bounds.minX + 5).rounded() : (bounds.maxX - 24).rounded(), y: (bounds.midY - 9.5).rounded(), width: 19, height: 19)
     }
 
     /// The rectangle of a view at one side, centered from top to bottom; without a view it has no size.
@@ -205,12 +222,15 @@ public enum TextFieldLayout {
     /// QUIRK: a leading view adds its width, down to a pixel; a trailing one its width, to the nearest pixel, less the
     /// border's trailing inset; a clear button that shows, 27 points, unless a trailing view takes its place. A view
     /// 10.3 points wide adds 10 before the text and 10.5 after it, and one of 50 adds 43 after the text of a bezeled
-    /// field; the views' heights add nothing. Observed with `intrinsicContentSize` on Mac Catalyst 27.0 (two pixels to
+    /// field; the views' heights add nothing. From right to left the trailing view adds its width, down to a pixel, and the
+    /// clear button's room, whatever the border: 57 for one of 30 and 37 for one of 10.3. Observed with `intrinsicContentSize` on Mac Catalyst 27.0 (two pixels to
     /// a point), pinned by TextFieldLayoutTests and TextLayoutMetricsTests.
-    public static func sideWidth(leading: Double?, trailing: Double?, showsClearButton: Bool, trailingInset: Double, scale: Double) -> Double {
+    public static func sideWidth(leading: Double?, trailing: Double?, showsClearButton: Bool, trailingInset: Double, scale: Double,
+                                 rightToLeft: Bool = false) -> Double {
         var width = leading.map { ($0 * scale).rounded(.down) / scale } ?? 0
         if let trailing {
-            width += max(nearest(trailing, scale) - trailingInset, 0)
+            // From right to left the whole view and the room of a clear button, as `mirroredTextRect` takes them.
+            width += rightToLeft ? down(trailing, scale) + clearButtonRoom : max(nearest(trailing, scale) - trailingInset, 0)
         } else if showsClearButton {
             width += clearButtonRoom
         }
@@ -220,6 +240,7 @@ public enum TextFieldLayout {
     // MARK: Pixels
 
     private static func up(_ value: Double, _ scale: Double) -> Double { scale > 0 ? (value * scale).rounded(.up) / scale : value }
+    private static func down(_ value: Double, _ scale: Double) -> Double { scale > 0 ? (value * scale).rounded(.down) / scale : value }
     private static func nearest(_ value: Double, _ scale: Double) -> Double { scale > 0 ? (value * scale).rounded() / scale : value }
 }
 

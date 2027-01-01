@@ -37,7 +37,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) BOOL _compatSupportsAdaptiveImageGlyph;
 - (NSAttributedString *)_compatAttributedTextInRange:(UITextRange *)range;
 - (nullable NSDictionary<NSAttributedStringKey, id> *)_compatTextStylingAtPosition:(UITextPosition *)position inDirection:(UITextStorageDirection)direction;
-- (void)_compatInsertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives;
+- (void)_compatInsertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives lowConfidence:(BOOL)lowConfidence;
 - (void)_compatInsertAttributedText:(NSAttributedString *)string;
 - (void)_compatReplaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText;
 - (UITextPlaceholder *)_compatInsertTextPlaceholderWithSize:(CGSize)size;
@@ -205,7 +205,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Types text and keeps the other readings of it with it; how they would be shown is not kept.
 - (void)insertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives style:(UITextAlternativeStyle)style {
-    [self _compatInsertText:text alternatives:alternatives];
+    [self _compatInsertText:text alternatives:alternatives lowConfidence:style == UITextAlternativeStyleLowConfidence];
 }
 
 /// No placeholder is made for dictation, so there is none to give back.
