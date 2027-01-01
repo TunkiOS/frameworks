@@ -745,6 +745,8 @@ jobs:
       - run: Scripts/test-help-32.sh ${{ matrix.arch }}
       # Ink Services, with no handwriting recognizer.
       - run: Scripts/test-ink-32.sh ${{ matrix.arch }}
+      # The HTML Rendering Library, with no renderer.
+      - run: Scripts/test-htmlrendering-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,
