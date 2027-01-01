@@ -20,7 +20,9 @@ directory, `QuartzCore/`.)
   the affine conversions, `IsIdentity`, `IsAffine`, `EqualToTransform`).
 - `CALayer`, as state: geometry (`bounds`, `position`, `zPosition`,
   `anchorPoint`, `transform`, `frame`, `sublayerTransform`,
-  `geometryFlipped`), appearance and contents properties, the layer tree
+  `geometryFlipped`, and `flipsHorizontalAxis`, which no header declares and
+  UIKit's collection view sets to count from its right edge), appearance and
+  contents properties, the layer tree
   (`addSublayer:`, the `insertSublayer:` forms, `replaceSublayer:with:`,
   `removeFromSuperlayer`, `sublayers`, `mask`), point, rectangle and time
   conversion (`nil` is the space above the topmost layer, whose own
