@@ -595,6 +595,8 @@ static OSStatus ArchivedHandler(EventHandlerCallRef call, EventRef event, void *
 extern OSStatus FSPathMakeRef(const UInt8 *path, void *ref, Boolean *isDirectory);
 extern OSErr FSGetCatalogInfo(const void *ref, UInt32 which, void *info, void *name, FSSpec *spec, void *parent);
 extern void FSpCreateResFile(const FSSpec *spec, OSType creator, OSType type, SInt16 script);
+extern OSErr FSpGetFInfo(const FSSpec *spec, void *information);
+extern OSErr FSpSetFInfo(const FSSpec *spec, const void *information);
 // HIServices' shapes.
 extern HIShapeRef HIShapeCreateWithRect(const HIRect *rect);
 extern HIRect *HIShapeGetBounds(HIShapeRef shape, HIRect *bounds);
@@ -696,6 +698,73 @@ static int testTextServicesDialog(void) {
         return 1;
     }
     return 0;
+}
+
+/// The Translation Manager with no translation extensions: an application opens a document of a type it lists, or
+/// any document if it lists '****', and nothing is translated.
+static int testTranslation(void) {
+    char folder[] = "/dev/shm/Load32.XXXXXX", path[64];
+    if (mkdtemp(folder) == NULL) strcpy(folder, "/tmp");
+    snprintf(path, sizeof path, "%s/Note", folder);
+    FILE *made = fopen(path, "wb");
+    if (made) fclose(made);
+    UInt8 reference[80];
+    FSSpec spec, missing;
+    memset(&spec, 0, sizeof spec);
+    OSStatus located = FSPathMakeRef((const UInt8 *)path, reference, NULL);
+    if (located == 0) located = FSGetCatalogInfo(reference, 0, NULL, NULL, &spec, NULL);
+    // The document's type is the first field of its Finder information.
+    OSType information[4] = { 0 };
+    OSErr typed = FSpGetFInfo(&spec, information);
+    information[0] = 'TEXT';
+    if (typed == 0) typed = FSpSetFInfo(&spec, information);
+    missing = spec;
+    memcpy(missing.hidden + 6, "\004Gone", 5);   // the name, after the volume and the folder
+    int failures = 0;
+    if (made == NULL || located != 0 || typed != 0) {
+        printf("CanDocBeOpened: the file can't be made: %d, %d\n", (int)located, typed);
+        failures++;
+    }
+    FileType listed[] = { 'PICT', 'TEXT', 0, '****' }, wild[] = { 'PICT', '****', 0 }, other[] = { 'PICT', 0 };
+    DocOpenMethod method = 9;
+    FileTranslationSpec how;
+    memset(&how, 0, sizeof how);
+    OSErr native = CanDocBeOpened(&spec, 0, 'ttxt', listed, false, &method, &how);
+    DocOpenMethod nativeMethod = method;
+    OSErr wildcard = CanDocBeOpened(&spec, 0, 'ttxt', wild, true, &method, &how);
+    DocOpenMethod wildMethod = method;
+    OSErr cannot = CanDocBeOpened(&spec, 0, 'ttxt', other, false, &method, &how);
+    DocOpenMethod cannotMethod = method;
+    OSErr gone = CanDocBeOpened(&missing, 0, 'ttxt', listed, false, &method, &how);
+    if (native != 0 || nativeMethod != domNative || wildcard != 0 || wildMethod != domWildcard || cannot != -3030
+        || cannotMethod != domCannot || gone != -43 || CanDocBeOpened(NULL, 0, 'ttxt', listed, false, &method, &how) != -50
+        || CanDocBeOpened(&spec, 0, 'ttxt', listed, false, NULL, &how) != -50) {
+        printf("CanDocBeOpened: %d %d, %d %d, %d %d, %d\n", native, nativeMethod, wildcard, wildMethod, cannot, cannotMethod, gone);
+        failures++;
+    }
+    FileType extended[4] = { 'keep', 'keep', 'keep', 'keep' };
+    short extendedCount = 4;
+    Str31 extension = "\004name";
+    method = 9;
+    OSErr extendedResult = ExtendFileTypeList(listed, 2, extended, &extendedCount);
+    OSErr dialog = GetPathFromTranslationDialog(&spec, &spec, listed, &method, &how);
+    OSErr translated = TranslateFile(&spec, &missing, &how);
+    OSErr scrap = TranslateScrap(NULL, NULL, 'TEXT', NULL, kTranslationScrapProgressDialogID);
+    OSErr named = GetTranslationExtensionName(&how, extension);
+    struct stat found;
+    char gonePath[64];
+    snprintf(gonePath, sizeof gonePath, "%s/Gone", folder);
+    if (extendedResult != 0 || extendedCount != 0 || extended[0] != 'keep' || ExtendFileTypeList(listed, 2, extended, NULL) != -50
+        || dialog != -3030 || method != domCannot || translated != -3031 || TranslateFile(&spec, &missing, NULL) != -50
+        || stat(gonePath, &found) == 0 || scrap != -3030 || named != -3031 || extension[0] != 0
+        || GetTranslationExtensionName(NULL, extension) != -50) {
+        printf("the Translation Manager: %d %d, %d %d, %d, %d, %d %d\n", extendedResult, extendedCount, dialog, method, translated, scrap,
+               named, extension[0]);
+        failures++;
+    }
+    unlink(path);
+    rmdir(folder);
+    return failures;
 }
 
 /// Saves a text object's document as plain text with its styles, and reads it back in place, in a new object and in part.
@@ -7207,6 +7276,7 @@ int main(int argc, char **argv) {
         }
         TXNDeleteObject(styled);
         failures += testTextFiles(styledWindow);
+        failures += testTranslation();
         // Text boxes: measured alone, drawn, flush right and refused.
         GrafPtr beforeBox = NULL;
         GetPort(&beforeBox);
