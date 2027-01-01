@@ -2575,6 +2575,16 @@ int main(int argc, char **argv) {
                     printf("PasteboardPutItemFlavor: the scrap has %d, %d, %d and %d bytes after it\n", (int)cleared, (int)putFlavor, (int)gotFlavor, (int)scrapRoom);
                     failures++;
                 }
+                // The text is the scrap's as Unicode text too, translated: kScrapFlavorMaskTranslated is 2.
+                UniChar scrapUnicode[8] = { 0 };
+                Size unicodeRoom = sizeof scrapUnicode;
+                ScrapFlavorFlags unicodeFlags = 99;
+                OSStatus gotFlags = GetScrapFlavorFlags(clipboard, kScrapFlavorTypeUnicode, &unicodeFlags);
+                OSStatus gotUnicode = GetScrapFlavorData(clipboard, kScrapFlavorTypeUnicode, &unicodeRoom, scrapUnicode);
+                if (gotFlags != noError || unicodeFlags != 2 || gotUnicode != noError || unicodeRoom != 10 || scrapUnicode[0] != 'p' || scrapUnicode[4] != 'e') {
+                    printf("GetScrapFlavorData: the text as Unicode is %d, %d, flags %u and %d bytes\n", (int)gotFlags, (int)gotUnicode, (unsigned)unicodeFlags, (int)unicodeRoom);
+                    failures++;
+                }
                 PasteboardClear(board);
                 CFRelease(pasted);
                 CFRelease(board);
