@@ -1809,6 +1809,12 @@ extern OSStatus HIWindowCopyShape(WindowRef inWindow, WindowRegionCode inRegion,
 /// Gives the area of a display where windows may be placed as a shape, which the caller releases.
 extern OSStatus HIWindowCopyAvailablePositioningShape(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape);
 
+/// Gives a context to draw a collapsed window's Dock tile with, and the tile's size. HIWindowReleaseCollapsedDockTileContext ends it.
+extern OSStatus HIWindowCreateCollapsedDockTileContext(WindowRef inWindow, CGContextRef *outContext, HISize *outContextSize);
+
+/// Ends the drawing of a collapsed window's Dock tile, and the context with it.
+extern OSStatus HIWindowReleaseCollapsedDockTileContext(WindowRef inWindow, CGContextRef inContext);
+
 /// The display a window's region is most on, and its bounds without the menu bar.
 extern OSStatus HIWindowGetGreatestAreaDisplay(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 
