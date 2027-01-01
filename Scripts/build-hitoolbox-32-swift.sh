@@ -93,6 +93,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-carbonsound-32.sh" "$arch" "$out"
 # CommonPanels' color picker and Fonts panel calls, which link nothing of ours.
 "$root/Scripts/build-commonpanels-32.sh" "$arch" "$out"
+# SpeechRecognition's calls, which all fail and link nothing of ours.
+"$root/Scripts/build-speechrecognition-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name HIToolbox -o "$out/libHIToolbox.so" $objects \
