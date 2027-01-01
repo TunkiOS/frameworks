@@ -17,6 +17,8 @@ final class ViewLayoutRecord {
     var translates = true
     var needsUpdateConstraints = true
     var margins = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+    /// The margins as they were set for the direction of the content, which decides the sides; nil for margins set by side.
+    var directionalMargins: NSDirectionalEdgeInsets?
     /// Whether the margins were set, even to what they were.
     var marginsAreSet = false
     /// The edges at which the margins are no smaller than the part of the superview's the view overlaps.
@@ -75,22 +77,29 @@ extension UIView {
     @objc var layoutMargins: UIEdgeInsets {
         get { effectiveMargins }
         set {
+            let before = ownMargins
             layoutRecord.marginsAreSet = true
-            guard !insetsEqual(layoutRecord.margins, newValue) else { return }
+            layoutRecord.directionalMargins = nil
             layoutRecord.margins = newValue
-            marginsChanged()
+            if !insetsEqual(before, newValue) { marginsChanged() }
         }
     }
 
+    /// The margins by the direction of the content.
+    /// QUIRK: those set here change sides when the direction changes, and those set by side stay; observed on Mac Catalyst
+    /// 27.0, pinned by runMirroredMarginTests.
     @objc var directionalLayoutMargins: NSDirectionalEdgeInsets {
         get {
-            let margins = layoutMargins
-            return NSDirectionalEdgeInsets(top: margins.top, leading: margins.left, bottom: margins.bottom, trailing: margins.right)
+            let margins = layoutMargins, mirrored = runsRightToLeft
+            return NSDirectionalEdgeInsets(top: margins.top, leading: mirrored ? margins.right : margins.left,
+                                           bottom: margins.bottom, trailing: mirrored ? margins.left : margins.right)
         }
         set {
-            let resolved = ViewInsets.resolve(top: newValue.top, leading: newValue.leading, bottom: newValue.bottom,
-                                              trailing: newValue.trailing, rightToLeft: false)
-            layoutMargins = UIEdgeInsets(top: resolved.top, left: resolved.left, bottom: resolved.bottom, right: resolved.right)
+            let before = ownMargins
+            layoutRecord.marginsAreSet = true
+            layoutRecord.directionalMargins = newValue
+            layoutRecord.margins = ownMargins
+            if !insetsEqual(before, ownMargins) { marginsChanged() }
         }
     }
 
@@ -172,7 +181,12 @@ extension UIView {
     }
 
     /// The margins the view was given, without what the safe area and the superview add.
-    @nonobjc var ownMargins: UIEdgeInsets { hasLayoutRecord ? layoutRecord.margins : UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+    @nonobjc var ownMargins: UIEdgeInsets {
+        guard hasLayoutRecord else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+        guard let given = layoutRecord.directionalMargins else { return layoutRecord.margins }
+        return insetsOf(ViewInsets.resolve(top: given.top, leading: given.leading, bottom: given.bottom, trailing: given.trailing,
+                                           rightToLeft: runsRightToLeft))
+    }
 
     /// The margins layout uses: the view's own, measured from the safe area if it says so, and no smaller than
     /// the part of its superview's it overlaps if it preserves them.
@@ -192,7 +206,7 @@ extension UIView {
                                                                Double(superview.bounds.width), Double(superview.bounds.height)),
                                              frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
         }
-        let effective = ViewInsets.effectiveMargins(own: layoutInsets(record.margins), safeArea: layoutInsets(safeAreaInsets),
+        let effective = ViewInsets.effectiveMargins(own: layoutInsets(ownMargins), safeArea: layoutInsets(safeAreaInsets),
                                                     insetFromSafeArea: record.insetsMarginsFromSafeArea, superviewMargins: inherited)
         return insetsOf(effective)
     }
@@ -240,7 +254,7 @@ extension UIView {
                             bottom: bounds.maxY - fitted.maxY, right: bounds.maxX - fitted.maxX)
     }
 
-    @nonobjc private func marginsChanged() {
+    @nonobjc func marginsChanged() {
         layoutMarginsDidChange()
         (record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
         constraintsChanged(near: self)
@@ -312,7 +326,7 @@ extension UIView {
         layoutRecord.constraints.append(constraint)
         constraint.setInstalled(on: self)
         ConstraintEngine.inUse = true
-        constraintsChanged(near: self)
+        constraintChanged(constraint, on: self)
     }
 
     @objc(addConstraints:) func addConstraints(_ constraints: [NSLayoutConstraint]) {
@@ -323,7 +337,7 @@ extension UIView {
         guard hasLayoutRecord, let index = layoutRecord.constraints.firstIndex(where: { $0 === constraint }) else { return }
         layoutRecord.constraints.remove(at: index)
         constraint.setInstalled(on: nil)
-        constraintsChanged(near: self)
+        constraintChanged(constraint, on: self)
     }
 
     @objc(removeConstraints:) func removeConstraints(_ constraints: [NSLayoutConstraint]) {
@@ -508,6 +522,16 @@ extension UIView {
     }
 }
 
+/// Marks for layout what a constraint that came or went may move: the superviews of its items, its holder, and all above.
+@MainActor
+func constraintChanged(_ constraint: NSLayoutConstraint, on holder: UIView) {
+    constraintsChanged(near: holder)
+    for item in [constraint.firstSideItem, constraint.secondSideItem] {
+        let view = (item as? UIView)?.superview ?? (item as? UILayoutGuide)?.owningView
+        if let view, view !== holder, view.isDescendant(of: holder) { constraintsChanged(near: view) }
+    }
+}
+
 /// Marks the views around a change for layout: the view and every view above it.
 @MainActor
 func constraintsChanged(near view: UIView?) {
@@ -532,6 +556,8 @@ enum ConstraintEngine {
         var usesConstraints = false
         /// The content guides that a constraint gives a size: one that names more than their leading or top edge.
         var sizedGuides: Set<Int> = []
+        /// The guide that stands for a scroll view's content, by the view's index: its content guide, or one of the model's own.
+        var contentGuides: [Int: Int] = [:]
         /// The views whose baselines the constraints use, with the size their baselines were taken at.
         var baselines: [Int: CGSize] = [:]
     }
@@ -548,7 +574,7 @@ enum ConstraintEngine {
         var built = Built()
         var viewIndex: [ObjectIdentifier: Int] = [:]
         var guideIndex: [ObjectIdentifier: Int] = [:]
-        var constraints: [NSLayoutConstraint] = []
+        var constraints: [(constraint: NSLayoutConstraint, holder: UIView)] = []
         var stacks: [UIStackView] = []
 
         func visit(_ view: UIView, parent: Int?) {
@@ -556,7 +582,9 @@ enum ConstraintEngine {
             viewIndex[ObjectIdentifier(view)] = index
             built.views.append(view)
             var entry = ConstraintModel.View(parent: parent, frame: parent == nil ? CGRect(origin: .zero, size: view.bounds.size) : view.frame)
-            entry.boundsOrigin = view.bounds.origin
+            // QUIRK: only a scroll view's bounds origin counts, and a view in any other stands where it would with none;
+            // observed with a superview scrolled by 20 points on Mac Catalyst 27.0, pinned by runScrolledConstraintTests.
+            if view is UIScrollView { entry.boundsOrigin = view.bounds.origin }
             entry.alignment = layoutInsets(view.alignmentRectInsets)
             if parent != nil {
                 entry.placedByConstraints = !view.translatesAutoresizingMaskIntoConstraints
@@ -570,10 +598,11 @@ enum ConstraintEngine {
                 entry.hugging = view.layoutRecord.hugging
                 entry.compression = view.layoutRecord.compression
                 entry.margins = layoutInsets(view.effectiveMargins)
-                constraints += view.layoutRecord.constraints
+                constraints += view.layoutRecord.constraints.map { ($0, view) }
                 if !view.layoutRecord.constraints.isEmpty { built.usesConstraints = true }
                 for guide in view.layoutRecord.guides {
                     guideIndex[ObjectIdentifier(guide)] = built.model.guides.count
+                    if guide.role == .content { built.contentGuides[index] = built.model.guides.count }
                     built.guides.append(guide)
                     built.model.guides.append(ConstraintModel.Guide(owner: index, insets: view.guideInsets(guide.role).map(layoutInsets),
                                                                     atContentOrigin: guide.role == .content))
@@ -590,41 +619,87 @@ enum ConstraintEngine {
         }
         visit(root, parent: nil)
 
+        var directions: [ObjectIdentifier: Bool] = [:]
+        func runsRightToLeft(_ view: UIView) -> Bool {
+            if let known = directions[ObjectIdentifier(view)] { return known }
+            let found = view.runsRightToLeft
+            directions[ObjectIdentifier(view)] = found
+            return found
+        }
+        /// The view an end of a distance is of: its own, or its guide's owner.
+        func view(of end: NSLayoutAnchor<AnyObject>) -> UIView? {
+            let item = end._compatItem as AnyObject?
+            return item as? UIView ?? (item as? UILayoutGuide)?.owningView
+        }
+        func nearestCommonView(_ one: UIView, _ other: UIView) -> UIView? {
+            var view: UIView? = one
+            while let next = view, !other.isDescendant(of: next) { view = next.superview }
+            return view
+        }
+        /// Where the left edge of the window, or of the outermost view without one, is in the root view.
+        lazy var windowEdge = -Double(root.convert(root.bounds.origin, to: nil).x)
+
         func anchor(_ item: AnyObject?, _ attribute: Int) -> ConstraintModel.Anchor? {
             guard let item else { return nil }
             if attribute == anchorDifferenceAttribute {
                 guard let pair = (item as? [AnyObject])?.map(layoutAnchor), pair.count == 2,
                       let from = anchor(pair[0]._compatItem as AnyObject?, pair[0]._compatAttribute),
                       let to = anchor(pair[1]._compatItem as AnyObject?, pair[1]._compatAttribute) else { return nil }
-                return .difference(from, to)
+                guard ConstraintLayout.isHorizontal(pair[0]._compatAttribute), let start = view(of: pair[0]), let end = view(of: pair[1]),
+                      let span = nearestCommonView(start, end) else { return .difference(from, to) }
+                return .distance(from: .init(from, runsRightToLeft: runsRightToLeft(start)), to: .init(to, runsRightToLeft: runsRightToLeft(end)),
+                                 spanRunsRightToLeft: runsRightToLeft(span), windowEdge: windowEdge)
             }
             if let guide = item as? UILayoutGuide {
                 return guideIndex[ObjectIdentifier(guide)].map { .guide($0, attribute) }
             }
             return viewIndex[ObjectIdentifier(item)].map { .view($0, attribute) }
         }
-        for constraint in constraints {
+        /// The anchor of a scroll view that a constraint ties to something in it: to its content, whose size the constraints
+        /// then give, and not to what it shows, as documented.
+        /// QUIRK: the center, which Apple's documentation leaves out, is that of the view not scrolled, and a guide of the scroll
+        /// view's own is not in it. Observed with 68 layouts on Mac Catalyst 27.0, pinned by runScrolledConstraintTests.
+        func content(_ anchor: ConstraintModel.Anchor?, seenFrom other: AnyObject?) -> ConstraintModel.Anchor? {
+            guard case .view(let index, let attribute)? = anchor, let scrollView = built.views[index] as? UIScrollView, !(11...12).contains(attribute),
+                  let other = other as? UIView ?? (other as? UILayoutGuide)?.owningView, other !== scrollView, other.isDescendant(of: scrollView)
+            else { return anchor }
+            let guide = built.contentGuides[index] ?? built.model.guides.count
+            if built.contentGuides[index] == nil {
+                built.contentGuides[index] = guide
+                built.guides.append(UILayoutGuide())
+                built.model.guides.append(ConstraintModel.Guide(owner: index, insets: nil, atContentOrigin: true))
+            }
+            if !originAttributes.contains(attribute), !(7...10).contains(attribute) { built.sizedGuides.insert(guide) }
+            return .content(guide, attribute)
+        }
+        // The direction of the view that holds a constraint says which way leading is.
+        for (constraint, holder) in constraints {
             for (item, attribute) in [(constraint.firstSideItem, constraint.firstNumberValue), (constraint.secondSideItem, constraint.secondNumberValue)] {
                 if let guide = item as? UILayoutGuide, guide.role == .content, !originAttributes.contains(attribute),
                    let index = guideIndex[ObjectIdentifier(guide)] {
                     built.sizedGuides.insert(index)
                 }
             }
-            guard let first = anchor(constraint.firstSideItem, constraint.firstNumberValue) else { continue }
+            guard var first = anchor(constraint.firstSideItem, constraint.firstNumberValue) else { continue }
             var second: ConstraintModel.Anchor?
             if constraint.secondSideItem != nil {
                 guard let other = anchor(constraint.secondSideItem, constraint.secondNumberValue) else { continue }
-                second = other
+                second = content(other, seenFrom: constraint.firstSideItem)
+                first = content(first, seenFrom: constraint.secondSideItem) ?? first
             }
-            built.model.constraints.append(ConstraintModel.Constraint(
+            var made = ConstraintModel.Constraint(
                 first, constraint.relation.rawValue, second, multiplier: Double(constraint.multiplier), constant: Double(constraint.constant),
-                priority: constraint.priorityNumber))
+                priority: constraint.priorityNumber)
+            // A holder outside what is laid out is an ancestor of it all.
+            made.holder = viewIndex[ObjectIdentifier(holder)] ?? -1
+            built.model.constraints.append(runsRightToLeft(holder) ? made.turnedRightToLeft : made)
         }
         for stack in stacks {
             guard let index = viewIndex[ObjectIdentifier(stack)] else { continue }
             let arranged = stack.arrangedSubviews.compactMap { viewIndex[ObjectIdentifier($0)] }
             guard arranged.count == stack.arrangedSubviews.count else { continue }
-            built.model.constraints += StackArrangement.constraints(stack.arrangement(stackIndex: index, arranged: arranged))
+            let made = StackArrangement.constraints(stack.arrangement(stackIndex: index, arranged: arranged))
+            built.model.constraints += runsRightToLeft(stack) ? made.map(\.turnedRightToLeft) : made
         }
 
         // A baseline is that of the view another names for it, which is where the line of text is.
@@ -642,6 +717,7 @@ enum ConstraintEngine {
                 }
                 return .view(source, attribute)
             case .difference(let from, let to): return .difference(lined(from), lined(to))
+            case .mirrored(let place, let line): return .mirrored(lined(place), at: line)
             default: return anchor
             }
         }
@@ -696,13 +772,14 @@ enum ConstraintEngine {
         if let solution {
             for (index, guide) in built.guides.enumerated() where guide.owningView === view && guide.role.isPlacedByConstraints {
                 guide.solvedFrame = ConstraintLayout.pixelAligned(solution.guideFrames[index], scale: scale)
-                // QUIRK: a scroll view's content size follows its content guide once a constraint sizes the guide, and
-                // not while constraints only place its leading and top edges; observed by constraining the guide's width
-                // alone and its edges alone on Mac Catalyst 27.0, pinned by Tests/ScrollViewAdditionsTests.swift.
-                if guide.role == .content, built.sizedGuides.contains(index), let scrollView = view as? UIScrollView,
-                   scrollView.contentSize != guide.solvedFrame.size {
-                    scrollView.contentSize = guide.solvedFrame.size
-                }
+            }
+            // QUIRK: a scroll view's content size follows its content once a constraint sizes it, and not while constraints only
+            // place its leading and top edges; observed by constraining the content guide's width alone and its edges alone on
+            // Mac Catalyst 27.0, pinned by Tests/ScrollViewAdditionsTests.swift. A table or a collection view keeps its own.
+            if let scrollView = view as? UIScrollView, !(view is UITableView || view is UICollectionView),
+               let index = built.contentGuides.first(where: { built.views[$0.key] === view })?.value, built.sizedGuides.contains(index) {
+                let size = ConstraintLayout.pixelAligned(solution.guideFrames[index], scale: scale).size
+                if scrollView.contentSize != size { scrollView.contentSize = size }
             }
         }
         guard let solution else { return }
