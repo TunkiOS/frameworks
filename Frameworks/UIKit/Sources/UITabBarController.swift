@@ -87,11 +87,11 @@ extension UITabBarController {
         return made.guide
     }
 
-    /// A name for the user's arrangement of the tabs. It is kept, and nothing is saved under it.
+    /// The name the user's arrangement of the tabs is saved under in the program's user defaults; nil for the one they share.
     @available(iOS 18.0, macCatalyst 18.0, *)
     @objc(customizationIdentifier) var customizationIdentifier: String? {
         get { record.customizationIdentifier }
-        set { record.customizationIdentifier = newValue }
+        set { record.customizationIdentifier = newValue; record.arranged = []; arrangeTabs() }
     }
 
     /// The identifier of the tab shown on its own at the end of a compact bar; kept as given, even if it names no tab.
@@ -432,6 +432,7 @@ extension UITabBarController {
     @nonobjc func tabsDidChange() {
         let current = selectedViewController
         refreshTabs(keeping: (record.tabList ?? []).first { $0.made != nil && $0.made === current }, animated: false)
+        arrangeTabs()
     }
 }
 
@@ -555,6 +556,8 @@ final class TabRecord {
     /// The guide around what the bar and the accessory leave of the content.
     var guide: TabContentGuide?
     var customizationIdentifier: String?
+    /// The identifiers of the tabs that have been given what is saved of them.
+    var arranged: Set<String> = []
     var prominentIdentifier: String?
     /// When the bar shrinks, and whether it is shrunken.
     let minimizing = TabBarMinimizer()
