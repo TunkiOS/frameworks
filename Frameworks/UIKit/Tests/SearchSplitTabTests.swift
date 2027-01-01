@@ -127,8 +127,8 @@ func runSplitViewControllerTests() {
     let primary = UIViewController(), secondary = UIViewController()
     split.viewControllers = [primary, secondary]
     check(split.viewControllers.count == 2 && primary.parent == nil, "with no window the controllers are not children yet (system)")
-    check(split.viewController(for: .primary) === primary && split.viewController(for: .secondary) === secondary,
-          "the classic columns")
+    check(split.viewControllers[0] === primary && split.viewControllers[1] === secondary
+          && raisesInChild { _ = split.viewController(for: .primary) }, "the classic controllers, which are in no named column (system)")
 
     let columns = UISplitViewController(style: .doubleColumn)
     let list = UIViewController()
