@@ -1293,7 +1293,7 @@ static OSErr openedApplication(const AppleEvent *event, AppleEvent *reply, SRefC
 }
 // The program's handler for the open documents Apple event: it counts the files and keeps the first one's path.
 static long documentsOpened;
-static char documentOpened[1024];
+static char documentOpened[1024], documentURL[3100];
 static OSErr openedDocuments(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
     extern OSErr AEGetParamDesc(const AppleEvent *event, FourCharCode keyword, DescType desiredType, AEDesc *result);
     extern OSErr AECountItems(const AEDesc *list, long *count);
@@ -1311,6 +1311,9 @@ static OSErr openedDocuments(const AppleEvent *event, AppleEvent *reply, SRefCon
     long size = 0;
     if (AEGetNthPtr(&list, 1, 'fsrf', &keyword, &type, reference, sizeof reference, &size) == 0 && type == 'fsrf' && size == 80)
         FSRefMakePath(reference, (UInt8 *)documentOpened, sizeof documentOpened);
+    // The Apple Event Manager gives a file reference as a file URL, with the File Manager's help.
+    size = 0;
+    if (AEGetNthPtr(&list, 1, 'furl', &keyword, &type, documentURL, sizeof documentURL - 1, &size) == 0 && type == 'furl') documentURL[size] = 0;
     AEDisposeDesc(&list);
     return 0;
 }
@@ -3756,6 +3759,13 @@ int main(int argc, char **argv) {
             }
             if (documentsOpened != 2 || whole[0] == 0 || strcmp(documentOpened, whole) != 0) {
                 printf("the open documents Apple event: %ld files, the first %s, not %s\n", documentsOpened, documentOpened, whole);
+                failures++;
+            }
+            const char *leaf = strrchr(whole, '/');
+            size_t urlLength = strlen(documentURL);
+            if (strncmp(documentURL, "file:///", 8) != 0 || urlLength < strlen(whole) + 7 || leaf == NULL || strchr(documentURL, ' ') != NULL
+                || documentURL[urlLength - 1] == '/') {
+                printf("the open documents Apple event: the first file as a URL is \"%s\"\n", documentURL);
                 failures++;
             }
         }
