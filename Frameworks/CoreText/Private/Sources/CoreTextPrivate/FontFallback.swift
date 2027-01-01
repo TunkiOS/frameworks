@@ -176,6 +176,16 @@ extension FontCatalog {
         return found.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
     }
 
+    // QUIRK: a font of a collection that stands in for one made for a size is made for that size too in vertical text, and is as
+    // it is at every size in text that goes across. Observed on macOS 27.0.1 in the fonts and advances of runs of kana in the
+    // system font at eight sizes; `checkVerticalStandIns` pins it.
+    /// The font that stands in for another in vertical text, if it isn't the one that does so in text that goes across.
+    public func upright(_ found: Typeface, insteadOf face: Typeface) -> Typeface {
+        guard found.tables.isInCollection, let size = face.tables.position("opsz"),
+              let axis = found.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }) else { return found }
+        return found.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
+    }
+
     /// The font to draw a character in that a font hasn't; nil if none has it.
     public func fallback(for character: Character, insteadOf face: Typeface, language: String? = nil) -> Typeface? {
         let scalars = character.unicodeScalars, first = scalars.first!, isOne = scalars.index(after: scalars.startIndex) == scalars.endIndex

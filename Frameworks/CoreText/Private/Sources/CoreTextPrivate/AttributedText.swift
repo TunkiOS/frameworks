@@ -111,6 +111,11 @@ private struct Fallback: FontFallback {
         return Typeface.of(face).flatMap { FontCatalog.shared.fallback(for: character, insteadOf: $0, language: language) }?.face
     }
 
+    func upright(_ face: FontFace, insteadOf own: FontFace) -> FontFace {
+        guard let found = Typeface.of(face), let own = Typeface.of(own) else { return face }
+        return FontCatalog.shared.upright(found, insteadOf: own).face
+    }
+
     func adjusted(_ font: Font) -> Font { Typeface.of(font.face).map { SizedFont($0, size: font.size, matrix: font.matrix).layout } ?? font }
 
     /// The answers are those of the catalog, which change when fonts are added to it or taken from it.

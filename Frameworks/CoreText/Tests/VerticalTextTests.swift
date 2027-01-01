@@ -123,3 +123,24 @@ func checkVerticalDrawing() {
     }
     check(rows(["NSStrikethrough" as CFString: 1]) == 29 ... 30, "\(String(describing: rows(["NSStrikethrough" as CFString: 1])))")
 }
+
+/// The font that stands in for the system's is made for the text's size in vertical text, so its kana go as far down as the
+/// ideographs beside them, and is the same at every size in text that goes across. Observed on macOS 27.0.1.
+func checkVerticalStandIns() {
+    let opticalSize: UInt32 = 0x6F70_737A
+    func kana(_ size: CGFloat, isVertical: Bool) -> (units: CGFloat, place: CGPoint, isSized: Bool)? {
+        let run = runs(line("\u{3042}", [kCTFontAttributeName: CTFontCreateUIFontForLanguage(.system, size, nil)!, kCTVerticalFormsAttributeName: isVertical]))[0]
+        let font = (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont, scale = CGFloat(CTFontGetUnitsPerEm(font)) / size
+        // Another font has them where another language is preferred.
+        guard (CTFontCopyPostScriptName(font) as String).hasPrefix(".CJKSymbolsFallback"), CTFontGetUnitsPerEm(font) == 2179 else { return nil }
+        let place = positions(run)[0]
+        return (CTRunGetTypographicBounds(run, CFRange(), nil, nil, nil) * scale, CGPoint(x: place.x * scale, y: place.y * scale),
+                (CTFontCopyVariation(font) as? [UInt32: Any])?[opticalSize] != nil)
+    }
+    for (size, units) in [(12, 2120), (19, 2120), (19.25, 2102), (19.5, 2084), (19.75, 2066), (20, 2048), (30, 2048)] as [(CGFloat, CGFloat)] {
+        guard let down = kana(size, isVertical: true), let across = kana(size, isVertical: false) else { continue }
+        check(abs(down.units - units) < 0.01 && abs(down.place.x + units / 2) < 0.01 && abs(down.place.y + 2074) < 1 && down.isSized == (size < 20), "\(size) \(down)")
+        // What the font says of tracking is between 11 and 22 units at these sizes.
+        check(10.5 ... 22.5 ~= across.units - 2048 && across.place == .zero && !across.isSized, "\(size) \(across)")
+    }
+}
