@@ -33,13 +33,22 @@ extension UINavigationController {
     @nonobjc func layoutBars() {
         guard let container = viewIfLoaded, let shown = nav.displayed, !nav.following.layingOut else { return }
         hideBarsForHeight()
+        if let enclosing, nav.following.scrollView != nil {
+            // That one's bar follows it from now on.
+            follow(nil)
+            enclosing.nav.following.scrollView = nil
+            enclosing.layoutBars()
+        }
         nav.following.layingOut = true
         defer { nav.following.layingOut = false }
-        let bar = navigationBar, item = shown.navigationItem, around = container.safeAreaInsets, bounds = container.bounds
+        let before = (title: navigationBar.shown?.title ?? 0, basis: nav.following.basis, offset: nav.following.scrollView?.contentOffset)
+        let content = shown.innermostShown, barHidden = nav.barHidden || enclosing != nil
+        let bar = navigationBar, item = content.navigationItem, around = container.safeAreaInsets, bounds = container.bounds
         let compact = BarSizes.isCompactWidth(bounds.width)
         let search = placeSearch(of: item, in: bar, compact: compact)
-        let scrollView = shown.viewIfLoaded.flatMap { shown.contentScrollView(for: .top) ?? firstScrollView(in: $0) }
+        let scrollView = enclosing != nil ? nil : content.viewIfLoaded.flatMap { content.contentScrollView(for: .top) ?? firstScrollView(in: $0) }
         follow(scrollView)
+        bar.isHidden = barHidden
         let expansion = expansion(of: item, stackedSearch: search, scrolls: scrollView != nil)
         let parts = parts(of: expansion, item: item, over: scrollView, top: around.top)
         if bar.shown != parts.shown || bar.atScrollEdge != parts.atEdge {
@@ -52,8 +61,20 @@ extension UINavigationController {
         place(bar, CGRect(x: 0, y: around.top, width: bounds.width, height: height))
         let toolbarHeight = nav.toolbarHidden ? 0 : BarSizes.toolbar
         place(toolbar, CGRect(x: 0, y: bounds.height - around.bottom - BarSizes.toolbar, width: bounds.width, height: BarSizes.toolbar))
-        layOut(shown, in: bounds, around: around, top: nav.barHidden ? 0 : height, bottom: toolbarHeight)
-        placeSearchPresentation(for: item, in: container, top: nav.barHidden ? 0 : height)
+        layOut(shown, in: bounds, around: around, top: barHidden ? 0 : height, bottom: toolbarHeight)
+        placeSearchPresentation(for: item, in: container, top: barHidden ? 0 : height)
+        if before.basis == nav.following.basis, let scrollView, scrollView.contentOffset == before.offset { shiftContent(of: scrollView, by: before.title - (navigationBar.shown?.title ?? 0)) }
+    }
+
+    /// Moves content that a program scrolled along with the large title that came or went.
+    ///
+    /// QUIRK: the content goes up by the title's height as the title goes, and down as it comes back, when the program sets
+    /// the offset; not while the offset is animated. Observed on Mac Catalyst 27.0, pinned by runLargeTitleShiftTests. A
+    /// finger's drag cannot be made there by public API, and leaves the content under the finger here.
+    @nonobjc private func shiftContent(of scrollView: UIScrollView, by distance: CGFloat) {
+        guard distance != 0, !nav.barHidden, scrollView.scroll.phase == .idle, !scrollView.scroll.tracking,
+              scrollView.contentInsetAdjustmentBehavior != .never else { return }
+        scrollView.moveContent(to: CGPoint(x: scrollView.contentOffset.x, y: scrollView.contentOffset.y + distance))
     }
 
     /// Keeps the view of a search the shown controller presents under the bars and over the content, and takes out
@@ -98,7 +119,7 @@ extension UINavigationController {
     /// What the bar shows for an item when it has room for all of it.
     @nonobjc private func expansion(of item: UINavigationItem, stackedSearch: UISearchBar?, scrolls: Bool) -> NavigationBarExpansion {
         var result = NavigationBarExpansion(prompt: item.prompt == nil ? 0 : BarSizes.prompt)
-        let modes = nav.stack.map { LargeTitleMode(rawValue: $0.navigationItem.largeTitleDisplayMode.rawValue) ?? .automatic }
+        let modes = itemsInStack.map { LargeTitleMode(rawValue: $0.largeTitleDisplayMode.rawValue) ?? .automatic }
         if navigationBar.prefersLargeTitles, LargeTitleMode.showsLargeTitle(modes: modes) {
             let attributes = navigationBar.largeAttributes(item.standardAppearance ?? navigationBar.standardAppearance)
             result.title = NavigationBarExpansion.titleHeight(fontSize: (attributes[.font] as? UIFont)?.pointSize ?? 34,
@@ -177,10 +198,23 @@ extension UINavigationController {
     @nonobjc private func placeSearch(of item: UINavigationItem, in bar: UINavigationBar, compact: Bool) -> UISearchBar? {
         guard let search = item.searchController?.searchBar else {
             if bar.hosted.search != nil { bar.hosted.search = nil; bar.setNeedsLayout(); bar.setNeedsDisplay() }
+            if nav.toolbarSearch != nil { nav.toolbarSearch = nil; syncToolbar(animated: false) }
             return nil
         }
         let placement = (NavigationSearchPlacement(rawValue: item.preferredSearchBarPlacement.rawValue) ?? .automatic).resolved(compact: compact)
         item.placedSearchBar = placement
+        // A toolbar that shows takes the search bar on an iPhone, as the placement's documentation allows, and no bar of the
+        // system's on Mac Catalyst 27.0 does.
+        let inToolbar = compact && placement == .integrated && !nav.toolbarHidden && item.allowsToolbarSearch
+        if inToolbar != (nav.toolbarSearch?.customView === search) {
+            nav.toolbarSearch = inToolbar ? UIBarButtonItem(customView: search) : nil
+            if inToolbar { search.frame = CGRect(x: 0, y: 0, width: UINavigationBar.rowSearchWidth, height: BarSizes.toolbar) }
+            syncToolbar(animated: false)
+        }
+        if inToolbar {
+            if bar.hosted.search != nil { bar.hosted.search = nil; bar.setNeedsLayout(); bar.setNeedsDisplay() }
+            return nil
+        }
         let inRow = placement != .stacked
         if bar.hosted.search?.bar !== search || bar.hosted.search?.inRow != inRow {
             bar.hosted.search = (search, inRow)
@@ -188,5 +222,63 @@ extension UINavigationController {
             bar.setNeedsDisplay()
         }
         return inRow ? nil : search
+    }
+
+    /// The navigation controller whose stack this one is in: that of a collapsed split view's first column, or of the More
+    /// list. This one's bar does not show then, and that one's has its items.
+    ///
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runSplitCollapseTests.
+    @nonobjc var enclosing: UINavigationController? {
+        guard let outer = parent as? UINavigationController, outer.nav.stack.contains(where: { $0 === self }) else { return nil }
+        return outer
+    }
+
+    /// The items of the controllers in the stack, those of navigation controllers in it among them.
+    @nonobjc var itemsInStack: [UINavigationItem] {
+        nav.stack.flatMap { ($0 as? UINavigationController)?.itemsInStack ?? [$0.navigationItem] }
+    }
+
+    /// What the bar shows: nothing while another one's has the items.
+    @nonobjc var itemsInBar: [UINavigationItem] { enclosing == nil ? itemsInStack : [] }
+
+    /// Takes the items back in the bar once this one is out of another's stack.
+    @nonobjc func leftStack() {
+        guard nav.bar != nil else { return }
+        navigationBar.setItems(itemsInBar, animated: false)
+        layoutBars()
+    }
+
+    /// Gives the toolbar the shown controller's items, with the search bar that is there in the place the program has for it,
+    /// or at the end.
+    @nonobjc func syncToolbar(animated: Bool) {
+        let top = nav.displayed
+        var items = top?.toolbarItems
+        if let search = nav.toolbarSearch {
+            let place = top?.navigationItem.toolbarSearchPlace
+            if let index = items?.firstIndex(where: { $0 === place }) { items?[index] = search } else { items = (items ?? []) + [search] }
+        }
+        toolbar.setItems(items, animated: animated)
+    }
+}
+
+private extension UINavigationItem {
+    /// Whether the search bar may be in a toolbar, on a system that has that choice.
+    @nonobjc var allowsToolbarSearch: Bool {
+        if #available(iOS 26.0, macCatalyst 26.0, *) { return searchBarPlacementAllowsToolbarIntegration }
+        return false
+    }
+
+    /// The item that says where in the toolbar.
+    @nonobjc var toolbarSearchPlace: UIBarButtonItem? {
+        if #available(iOS 26.0, macCatalyst 26.0, *) { return searchBarPlacementBarButtonItem }
+        return nil
+    }
+}
+
+private extension UIViewController {
+    /// What shows of this controller: for a navigation controller, what does of its top one.
+    @nonobjc var innermostShown: UIViewController {
+        guard let nav = self as? UINavigationController else { return self }
+        return (nav.nav.displayed ?? nav.topViewController)?.innermostShown ?? self
     }
 }
