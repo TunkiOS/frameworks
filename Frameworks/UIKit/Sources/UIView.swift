@@ -724,6 +724,7 @@ func moveSubtreeDidMove(_ view: UIView) {
     // Recorded appearances reach a view each time it enters a window, before it hears that it moved.
     if view.window != nil { view._compatApplyAppearance() }
     view.takeScreenScale()
+    (view as? UITableView)?.takeWindowMargins()
     for subview in view.subviews { moveSubtreeDidMove(subview) }
     view.didMoveToWindow()
     view.interactionsFollowMove(toWindow: true)
