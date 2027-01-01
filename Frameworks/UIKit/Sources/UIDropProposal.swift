@@ -20,12 +20,10 @@ extension UIDropProposal {
     /// The operation.
     @objc var operation: UIDropOperation { proposedOperation }
 
-    /// The getter of `precise`, under the name the header gives it.
-    @objc(isPrecise) final func preciseGetter() -> Bool { preciseValue }
 
     /// Whether the drop needs a precise point; NO by default.
     @objc(precise) var isPrecise: Bool {
-        get { preciseValue }
+        @objc(isPrecise) get { preciseValue }
         set { preciseValue = newValue }
     }
 
