@@ -71,6 +71,12 @@ extension FontCatalog {
     public var defaultTypeface: Typeface? {
         location(ofFirst: ["Helvetica", "LiberationSans", "Arimo-Regular", "NimbusSans-Regular", "DejaVuSans"], orGeneric: "sans-serif").flatMap(Typeface.open)
     }
+    /// Whether a name is one that a program can't ask a font by: a program that does is given ``hiddenStandIn``.
+    /// QUIRK: a name that begins with a dot is of no font, whether or not a font has it, but for those that stand for the
+    /// system's. Observed on macOS 27.0.1 with CTFontCreateWithName and descriptors of 40 such names; checkHiddenNames pins it.
+    public static func isHidden(_ name: String) -> Bool { name.hasPrefix(".") && !name.hasPrefix(SystemRole.prefix) }
+    /// The font given for a name that ``isHidden(_:)``.
+    public var hiddenStandIn: Typeface? { typeface(named: "TimesNewRomanPSMT") ?? defaultTypeface }
     /// The font whose letters are all as wide, for user interfaces.
     public var monospacedTypeface: Typeface? { location(ofFirst: ["Menlo-Regular", "LiberationMono", "DejaVuSansMono"], orGeneric: "monospace").flatMap(Typeface.open) }
     /// The font of user interfaces.
