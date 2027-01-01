@@ -22,8 +22,8 @@ through that public API.
 
 | Class | Notes |
 |---|---|
-| `NSParagraphStyle`, `NSMutableParagraphStyle` | every property, the twelve default tab stops, copying, equality, archiving |
-| `NSTextTab` | alignment, location, options, the older stop types, column terminators, archiving |
+| `NSParagraphStyle`, `NSMutableParagraphStyle` | every property, the twelve default tab stops, copying, equality, description, archiving |
+| `NSTextTab` | alignment, location, options, the older stop types, column terminators, description, archiving |
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
 | `NSStringDrawingContext` | the smallest scale allowed, and the scale and bounds of the last measuring or drawing |
 | `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
