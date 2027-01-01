@@ -61,7 +61,7 @@ public func themeBrushCreateCGColor(_ brush: ThemeBrush, _ color: UnsafeMutableP
     return drawingStatus { () throws(MacError) in
         let value = try ThemePieceDrawing.brushColor(brush, forFill: false)
         guard let make = DrawingGraphics.makeColor else { return drawingUnimplemented }
-        color.pointee = make(value.red, value.green, value.blue, value.alpha)
+        color.pointee = make(ThemeFloat(value.red), ThemeFloat(value.green), ThemeFloat(value.blue), ThemeFloat(value.alpha))
         return color.pointee == nil ? MacError.memoryFull.code : 0
     }
 }
