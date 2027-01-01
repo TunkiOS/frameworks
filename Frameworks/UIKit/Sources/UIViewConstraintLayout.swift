@@ -21,6 +21,8 @@ final class ViewLayoutRecord {
     var directionalMargins: NSDirectionalEdgeInsets?
     /// Whether the margins were set, even to what they were.
     var marginsAreSet = false
+    /// The margins a controller's view was last told of.
+    var reportedMargins: UIEdgeInsets?
     /// The edges at which the margins are no smaller than the part of the superview's the view overlaps.
     var preservedMarginEdges: UIRectEdge = []
     var preservesSuperviewMargins: Bool {
@@ -77,11 +79,11 @@ extension UIView {
     @objc var layoutMargins: UIEdgeInsets {
         get { effectiveMargins }
         set {
-            let before = ownMargins
+            let first = !layoutRecord.marginsAreSet && record.owner is UIViewController, before = ownMargins
             layoutRecord.marginsAreSet = true
             layoutRecord.directionalMargins = nil
             layoutRecord.margins = newValue
-            if !insetsEqual(before, newValue) { marginsChanged() }
+            if first || !insetsEqual(before, newValue) { marginsChanged() }
         }
     }
 
@@ -95,11 +97,11 @@ extension UIView {
                                            bottom: margins.bottom, trailing: mirrored ? margins.left : margins.right)
         }
         set {
-            let before = ownMargins
+            let first = !layoutRecord.marginsAreSet && record.owner is UIViewController, before = ownMargins
             layoutRecord.marginsAreSet = true
             layoutRecord.directionalMargins = newValue
             layoutRecord.margins = ownMargins
-            if !insetsEqual(before, ownMargins) { marginsChanged() }
+            if first || !insetsEqual(before, ownMargins) { marginsChanged() }
         }
     }
 
@@ -191,7 +193,7 @@ extension UIView {
     /// The margins layout uses: the view's own, measured from the safe area if it says so, and no smaller than
     /// the part of its superview's it overlaps if it preserves them.
     @nonobjc var effectiveMargins: UIEdgeInsets {
-        guard hasLayoutRecord else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+        guard hasLayoutRecord || record.owner is UIViewController else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
         let record = layoutRecord
         var inherited: LayoutInsets?
         if record.preservesSuperviewMargins, let superview {
@@ -206,9 +208,32 @@ extension UIView {
                                                                Double(superview.bounds.width), Double(superview.bounds.height)),
                                              frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
         }
-        let effective = ViewInsets.effectiveMargins(own: layoutInsets(ownMargins), safeArea: layoutInsets(safeAreaInsets),
+        let effective = ViewInsets.effectiveMargins(own: layoutInsets(ownOrLeastMargins), safeArea: layoutInsets(safeAreaInsets),
                                                     insetFromSafeArea: record.insetsMarginsFromSafeArea, superviewMargins: inherited)
         return insetsOf(effective)
+    }
+
+    /// The view's own margins, and for a controller's view no less than the system's least at the sides.
+    ///
+    /// QUIRK: the margins of a controller's view are nothing until they are set, not 8 points, and the least ones count
+    /// with the safe area added; observed on Mac Catalyst 27.0, pinned by runControllerMarginTests.
+    @nonobjc private var ownOrLeastMargins: UIEdgeInsets {
+        let set = hasLayoutRecord && layoutRecord.marginsAreSet, own = ownMargins
+        guard let controller = record.owner as? UIViewController else { return own }
+        var margins = set ? own : .zero
+        guard controller.viewRespectsSystemMinimumLayoutMargins else { return margins }
+        let least = controller.systemMinimumLayoutMargins, reversed = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        margins.left = max(margins.left, reversed ? least.trailing : least.leading)
+        margins.right = max(margins.right, reversed ? least.leading : least.trailing)
+        return margins
+    }
+
+    /// Tells a controller's view, and its controller, of margins that are not what they were last told.
+    @nonobjc func marginsMayHaveChanged() {
+        guard record.owner is UIViewController else { return }
+        let now = effectiveMargins
+        guard !insetsEqual(now, layoutRecord.reportedMargins ?? .zero) else { return }
+        marginsChanged()
     }
 
     /// The rectangle of a guide its owner places, in the view's bounds coordinates.
@@ -255,6 +280,7 @@ extension UIView {
     }
 
     @nonobjc func marginsChanged() {
+        if record.owner is UIViewController { layoutRecord.reportedMargins = effectiveMargins }
         layoutMarginsDidChange()
         (record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
         constraintsChanged(near: self)
@@ -275,6 +301,7 @@ extension UIView {
     /// places they wait, and are told with it.
     @nonobjc func safeAreaMayHaveMoved(whole: Bool) {
         guard ViewRecord.resizing == 0, window != nil else { return }
+        marginsMayHaveChanged()
         if !whole, insetsEqual(safeAreaInsets, hasLayoutRecord ? layoutRecord.reportedSafeArea : .zero) { return }
         reportSafeAreaChanges()
     }
@@ -288,12 +315,13 @@ extension UIView {
             let record = layoutRecord
             if !insetsEqual(record.reportedSafeArea, current) {
                 record.reportedSafeArea = current
+                let controller = self.record.owner as? UIViewController
+                // QUIRK: a controller's view hears of its margins first; observed on Mac Catalyst 27.0, pinned by
+                // runControllerMarginTests.
+                if record.insetsMarginsFromSafeArea { marginsMayHaveChanged() }
                 safeAreaInsetsDidChange()
-                (self.record.owner as? UIViewController)?.viewSafeAreaInsetsDidChange()
-                if record.insetsMarginsFromSafeArea {
-                    layoutMarginsDidChange()
-                    (self.record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
-                }
+                controller?.viewSafeAreaInsetsDidChange()
+                if record.insetsMarginsFromSafeArea, controller == nil { layoutMarginsDidChange() }
                 setNeedsLayout()
             }
         }
