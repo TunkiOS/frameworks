@@ -6,15 +6,15 @@ import Foundation
 
 /// How far a font's lines go above the baseline.
 @c(CTFontGetAscent)
-public func fontAscent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.ascent ?? 0 }
+public func fontAscent(_ font: OpaquePointer?) -> CGFloat { NativeFont.number(of: font) { $0.ascent } }
 
 /// How far a font's lines go below the baseline.
 @c(CTFontGetDescent)
-public func fontDescent(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.descent ?? 0 }
+public func fontDescent(_ font: OpaquePointer?) -> CGFloat { NativeFont.number(of: font) { $0.descent } }
 
 /// The gap between a font's lines.
 @c(CTFontGetLeading)
-public func fontLeading(_ font: OpaquePointer?) -> CGFloat { NativeFont.of(font)?.leading ?? 0 }
+public func fontLeading(_ font: OpaquePointer?) -> CGFloat { NativeFont.number(of: font) { $0.leading } }
 
 /// How many of the units glyphs are drawn in make a font's size.
 @c(CTFontGetUnitsPerEm)
