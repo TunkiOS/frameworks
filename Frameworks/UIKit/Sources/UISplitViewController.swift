@@ -39,7 +39,7 @@ extension UISplitViewController {
         split.style = style.rawValue
     }
 
-    @nonobjc let split = SplitRecord()
+    @nonobjc final let split = SplitRecord()
 
     /// The style given at creation.
     @objc var style: UISplitViewController.Style { UISplitViewController.Style(rawValue: split.style) ?? .unspecified }
@@ -63,20 +63,21 @@ extension UISplitViewController {
             requireColumns()
             change {
                 split.preferredBehavior = newValue.rawValue
-                split.over = split.onScreen && split.prefersOver ? $0 : split.over
+                // An inspector over the secondary column, which shows alone there, stays.
+                split.over = split.onScreen && split.prefersOver && !split.covering ? $0 : split.covering ? [] : split.over
             }
         }
     }
 
-    /// The split behavior in use: that side columns are over the secondary one while they are, else that they are beside it,
-    /// or displace it if that is preferred. Raises an exception in the classic style.
+    /// The split behavior in use: that columns are over the secondary one while side columns or the inspector are, else that
+    /// they are beside it. Raises an exception in the classic style.
     ///
-    /// QUIRK: with no side column over the secondary one it is tile, also where overlay is preferred; observed on Mac Catalyst
-    /// 27.0, pinned by runSplitOverlayTests.
+    /// QUIRK: with no side column over the secondary one it is tile, also where overlay or displace is preferred; observed on Mac Catalyst
+    /// 27.0, pinned by runSplitOverlayTests and runInspectorRoomTests.
     @objc var splitBehavior: UISplitViewController.SplitBehavior {
         requireColumns()
         if viewIfLoaded?.window == nil, split.preferredBehavior != 0 { return preferredSplitBehavior }
-        return !split.over.isEmpty ? .overlay : split.preferredBehavior == SplitBehavior.displace.rawValue ? .displace : .tile
+        return !split.over.isEmpty || inspectorCovers ? .overlay : .tile
     }
 
     /// Puts a controller in a column. In the primary, supplementary and secondary columns a controller
@@ -95,12 +96,14 @@ extension UISplitViewController {
             made.setViewControllers([], animated: false)
         }
         split.given[key] = vc
+        let before = split.shown[key]
         let hadSheet = key == .inspector && takeDownSheet()
         if let vc, key != .compact, !(vc is UINavigationController) {
             split.shown[key] = UINavigationController(rootViewController: vc)
         } else {
             split.shown[key] = vc
         }
+        if split.collapsed, key != .inspector { restack(key, in: before) }
         if hadSheet, vc != nil, let controller = split.shown[key] { presentSheet(controller) } else { syncChildren() }
         if hidesInspector, #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
     }
@@ -118,8 +121,17 @@ extension UISplitViewController {
     /// runInspectorColumnTests.
     @objc(hideColumn:) func hide(_ column: UISplitViewController.Column) {
         requireColumns()
-        guard let key = SplitColumn(rawValue: column.rawValue), key != .secondary, !split.hidden.contains(key) else { return }
-        if key == .inspector { return showInspector(false) }
+        guard let key = SplitColumn(rawValue: column.rawValue), key != .secondary || split.collapsed, !split.hidden.contains(key) else { return }
+        guard key != .inspector || split.collapsed else {
+            // One that a side column over the secondary one put out of sight is not hidden by this, and comes back.
+            guard visibleColumns().contains(.inspector) else { return }
+            return change(quietly: true) { _ in
+                split.hidden.insert(.inspector)
+                split.covering = false
+            }
+        }
+        if key == .inspector { return showInspectorSheet(false) }
+        if split.collapsed { return hideStacked(key) }
         guard !isCrowdedOut(key) else { return }
         change(telling: column) { _ in
             split.hidden.insert(key)
@@ -131,22 +143,35 @@ extension UISplitViewController {
     /// else over it, and the secondary one or the inspector by hiding those over the secondary one. Raises an exception in
     /// the classic style.
     ///
-    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests and runInspectorColumnTests.
+    /// QUIRK: an inspector with no room beside the secondary column is over it too, and there the inspector and the side
+    /// columns take each other's place; observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests, runInspectorColumnTests
+    /// and runInspectorRoomTests.
     @objc(showColumn:) func show(_ column: UISplitViewController.Column) {
         requireColumns()
         guard let key = SplitColumn(rawValue: column.rawValue) else { return }
+        if split.collapsed, key != .inspector { return showStacked(key) }
         if key == .secondary { return hideOverlays() }
-        if key == .inspector { return split.hidden.contains(key) ? showInspector(true) : hideOverlays() }
+        if key == .inspector {
+            guard !split.collapsed else { return split.hidden.contains(key) ? showInspectorSheet(true) : () }
+            guard split.shown[.inspector] != nil else { return }
+            return change(quietly: true) { _ in
+                split.hidden.remove(.inspector)
+                split.over = []
+                split.covering = !room.inspectorFits
+            }
+        }
         guard split.hidden.contains(key) || isCrowdedOut(key) else { return }
         change(telling: column) { _ in
             split.hidden.remove(key)
-            findRoom()
-            guard split.onScreen, !split.beside.contains(key) else { return }
+            var beside = room.beside
+            guard split.onScreen, !beside.contains(key) else { return }
             split.over.insert(key)
+            if !room.inspectorFits { split.covering = false }
             // The supplementary column is between the others, and shows with the primary.
-            if key == .primary, split.style == 2, split.shown[.supplementary] != nil, !split.beside.contains(.supplementary) {
+            if key == .primary, split.style == 2, split.shown[.supplementary] != nil, !beside.contains(.supplementary) {
                 split.hidden.remove(.supplementary)
-                split.over.insert(.supplementary)
+                beside = room.beside
+                if !beside.contains(.supplementary) { split.over.insert(.supplementary) }
             }
         }
     }
@@ -155,6 +180,7 @@ extension UISplitViewController {
     @objc(isShowingColumn:) func isShowing(_ column: UISplitViewController.Column) -> Bool {
         requireColumns()
         guard let key = SplitColumn(rawValue: column.rawValue) else { return false }
+        if split.collapsed, key != .inspector { return key == stackedColumn }
         return visibleColumns().contains(key)
     }
 
@@ -162,6 +188,7 @@ extension UISplitViewController {
     @objc var viewControllers: [UIViewController] {
         get {
             if split.style == 0 { return split.classic }
+            if split.collapsed { return visibleColumns().filter { $0 != .inspector }.compactMap { split.shown[$0] } }
             return (SplitViewColumns.order(tripleColumn: split.style == 2) + [.inspector]).compactMap { split.shown[$0] }
         }
         set {
@@ -189,25 +216,36 @@ extension UISplitViewController {
     }
 
     /// The display mode wanted. Setting it asks the delegate before a change.
+    ///
+    /// QUIRK: columns that an earlier mode had over the secondary one are hidden by the automatic mode, whatever room there
+    /// is, also when secondary only came between; observed on Mac Catalyst 27.0, pinned by runInspectorRoomTests.
     @objc var preferredDisplayMode: UISplitViewController.DisplayMode {
         get { UISplitViewController.DisplayMode(rawValue: split.preferredMode) ?? .automatic }
         set {
             change { _ in
+                let leaves = newValue == .automatic || newValue == .secondaryOnly
+                split.leftOver = leaves && split.onScreen && (split.leftOver || split.prefersOver && !split.over.isEmpty)
+                // An inspector those columns put out of sight stays so.
+                if split.leftOver, !visibleColumns().contains(.inspector) { split.hidden.insert(.inspector) }
                 split.preferredMode = newValue.rawValue
                 split.hidden = SplitViewColumns.hiddenColumns(preferredDisplayMode: newValue.rawValue, tripleColumn: split.style == 2)
-                    .union(split.hidden.intersection([.inspector]))
+                    .union(split.hidden.intersection([.inspector])).union(split.leftOver ? [.primary, .supplementary] : [])
                 split.over = []
-                findRoom()
                 // What does not fit beside the secondary column goes over it, once that is on screen.
-                if split.onScreen, split.style != 0, newValue != .automatic { split.over = split.wantedSides.subtracting(split.beside) }
+                if split.onScreen, split.style != 0, newValue != .automatic { split.over = split.wantedSides.subtracting(room.beside) }
+                if !split.over.isEmpty || newValue == .secondaryOnly { split.covering = false }
             }
         }
     }
 
     /// The display mode in use: secondary only until the controller is on screen, then what the
     /// visible side columns amount to.
+    ///
+    /// QUIRK: that there is one beside the secondary column while collapsed; observed on Mac Catalyst 27.0, pinned by
+    /// runSplitCollapseTests.
     @objc var displayMode: UISplitViewController.DisplayMode {
-        guard viewIfLoaded?.window != nil, !split.collapsed else { return .secondaryOnly }
+        guard viewIfLoaded?.window != nil else { return .secondaryOnly }
+        guard !split.collapsed else { return split.style == 0 ? .secondaryOnly : .oneBesideSecondary }
         return modeInUse
     }
 
@@ -240,7 +278,9 @@ extension UISplitViewController {
                                                                    preferred: preferredPrimaryColumnWidth, fraction: preferredPrimaryColumnWidthFraction,
                                                                    minimum: minimumPrimaryColumnWidth, maximum: maximumPrimaryColumnWidth))
         }
-        return primaryWidth(besideSupplementary: split.onScreen && sides.contains(.supplementary) && !split.over.contains(.supplementary))
+        if split.onScreen, split.style != 0, let width = room.widths[.primary] { return width }
+        return SplitViewColumns.width(.primary, tripleColumn: split.style == 2, available: availableWidth, preferred: preferredPrimaryColumnWidth,
+                                      fraction: preferredPrimaryColumnWidthFraction, minimum: minimumPrimaryColumnWidth, maximum: maximumPrimaryColumnWidth)
     }
 
     /// The supplementary column's share of the width wanted, or the automatic value. Raises an exception in the classic style.
@@ -282,7 +322,7 @@ extension UISplitViewController {
     /// The secondary column's width wanted, or the automatic value. Raises an exception in the classic style.
     @objc var preferredSecondaryColumnWidth: CGFloat {
         get { requireColumns(); return split.secondary.preferred }
-        set { requireColumns(); split.secondary.preferred = newValue }
+        set { requireColumns(); split.secondary.preferred = newValue; layoutColumns() }
     }
     /// The narrowest the secondary column gets, or the automatic value. Raises an exception in the classic style.
     @objc var minimumSecondaryColumnWidth: CGFloat {
@@ -328,16 +368,17 @@ extension UISplitViewController {
         }
     }
 
-    /// Shows a controller in the secondary column, unless the delegate does it; when collapsed it is
-    /// pushed on the primary navigation controller.
+    /// Shows a controller in the secondary column, unless the delegate does it; when collapsed that column comes on top,
+    /// or in the classic style the controller is pushed on the primary navigation controller.
     @objc(showDetailViewController:sender:) public override func showDetailViewController(_ vc: UIViewController, sender: Any?) {
         if delegate?.splitViewController?(self, showDetail: vc, sender: sender) == true { return }
-        if split.collapsed, let nav = primaryController as? UINavigationController {
-            nav.pushViewController(vc, animated: true)
+        if split.style == 0, split.collapsed, let nav = primaryController as? UINavigationController {
+            nav.push(vc, animated: true)
         } else if split.style == 0 {
             viewControllers = Array(split.classic.prefix(1)) + [vc]
         } else {
             setViewController(vc, for: .secondary)
+            if split.collapsed { show(.secondary) }
         }
     }
 
@@ -360,7 +401,12 @@ extension UISplitViewController {
     }
 
     /// What is drawn behind the primary column.
-    @objc var primaryBackgroundStyle: UISplitViewController.BackgroundStyle = .sidebar
+    ///
+    /// QUIRK: with the sidebar look the column beside the primary one goes on under it and has it out of its safe area;
+    /// observed on Mac Catalyst 27.0, pinned by runInspectorRoomTests.
+    @objc var primaryBackgroundStyle: UISplitViewController.BackgroundStyle = .sidebar {
+        didSet { if primaryBackgroundStyle != oldValue { layoutColumns() } }
+    }
 
     /// The controllers whose views are on screen take part in this one's appearance.
     @objc(_compatAppearingChildren) public override func _compatAppearingChildren() -> [UIViewController] {
@@ -391,19 +437,11 @@ extension UISplitViewController {
                     userInfo: nil).raise()
     }
 
-    /// The primary column's width beside the secondary one, and beside the supplementary one too if that is there.
-    @nonobjc fileprivate func primaryWidth(besideSupplementary: Bool) -> CGFloat {
-        let width = SplitViewColumns.width(.primary, tripleColumn: split.style == 2, available: availableWidth, preferred: preferredPrimaryColumnWidth,
-                                           fraction: preferredPrimaryColumnWidthFraction,
-                                           minimum: minimumPrimaryColumnWidth, maximum: maximumPrimaryColumnWidth)
-        guard besideSupplementary else { return width }
-        return SplitViewColumns.primaryWidth(width, besideSupplementary: supplementaryWidth, available: availableWidth)
-    }
-
     /// The supplementary column's width, zero for a style without one.
     @nonobjc fileprivate var supplementaryWidth: CGFloat {
         guard split.style == 2 else { return 0 }
         let set = split.supplementary
+        if split.onScreen, !split.over.contains(.supplementary), let width = room.widths[.supplementary] { return width }
         // Over the secondary column it leaves that one no room.
         let available = split.over.contains(.supplementary) ? availableWidth + SplitViewColumns.secondaryMinimum : availableWidth
         return SplitViewColumns.width(.supplementary, tripleColumn: true, available: available, preferred: set.preferred, fraction: set.fraction,
@@ -441,8 +479,13 @@ extension UISplitViewController {
         split.style == 0 ? split.classic.first : split.shown[.primary]
     }
 
+    /// Whether a child is a column beside the secondary one.
+    @nonobjc func isSide(_ child: UIViewController) -> Bool {
+        controllers().contains { $0.key != .secondary && $0.value === child }
+    }
+
     /// The controller shown for each column.
-    @nonobjc fileprivate func controllers() -> [SplitColumn: UIViewController] {
+    @nonobjc func controllers() -> [SplitColumn: UIViewController] {
         if split.style == 0 {
             var result: [SplitColumn: UIViewController] = [:]
             result[.primary] = split.classic.first
@@ -453,18 +496,24 @@ extension UISplitViewController {
     }
 
     /// The columns with a controller that are not hidden, in order; only one when collapsed.
-    @nonobjc fileprivate func visibleColumns() -> [SplitColumn] {
+    @nonobjc func visibleColumns() -> [SplitColumn] {
         let present = controllers()
-        let tripleColumn = split.style == 2
+        let tripleColumn = split.style == 2, room = room
         if split.collapsed {
-            if present[.compact] != nil { return [.compact] + (split.sheet == nil ? [] : [.inspector]) }
-            return (present[.primary] != nil ? [.primary] : []) + (split.sheet == nil ? [] : [.inspector])
+            let base = split.showsCompact && present[.compact] != nil ? .compact : SplitViewColumns.order(tripleColumn: tripleColumn).first { present[$0] != nil }
+            return (base.map { [$0] } ?? []) + (split.sheet == nil ? [] : [.inspector])
         }
         return (SplitViewColumns.order(tripleColumn: tripleColumn) + [.inspector]).filter {
             guard present[$0] != nil else { return false }
-            guard $0 == .primary || $0 == .supplementary else { return $0 == .secondary || !split.hidden.contains($0) }
-            return !split.hidden.contains($0) && (split.over.contains($0) || split.beside.contains($0))
+            guard $0 != .secondary else { return true }
+            guard !split.hidden.contains($0) else { return false }
+            return $0 == .inspector ? room.inspectorFits || split.covering : split.over.contains($0) || room.beside.contains($0)
         }
+    }
+
+    /// Whether the inspector shows over the secondary column. One that covered it is beside it once there is room.
+    @nonobjc fileprivate var inspectorCovers: Bool {
+        split.covering && !split.collapsed && !split.hidden.contains(.inspector) && split.shown[.inspector] != nil && !room.inspectorFits
     }
 
     /// Whether a column that is to show does not for want of room.
@@ -476,51 +525,88 @@ extension UISplitViewController {
     @nonobjc fileprivate var sideColumns: Set<SplitColumn> { Set(visibleColumns()).intersection([.primary, .supplementary]) }
 
     /// What the columns that show amount to.
-    @nonobjc fileprivate var modeInUse: DisplayMode {
+    @nonobjc var modeInUse: DisplayMode {
         DisplayMode(rawValue: SplitViewColumns.displayMode(visibleSideColumns: sideColumns.count, over: !split.over.isEmpty)) ?? .secondaryOnly
     }
 
-    /// Changes which columns show or where they are, and lays them out. On screen the delegate hears of the display mode they
-    /// will amount to, and of each side column that is about to show or hide, or only of the one the program asked for.
+    /// The order the delegate hears of several columns in.
     ///
-    /// QUIRK: the system tells of each change of the display mode; observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests.
-    /// It does not tell of a column the program shows or hides by itself, which its documentation says it does and this does.
-    ///
-    /// - Parameter make: the change, given the side columns that show now.
-    @nonobjc fileprivate func change(telling asked: Column? = nil, _ make: (Set<SplitColumn>) -> Void) {
-        let old = sideColumns, mode = modeInUse, before = split.arrangement
-        make(old)
-        let new = sideColumns, next = modeInUse, after = split.arrangement
-        split.arrangement = before
-        func columns(_ set: Set<SplitColumn>) -> [Column] { set.sorted { $0.rawValue < $1.rawValue }.compactMap { Column(rawValue: $0.rawValue) } }
-        var shown: [Column] = [], gone: [Column] = []
-        if split.onScreen, !split.collapsed {
-            if mode != next { delegate?.splitViewController?(self, willChangeTo: next) }
-            (shown, gone) = (columns(new.subtracting(old)), columns(old.subtracting(new)))
-        }
-        if let asked, !shown.contains(asked), !gone.contains(asked) {
-            if after.hidden.count > before.hidden.count { gone.append(asked) } else { shown.append(asked) }
-        }
-        for column in gone { delegate?.splitViewController?(self, willHide: column) }
-        for column in shown { delegate?.splitViewController?(self, willShow: column) }
-        split.arrangement = after
-        slideColumns()
-        guard #available(iOS 26.0, macCatalyst 26.0, *) else { return }
-        for column in gone { delegate?.splitViewController?(self, didHide: column) }
-        for column in shown { delegate?.splitViewController?(self, didShow: column) }
+    /// QUIRK: the supplementary one, the inspector and then the primary one, whichever show and whichever hide; observed on
+    /// Mac Catalyst 27.0, pinned by runInspectorRoomTests.
+    @nonobjc private static let tellingOrder: [Column] = [.supplementary, Column(rawValue: SplitColumn.inspector.rawValue), .primary].compactMap { $0 }
+
+    /// What a change makes of the columns: the display mode if it is another one, and the columns that show or hide.
+    private struct Difference {
+        var mode: DisplayMode?
+        var columns: [(column: Column, shows: Bool)] = []
     }
 
-    /// Hides the side columns that are over the secondary one.
+    /// What is different from the columns that showed, and the mode they amounted to, before a change.
+    @nonobjc private func difference(from old: Set<SplitColumn>, _ mode: DisplayMode) -> Difference {
+        let new = Set(visibleColumns()), next = modeInUse
+        return Difference(mode: mode == next ? nil : next, columns: Self.tellingOrder.compactMap { column in
+            guard let key = SplitColumn(rawValue: column.rawValue), old.contains(key) != new.contains(key) else { return nil }
+            return (column, new.contains(key))
+        })
+    }
+
+    /// Tells the delegate of a change it has not seen yet.
+    @nonobjc private func tellBefore(_ difference: Difference) {
+        if let mode = difference.mode { delegate?.splitViewController?(self, willChangeTo: mode) }
+        for (column, shows) in difference.columns {
+            if shows { delegate?.splitViewController?(self, willShow: column) } else { delegate?.splitViewController?(self, willHide: column) }
+        }
+    }
+
+    /// Tells the delegate of a change that was made.
+    @nonobjc private func tellAfter(_ difference: Difference) {
+        guard #available(iOS 26.0, macCatalyst 26.0, *) else { return }
+        for (column, shows) in difference.columns {
+            if shows { delegate?.splitViewController?(self, didShow: column) } else { delegate?.splitViewController?(self, didHide: column) }
+        }
+    }
+
+    /// Changes which columns show or where they are, and lays them out. On screen the delegate hears of the display mode they
+    /// will amount to, and of each column that is about to show or hide, or only of the one the program asked for.
+    ///
+    /// QUIRK: the system tells of each change of the display mode; observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests.
+    /// It does not tell of a column the program shows or hides by itself, which its documentation says it does and this does,
+    /// but for the inspector.
+    ///
+    /// - Parameters:
+    ///   - asked: the column the program shows or hides.
+    ///   - quietly: whether what happens to the inspector is what the program asked for.
+    ///   - make: the change, given the side columns that show now.
+    @nonobjc func change(telling asked: Column? = nil, quietly: Bool = false, _ make: (Set<SplitColumn>) -> Void) {
+        let old = Set(visibleColumns()), mode = modeInUse, before = split.arrangement
+        make(old.intersection([.primary, .supplementary]))
+        let after = split.arrangement
+        var made = split.onScreen && !split.collapsed && !split.asking ? difference(from: old, mode) : Difference()
+        if quietly { made.columns.removeAll { $0.column.rawValue == SplitColumn.inspector.rawValue } }
+        if let asked, !made.columns.contains(where: { $0.column == asked }) { made.columns.append((asked, after.hidden.count <= before.hidden.count)) }
+        split.arrangement = before
+        tellBefore(made)
+        split.arrangement = after
+        slideColumns()
+        tellAfter(made)
+    }
+
+    /// Hides the columns that are over the secondary one.
     @nonobjc fileprivate func hideOverlays() {
-        guard !split.over.isEmpty else { return }
-        change { _ in split.over = [] }
+        guard !split.over.isEmpty || split.covering else { return }
+        change { _ in
+            split.over = []
+            split.covering = false
+        }
     }
 
     /// Makes the shown controllers this one's children once it is on screen; before that they wait,
     /// as they do on the system.
-    @nonobjc fileprivate func syncChildren() {
+    @nonobjc func syncChildren() {
         guard split.attached else { return }
-        let wanted = controllers().values.filter { $0 !== split.sheet }
+        // Collapsed, the others are on the navigation controller of the one that shows.
+        let showing = split.collapsed && split.style != 0 ? visibleColumns() : nil
+        let wanted = controllers().filter { (showing?.contains($0.key) ?? ($0.key != .compact)) && $0.value !== split.sheet }.map(\.value)
         for child in children where !wanted.contains(where: { $0 === child }) {
             child.willMove(toParent: nil)
             child.viewIfLoaded?.removeFromSuperview()
@@ -555,41 +641,57 @@ extension UISplitViewController {
 
     /// Places the visible columns' views side by side, collapsing below a regular width.
     @nonobjc fileprivate func layoutColumns() {
-        guard split.attached, let container = viewIfLoaded else { return }
-        let collapse = BarSizes.isCompactWidth(container.bounds.width)
+        guard split.attached, !split.asking, let container = viewIfLoaded else { return }
+        // A size class a program overrides counts; a window here has the screen's unless one does, whatever its width.
+        let sizeClass = container.window == nil ? .unspecified : traitCollection.horizontalSizeClass
+        let overridden = sizeClass != .unspecified && sizeClass != UIScreen.main.traitCollection.horizontalSizeClass
+        let collapse = overridden ? sizeClass == .compact : BarSizes.isCompactWidth(container.bounds.width)
         if collapse != split.collapsed {
-            split.collapsed = collapse
-            if !collapse, takeDownSheet() { split.hidden.remove(.inspector); return syncChildren() }
-            if collapse { delegate?.splitViewControllerDidCollapse?(self) } else { delegate?.splitViewControllerDidExpand?(self) }
+            if !collapse, takeDownSheet() { split.hidden.remove(.inspector) }
+            return collapse ? self.collapse() : expand()
         }
         let present = controllers()
         arrange(for: container.bounds.width)
-        var widths: [SplitColumn: CGFloat] = [.primary: primaryColumnWidth, .supplementary: supplementaryWidth]
-        let inspector = placeInspector(&widths, in: container.bounds)
-        let visible = visibleColumns().filter { $0 != .inspector }, tiled = visible.filter { !split.over.contains($0) }
-        var frames = SplitViewColumns.frames(visible: tiled, widths: widths, bounds: container.bounds)
+        let widths: [SplitColumn: CGFloat] = [.primary: primaryColumnWidth, .supplementary: supplementaryWidth, .inspector: inspectorWidth]
+        let visible = visibleColumns(), bounds = container.bounds
         let over = visible.filter(split.over.contains)
-        frames.merge(SplitViewColumns.overlaidFrames(over, widths: widths, bounds: container.bounds)) { $1 }
-        // The side columns are at the leading side, or at the trailing one.
+        var frames: [SplitColumn: CGRect], covered: [SplitColumn: (leading: CGFloat, trailing: CGFloat)] = [:]
+        if split.style == 0 || split.collapsed {
+            frames = SplitViewColumns.frames(visible: visible.filter { $0 != .inspector }, widths: widths, bounds: bounds)
+        } else {
+            (frames, covered) = SplitViewColumns.frames(beside: Set(visible).intersection([.primary, .supplementary]).subtracting(over),
+                                                        inspector: visible.contains(.inspector) && !inspectorCovers, widths: widths,
+                                                        floats: primaryBackgroundStyle == .sidebar, bounds: bounds)
+            frames.merge(SplitViewColumns.overlaidFrames(over, widths: widths, bounds: bounds)) { $1 }
+            if over.count > 1, primaryBackgroundStyle == .sidebar { covered[.supplementary] = (widths[.primary] ?? 0, 0) }
+            if visible.contains(.inspector) {
+                let width = widths[.inspector] ?? 0
+                frames[.inspector] = CGRect(x: bounds.maxX - width, y: bounds.minY, width: width, height: bounds.height)
+            }
+        }
+        // The side columns are at the leading side and the inspector at the other, or the other way round.
         let rightToLeft = container.effectiveUserInterfaceLayoutDirection == .rightToLeft, atRight = (primaryEdge == .trailing) != rightToLeft
-        if atRight { frames = frames.mapValues { mirrored($0, in: container.bounds) } }
+        if atRight { frames = frames.mapValues { mirrored($0, in: bounds) } }
         split.edgeSwipe?.setEdge(atRight ? .right : .left)
-        // The secondary column keeps its frame; the inspector over its trailing side is out of its safe area.
-        frames[.inspector] = inspector.map { rightToLeft ? mirrored($0.frame, in: container.bounds) : $0.frame }
         var shown: [UIViewController] = []
         for (column, controller) in present {
             if controller === split.sheet { continue }
             guard let frame = frames[column] else {
-                controller.viewIfLoaded?.removeFromSuperview()
+                // One on another column's navigation controller is that one's to place.
+                if controller.parent === self || controller.parent == nil { controller.viewIfLoaded?.removeFromSuperview() }
                 continue
             }
             let content = controller.view!
             content.frame = frame
             if content.superview !== container { container.addSubview(content) }
-            if column == .secondary { content.setBarInsets(UIEdgeInsets(top: 0, left: rightToLeft ? inspector?.inset ?? 0 : 0, bottom: 0, right: rightToLeft ? 0 : inspector?.inset ?? 0)) }
+            let (leading, trailing) = covered[column] ?? (0, 0)
+            content.setBarInsets(UIEdgeInsets(top: 0, left: atRight ? trailing : leading, bottom: 0, right: atRight ? leading : trailing))
             shown.append(controller)
         }
-        if inspector != nil, let view = present[.inspector]?.viewIfLoaded { container.bringSubview(toFront: view) }
+        // Each column is in front of those that go on under it.
+        for column in [SplitColumn.supplementary, .primary, .inspector] where visible.contains(column) && split.style != 0 && !split.collapsed {
+            if let view = present[column]?.viewIfLoaded { container.bringSubview(toFront: view) }
+        }
         placeShade(under: over.reversed().compactMap { present[$0]?.viewIfLoaded }, in: container)
         let old = split.displayed
         split.displayed = shown
@@ -605,48 +707,78 @@ extension UISplitViewController {
         CGRect(x: bounds.minX + bounds.maxX - frame.maxX, y: frame.minY, width: frame.width, height: frame.height)
     }
 
-    /// Finds which side columns there is room for beside the secondary one and the inspector, telling the delegate before and
-    /// after when that changes what shows.
+    /// Lets the columns have the room there is in a width, telling the delegate before and after when that changes what shows.
     ///
     /// QUIRK: a column that no longer fits is hidden, and one over the secondary column is beside it again when there is room;
-    /// observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests and runInspectorColumnTests.
+    /// observed on Mac Catalyst 27.0, pinned by runSplitOverlayTests, runInspectorColumnTests and runInspectorRoomTests.
     @nonobjc private func arrange(for width: CGFloat) {
         // The delegate, which hears of a change before it is made, may ask for a layout.
         guard !split.arranging else { return }
         split.onScreen = viewIfLoaded?.window != nil
         guard split.style != 0, !split.collapsed else {
-            (split.width, split.makesRoom) = (nil, false)
-            if split.collapsed { split.over = [] }
+            split.width = nil
+            if split.collapsed { (split.over, split.covering) = ([], false) }
             return
         }
         func settle() {
+            let resized = split.width != nil && split.width != width
             split.width = width
-            findRoom()
-            if !split.prefersOver { split.over.subtract(split.beside) }
+            let room = room
+            if !split.prefersOver { split.over.subtract(room.beside) }
+            if resized, room.inspectorFits { split.covering = false }
         }
-        let before = (split.width, split.makesRoom, split.over), old = sideColumns, mode = modeInUse
+        let before = split.arrangement, old = Set(visibleColumns()), mode = modeInUse
         settle()
-        let new = sideColumns, next = modeInUse
-        guard before.0 != nil, split.onScreen, old != new || mode != next else { return }
-        (split.width, split.makesRoom, split.over) = before
+        let made = difference(from: old, mode), after = split.arrangement
+        guard before.width != nil, split.onScreen, made.mode != nil || !made.columns.isEmpty else { return }
+        split.arrangement = before
         split.arranging = true
-        let changed = [SplitColumn.primary, .supplementary].filter { old.contains($0) != new.contains($0) }
-        let gone = changed.filter(old.contains).compactMap { Column(rawValue: $0.rawValue) }
-        let shown = changed.filter(new.contains).compactMap { Column(rawValue: $0.rawValue) }
-        if mode != next { delegate?.splitViewController?(self, willChangeTo: next) }
-        for column in gone { delegate?.splitViewController?(self, willHide: column) }
-        for column in shown { delegate?.splitViewController?(self, willShow: column) }
+        tellBefore(made)
         split.arranging = false
-        settle()
-        guard #available(iOS 26.0, macCatalyst 26.0, *) else { return }
-        for column in gone { delegate?.splitViewController?(self, didHide: column) }
-        for column in shown { delegate?.splitViewController?(self, didShow: column) }
+        // What the delegate changed meanwhile counts.
+        if split.arrangement == before { split.arrangement = after } else { settle() }
+        tellAfter(made)
     }
 
-    /// Finds whether the inspector needs the room of the side columns that are to show.
-    @nonobjc fileprivate func findRoom() {
-        guard let width = split.width else { return }
-        split.makesRoom = inspectorPlacement(in: width).map { !$0.sides.isEmpty && $0.placement.sides == nil } ?? false
+    /// The columns there is room for, and their widths. All have room before the view has a width, and no side column has
+    /// while they are to be over the secondary one.
+    @nonobjc var room: SplitViewColumns.Room {
+        guard split.style != 0, let width = split.width else {
+            var room = SplitViewColumns.Room()
+            (room.beside, room.inspectorFits) = (split.prefersOver ? [] : [.primary, .supplementary], !split.prefersOver)
+            return room
+        }
+        guard !split.prefersOver else { return SplitViewColumns.Room() }
+        let triple = split.style == 2, supplementary = split.supplementary, inspector = split.inspector, sides = split.wantedSides
+        var wanted: [SplitColumn: SplitViewColumns.Want] = [:]
+        func want(_ column: SplitColumn, _ size: CGFloat, _ minimum: CGFloat) {
+            wanted[column] = .init(width: size, minimum: minimum, automatic: SplitViewColumns.automaticMinimum(column, tripleColumn: triple))
+        }
+        if sides.contains(.primary), !triple || sides.contains(.supplementary) || split.shown[.supplementary] == nil {
+            want(.primary, SplitViewColumns.wantedWidth(.primary, tripleColumn: triple, available: width, preferred: preferredPrimaryColumnWidth,
+                                                        fraction: preferredPrimaryColumnWidthFraction, minimum: minimumPrimaryColumnWidth,
+                                                        maximum: maximumPrimaryColumnWidth), minimumPrimaryColumnWidth)
+        }
+        if sides.contains(.supplementary) {
+            want(.supplementary, SplitViewColumns.wantedWidth(.supplementary, tripleColumn: triple, available: width, preferred: supplementary.preferred,
+                                                              fraction: supplementary.fraction, minimum: supplementary.minimum,
+                                                              maximum: supplementary.maximum), supplementary.minimum)
+        }
+        if split.shown[.inspector] != nil, !split.hidden.contains(.inspector) {
+            want(.inspector, SplitViewColumns.inspectorWidth(available: width, preferred: inspector.preferred, fraction: inspector.fraction,
+                                                             minimum: inspector.minimum, maximum: inspector.maximum), inspector.minimum)
+        }
+        let secondary = split.secondary
+        let least = secondary.minimum >= 0 ? secondary.minimum : secondary.preferred >= 0 ? min(secondary.preferred, SplitViewColumns.secondaryMinimum)
+            : SplitViewColumns.secondaryMinimum
+        return SplitViewColumns.room(for: wanted, secondaryLeast: least, available: width)
+    }
+
+    /// The inspector's width: what there is room for, or all it wants over the secondary column.
+    @nonobjc fileprivate var inspectorWidth: CGFloat {
+        let set = split.inspector
+        return room.widths[.inspector] ?? SplitViewColumns.inspectorWidth(available: availableWidth, preferred: set.preferred, fraction: set.fraction,
+                                                                         minimum: set.minimum, maximum: set.maximum)
     }
 
     /// Puts the columns over the secondary one in front, and under them what hides them at a touch beside them.
@@ -665,48 +797,9 @@ extension UISplitViewController {
 
     // MARK: The inspector
 
-    /// How the inspector column shares a width with the side columns that would be beside the secondary one without it, and
-    /// the width and the least width of each of those; nil while there is no inspector column.
-    @nonobjc private func inspectorPlacement(in width: CGFloat) -> (placement: SplitViewColumns.InspectorPlacement, sides: [SplitColumn: (width: CGFloat, least: CGFloat)])? {
-        guard !split.collapsed, split.shown[.inspector] != nil, !split.hidden.contains(.inspector) else { return nil }
-        let tiled = split.tiled.intersection(split.wantedSides), set = split.inspector
-        var sides: [SplitColumn: (width: CGFloat, least: CGFloat)] = [:]
-        for column in tiled {
-            let width = column == .primary ? primaryWidth(besideSupplementary: tiled.contains(.supplementary)) : supplementaryWidth
-            let minimum = column == .primary ? minimumPrimaryColumnWidth : split.supplementary.minimum
-            sides[column] = (width, min(minimum >= 0 ? minimum : SplitViewColumns.defaultMinimum, width))
-        }
-        let wanted = SplitViewColumns.inspectorWidth(available: width, preferred: set.preferred, fraction: set.fraction, minimum: set.minimum, maximum: set.maximum)
-        let placement = SplitViewColumns.placeInspector(available: width, sides: sides.values.reduce(0) { $0 + $1.width },
-                                                        minimumSides: sides.values.reduce(0) { $0 + $1.least }, wanted: wanted,
-                                                        minimum: set.minimum, secondaryMinimum: split.secondary.minimum)
-        return (placement, sides)
-    }
-
-    /// Where the inspector column goes when it shows, and what it takes from the secondary column's safe area. The side
-    /// columns beside the secondary one become narrower for it.
-    @nonobjc private func placeInspector(_ widths: inout [SplitColumn: CGFloat], in bounds: CGRect) -> (frame: CGRect, inset: CGFloat)? {
-        guard let (placed, sides) = inspectorPlacement(in: bounds.width) else { return nil }
-        if let room = placed.sides {
-            var over = sides.values.reduce(0) { $0 + $1.width } - room
-            for column in [SplitColumn.primary, .supplementary] where over > 0 {
-                guard let side = sides[column] else { continue }
-                let given = min(over, side.width - side.least)
-                widths[column] = side.width - given
-                over -= given
-            }
-        }
-        return (CGRect(x: bounds.maxX - placed.width, y: bounds.minY, width: placed.width, height: bounds.height), placed.overlays ? 0 : placed.width)
-    }
-
-    /// Shows or hides the inspector: a column beside the others, or a sheet over a collapsed split view.
-    @nonobjc fileprivate func showInspector(_ shows: Bool) {
-        guard let controller = split.shown[.inspector] else { return }
-        guard split.collapsed, #available(iOS 26.0, macCatalyst 26.0, *) else {
-            if shows { hideOverlays() }
-            if shows { split.hidden.remove(.inspector) } else { split.hidden.insert(.inspector) }
-            return layoutColumns()
-        }
+    /// Shows or hides the inspector as a sheet over a collapsed split view.
+    @nonobjc fileprivate func showInspectorSheet(_ shows: Bool) {
+        guard let controller = split.shown[.inspector], #available(iOS 26.0, macCatalyst 26.0, *) else { return }
         if shows {
             guard presentedViewController == nil else { return }
             delegate?.splitViewController?(self, willShow: .inspector)
@@ -741,7 +834,7 @@ extension UISplitViewController {
     }
 
     /// Dismisses the inspector's sheet, if it is up; returns whether it was.
-    @discardableResult @nonobjc fileprivate func takeDownSheet() -> Bool {
+    @discardableResult @nonobjc func takeDownSheet() -> Bool {
         guard let sheet = split.sheet else { return false }
         split.sheet = nil
         sheet.presentationRecord.dismissal = nil
@@ -766,7 +859,7 @@ extension UIViewController {
     /// controller pushes it; other controllers do nothing.
     @objc(collapseSecondaryViewController:forSplitViewController:)
     func collapseSecondaryViewController(_ secondaryViewController: UIViewController, for splitViewController: UISplitViewController) {
-        (self as? UINavigationController)?.pushViewController(secondaryViewController, animated: false)
+        (self as? UINavigationController)?.push(secondaryViewController, animated: false)
     }
 
     /// The secondary controller given up when a split view expands: a navigation controller pops
@@ -858,10 +951,22 @@ final class SplitRecord {
     /// Brings a column that does not show in from the edge it is at.
     var edgeSwipe: SplitEdgeSwipe?
 
+    /// Whether the inspector is over the secondary column, beside which it has no room.
+    var covering = false
+    /// Whether the side columns were over the secondary one until a display mode took them away.
+    var leftOver = false
+
     /// Everything that says which columns show and where.
-    var arrangement: (hidden: Set<SplitColumn>, over: Set<SplitColumn>, makesRoom: Bool, mode: Int, behavior: Int) {
-        get { (hidden, over, makesRoom, preferredMode, preferredBehavior) }
-        set { (hidden, over, makesRoom, preferredMode, preferredBehavior) = newValue }
+    struct Arrangement: Equatable {
+        var hidden: Set<SplitColumn>, over: Set<SplitColumn>, covering: Bool, mode: Int, behavior: Int, width: CGFloat?
+    }
+
+    var arrangement: Arrangement {
+        get { Arrangement(hidden: hidden, over: over, covering: covering, mode: preferredMode, behavior: preferredBehavior, width: width) }
+        set {
+            (hidden, over, covering) = (newValue.hidden, newValue.over, newValue.covering)
+            (preferredMode, preferredBehavior, width) = (newValue.mode, newValue.behavior, newValue.width)
+        }
     }
 
     /// The side columns that have a controller and that the program did not hide.
@@ -873,18 +978,10 @@ final class SplitRecord {
         style != 0 && ([3, 5].contains(preferredMode) || preferredBehavior == 2 && ![2, 4, 6].contains(preferredMode))
     }
 
-    /// The side columns that go beside the secondary one in the width there is.
-    var tiled: Set<SplitColumn> {
-        if prefersOver { return [] }
-        guard style != 0, let width else { return [.primary, .supplementary] }
-        return SplitViewColumns.tiled(wantedSides, available: width)
-    }
-    /// The side columns that go beside the secondary one and the inspector.
-    var beside: Set<SplitColumn> { makesRoom ? [] : tiled }
     /// Whether the delegate is being told of a change that the width or the inspector makes.
     var arranging = false
-    /// Whether the side columns are hidden because the inspector needs their room.
-    var makesRoom = false
+    /// Whether the delegate is being asked as the columns go on one navigation controller, or come back from it.
+    var asking = false
     /// The inspector's controller while a collapsed split view presents it.
     var sheet: UIViewController?
     var secondaryOnlyButton = false
@@ -895,6 +992,10 @@ final class SplitRecord {
     var preferredBehavior = 0
     var buttonVisibility = 0
     var collapsed = false
+    /// Whether the compact column is the one that shows while collapsed.
+    var showsCompact = true
+    /// The secondary controller a split view in the classic style had before it collapsed.
+    var separated: UIViewController?
     var attached = false
     var displayed: [UIViewController] = []
 }
