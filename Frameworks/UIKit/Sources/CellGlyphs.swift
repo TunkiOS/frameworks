@@ -29,6 +29,22 @@ enum CellGlyph {
         return image
     }
 
+    /// The disclosure indicator, which points at the end of the line.
+    @MainActor static func disclosureImage(mirrored: Bool) -> UIImage {
+        let image = CellGlyph.disclosure.image
+        guard mirrored else { return image }
+        if let made = madeMirrored { return made }
+        let size = CellGlyph.disclosure.size
+        let made = UIGraphicsImageRenderer(size: size).image {
+            $0.cgContext.translateBy(x: size.width, y: 0)
+            $0.cgContext.scaleBy(x: -1, y: 1)
+            CellGlyph.disclosure.draw(in: $0.cgContext)
+        }.withRenderingMode(.alwaysTemplate)
+        madeMirrored = made
+        return made
+    }
+    @MainActor private static var madeMirrored: UIImage?
+
     private func draw(in context: CGContext) {
         let width = size.width, height = size.height
         context.setLineCap(.round)
