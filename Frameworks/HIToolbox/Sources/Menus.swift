@@ -682,14 +682,17 @@ public func copyMenuItems(_ source: OpaquePointer?, _ first: UInt16, _ count: UI
 }
 
 /// The names of the resources of a type in the files open, in order. 'DRVR'
-/// has none: Mac OS X has no desk accessories.
+/// has none: Mac OS X has no desk accessories. 'FOND' and 'FONT' have the
+/// installed families first, which were resources of the system's.
 private func resourceNames(_ type: UInt32) -> [[UInt8]] {
     guard type != 0x4452_5652 else { return [] }
-    return (0 ..< max(HIToolboxHeaders.CountResources(type), 0)).compactMap { index in
+    let installed = type == 0x464F_4E44 || type == 0x464F_4E54 ? FontMenuFamily.shown(installedFamilies()).map(\.name) : []
+    return installed + (0 ..< max(HIToolboxHeaders.CountResources(type), 0)).compactMap { index in
         guard let handle = HIToolboxHeaders.GetIndResource(type, index + 1) else { return nil }
         var name = [UInt8](repeating: 0, count: 256), id: Int16 = 0, found: UInt32 = 0
         HIToolboxHeaders.GetResInfo(handle, &id, &found, &name)
-        return Array(name[1 ..< 1 + Int(name[0])])
+        let text = Array(name[1 ..< 1 + Int(name[0])])
+        return installed.contains(text) ? nil : text
     }
 }
 
@@ -702,7 +705,7 @@ public func insertResMenu(_ menu: OpaquePointer?, _ type: UInt32, _ after: UInt1
     model(menu)?.insert(MenuModel.resourceItems(resourceNames(type)), after: Int(after))
 }
 
-/// InsertFontResMenu: the 'FOND' resources, whatever their script.
+/// InsertFontResMenu: the fonts, whatever their script.
 @c(InsertFontResMenu)
 public func insertFontResMenu(_ menu: OpaquePointer?, _ after: UInt16, _ scriptFilter: Int16) { insertResMenu(menu, 0x464F_4E44, after) }
 
