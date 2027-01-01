@@ -1647,7 +1647,9 @@ scrap's promise keeper is asked to keep when its bytes, or its unknown
 size, are first wanted. The clipboard's scrap and the find scrap are one with
 HIServices' clipboard and find pasteboards: what is put or cleared through
 either shows through the other, for the types that have a uniform type
-identifier, and a promise is kept by the side that made it.
+identifier, and a promise is kept by the side that made it. Text that a
+pasteboard's owner puts is the scrap's in the other plain text flavors as
+well (`'TEXT'`, `'utxt'`, `'utf8'`, `'ut16'`), flagged as translated.
 
 - scraps: `LoadScrap` and `UnloadScrap` (nothing to do), `GetCurrentScrap`,
   `GetScrapByName` (`kScrapClearNamedScrap` empties it), `ClearScrap`,
