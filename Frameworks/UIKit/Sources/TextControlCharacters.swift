@@ -27,7 +27,19 @@ struct TextControls {
     /// The characters the delegate is to be asked the width of, in their order.
     private(set) var rooms: [Int] = []
 
-    var isEmpty: Bool { stands.isEmpty }
+    /// The tabs alone on a line that take no room, since no stop of theirs is on it.
+    var collapsedTabs: Set<Int> = []
+    /// The stops of a paragraph that is one unbroken line with tabs past the end of it: those before its end, and no more.
+    /// Core Text gives a tab with no stop left no room.
+    struct CutStops {
+        var range: NSRange
+        var end: CGFloat
+        var style: CTParagraphStyle?
+    }
+    /// The paragraphs that have such stops, by where they start.
+    var cutStops: [Int: CutStops] = [:]
+
+    var isEmpty: Bool { stands.isEmpty && collapsedTabs.isEmpty && cutStops.isEmpty }
 
     /// The action of a character, nil where it is no control character.
     private static func action(of unit: unichar) -> NSLayoutManager.ControlCharacterAction? {
@@ -87,7 +99,7 @@ struct TextControls {
         guard !isEmpty else { return text }
         let result = NSMutableAttributedString(attributedString: text)
         var places = TextAttachmentPlaces()
-        for (index, stand) in stands {
+        for (index, stand) in stands.merging(collapsedTabs.map { ($0, .nothing) }, uniquingKeysWith: { $1 }) {
             let unit: String
             switch stand {
             case .tab: unit = "\t"
@@ -98,6 +110,10 @@ struct TextControls {
                 places.bounds[index] = CGRect(x: 0, y: 0, width: stand == .room ? widths[index] ?? 1e6 : 0, height: 0)
             }
             result.replaceCharacters(in: NSRange(location: index, length: 1), with: unit)
+        }
+        for cut in cutStops.values {
+            guard let style = cut.style else { continue }
+            result.addAttribute(NSAttributedString.Key(kCTParagraphStyleAttributeName as String), value: style, range: cut.range)
         }
         return places.making(roomIn: result)
     }
