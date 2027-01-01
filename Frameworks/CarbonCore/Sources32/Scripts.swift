@@ -78,19 +78,87 @@ public func transliterateText(_ source: UnsafeMutablePointer<UnsafeMutableRawPoi
     return setHandleBytes(destination, isUpper ? text.map(RomanText.uppercase) : isLower ? text.map(RomanText.lowercase) : text)
 }
 
-/// A table of the script, by the number after 'itl': a program's own resource, for there is no system's.
+/// The system's own table of tokens, which is made once.
+nonisolated(unsafe) private var tokens: Handle?
+
+/// A table of the script, by the number after 'itl': a program's own resource, or else the system's, which has only the tokens in 'itl4'.
 @c(GetIntlResource)
 public func getIntlResource(_ number: Int16) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>? {
-    GetResource(0x6974_6C30 + UInt32(max(0, min(number, 9))), ScriptManager.romanScript)
+    if let own = GetResource(0x6974_6C30 + UInt32(max(0, min(number, 9))), ScriptManager.romanScript) { return own }
+    guard number == 4 else { return nil }
+    if tokens == nil { tokens = makeHandle(TokensResource.roman.bytes) }
+    return tokens
 }
-/// Where a table is in such a resource: nowhere.
+
+/// Where a table is in such a resource. The tables for words and lines, which would be in 'itl2', and the list of white space are nowhere.
 @c(GetIntlResourceTable)
 public func getIntlResourceTable(_ script: Int16, _ table: Int16, _ handle: UnsafeMutablePointer<UnsafeMutableRawPointer?>?,
                                  _ offset: UnsafeMutablePointer<Int>?, _ length: UnsafeMutablePointer<Int>?) {
     handle?.pointee = nil
     offset?.pointee = 0
     length?.pointee = 0
+    guard isRoman(script), let table = TokensTable(rawValue: table), let found = getIntlResource(4), let bytes = handleBytes(found) else { return }
+    let place = TokensResource.place(of: table, in: bytes)
+    guard place.size > 0 else { return }
+    handle?.pointee = UnsafeMutableRawPointer(found)
+    offset?.pointee = place.offset
+    length?.pointee = place.size
 }
+
 /// Forgets the tables that were found, which are never kept.
 @c(ClearIntlResourceCache) public func clearIntlResourceCache() {}
+
+/// Splits a program's text into tokens. The block, a TokenBlock, says what quotes and comments are; the tokens and their
+/// texts are added to lists of the program's, as far as they have room. Without a resource, the characters are the Roman script's.
+@c(IntlTokenize)
+public func intlTokenize(_ block: UnsafeMutableRawPointer?) -> Int8 {
+    guard let block else { return TokenizerResult.failed.rawValue }
+    func long(_ offset: Int) -> Int { block.loadUnaligned(fromByteOffset: offset, as: Int.self) }
+    func code(_ offset: Int, _ index: Int) -> Int16 { block.loadUnaligned(fromByteOffset: offset + 2 * index, as: Int16.self) }
+    func pointer(_ offset: Int) -> UnsafeMutableRawPointer? { UnsafeMutableRawPointer(bitPattern: long(offset)) }
+    func flag(_ offset: Int) -> Bool { block.load(fromByteOffset: offset, as: UInt8.self) != 0 }
+
+    var resource = TokensResource.roman
+    if let handle = pointer(64) {
+        guard let bytes = handleBytes(handle.assumingMemoryBound(to: UnsafeMutableRawPointer?.self)), let read = TokensResource(bytes) else { return TokenizerResult.failed.rawValue }
+        resource = read
+    }
+    var tokenizer = TextTokenizer(resource: resource)
+    let hasText = flag(32), isAdded = flag(33)
+    tokenizer.lettersTakeDigits = flag(34)
+    tokenizer.commentsNest = flag(35)
+    tokenizer.quotes = (0 ..< 2).map { (left: code(36, $0), right: code(40, $0)) }.filter { $0.left != TokenCode.none }
+    // The first token of a delimiter is the second in the block.
+    func delimiter(_ offset: Int, _ index: Int) -> [Int16] { [code(offset, 2 * index + 1), code(offset, 2 * index)].filter { $0 != TokenCode.none } }
+    tokenizer.comments = (0 ..< 2).map { (left: delimiter(44, $0), right: delimiter(52, $0)) }.filter { !$0.left.isEmpty }
+    tokenizer.escape = code(60, 0)
+    tokenizer.decimalPoint = code(62, 0)
+
+    let source = pointer(0), text = source.map { Array(UnsafeRawBufferPointer(start: $0, count: max(long(4), 0))) } ?? []
+    let (found, result) = tokenizer.tokens(of: text)
+    var count = isAdded ? max(long(16), 0) : 0, used = isAdded && hasText ? max(long(28), 0) : 0
+    defer {
+        block.storeBytes(of: count, toByteOffset: 16, as: Int.self)
+        if hasText { block.storeBytes(of: used, toByteOffset: 28, as: Int.self) }
+    }
+    for token in found {
+        guard let list = pointer(8), count < long(12) else { return TokenizerResult.tooManyTokens.rawValue }
+        var place: UnsafeMutableRawPointer?
+        if hasText {
+            let string = TextTokenizer.string(token.text)
+            guard let strings = pointer(20), used + string.count <= long(24) else { return TokenizerResult.tooMuchText.rawValue }
+            place = strings + used
+            place?.copyMemory(from: string, byteCount: string.count)
+            used += string.count
+        }
+        // A TokenRec: the code, where the token is in the text, its size, and its string.
+        let record = list + 14 * count
+        record.storeBytes(of: token.code, as: Int16.self)
+        record.storeBytes(of: source! + token.range.lowerBound, toByteOffset: 2, as: UnsafeMutableRawPointer.self)
+        record.storeBytes(of: token.range.count, toByteOffset: 6, as: Int.self)
+        record.storeBytes(of: place, toByteOffset: 10, as: UnsafeMutableRawPointer?.self)
+        count += 1
+    }
+    return result.rawValue
+}
 #endif

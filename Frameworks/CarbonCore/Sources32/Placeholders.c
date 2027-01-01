@@ -106,7 +106,6 @@ void (DisposeVNUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (Eject)(void) { CarbonCorePlaceholder(__func__); }
 void (EndSystemMode)(void) { CarbonCorePlaceholder(__func__); }
 void (ErrorTranslate)(void) { CarbonCorePlaceholder(__func__); }
-void (ExtendedToString)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCancelVolumeOperation)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCopyDADiskForVolume)(void) { CarbonCorePlaceholder(__func__); }
 void (FSCopyDiskIDForVolume)(void) { CarbonCorePlaceholder(__func__); }
@@ -225,7 +224,6 @@ void (FlushDebugLog)(void) { CarbonCorePlaceholder(__func__); }
 void (FolderManagerDeleteUserSpecificItems)(void) { CarbonCorePlaceholder(__func__); }
 void (FolderManagerDeleteUserSpecificItemsForVRefNum)(void) { CarbonCorePlaceholder(__func__); }
 void (Font2RealScript)(void) { CarbonCorePlaceholder(__func__); }
-void (FormatRecToString)(void) { CarbonCorePlaceholder(__func__); }
 void (GDBComponentList)(void) { CarbonCorePlaceholder(__func__); }
 void (GestaltHostName)(void) { CarbonCorePlaceholder(__func__); }
 void (GestaltUserName)(void) { CarbonCorePlaceholder(__func__); }
@@ -284,7 +282,6 @@ void (IntlSetCache)(void) { CarbonCorePlaceholder(__func__); }
 void (IntlSetInitIntlValueProc)(void) { CarbonCorePlaceholder(__func__); }
 void (IntlSetInitValues)(void) { CarbonCorePlaceholder(__func__); }
 void (IntlSetToken)(void) { CarbonCorePlaceholder(__func__); }
-void (IntlTokenize)(void) { CarbonCorePlaceholder(__func__); }
 void (InvokeFileInterrogatorUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (InvokeThreadInitHookUPP)(void) { CarbonCorePlaceholder(__func__); }
 void (InvokeVNUPP)(void) { CarbonCorePlaceholder(__func__); }
@@ -430,8 +427,6 @@ void (SetScriptManagerVariable_KeyScriptOverride)(void) { CarbonCorePlaceholder(
 void (SetSwapKeyboardProc)(void) { CarbonCorePlaceholder(__func__); }
 void (SetThreadGlobalsAreCooperative)(void) { CarbonCorePlaceholder(__func__); }
 void (SetUnicodeConverterInstalledScripts)(void) { CarbonCorePlaceholder(__func__); }
-void (StringToExtended)(void) { CarbonCorePlaceholder(__func__); }
-void (StringToFormatRec)(void) { CarbonCorePlaceholder(__func__); }
 void (TECGetBasicOptions)(void) { CarbonCorePlaceholder(__func__); }
 void (TECSniffEncodingAndLanguage)(void) { CarbonCorePlaceholder(__func__); }
 void (TSAcquireReader)(void) { CarbonCorePlaceholder(__func__); }

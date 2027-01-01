@@ -138,7 +138,7 @@ it under qemu.
   script alone, whatever international table a program gives. Dates are written as `1/31/92`,
   `Fri, Jan 31, 1992` or `Friday, January 31, 1992`, and read in those forms and others; a year of two
   digits is the nearest one. The clock can't be set (`clkWrErr`). `GetIntlResource` gives a program's own
-  tables, since there is no System file, and `GetIntlResourceTable` finds none. Strings sort by the order
+  tables, or an `'itl4'` of our own, since there is no System file. Strings sort by the order
   that `RelString` has on Mac OS 9.2.2, and `CompareText` counts case and accents only between texts that
   are otherwise the same.
 - **Threads, tasks and timers** (93 functions): the same files as the Apple-platform library's, over
@@ -161,7 +161,12 @@ it under qemu.
   listed and converted. Words and lines break by the default rules of Unicode Standard Annexes 29 and 14, with no
   dictionary, so an ideograph is a word and a run of Thai is one. `UCGetCharProperty` has no table for the direction of
   a character; it follows from the category and the block.
-- Not written yet: mounting volumes, number formats, `IntlTokenize`, code fragments, and the rest of CarbonCore.
+- **Formats for numbers, and tokens** (5 functions): `StringToFormatRec` and its kin follow the examples of Inside
+  Macintosh: Text. Where it doesn't say, a decimal point is shown only with a digit after it, a separator or a literal
+  between digits only with digits on both sides, and a number has at most the 17 digits of a `double`. `IntlTokenize`
+  makes one token of what is inside a comment. The `'itl4'` resource has the tokens of the Roman script, their texts and
+  the characters of numbers, and no list of white space.
+- Not written yet: mounting volumes, code fragments, and the rest of CarbonCore.
 
 The package (`Package.swift`) adds `CarbonCorePrivate` on every platform, with its tests,
 and the `CarbonCore` target of `Sources32` off Apple platforms. It depends on Graphite's

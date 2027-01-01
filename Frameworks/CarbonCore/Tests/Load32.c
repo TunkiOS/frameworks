@@ -1433,6 +1433,85 @@ static void testUnicode(void *core) {
     if (machine) release(machine);
 }
 
+// NumberFormatting.h's formats, and Script.h's tokens and the resource they are found by.
+#pragma pack(push, 2)
+typedef struct {
+    const char *source; int32_t sourceLength;
+    void *tokens; int32_t tokenRoom, tokenCount;
+    void *strings; int32_t stringRoom, stringCount;
+    unsigned char doString, doAppend, doAlphanumeric, doNest;
+    int16_t leftDelims[2], rightDelims[2], leftComment[4], rightComment[4], escape, decimal;
+    Handle resource;
+    int32_t reserved[8];
+} TokenBlock;
+typedef struct { int16_t token; const char *position; int32_t length; unsigned char *string; } TokenRec;
+#pragma pack(pop)
+
+typedef int16_t (*FormatFromStringProc)(const unsigned char *, const void *, void *);
+typedef int16_t (*FormatToStringProc)(const void *, const void *, unsigned char *, int16_t (*)[2]);
+typedef int16_t (*NumberToStringProc)(const void *, const void *, const void *, unsigned char *);
+typedef int16_t (*NumberFromStringProc)(const unsigned char *, const void *, const void *, void *);
+typedef Handle (*GetIntlResourceProc)(int16_t);
+typedef void (*GetIntlTableProc)(int16_t, int16_t, Handle *, int32_t *, int32_t *);
+typedef int8_t (*TokenizeProc)(TokenBlock *);
+
+static int isString(const unsigned char *string, const char *text) { return string[0] == strlen(text) && memcmp(string + 1, text, string[0]) == 0; }
+
+static void testNumberFormats(void *core) {
+    FormatFromStringProc parse = (FormatFromStringProc)dlsym(core, "StringToFormatRec");
+    FormatToStringProc unparse = (FormatToStringProc)dlsym(core, "FormatRecToString");
+    NumberToStringProc show = (NumberToStringProc)dlsym(core, "ExtendedToString");
+    NumberFromStringProc read = (NumberFromStringProc)dlsym(core, "StringToExtended");
+    void (*toExtended)(const double *, void *) = (void (*)(const double *, void *))dlsym(core, "dtox80");
+    double (*fromExtended)(const void *) = (double (*)(const void *))dlsym(core, "x80tod");
+    GetIntlResourceProc getResource = (GetIntlResourceProc)dlsym(core, "GetIntlResource");
+    GetIntlTableProc getTable = (GetIntlTableProc)dlsym(core, "GetIntlResourceTable");
+    TokenizeProc tokenize = (TokenizeProc)dlsym(core, "IntlTokenize");
+    expect(parse && unparse && show && read && toExtended && fromExtended && getResource && getTable && tokenize, "the number format and token calls are found");
+    if (failures) return;
+
+    Handle tokens = NULL;
+    int32_t offset = 0, length = 0;
+    getTable(0, 2, &tokens, &offset, &length);
+    expect(tokens && tokens == getResource(4) && length == 172, "GetIntlResourceTable finds the characters of numbers");
+    if (!tokens) return;
+    const unsigned char *parts = (const unsigned char *)*tokens + offset;
+    int16_t version = 0;
+    memcpy(&version, parts, 2);
+    expect(version == 1, "their table is of version 1");
+
+    unsigned char format[256], string[256];
+    int16_t places[3][2];
+    double value = -1234.5;
+    unsigned char extended[12];
+    expect(parse((const unsigned char *)"\030#,###.00;(#,###.00);zero", parts, format) == 3, "StringToFormatRec tells of characters that mean nothing");
+    expect(parse((const unsigned char *)"\025#,###.00;(#,###.00);0", parts, format) == 0 && format[1] == 0, "StringToFormatRec reads a format");
+    expect(unparse(format, parts, string, places) == 0 && isString(string, "#,###.00;(#,###.00);0") && places[1][0] == 10 && places[1][1] == 10 && places[2][0] == 21,
+           "FormatRecToString writes it");
+    toExtended(&value, extended);
+    expect(show(extended, format, parts, string) == 0 && isString(string, "(1,234.50)"), "ExtendedToString");
+    value = 0;
+    memset(extended, 0, sizeof extended);
+    expect(read((const unsigned char *)"\012(1,234.50)", format, parts, extended) == 0 && fromExtended(extended) == -1234.5, "StringToExtended");
+    value = 99999;
+    toExtended(&value, extended);
+    expect(show(extended, format, parts, string) == 8, "a number with too many digits is fFormatOverflow");
+
+    TokenRec list[16];
+    unsigned char strings[64];
+    TokenBlock block = { .source = "x := 'a' {b} 1.5", .sourceLength = 16, .tokens = list, .tokenRoom = 16, .strings = strings, .stringRoom = sizeof strings, .doString = 1,
+                         .leftDelims = { 52, -2 }, .rightDelims = { 52, -2 }, .leftComment = { -2, 20, -2, -2 }, .rightComment = { -2, 21, -2, -2 },
+                         .escape = 30, .decimal = 46, .resource = tokens };
+    expect(sizeof(TokenBlock) == 100 && sizeof(TokenRec) == 14, "the blocks have the Mac's layout");
+    static const int16_t codes[] = { 4, 1, 39, 1, 2, 9, 3, 1, 7, 9, 8, 1, 12 };
+    int isSame = tokenize(&block) == 0 && block.tokenCount == 13;
+    for (int index = 0; isSame && index < 13; index++) isSame = list[index].token == codes[index];
+    expect(isSame, "IntlTokenize finds the tokens");
+    expect(isSame && list[2].position == block.source + 2 && list[2].length == 2 && isString(list[2].string, ":=") && isString(list[12].string, "1.5"), "and their places and texts");
+    block.tokenRoom = 3;
+    expect(tokenize(&block) == 1 && block.tokenCount == 3, "a list without room is tokenOverflow");
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libCarbonCore.so>\n");
@@ -1556,6 +1635,7 @@ int main(int argc, char **argv) {
     testCopies(core);
     testEncodings(core);
     testUnicode(core);
+    testNumberFormats(core);
 
     remove(path);
     if (failures == 0) printf("CarbonCore Load32: all passed\n");
