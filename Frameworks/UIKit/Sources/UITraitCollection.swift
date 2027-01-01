@@ -457,11 +457,15 @@ public func contentSizeCategoryIsAccessibility(_ category: UnsafeRawPointer) -> 
     ContentSizeCategories.isAccessibility(Unmanaged<NSString>.fromOpaque(category).takeUnretainedValue() as String)
 }
 
-/// Orders two categories by size; categories that are not sizes are the same.
+/// Orders two categories by size, the one that says none before the others. A string that is no category raises an exception.
 @c(UIContentSizeCategoryCompareToCategory)
 public func contentSizeCategoryCompare(_ lhs: UnsafeRawPointer, _ rhs: UnsafeRawPointer) -> Int {
     let first = Unmanaged<NSString>.fromOpaque(lhs).takeUnretainedValue() as String
     let second = Unmanaged<NSString>.fromOpaque(rhs).takeUnretainedValue() as String
+    guard ContentSizeCategories.place(first) != nil, ContentSizeCategories.place(second) != nil else {
+        NSException(name: .internalInconsistencyException, reason: "Only the content size categories have an order; \(first) and \(second) were compared.").raise()
+        return 0
+    }
     return ContentSizeCategories.compare(first, second)
 }
 
