@@ -27,6 +27,18 @@ extension NSTextStorage {
     /// Whether characters without a font are left without one, as in the storage a text view makes.
     @nonobjc final var leavesFontsUnset = false
 
+    /// The characters whose font was set while a layout manager had the text.
+    @nonobjc private final let setWhileShown = NSMutableIndexSet()
+
+    /// Whether all lines are as high as the fonts the characters name, as in a copy of a text view's text made to measure it.
+    @nonobjc final var usesNamedFonts = false
+
+    /// Whether a line is as high as the font a character names, and not as the one that stands in for it there.
+    /// QUIRK: text that was in the storage before its layout manager came has the lines of the fonts it is drawn in, and text
+    /// put in later, or given another font, those of the fonts it names, as all text of a text view has. Observed with
+    /// `lineFragmentRect(forGlyphAt:effectiveRange:)` for ten edits on Mac Catalyst 27.0, pinned by runStandInLineTests.
+    @nonobjc final func keepsNamedFont(at character: Int) -> Bool { leavesFontsUnset || usesNamedFonts || setWhileShown.contains(character) }
+
     /// An empty text.
     @objc public override init() { super.init() }
 
@@ -75,11 +87,20 @@ extension NSTextStorage {
     @objc(replaceCharactersInRange:withString:) public override func replaceCharacters(in range: NSRange, with str: String) {
         contents.replaceCharacters(in: range, with: str)
         let added = str.utf16.count
+        if range.length > 0 { setWhileShown.remove(in: range) }
+        if added != range.length { setWhileShown.shiftIndexesStarting(at: NSMaxRange(range), by: added - range.length) }
+        if added > 0, !managers.isEmpty { setWhileShown.add(in: NSRange(location: range.location, length: added)) }
         edited(.editedCharacters, range: NSRange(location: range.location, length: added), changeInLength: added - range.length)
     }
 
     /// Replaces the attributes of a range. Reported as an edit of the attributes.
     @objc(setAttributes:range:) public override func setAttributes(_ attrs: [NSAttributedString.Key: Any]?, range: NSRange) {
+        if range.length > 0, !managers.isEmpty {
+            let font = attrs?[.font] as? UIFont
+            contents.enumerateAttribute(.font, in: range, options: []) { value, part, _ in
+                if value as? UIFont != font { setWhileShown.add(in: part) }
+            }
+        }
         contents.setAttributes(attrs, range: range)
         edited(.editedAttributes, range: range, changeInLength: 0)
     }
