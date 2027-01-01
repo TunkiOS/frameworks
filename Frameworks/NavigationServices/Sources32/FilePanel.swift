@@ -41,6 +41,8 @@ private func getDialogItem(_ dialog: UnsafeMutableRawPointer, _ item: Int32, _ t
                            _ handle: UnsafeMutablePointer<UnsafeMutableRawPointer?>, _ box: UnsafeMutableRawPointer)
 @_silgen_name("GetDialogItemText")
 private func getDialogItemText(_ item: UnsafeMutableRawPointer?, _ text: UnsafeMutablePointer<UInt8>)
+@_silgen_name("SetDialogItemText")
+private func setDialogItemText(_ item: UnsafeMutableRawPointer?, _ text: UnsafePointer<UInt8>)
 @_silgen_name("SelectDialogItemText")
 private func selectDialogItemText(_ dialog: UnsafeMutableRawPointer, _ item: Int32, _ start: Int32, _ end: Int32)
 @_silgen_name("GetDialogItemAsControl")
@@ -232,6 +234,8 @@ final class FilePanel {
     private var isStarted = false
     /// Whether the program is being told how the dialog ended, and whether it asked for the default button.
     private var isEnding = false, wantsAccept = false
+    /// The actions the program has blocked with kNavCtlSetActionState: NavActionState's bits.
+    private var blockedActions: UInt32 = 0
     private var toldFolder: String?, toldSelection: [String] = []
 
     init(_ request: FilePanelRequest) {
@@ -519,6 +523,121 @@ final class FilePanel {
         withList(ofPaths: selected, asSpecs: givesSpecs) { tell(FilePanelMessage.selectEntry, $0) }
     }
 
+    // MARK: What the program asks
+
+    /// Whether the program has blocked what the dialog's default button ends it with: kNavDontOpenState for an
+    /// Open dialog, kNavDontSaveState for a Save dialog, kNavDontChooseState for a chooser and
+    /// kNavDontNewFolderState for the New Folder dialog.
+    private var isActionBlocked: Bool {
+        switch kind {
+        case .open: return blockedActions & 0x1 != 0
+        case .save: return blockedActions & 0x2 != 0
+        case .chooseFile, .chooseFolder, .chooseObject, .chooseVolume: return blockedActions & 0x4 != 0
+        case .newFolder: return blockedActions & 0x10 != 0
+        }
+    }
+
+    /// Whether this is the dialog's window.
+    fileprivate func shows(_ shown: UnsafeMutableRawPointer) -> Bool {
+        dialog.flatMap { window(of: $0) } == shown
+    }
+
+    /// Does what a program asks with one of NavCustomControl's messages that read or change what the dialog
+    /// shows, with the message's own parameter. False for a message the dialog has no answer to, and for one it
+    /// can't act on as it is.
+    func control(_ message: Int32, _ parameter: UnsafeMutableRawPointer?) -> Bool {
+        guard isStarted, !isEnding, result == nil, let dialog else { return false }
+        var browser = self.browser
+        switch message {
+        case 0:
+            // kNavCtlShowDesktop.
+            guard canNavigate else { return false }
+            browser.goToDesktop()
+            self.browser = browser
+            reload()
+        case 7:
+            // kNavCtlGetLocation: the folder shown, a descriptor the program disposes of.
+            guard let parameter, let folder else { return false }
+            return makeDescriptor(parameter, ofPath: folder, asSpec: givesSpecs)
+        case 8:
+            // kNavCtlSetLocation.
+            guard canNavigate, let parameter, let path = folderPath(ofDescriptor: parameter),
+                  (try? browser.go(to: .folder(path))) != nil else { return false }
+            self.browser = browser
+            reload()
+        case 9:
+            // kNavCtlGetSelection: the rows selected, a list the program disposes of.
+            guard let parameter else { return false }
+            return makeList(parameter, ofPaths: browser.selectedEntries.map(\.path), asSpecs: givesSpecs)
+        case 10:
+            // kNavCtlSetSelection: the rows of the list that the program's list names; none with no list. The
+            // program hears of the old selection going, and then of the new one.
+            let wanted = parameter.map { paths(ofList: $0) } ?? []
+            browser.deselectAll()
+            self.browser = browser
+            showSelection()
+            for (row, entry) in browser.entries.enumerated() where wanted.contains(entry.path) {
+                try? browser.select(row, extending: !browser.selection.isEmpty)
+            }
+            self.browser = browser
+            showSelection()
+        case 11:
+            // kNavCtlShowSelection.
+            if let list { scrollToSelection(list) }
+        case 12:
+            // kNavCtlOpenSelection.
+            openSelection()
+        case 14:
+            // kNavCtlNewFolder: a folder of the name given, in the place shown.
+            guard canNavigate, blockedActions & 0x10 == 0, let parameter,
+                  (try? browser.makeFolder(named: pascalText(parameter))) != nil else { return false }
+            self.browser = browser
+            reload()
+        case 17:
+            // kNavCtlIsPreviewShowing: there is no preview.
+            guard let parameter else { return false }
+            parameter.storeBytes(of: 0, as: UInt8.self)
+        case 23:
+            // kNavCtlGetEditFileName: the name in the field, into the program's Str255.
+            guard hasNameField, let parameter else { return false }
+            let name = pascalBytes(text(ofItem: NavDialogItem.fileName, in: dialog))
+            parameter.copyMemory(from: name, byteCount: name.count)
+        case 24:
+            // kNavCtlSetEditFileName.
+            guard hasNameField, let parameter else { return false }
+            setText(pascalText(parameter), ofItem: NavDialogItem.fileName, in: dialog)
+            return readFileName()
+        case 25:
+            // kNavCtlSelectEditFileName: a ControlEditTextSelectionRec, the first and last characters.
+            guard hasNameField, let parameter else { return false }
+            selectDialogItemText(dialog, Int32(NavDialogItem.fileName), Int32(parameter.loadUnaligned(as: Int16.self)),
+                                 Int32(parameter.loadUnaligned(fromByteOffset: 2, as: Int16.self)))
+        case 26:
+            // kNavCtlBrowserSelectAll.
+            guard browser.allowsMultipleSelection else { return false }
+            browser.selectAll()
+            self.browser = browser
+            showSelection()
+        case 27:
+            // kNavCtlGotoParent.
+            guard canNavigate, (try? browser.goToParent()) != nil else { return false }
+            self.browser = browser
+            reload()
+        case 28:
+            // kNavCtlSetActionState: the actions the default button may not take from now on.
+            guard let parameter else { return false }
+            blockedActions = parameter.loadUnaligned(as: UInt32.self)
+        case 29:
+            // kNavCtlBrowserRedraw: the place shown, read again.
+            guard (try? browser.go(to: browser.location)) != nil else { return false }
+            self.browser = browser
+            reload()
+        default:
+            return false
+        }
+        return true
+    }
+
     // MARK: Showing the model
 
     /// Fills the list from the browser's rows, and shows where it is and what the buttons do.
@@ -751,6 +870,15 @@ final class FilePanel {
         }
     }
 
+    /// Sets the text of an edit text item of a dialog.
+    private func setText(_ text: String, ofItem item: Int16, in dialog: UnsafeMutableRawPointer) {
+        var type: Int16 = 0
+        var handle: UnsafeMutableRawPointer?
+        var box = [Int16](repeating: 0, count: 4)
+        box.withUnsafeMutableBytes { getDialogItem(dialog, Int32(item), &type, &handle, $0.baseAddress!) }
+        setDialogItemText(handle, pascalBytes(text))
+    }
+
     /// The text of an edit text item of a dialog.
     private func text(ofItem item: Int16, in dialog: UnsafeMutableRawPointer) -> String {
         var type: Int16 = 0
@@ -815,7 +943,7 @@ final class FilePanel {
         case .newFolder(let before):
             // A folder selected in the list is opened; else a folder of the name in the field is made. A name
             // that is taken leaves the dialog up.
-            if before.browser.selectedEntry?.isContainer != true, !readFileName() { return }
+            if before.browser.selectedEntry?.isContainer != true, isActionBlocked || !readFileName() { return }
             guard case .newFolder(var asked) = model else { return }
             let step = try? asked.create()
             model = .newFolder(asked)
@@ -843,7 +971,7 @@ final class FilePanel {
 
     /// A save dialog's New Folder button: asks for a name, makes the folder and shows what's in it.
     private func makeFolder() {
-        guard case .save(var asked) = model, let name = askFolderName(), !name.isEmpty else { return }
+        guard blockedActions & 0x10 == 0, case .save(var asked) = model, let name = askFolderName(), !name.isEmpty else { return }
         let step = try? asked.newFolder(named: name)
         model = .save(asked)
         take(step)
@@ -875,6 +1003,11 @@ final class FilePanel {
 
     private func finish(_ reply: NavReplyRecord) {
         guard result == nil else { return }
+        // An action the program has blocked leaves the dialog up.
+        if reply.isValid, isActionBlocked {
+            showSelection()
+            return
+        }
         guard reply.isValid else {
             result = FilePanelResult()
             return
@@ -911,6 +1044,11 @@ private let filterEvent: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutable
     _, event, hit in
     guard let panel = panels.last, let event, let hit else { return 0 }
     return panel.filter(event, &hit.pointee) ? 1 : 0
+}
+
+/// The file dialog whose window this is, if it is up.
+func filePanel(showing shown: UnsafeMutableRawPointer) -> FilePanel? {
+    panels.last { $0.shows(shown) }
 }
 
 /// The user items' draw procedures, which the Dialog Manager calls with the dialog's port current.

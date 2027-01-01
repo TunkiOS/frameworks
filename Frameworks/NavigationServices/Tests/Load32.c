@@ -198,10 +198,94 @@ static void makeFile(const char *folder, const char *name) {
     if (file >= 0) close(file);
 }
 
+// What the procedure asks of a file dialog's window from its idle events, a step at each, and how many of the
+// steps went as they should.
+static int script, scriptStep, scriptRight;
+static OSErr (*disposeDescriptor)(AEDesc *);
+
+static void runScript(void *context) {
+    if (script == 1 && scriptStep == 0) {
+        // An Open dialog with a row selected: its place and selection are read, changed and put back, a folder
+        // is made, and the default button is blocked, so that the kNavCtlAccept that follows leaves it up.
+        AEDesc shown = { 'null', NULL }, selected = { 'null', NULL }, none = { 'null', NULL };
+        uint8_t previewShowing = 7, name[256];
+        uint32_t blocked = 1;
+        long count = -1, noneCount = -1;
+        // Each step is taken whatever the one before it did, and the first that went wrong is named.
+        int steps[] = {
+            customControl(context, 7, &shown) == 0 && shown.descriptorType == 'fss ',
+            customControl(context, 9, &selected) == 0 && countListItems(&selected, &count) == 0 && count == 1,
+            customControl(context, 17, &previewShowing) == 0 && previewShowing == 0,
+            customControl(context, 10, NULL) == 0,
+            customControl(context, 9, &none) == 0 && countListItems(&none, &noneCount) == 0 && noneCount == 0,
+            customControl(context, 27, NULL) == 0,
+            customControl(context, 8, &shown) == 0,
+            customControl(context, 14, "\006made-3") == 0,
+            customControl(context, 8, &shown) == 0,
+            customControl(context, 29, NULL) == 0,
+            customControl(context, 26, NULL) == 0,
+            customControl(context, 10, &selected) == 0,
+            customControl(context, 11, NULL) == 0,
+            customControl(context, 28, &blocked) == 0,
+            customControl(context, 23, name) == messageFailed,
+            customControl(context, 8, NULL) == messageFailed,
+            customControl(context, 99, NULL) == messageFailed,
+        };
+        int right = 1;
+        for (unsigned step = 0; step < sizeof steps / sizeof steps[0]; step++) {
+            if (!steps[step] && right) printf("step %u of the Open dialog's control messages went wrong\n", step);
+            right = right && steps[step];
+        }
+        disposeDescriptor(&shown);
+        disposeDescriptor(&selected);
+        disposeDescriptor(&none);
+        scriptRight += right;
+        scriptStep = 1;
+        customControl(context, 16, NULL);
+    } else if (script == 1 && scriptStep == 1) {
+        // Still up: with nothing blocked, kNavCtlAccept opens the selection.
+        uint32_t blocked = 0;
+        scriptRight += customControl(context, 28, &blocked) == 0;
+        scriptStep = 2;
+        customControl(context, 16, NULL);
+    } else if (script == 1) {
+        // Nothing the script asked for ended the dialog: it is canceled, and its check fails.
+        customControl(context, 15, NULL);
+    } else if (script == 2 && scriptStep == 1) {
+        customControl(context, 15, NULL);
+    } else if (script == 2 && scriptStep == 0) {
+        // A Save dialog: the name in its field is read, set and selected, and then saved under.
+        uint8_t name[256] = { 0 }, newName[256] = { 0 }, title[256] = { 0 };
+        int16_t selection[2] = { 0, 3 };
+        void (*windowTitle)(void *, uint8_t *) = find("GetWTitle");
+        void *window = dialogWindow(context);
+        if (windowTitle != NULL && window != NULL) windowTitle(window, title);
+        int steps[] = {
+            customControl(context, 23, name) == 0 && name[0] == 7 && memcmp(name + 1, "delta-1", 7) == 0,
+            customControl(context, 24, "\006zeta-9") == 0,
+            customControl(context, 25, selection) == 0,
+            customControl(context, 23, newName) == 0 && newName[0] == 6 && memcmp(newName + 1, "zeta-9", 6) == 0,
+            // The window has the options' title.
+            title[0] == 4 && memcmp(title + 1, "Keep", 4) == 0,
+        };
+        int right = 1;
+        for (unsigned step = 0; step < sizeof steps / sizeof steps[0]; step++) {
+            if (!steps[step] && right) printf("step %u of the Save dialog's control messages went wrong\n", step);
+            right = right && steps[step];
+        }
+        if (!right) printf("the Save dialog's name was %d characters, \"%.*s\", and then %d, \"%.*s\"\n", name[0], name[0], name + 1,
+                           newName[0], newName[0], newName + 1);
+        scriptRight += right;
+        scriptStep = 1;
+        customControl(context, 16, NULL);
+    }
+}
+
 static void events(int32_t message, NavCBRec *record, void *data) {
     if (message == 0) {
         // An event, here an idle one: what the procedure asks of the dialog now is done.
         idleCount++;
+        if (script) runScript(record->context);
         if (controlAtIdle) controlResult = customControl(record->context, controlAtIdle, NULL);
         return;
     }
@@ -281,6 +365,7 @@ int main(int argc, char **argv) {
     customControl = find("NavCustomControl");
     dialogWindow = find("NavDialogGetWindow");
     countListItems = find("AECountItems");
+    disposeDescriptor = find("AEDisposeDesc");
     memset(&reply, 0x55, sizeof reply);
     flushEvents(everyEvent, 0);
     postEvent(keyDown, escapeKey);
@@ -708,6 +793,41 @@ int main(int argc, char **argv) {
     disposeReply(&reply);
     controlAtIdle = 0;
     expectedAction = 1;
+
+    // NavCustomControl's other messages read and change what the window shows.
+    struct stat scripted;
+    char scriptedPath[128];
+    script = 1;
+    scriptStep = 0;
+    scriptRight = 0;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'b');
+    snprintf(expected, sizeof expected, "%s/beta", folderName);
+    snprintf(scriptedPath, sizeof scriptedPath, "%s/made-3", folder);
+    check(getFile(&place, &reply, &options, events, NULL, NULL, NULL, &heardCount) == 0 && reply.validRecord == 1
+          && pathEnds(&reply, 'fss ', expected) && scriptStep == 2 && scriptRight == 2
+          && stat(scriptedPath, &scripted) == 0 && S_ISDIR(scripted.st_mode), "NavCustomControl in an Open dialog");
+    disposeReply(&reply);
+    rmdir(scriptedPath);
+    NavDialogOptions savingOptions = options;
+    memcpy(savingOptions.savedFileName, "\007delta-1", 8);
+    memcpy(savingOptions.windowTitle, "\004Keep", 5);
+    script = 2;
+    scriptStep = 0;
+    scriptRight = 0;
+    flushEvents(everyEvent, 0);
+    snprintf(expected, sizeof expected, "%s/zeta-9", folderName);
+    OSErr scriptedSave = putFile(&place, &reply, &savingOptions, events, 'TEXT', 'ttxt', &heardCount);
+    if (scriptedSave != 0 || scriptStep != 1 || scriptRight != 1) {
+        printf("the scripted Save dialog answered %d after step %d, %d right\n", scriptedSave, scriptStep, scriptRight);
+    }
+    check(scriptedSave == 0 && reply.validRecord == 1 && reply.replacing == 0
+          && scriptStep == 1 && scriptRight == 1 && countItems(&reply.selection, &count) == 0 && count == 1
+          && getNthPtr(&reply.selection, 1, 'fss ', &keyword, &itemType, spec, sizeof spec, &size) == 0
+          && memcmp(spec + 6, "\006zeta-9", 7) == 0, "NavCustomControl in a Save dialog");
+    disposeReply(&reply);
+    script = 0;
+    heardCount = 0;
     if (makeString != NULL && release != NULL && stringBytes != NULL) {
         void *first = makeString(NULL, "delta.txt", 0x08000100), *second = makeString(NULL, "epsilon", 0x08000100), *saving = NULL;
         char name[64] = "";
