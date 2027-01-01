@@ -1,5 +1,11 @@
 import AEPrivate
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 
 // Making descriptors, reading their data, and converting, comparing, flattening and printing them.
 
