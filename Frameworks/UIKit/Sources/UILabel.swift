@@ -78,8 +78,7 @@ extension UILabel {
     @objc var text: String? {
         get { label.content?.string }
         set {
-            label.content = newValue.map { NSAttributedString(string: $0) }
-            textChanged()
+            changeText { label.content = newValue.map { NSAttributedString(string: $0) } }
         }
     }
 
@@ -89,19 +88,14 @@ extension UILabel {
     @objc var attributedText: NSAttributedString? {
         get { label.content.map { filled($0, forDrawing: false) } }
         set {
-            guard let newValue else {
-                label.content = nil
-                textChanged()
-                return
-            }
-            label.content = newValue.copy() as? NSAttributedString
-            if newValue.length > 0 {
+            changeText {
+                label.content = newValue?.copy() as? NSAttributedString
+                guard let newValue, newValue.length > 0 else { return }
                 let first = newValue.attributes(at: 0, effectiveRange: nil)
                 if let font = first[.font] as? UIFont { label.font = font }
                 if let color = first[.foregroundColor] as? UIColor { label.textColor = color }
                 if let style = first[.paragraphStyle] as? NSParagraphStyle { label.alignment = style.alignment }
             }
-            textChanged()
         }
     }
 
@@ -109,9 +103,10 @@ extension UILabel {
     @objc var font: UIFont! {
         get { label.font }
         set {
-            label.font = newValue ?? UIFont.systemFont(ofSize: 17)
-            removeAttribute(.font)
-            textChanged()
+            changeText {
+                label.font = newValue ?? UIFont.systemFont(ofSize: 17)
+                removeAttribute(.font)
+            }
         }
     }
 
@@ -160,7 +155,7 @@ extension UILabel {
 
     @objc var lineBreakMode: NSLineBreakMode {
         get { label.lineBreakMode }
-        set { label.lineBreakMode = newValue; textChanged() }
+        set { changeText { label.lineBreakMode = newValue } }
     }
 
     @objc var highlightedTextColor: UIColor? {
@@ -168,23 +163,19 @@ extension UILabel {
         set { label.highlightedTextColor = newValue; setNeedsDisplay() }
     }
 
-    /// The getter of `highlighted`, under the name the header gives it.
-    @objc(isHighlighted) final func highlightedGetter() -> Bool { label.highlighted }
     @objc(highlighted) var isHighlighted: Bool {
-        get { label.highlighted }
+        @objc(isHighlighted) get { label.highlighted }
         set { label.highlighted = newValue; setNeedsDisplay() }
     }
 
-    /// The getter of `enabled`, under the name the header gives it.
-    @objc(isEnabled) final func enabledGetter() -> Bool { label.enabled }
     @objc(enabled) var isEnabled: Bool {
-        get { label.enabled }
+        @objc(isEnabled) get { label.enabled }
         set { label.enabled = newValue; setNeedsDisplay() }
     }
 
     @objc var numberOfLines: Int {
         get { label.numberOfLines }
-        set { label.numberOfLines = newValue; textChanged() }
+        set { changeText { label.numberOfLines = newValue } }
     }
 
     @objc var adjustsFontSizeToFitWidth: Bool {
@@ -296,8 +287,23 @@ extension UILabel {
         return scale > 0 ? scale : 1
     }
 
-    @nonobjc private func textChanged() {
+    /// Makes a change to what the label shows. Constraints go by the size of the text, and hear of it only when something
+    /// the size goes by is not as it was: a view may give its label the same text, or that in another color, at each layout.
+    @nonobjc private func changeText(_ change: () -> Void) {
+        let (content, font, lines, mode) = (label.content, label.font, label.numberOfLines, label.lineBreakMode)
+        change()
         setNeedsDisplay()
+        guard label.font != font || label.numberOfLines != lines || label.lineBreakMode != mode
+                || label.content != content && uncolored(label.content) != uncolored(content) else { return }
+        invalidateIntrinsicContentSize()
+    }
+
+    /// A text without its colors.
+    @nonobjc private func uncolored(_ text: NSAttributedString?) -> NSAttributedString? {
+        guard let text else { return nil }
+        let made = NSMutableAttributedString(attributedString: text)
+        made.removeAttribute(.foregroundColor, range: NSRange(location: 0, length: made.length))
+        return made
     }
 
     /// Takes an attribute off the whole text, so the label's own value applies.
