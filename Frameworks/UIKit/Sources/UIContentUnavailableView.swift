@@ -46,11 +46,9 @@ extension UIContentUnavailableView {
         }
     }
 
-    /// The getter of `scrollEnabled`.
-    @objc(isScrollEnabled) final func scrollEnabledGetter() -> Bool { unavailable.scrollView.isScrollEnabled }
     /// Whether the parts scroll when they do not fit; off at first, as observed on Mac Catalyst 27.0.
     @objc(scrollEnabled) var isScrollEnabled: Bool {
-        get { unavailable.scrollView.isScrollEnabled }
+        @objc(isScrollEnabled) get { unavailable.scrollView.isScrollEnabled }
         set { unavailable.scrollView.isScrollEnabled = newValue }
     }
 
