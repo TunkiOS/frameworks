@@ -11,7 +11,7 @@
 //  a scroll view every child is made. Pinned section headers (and footers)
 //  stay at the viewport's edge while their section passes under it.
 
-#if os(iOS) || os(visionOS)
+#if os(iOS) || os(visionOS) || os(macOS)
 public import SwiftUICore
 import Foundation
 
@@ -55,15 +55,23 @@ public struct LazyVStack<Content>: View where Content: View {
     }
 
     public var body: some View {
+        #if os(macOS)
+        // The UIKit viewport is unavailable on macOS. Lay out all rows
+        // eagerly without pinning section headers or footers.
+        VStack(alignment: alignment, spacing: spacing) { content }
+        #else
         _VariadicView.Tree(LazyStackRoot(
             axis: .vertical,
             crossAlignment: LazyStackRoot.CrossAlignment(alignment),
             spacing: spacing ?? LazyStackRoot.defaultSpacing,
             pinnedViews: pinnedViews
         )) { content }
+        #endif
     }
 }
 
+#endif
+#if os(iOS) || os(visionOS)
 // MARK: - LazyHStack
 
 /// A view that arranges its children in a line that grows horizontally,
