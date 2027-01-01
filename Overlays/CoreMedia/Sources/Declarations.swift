@@ -2935,6 +2935,8 @@ extension CoreMedia::CMSampleTimingInfo : @unchecked Swift::Sendable, Swift::Equ
   @backDeployed(before: macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0)
   public static func != (lhs: CoreMedia::CMSampleTimingInfo, rhs: CoreMedia::CMSampleTimingInfo) -> Swift::Bool { fatalError("not implemented") }
 }
+// A clock of an audio device is for macOS alone: the SDK declares it for neither iOS nor Mac Catalyst.
+#if os(macOS)
 @available(macOS 10.15, macCatalyst 13.0, *)
 @available(iOS, unavailable)
 @available(tvOS, unavailable)
@@ -2974,6 +2976,7 @@ extension CoreMedia::CMClock {
   public func setAudioDeviceID(_ deviceID: CoreAudio::AudioDeviceID) throws { fatalError("not implemented") }
   public func audioDevice() throws -> (deviceUID: Swift::String?, deviceID: CoreAudio::AudioDeviceID, trackingDefaultDevice: Swift::Bool) { fatalError("not implemented") }
 }
+#endif
 @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *)
 extension CoreMedia::CMAttachmentBearerAttachments.CoreMedia::Mode : Swift::Equatable {}
 @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, visionOS 1.0, *)
