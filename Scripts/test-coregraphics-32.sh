@@ -17,7 +17,7 @@ if [ -z "$triple" ]; then
     # The machine's own processor: the program runs as it is.
     out=${2:-$root/.build/linux-64/$arch}
     "${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang" -std=gnu11 "$root/Frameworks/CoreGraphics/Tests/Load32.c" -o "$out/CoreGraphicsLoad" -ldl
-    LD_CoreGraphicsRARY_PATH="$out${LD_CoreGraphicsRARY_PATH:+:$LD_CoreGraphicsRARY_PATH}" "$out/CoreGraphicsLoad" "$out/libCoreGraphics.so"
+    LD_LIBRARY_PATH="$out${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$out/CoreGraphicsLoad" "$out/libCoreGraphics.so"
     exit
 fi
 out=${2:-$root/.build/hitoolbox-32-swift/$arch}

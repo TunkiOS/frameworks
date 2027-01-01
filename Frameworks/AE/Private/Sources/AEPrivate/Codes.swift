@@ -6,13 +6,32 @@ public func fourCharCode(_ text: String) -> UInt32 {
     return bytes.reduce(0) { $0 << 8 | UInt32($1) }
 }
 
-/// The four bytes of a code as it lies in memory on the machines this runs on: the last character first.
-func memoryBytes(ofCode code: UInt32) -> [UInt8] {
-    [UInt8(truncatingIfNeeded: code), UInt8(truncatingIfNeeded: code >> 8), UInt8(truncatingIfNeeded: code >> 16), UInt8(truncatingIfNeeded: code >> 24)]
+/// Whether the processor keeps a number's highest byte first, as the PowerPC does. A descriptor's numbers and
+/// codes lie in its data as they lie in memory, so their bytes go by this.
+let highByteFirst = Int(1).bigEndian == 1
+
+/// Bytes in the order memory has them, from bytes with the highest first, and back.
+func memoryOrder<Bytes: BidirectionalCollection>(_ bytes: Bytes) -> [UInt8] where Bytes.Element == UInt8 {
+    highByteFirst ? Array(bytes) : bytes.reversed()
 }
 
-/// The four bytes of a code in reading order.
-func readingBytes(ofCode code: UInt32) -> [UInt8] { memoryBytes(ofCode: code).reversed() }
+/// The number whose bytes lie in memory as given.
+func memoryValue<Bytes: BidirectionalCollection>(_ bytes: Bytes) -> UInt64 where Bytes.Element == UInt8 {
+    memoryOrder(bytes).reduce(0) { $0 << 8 | UInt64($1) }
+}
+
+/// The lowest bytes of a number, as they lie in memory.
+func memoryBytes(_ value: UInt64, count: Int) -> [UInt8] {
+    memoryOrder((0..<count).reversed().map { UInt8(truncatingIfNeeded: value >> (8 * UInt64($0))) })
+}
+
+/// The four bytes of a code in reading order: its first character first.
+func readingBytes(ofCode code: UInt32) -> [UInt8] {
+    [UInt8(truncatingIfNeeded: code >> 24), UInt8(truncatingIfNeeded: code >> 16), UInt8(truncatingIfNeeded: code >> 8), UInt8(truncatingIfNeeded: code)]
+}
+
+/// The four bytes of a code as it lies in memory: the last character first where the lowest byte comes first.
+func memoryBytes(ofCode code: UInt32) -> [UInt8] { memoryOrder(readingBytes(ofCode: code)) }
 
 /// The types of descriptor and the keywords that have a meaning here.
 public enum Code {

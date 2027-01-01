@@ -1,5 +1,11 @@
 import AEPrivate
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#elseif canImport(Musl)
+import Musl
+#endif
 
 // Building descriptors from text. The functions that take their arguments one after another are in Variadic.m,
 // which hands the list of arguments on as a pointer; the arguments are taken off it by the functions below,

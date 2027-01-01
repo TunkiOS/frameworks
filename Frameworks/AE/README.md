@@ -16,6 +16,17 @@ specifiers, and the functions that build, print and flatten descriptors.
   - `Handlers`, `Specifiers`: tables of callbacks, and object specifiers with how they are resolved.
 - `Sources/Variadic.m`, in Objective-C because Swift can't declare functions with a variable list of arguments.
 
+## On Linux
+
+`Scripts/build-ae-32.sh i386|ppc|x86_64|aarch64` builds the same sources into `libAE.so`, for 32-bit Carbon
+programs and for the machine's own processor: an `AEDesc` is its type and a pointer of the processor's size, four
+bytes in, and the functions read it as that. `Sources/Variadic.m` is compiled as C, against the few types in
+`Sources32/AE/AE.h`; `Sources32/Constants.c` makes the four exported strings as the library loads. A remote
+process resolver doesn't keep the address it was made for. `Tests/Load32.c` opens the library by its path and
+makes, reads, coerces, flattens and builds descriptors, and sends an event to a handler of its own
+(`Scripts/test-ae-32.sh`). The headers in `include` still need the SDK's types under them, so a C program is
+compiled against them on Apple platforms only.
+
 ## How it differs from the system's
 
 - Events reach only the process that sends them, whose handlers are called inside `AESendMessage`. An event for

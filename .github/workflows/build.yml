@@ -74,6 +74,9 @@ jobs:
       - run: Scripts/test-coregraphics-32.sh x86_64
       - run: Scripts/build-hiservices-32.sh x86_64
       - run: Scripts/test-hiservices-32.sh x86_64
+      # The Apple Event Manager as one, too.
+      - run: Scripts/build-ae-32.sh x86_64
+      - run: Scripts/test-ae-32.sh x86_64
 
   # The Darwin sysroot every cross-compiling job below builds against: this
   # repository's headers, module maps and symbol lists (Sysroot/README.md)
@@ -725,6 +728,10 @@ jobs:
       # resource files, which build-hitoolbox-32-swift.sh built for
       # HIToolbox, and the placeholders for the rest.
       - run: Scripts/test-carboncore-32.sh ${{ matrix.arch }}
+      # The Apple Event Manager: the framework's own Swift sources over
+      # AEPrivate, in the same package build.
+      - run: Scripts/build-ae-32.sh ${{ matrix.arch }}
+      - run: Scripts/test-ae-32.sh ${{ matrix.arch }}
 
   # The release for x86_64 macOS, from what the Linux jobs above build and no
   # Mac: the Swift standard library, the overlays with their modules, System,

@@ -17,7 +17,7 @@ if [ -z "$triple" ]; then
     # The machine's own processor: the program runs as it is.
     out=${2:-$root/.build/linux-64/$arch}
     "${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang" -std=gnu11 "$root/Frameworks/HIServices/Tests/Load32.c" -o "$out/HIServicesLoad" -ldl
-    LD_HIServicesRARY_PATH="$out${LD_HIServicesRARY_PATH:+:$LD_HIServicesRARY_PATH}" "$out/HIServicesLoad" "$out/libHIServices.so"
+    LD_LIBRARY_PATH="$out${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$out/HIServicesLoad" "$out/libHIServices.so"
     exit
 fi
 out=${2:-$root/.build/hitoolbox-32-swift/$arch}
