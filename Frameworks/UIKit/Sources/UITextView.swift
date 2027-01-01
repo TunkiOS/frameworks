@@ -91,6 +91,7 @@ extension UITextView {
             textView.contentStorage = contentStorage
             textView.textLayoutManager = textLayoutManager
         }
+        textView.container.showingView = self
         input.editing.setText(textView.storage.string)
         input.editing.select(TextSpan(location: 0, length: 0))
     }
@@ -222,7 +223,16 @@ extension UITextView {
     }
 
     /// The container the text is laid out in.
-    @objc var textContainer: NSTextContainer { textView.container }
+    @objc var textContainer: NSTextContainer {
+        trackWidth()
+        return textView.container
+    }
+
+    /// Keeps the container as wide as the view less the insets, when it follows the width.
+    @nonobjc final func trackWidth() {
+        let container = textView.container, width = max(bounds.width - textView.inset.left - textView.inset.right, 0)
+        if container.widthTracksTextView, container.size.width != width { container.size = CGSize(width: width, height: container.size.height) }
+    }
 
     /// Space between the content's edges and the container.
     /// QUIRK: eight points above and below and none at the sides; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
@@ -272,11 +282,7 @@ extension UITextView {
     /// Keeps the container as wide as the view less the insets, when it follows the width, and the content as tall as the text.
     @objc public override func layoutSubviews() {
         super.layoutSubviews()
-        let container = textView.container
-        if container.widthTracksTextView {
-            let width = max(bounds.width - textView.inset.left - textView.inset.right, 0)
-            if container.size.width != width { container.size = CGSize(width: width, height: container.size.height) }
-        }
+        trackWidth()
         updateContentSize()
         layoutAttachmentViews()
         extras.pointing?.updateDisplay()
@@ -311,7 +317,11 @@ extension UITextView {
         // QUIRK: the height is taken up to a whole pixel of the screen, not to a whole point: two lines of 12-point
         // Times New Roman, 14.51 points each, fit in 45.5 points with the insets of 8 above and below; observed with
         // `sizeThatFits(_:)` on Mac Catalyst 27.0 (two pixels to a point), pinned by FontMetricsTests.
-        return CGSize(width: ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
+        // QUIRK: with the TextKit 1 layout manager a text asked about the width its view has takes all of it, and what it needs
+        // at any other; observed with `sizeThatFits(_:)` and `sizeToFit()` on Mac Catalyst 27.0, pinned by
+        // runScrollingTextUsedRectTests.
+        let takesAll = !layoutManager.measuresAsTextKit2 && size.width == bounds.width && size.width > 0
+        return CGSize(width: takesAll ? size.width : ((used.width + inset.left + inset.right) * 2).rounded(.up) / 2,
                       height: ((used.height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
     }
 
@@ -319,6 +329,7 @@ extension UITextView {
     @nonobjc final func laidOut(width: CGFloat) -> (storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer) {
         let inset = textView.inset
         let storage = NSTextStorage(attributedString: textView.storage)
+        storage.usesNamedFonts = true
         let layoutManager = NSLayoutManager()
         let container = NSTextContainer(size: CGSize(width: max(width - inset.left - inset.right, 0), height: .greatestFiniteMagnitude))
         container.lineFragmentPadding = textView.container.lineFragmentPadding
