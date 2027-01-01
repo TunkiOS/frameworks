@@ -28,6 +28,18 @@ public enum TextFieldLayout {
     /// The height a field without text asks for at least.
     public static let emptyHeight = 21.5
 
+    /// The height a search field asks constraints for, by the height of a line of its font and of the usual size of that
+    /// font: 12 points for the system font, a text style's own size for its font. A font with a name has no usual size.
+    /// QUIRK: it is 28 points in the usual size and grows and shrinks with the line, to the nearest half point, and always
+    /// 28 in a font with a name, as high as its line is; the field's text, border and views do not count, and
+    /// `sizeThatFits` answers what a text field does. Observed in 18 sizes of the system font and of Helvetica, Didot and
+    /// Menlo, and in every text style, also made larger and smaller, on Mac Catalyst 27.0, pinned by
+    /// TextFieldLayoutTests and runSearchFieldHeightTests.
+    public static func searchHeight(lineHeight: Double, usualLineHeight: Double?) -> Double {
+        guard let usualLineHeight, usualLineHeight > 0 else { return 28 }
+        return (28 * lineHeight / usualLineHeight * 2).rounded() / 2
+    }
+
     // MARK: Rectangles
 
     /// The text's rectangle: the bounds less the border's insets and what shows at the sides, its edges moved out to
