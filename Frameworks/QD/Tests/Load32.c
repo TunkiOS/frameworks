@@ -1,10 +1,12 @@
 // Opens the 32-bit Linux QD as a loader would, by its path, and finds its
 // functions through the library: Graphite's QuickDraw behind it answers the
-// ones it implements, and the others resolve to placeholders. A graphics
-// world's pixel map has Carbon's 32-bit layout, two-byte aligned.
+// ones it implements, QD's own work with CarbonCore's handles, and the others
+// resolve to placeholders. A graphics world's pixel map has Carbon's 32-bit
+// layout, two-byte aligned.
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 // Carbon's 32-bit records and the functions called, declared here: QD's
 // headers carry only the 64-bit interface.
@@ -26,6 +28,152 @@ static uint16_t host16(const char *bytes) {
     return value;
 }
 
+static int failures = 0;
+
+static void check(int passed, const char *what) {
+    if (passed) return;
+    printf("%s\n", what);
+    failures++;
+}
+
+// A function of the library's, or of one it needs; reported when missing.
+static void *find(void *qd, const char *name) {
+    void *found = dlsym(qd, name);
+    if (found == NULL) {
+        printf("%s: not found\n", name);
+        failures++;
+    }
+    return found;
+}
+
+// A region goes into a handle of CarbonCore's, and comes back.
+static void regions(void *qd) {
+    char **(*newRgn)(void) = find(qd, "NewRgn");
+    void (*disposeRgn)(char **) = find(qd, "DisposeRgn");
+    void (*setRectRgn)(char **, int16_t, int16_t, int16_t, int16_t) = find(qd, "SetRectRgn");
+    void (*unionRgn)(char **, char **, char **) = find(qd, "UnionRgn");
+    unsigned char (*equalRgn)(char **, char **) = find(qd, "EqualRgn");
+    void (*handleToRgn)(char **, char **) = find(qd, "HandleToRgn");
+    void (*rgnToHandle)(char **, char **) = find(qd, "RgnToHandle");
+    char **(*newHandle)(long) = find(qd, "NewHandle");
+    void (*disposeHandle)(char **) = find(qd, "DisposeHandle");
+    long (*getHandleSize)(char **) = find(qd, "GetHandleSize");
+    void (*setHandleSize)(char **, long) = find(qd, "SetHandleSize");
+    if (!newRgn || !disposeRgn || !setRectRgn || !unionRgn || !equalRgn || !handleToRgn || !rgnToHandle || !newHandle || !disposeHandle ||
+        !getHandleSize || !setHandleSize) return;
+
+    char **region = newRgn(), **other = newRgn(), **handle = newHandle(0);
+    setRectRgn(region, 1, 2, 30, 40);
+    rgnToHandle(region, handle);
+    check(getHandleSize(handle) == 10 && host16(*handle) == 10, "RgnToHandle: a rectangle takes 10 bytes");
+    handleToRgn(handle, other);
+    check(equalRgn(region, other), "HandleToRgn: a rectangle");
+
+    setRectRgn(other, 20, 30, 60, 70);
+    unionRgn(region, other, region);
+    rgnToHandle(region, handle);
+    check(getHandleSize(handle) == host16(*region) && getHandleSize(handle) > 10, "RgnToHandle: two rectangles");
+    handleToRgn(handle, other);
+    check(equalRgn(region, other), "HandleToRgn: two rectangles");
+
+    // A block cut short is no region.
+    setHandleSize(handle, 12);
+    setRectRgn(other, 0, 0, 5, 5);
+    handleToRgn(handle, other);
+    setRectRgn(region, 0, 0, 5, 5);
+    check(equalRgn(region, other), "HandleToRgn: a short block changes nothing");
+    disposeHandle(handle);
+    disposeRgn(region);
+    disposeRgn(other);
+}
+
+// The one display: ID 0x100, whose device is the main one.
+static void displays(void *qd) {
+    void **(*getMainDevice)(void) = find(qd, "GetMainDevice");
+    int16_t (*displayOfDevice)(void **, uint32_t *, unsigned char) = find(qd, "DMGetDisplayIDByGDevice");
+    int16_t (*deviceOfDisplay)(uint32_t, void ***, unsigned char) = find(qd, "DMGetGDeviceByDisplayID");
+    if (!getMainDevice || !displayOfDevice || !deviceOfDisplay) return;
+    uint32_t display = 0;
+    void **device = NULL;
+    check(displayOfDevice(getMainDevice(), &display, 1) == 0 && display == 0x100, "DMGetDisplayIDByGDevice");
+    check(deviceOfDisplay(display, &device, 1) == 0 && device == getMainDevice(), "DMGetGDeviceByDisplayID");
+    check(deviceOfDisplay(99, &device, 0) == -6229, "DMGetGDeviceByDisplayID: an unknown display");
+    device = NULL;
+    check(deviceOfDisplay(99, &device, 1) == 0 && device == getMainDevice(), "DMGetGDeviceByDisplayID: the main display instead");
+}
+
+// Families by name and number.
+static void fonts(void *qd) {
+    void (*getFNum)(const unsigned char *, int16_t *) = find(qd, "GetFNum");
+    void (*getFontName)(int16_t, unsigned char *) = find(qd, "GetFontName");
+    if (!getFNum || !getFontName) return;
+    int16_t family = -1;
+    unsigned char name[256] = { 0 };
+    getFNum((const unsigned char *)"\005Times", &family);
+    check(family == 20, "GetFNum: Times");
+    getFontName(3, name);
+    check(memcmp(name, "\006Geneva", 7) == 0, "GetFontName: Geneva");
+}
+
+// The records of ATSUI that a program makes, two-byte aligned.
+typedef struct ATSUTab { int32_t position; uint16_t type; } __attribute__((packed, aligned(2))) ATSUTab;
+typedef struct ATSUAttributeInfo { uint32_t tag; unsigned long size; } ATSUAttributeInfo;
+
+// A style and a layout, measured and drawn in the current port.
+static void atsui(void *qd) {
+    int32_t (*createStyle)(void **) = find(qd, "ATSUCreateStyle");
+    int32_t (*disposeStyle)(void *) = find(qd, "ATSUDisposeStyle");
+    int32_t (*setAttributes)(void *, unsigned long, const uint32_t *, const unsigned long *, void *const *) = find(qd, "ATSUSetAttributes");
+    int32_t (*getAllAttributes)(void *, ATSUAttributeInfo *, unsigned long, unsigned long *) = find(qd, "ATSUGetAllAttributes");
+    int32_t (*createLayout)(const uint16_t *, unsigned long, unsigned long, unsigned long, unsigned long, const unsigned long *, void *const *,
+                            void **) = find(qd, "ATSUCreateTextLayoutWithTextPtr");
+    int32_t (*disposeLayout)(void *) = find(qd, "ATSUDisposeTextLayout");
+    int32_t (*setTabs)(void *, const ATSUTab *, unsigned long) = find(qd, "ATSUSetTabArray");
+    int32_t (*getTabs)(void *, unsigned long, ATSUTab *, unsigned long *) = find(qd, "ATSUGetTabArray");
+    int32_t (*bounds)(void *, unsigned long, unsigned long, int32_t *, int32_t *, int32_t *, int32_t *) = find(qd, "ATSUGetUnjustifiedBounds");
+    int32_t (*glyphInfo)(void *, unsigned long, unsigned long, unsigned long *, void *) = find(qd, "ATSUGetGlyphInfo");
+    int32_t (*drawText)(void *, unsigned long, unsigned long, int32_t, int32_t) = find(qd, "ATSUDrawText");
+    if (!createStyle || !disposeStyle || !setAttributes || !getAllAttributes || !createLayout || !disposeLayout || !setTabs || !getTabs ||
+        !bounds || !glyphInfo || !drawText) return;
+
+    void *style = NULL, *layout = NULL;
+    check(createStyle(&style) == 0 && style != NULL, "ATSUCreateStyle");
+    uint32_t tag = 262;                                                 // kATSUSizeTag
+    unsigned long size = 4, count = 0;
+    int32_t points = 24 << 16;
+    void *value = &points;
+    check(setAttributes(style, 1, &tag, &size, &value) == 0, "ATSUSetAttributes");
+    ATSUAttributeInfo info = { 0, 0 };
+    check(getAllAttributes(style, &info, 1, &count) == 0 && count == 1 && info.tag == 262 && info.size == 4, "ATSUGetAllAttributes");
+
+    static const uint16_t text[] = { 'H', 'e', 'l', 'l', 'o' };
+    unsigned long length = 5;
+    check(createLayout(text, 0, 5, 5, 1, &length, &style, &layout) == 0 && layout != NULL, "ATSUCreateTextLayoutWithTextPtr");
+    ATSUTab tabs[2] = { { 10 << 16, 0 }, { 20 << 16, 1 } }, found[2] = { { 0, 0 }, { 0, 0 } };
+    check(setTabs(layout, tabs, 2) == 0 && getTabs(layout, 2, found, &count) == 0 && count == 2, "ATSUSetTabArray");
+    check(found[1].position == 20 << 16 && found[1].type == 1, "ATSUGetTabArray: 6 bytes a tab");
+    int32_t before = -1, after = 0, ascent = 0, descent = 0;
+    check(bounds(layout, 0xFFFFFFFF, 0xFFFFFFFF, &before, &after, &ascent, &descent) == 0 && after > 0 && ascent > 0, "ATSUGetUnjustifiedBounds");
+    check(glyphInfo(layout, 0xFFFFFFFF, 0xFFFFFFFF, &size, NULL) == 0 && size == 8 + 5 * 28, "ATSUGetGlyphInfo: 28 bytes a glyph");
+    check(drawText(layout, 0xFFFFFFFF, 0xFFFFFFFF, 2 << 16, 30 << 16) == 0, "ATSUDrawText");
+    check(disposeLayout(layout) == 0 && disposeLayout(layout) == -8790, "ATSUDisposeTextLayout");
+    check(disposeStyle(style) == 0, "ATSUDisposeStyle");
+}
+
+// The pixels of the current port that aren't white.
+static int drawn(void *qd, int width, int height) {
+    void (*getCPixel)(int16_t, int16_t, uint16_t *) = find(qd, "GetCPixel");
+    int count = 0;
+    for (int y = 0; getCPixel && y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            uint16_t color[3];
+            getCPixel(x, y, color);
+            if (color[0] != 0xFFFF || color[1] != 0xFFFF || color[2] != 0xFFFF) count++;
+        }
+    }
+    return count;
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libQD.so>\n");
@@ -36,7 +184,6 @@ int main(int argc, char **argv) {
         printf("dlopen: %s\n", dlerror());
         return 1;
     }
-    int failures = 0;
     SetRectProc setRect = (SetRectProc)dlsym(qd, "SetRect");
     OffsetRectProc offsetRect = (OffsetRectProc)dlsym(qd, "OffsetRect");
     EqualRectProc equalRect = (EqualRectProc)dlsym(qd, "EqualRect");
@@ -47,10 +194,7 @@ int main(int argc, char **argv) {
         printf("QuickDraw's functions are not found through the library\n");
         return 1;
     }
-    if (dlsym(qd, "GetFNum") == NULL) {
-        printf("GetFNum: no placeholder\n");
-        failures++;
-    }
+    find(qd, "FMActivateFonts");                                        // a placeholder
 
     Rect rect, expected = { 15, 12, 25, 32 };
     setRect(&rect, 2, 5, 22, 15);
@@ -76,6 +220,21 @@ int main(int argc, char **argv) {
             printf("GetGWorldPixMap: rowBytes %#x, pixelSize %u\n", rowBytes, pixelSize);
             failures++;
         }
+        disposeGWorld(world);
+    }
+
+    regions(qd);
+    displays(qd);
+    fonts(qd);
+    void (*setGWorld)(GWorldPtr, void *) = find(qd, "SetGWorld");
+    void (*eraseRect)(const Rect *) = find(qd, "EraseRect");
+    Rect page = { 0, 0, 40, 100 };
+    if (setGWorld && eraseRect && newGWorld(&world, 32, &page, NULL, NULL, 0) == 0) {
+        setGWorld(world, NULL);
+        eraseRect(&page);
+        check(drawn(qd, 100, 40) == 0, "EraseRect");
+        atsui(qd);
+        check(drawn(qd, 100, 40) > 20, "ATSUDrawText: nothing drawn");
         disposeGWorld(world);
     }
     printf("%s\n", failures ? "FAIL" : "ok");
