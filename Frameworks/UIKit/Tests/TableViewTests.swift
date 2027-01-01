@@ -139,7 +139,7 @@ func runTableDefaultsTests() {
     check(table.separatorStyle == .singleLine && table.separatorInset.left == 16, "separators")
     check(table.allowsSelection && !table.allowsMultipleSelection && !table.isEditing, "selection defaults")
     check(table.fillerRowHeight == 0 && table.isPrefetchingEnabled && table.selfSizingInvalidation == .enabled, "other defaults")
-    check(table.numberOfSections == 0 && table.indexPathsForSelectedRows == nil, "no data source, no sections")
+    check(table.numberOfSections == 1 && table.indexPathsForSelectedRows == nil, "QUIRK: no data source, one section")
     check(UITableView.indexSearch == "{search}", "index search title")
 }
 
