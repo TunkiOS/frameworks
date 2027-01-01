@@ -112,7 +112,11 @@ final class NativeFont: NSObject {
 
     /// The font a reference is to. One of a framework that holds none of ours is found by its name.
     static func of(_ reference: OpaquePointer?) -> NativeFont? {
-        guard let object: NSObject = CoreText.object(reference) else { return nil }
+        guard let reference else { return nil }
+        // Nearly all are to one of ours, which its class says faster than a cast.
+        let any = Unmanaged<AnyObject>.fromOpaque(UnsafeRawPointer(reference)).takeUnretainedValue()
+        if type(of: any) == NativeFont.self { return unsafeDowncast(any, to: NativeFont.self) }
+        guard let object = any as? NSObject else { return nil }
         if let font = held(by: object) { return font }
         guard object.responds(to: NSSelectorFromString("fontName")), object.responds(to: NSSelectorFromString("pointSize")),
               let name = object.value(forKey: "fontName") as? String, let size = object.value(forKey: "pointSize") as? Double else { return nil }
