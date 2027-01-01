@@ -6,7 +6,7 @@ extension UIScribbleInteraction {
 
     /// An interaction with the delegate.
     @objc(initWithDelegate:) init(delegate: any UIScribbleInteractionDelegate) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -16,7 +16,8 @@ extension UIScribbleInteraction {
     }
 
     /// The object asked about writing.
-    @objc private(set) weak var delegate: (any UIScribbleInteractionDelegate)?
+    @objc weak var delegate: (any UIScribbleInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIScribbleInteractionDelegate)?
 
     /// Nothing is written here.
     @objc(handlingWriting) var isHandlingWriting: Bool { @objc(isHandlingWriting) get { false } }
@@ -42,7 +43,7 @@ extension __UIIndirectScribbleInteraction {
 
     /// An interaction with the delegate.
     @objc(initWithDelegate:) init(delegate: any __UIIndirectScribbleInteractionDelegate) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -52,7 +53,8 @@ extension __UIIndirectScribbleInteraction {
     }
 
     /// The object that names elements.
-    @objc private(set) weak var delegate: (any __UIIndirectScribbleInteractionDelegate)?
+    @objc weak var delegate: (any __UIIndirectScribbleInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any __UIIndirectScribbleInteractionDelegate)?
 
     /// Nothing is written here.
     @objc(handlingWriting) var isHandlingWriting: Bool { @objc(isHandlingWriting) get { false } }
