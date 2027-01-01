@@ -18,14 +18,9 @@ import Testing
 }
 
 @Test func barBackgroundStyles() {
-    // Plain bars: default 1, opaque 2, transparent 3.
-    #expect(BarItemArchive.backgroundStyleValue(0, navigationBar: false) == 1)
-    #expect(BarItemArchive.backgroundStyleValue(1, navigationBar: false) == 2)
-    #expect(BarItemArchive.backgroundStyleValue(2, navigationBar: false) == 3)
-    // Navigation bars write 3 for their default background.
-    #expect(BarItemArchive.backgroundStyleValue(0, navigationBar: true) == 3)
-    #expect(BarItemArchive.background(fromStyle: 3, navigationBar: true) == 0)
-    #expect(BarItemArchive.background(fromStyle: 3, navigationBar: false) == 2)
-    #expect(BarItemArchive.background(fromStyle: 2, navigationBar: false) == 1)
-    #expect(BarItemArchive.background(fromStyle: 1, navigationBar: false) == 0)
+    // Default 1, opaque 2, transparent 3, which a navigation bar's default background is too.
+    #expect([BarBackground.default, .opaque, .transparent].map(BarItemArchive.style(of:)) == [1, 2, 3])
+    #expect([0, 1, 2, 3, 9].map(BarItemArchive.background(ofStyle:)) == [nil, .default, .opaque, .transparent, nil])
+    #expect([BarBackground.default, .opaque, .transparent].map(BarItemArchive.visibility(of:)) == [0, 2, 1])
+    #expect(BarItemArchive.backgroundVisibility == "Background.Visibility")
 }
