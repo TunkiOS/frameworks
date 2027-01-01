@@ -47,7 +47,8 @@ extension UIPresentationController {
         (adaptedStyle, adaptedIn, adapted) = (style, traits, nil)
         guard style != .none else {
             delegate?.presentationController?(self, willPresentWithAdaptiveStyle: .none, transitionCoordinator: coordinator)
-            (self as? UIPopoverPresentationController)?.aboutToShow()
+            // One that is to come says so as it does.
+            if coordinator == nil { (self as? UIPopoverPresentationController)?.aboutToShow() }
             return (self, presentedViewController)
         }
         let made = standIn(style)
