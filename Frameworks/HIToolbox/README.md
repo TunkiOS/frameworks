@@ -288,7 +288,8 @@ against:
 - `DebugFlashWindowVisRgn` and `DebugFlashWindowUpdateRgn` flash nothing.
 - Apple events: the interaction level, `AEGetTheCurrentEvent`,
   `AESetTheCurrentEvent`, `AESuspendTheCurrentEvent` and
-  `AEResumeTheCurrentEvent` are tracked here. On macOS, `AESend` handles an
+  `AEResumeTheCurrentEvent` are tracked here. On macOS, and in the 32-bit
+  Linux library, which links the Apple Event Manager, `AESend` handles an
   event addressed to the process itself at once, through the handlers
   installed with the Apple Event Manager, and passes any other to
   `AESendMessage`; the idle and filter procedures are not called.
@@ -297,8 +298,9 @@ against:
   reach a sender's timer (`procNotFound`). `AEProcessAppleEvent` finds no
   high-level event waiting (`noOutstandingHLE`) and `AEProcessEvent` no
   Apple event in the Carbon events made here, since Apple events arrive
-  through the Apple Event Manager's own run-loop source. On Linux there is no
-  Apple Event Manager: `AESend` reports no handler (`errAEEventNotHandled`).
+  through the Apple Event Manager's own run-loop source. The 64-bit Linux
+  build links no Apple Event Manager: there `AESend` reports no handler
+  (`errAEEventNotHandled`).
 
 ## 32-bit Linux (i386 and ppc)
 
