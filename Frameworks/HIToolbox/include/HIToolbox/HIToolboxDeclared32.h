@@ -34,8 +34,6 @@ extern OSStatus (HIWindowSetColorSpace)(WindowRef inWindow, CGColorSpaceRef inCo
 extern CGColorSpaceRef (HIWindowCopyColorSpace)(WindowRef inWindow);
 extern OSStatus (HIWindowSetDepth)(WindowRef inWindow, HIWindowDepth inDepth);
 extern HIWindowDepth (HIWindowGetDepth)(WindowRef inWindow);
-extern OSStatus (HIWindowCreateCollapsedDockTileContext)(WindowRef inWindow, CGContextRef *outContext, HISize *outContextSize);
-extern OSStatus (HIWindowReleaseCollapsedDockTileContext)(WindowRef inWindow, CGContextRef inContext);
 extern Boolean (HIWindowIsOnActiveSpace)(WindowRef inWindow);
 extern CGFloat (HIWindowGetBackingScaleFactor)(WindowRef inWindow);
 extern OSStatus (HIWindowToggleFullScreen)(WindowRef inWindow);
@@ -84,10 +82,6 @@ enum {
     kEventControlArbitraryMessage = 201,
 };
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
-extern OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage);
-extern OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage);
-extern OSStatus (HICreateTransformedCGImage)(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage);
-extern OSStatus (HIViewSetUpTextColor)(HIViewRef inView, CGContextRef inContext);
 extern AXUIElementRef (AXUIElementCreateWithHIObjectAndIdentifier)(HIObjectRef inHIObject, UInt64 inIdentifier);
 extern HIObjectRef (AXUIElementGetHIObject)(AXUIElementRef inUIElement);
 extern void (AXUIElementGetIdentifier)(AXUIElementRef inUIElement, UInt64 *outIdentifier);
@@ -162,14 +156,6 @@ extern void (TypeSelectClear)(TypeSelectRecord *tsr);
 extern Boolean (TypeSelectNewKey)(const EventRecord *theEvent, TypeSelectRecord *tsr);
 extern short (TypeSelectFindItem)(const TypeSelectRecord *tsr, short listSize, TSCode selectMode, IndexToStringUPP getStringProc, void *yourDataPtr);
 extern short (TypeSelectCompare)(const TypeSelectRecord *tsr, ScriptCode testStringScript, StringPtr testStringPtr);
-extern OSStatus (SetApplicationDockTileImage)(CGImageRef inImage);
-extern OSStatus (OverlayApplicationDockTileImage)(CGImageRef inImage);
-extern OSStatus (RestoreApplicationDockTileImage)(void);
-extern CGContextRef (HIApplicationCreateDockTileContext)(HISize *outContextSize);
-extern CGContextRef (BeginCGContextForApplicationDockTile)(void);
-extern void (EndCGContextForApplicationDockTile)(CGContextRef inContext);
-extern OSStatus (CreateCGImageFromPixMaps)(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage);
-extern OSStatus (HIViewFlashDirtyArea)(WindowRef inWindow);
 
 #ifdef __cplusplus
 }
