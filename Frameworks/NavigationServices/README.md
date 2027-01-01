@@ -76,6 +76,15 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     answers the first with `kNavCtlTerminate` ends the run with no user
     action, as documented, and one that answers it with `kNavCtlCancel`
     ends it as canceled; nothing is shown either way.
+  - While a file dialog's window is up the event procedure also hears
+    `kNavCBEvent` for each idle event and for the update and activate
+    events of other windows, `kNavCBSelectEntry` with the new selection
+    as a list, `kNavCBNewLocation` with the folder now shown,
+    `kNavCBAccept` for the default button and `kNavCBCancel` for the
+    Cancel button. The record has the window, which
+    `NavDialogGetWindow` also gives. `kNavCtlCancel`, `kNavCtlAccept`
+    and `kNavCtlTerminate` sent from any of these act on the dialog.
+    The older calls' event procedures hear the same.
   - `NavDialogGetReply` gives a file dialog's selection as FSRefs. For a
     Save dialog that is the folder to save in, with the name as a CFString
     in the reply's `saveFileName`, as documented; the name is also what
@@ -132,8 +141,15 @@ These aren't confirmed against a Mac:
 - That an alert ended with a button other than Cancel leaves a valid reply
   with an empty selection.
 - That `NavDialogRun` tells the event procedure everything before it
-  returns, whatever the dialog's modality, and that the older calls don't
-  call theirs.
+  returns, whatever the dialog's modality.
+- Which events a file dialog passes on as `kNavCBEvent`, the order of the
+  messages, and that a selection or a place the dialog starts with isn't
+  announced. That the older calls' event procedures hear
+  `kNavCBUserAction` too, and get a dialog as the record's context. That
+  the places and selections come as FSSpecs to the older calls and as
+  FSRefs to dialog references, as the filter function's items do. That
+  the desktop is announced as a place only where it is a folder, and that
+  an alert's record has no window.
 - `NavLibraryVersion`'s answer, 3.0, and `kWindowModalityAppModal` as the
   default modality.
 - The result codes for a dialog in the wrong state or of the wrong kind,
@@ -143,6 +159,6 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-Calling a program's preview and event procedures from a file dialog's
-window, custom items in one, and `NavCustomControl`'s messages to one.
-Translation and stationery. Sheets: a dialog is always application-modal.
+Calling a program's preview procedure, custom items in a file dialog, and
+`NavCustomControl`'s other messages to one. Translation and stationery.
+Sheets: a dialog is always application-modal.

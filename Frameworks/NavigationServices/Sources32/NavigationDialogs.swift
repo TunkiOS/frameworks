@@ -62,6 +62,10 @@ private final class NavigationDialog {
     var isCanceled = false
     /// Whether NavDialogDispose came while the dialog was running.
     var isDisposed = false
+    /// A running file dialog's window.
+    var window: UnsafeMutableRawPointer?
+    /// What the program asked of a running file dialog since its window last looked.
+    var control: FilePanelControl?
 
     init(kind: Kind, eventProcedure: UnsafeMutableRawPointer?, clientData: UnsafeMutableRawPointer?) {
         self.kind = kind
@@ -81,16 +85,31 @@ private final class NavigationDialog {
         saveFileName = kept
     }
 
-    /// Calls the event procedure, if there is one and the dialog is still the program's.
-    func send(_ message: Int32) {
+    /// Takes how a file dialog's run ended. One the program ended itself leaves no result.
+    func end(_ ended: FilePanelResult) {
+        isTerminated = ended.action == .none
+        result = isTerminated ? nil : ended
+        userAction = ended.action.rawValue
+        // The name a Save dialog ended with is the one NavDialogGetSaveFileName gives from now on.
+        if ended.action == .saveAs, let name = makeStringReference(ended.fileName) {
+            setSaveFileName(name)
+            releaseObject(name)
+        }
+    }
+
+    /// Calls the event procedure, if there is one and the dialog is still the program's, with a message's
+    /// parameter: an event, a place or a selection.
+    func send(_ message: Int32, _ parameter: UnsafeMutableRawPointer? = nil) {
         guard let eventProcedure, !isDisposed else { return }
-        // A NavCBRec: its version, 1, then the dialog at 2, no window, empty rectangles, no event, and the user's
-        // action at 32.
+        // A NavCBRec: its version, 1, then the dialog at 2, its window at 6, empty rectangles, the message's
+        // parameter at 26, and the user's action at 32.
         let record = UnsafeMutableRawPointer.allocate(byteCount: 254, alignment: 4)
         defer { record.deallocate() }
         record.initializeMemory(as: UInt8.self, repeating: 0, count: 254)
         record.storeBytes(of: 1, as: UInt16.self)
         record.storeBytes(of: UInt(bitPattern: reference), toByteOffset: 2, as: UInt.self)
+        record.storeBytes(of: UInt(bitPattern: window), toByteOffset: 6, as: UInt.self)
+        record.storeBytes(of: UInt(bitPattern: parameter), toByteOffset: 26, as: UInt.self)
         record.storeBytes(of: userAction, toByteOffset: 32, as: UInt32.self)
         unsafeBitCast(eventProcedure, to: EventProcedure.self)(message, record, clientData)
     }
@@ -135,6 +154,8 @@ private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPoint
     let made = NavigationDialog(kind: kind, eventProcedure: eventProcedure, clientData: clientData)
     made.alert = alert
     made.request = request
+    // A dialog reference's procedures are given FSRefs.
+    made.request?.givesSpecs = false
     if kind == .putFile, let options {
         made.setSaveFileName(UnsafeMutableRawPointer(bitPattern: options.loadUnaligned(fromByteOffset: saveFileNameOffset, as: UInt.self)))
     }
@@ -260,31 +281,65 @@ public func navDialogRun(_ inDialog: UnsafeMutableRawPointer?) -> Int32 {
     running.isCanceled = false
     running.result = nil
     running.userAction = noAction
-    running.send(startMessage)
-    if !running.isTerminated {
-        if running.isCanceled {
-            running.userAction = cancelAction
-        } else if let alert = running.alert {
-            running.userAction = ask(alert).rawValue
-        } else if var request = running.request {
-            if running.kind == .putFile { request.options.savedFileName = stringText(UnsafeRawPointer(running.saveFileName)) }
-            let result = FilePanel(request).run()
-            running.result = result
-            running.userAction = result.action.rawValue
-            // The name the dialog ended with is the one NavDialogGetSaveFileName gives from now on.
-            if result.action == .saveAs, let name = makeStringReference(result.fileName) {
-                running.setSaveFileName(name)
-                releaseObject(name)
+    running.control = nil
+    if var request = running.request {
+        if running.kind == .putFile { request.options.savedFileName = stringText(UnsafeRawPointer(running.saveFileName)) }
+        runPanel(running, request)
+    } else {
+        running.send(startMessage)
+        if !running.isTerminated {
+            if !running.isCanceled, let alert = running.alert {
+                running.userAction = ask(alert).rawValue
+            } else {
+                running.userAction = cancelAction
             }
-        } else {
-            running.userAction = cancelAction
+            running.send(userActionMessage)
         }
-        running.send(userActionMessage)
+        running.send(terminateMessage)
     }
-    running.send(terminateMessage)
     running.isRunning = false
     if running.isDisposed { dialogs[UInt(bitPattern: running.reference)] = nil }
     return 0
+}
+
+/// Shows a file dialog's window until it ends. The event procedure hears what happens in it, with the window in
+/// the record, and what the program asks with NavCustomControl meanwhile is handed to the window.
+private func runPanel(_ running: NavigationDialog, _ request: FilePanelRequest) {
+    var request = request
+    request.tell = { message, window, parameter, ended in
+        running.window = window
+        if let ended, message == userActionMessage || running.result == nil { running.end(ended) }
+        running.send(message, parameter)
+        defer { running.control = nil }
+        return running.control
+    }
+    _ = FilePanel(request).run()
+    running.window = nil
+}
+
+/// Shows a file dialog for one of Navigation's older calls and answers how it ended. The call's event procedure
+/// hears what a dialog reference's does, and the record's context is a dialog for NavCustomControl while the
+/// window is up.
+func runFileDialog(_ request: FilePanelRequest, eventProcedure: UnsafeMutableRawPointer?,
+                   clientData: UnsafeMutableRawPointer?) -> FilePanelResult {
+    let kind: NavigationDialog.Kind
+    switch request.kind {
+    case .open: kind = .getFile
+    case .chooseFile: kind = .chooseFile
+    case .save: kind = .putFile
+    case .chooseFolder: kind = .chooseFolder
+    case .chooseObject: kind = .chooseObject
+    case .chooseVolume: kind = .chooseVolume
+    case .newFolder: kind = .newFolder
+    }
+    let running = NavigationDialog(kind: kind, eventProcedure: eventProcedure, clientData: clientData)
+    let key = UInt(bitPattern: running.reference)
+    dialogs[key] = running
+    running.isRunning = true
+    runPanel(running, request)
+    running.isRunning = false
+    dialogs[key] = nil
+    return running.result ?? FilePanelResult()
 }
 
 /// NavDialogDispose: lets go of a dialog. One that is running, disposed of from its event procedure, hears no more
@@ -299,9 +354,10 @@ public func navDialogDispose(_ inDialog: UnsafeMutableRawPointer?) {
     }
 }
 
-/// NavDialogGetWindow: a dialog's window, of which there is none.
+/// NavDialogGetWindow: a file dialog's window while it runs; none before and after, for an alert, and for what
+/// isn't a dialog.
 @c(NavDialogGetWindow)
-public func navDialogGetWindow(_ inDialog: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { nil }
+public func navDialogGetWindow(_ inDialog: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? { dialog(inDialog)?.window }
 
 /// NavDialogGetUserAction: how a dialog ended: the button of an alert; kNavUserActionOpen, kNavUserActionSaveAs,
 /// kNavUserActionChoose or kNavUserActionNewFolder for a file dialog's default button, and kNavUserActionCancel for its Cancel button;
@@ -360,10 +416,10 @@ public func navDialogSetSaveFileExtensionHidden(_ inPutFileDialog: UnsafeMutable
     return 0
 }
 
-/// NavCustomControl: a message to a running dialog. From the event procedure's kNavCBStart, kNavCtlTerminate ends
-/// the run with no user action and kNavCtlCancel ends it as canceled, before anything is shown; kNavCtlAccept is
-/// taken and changes nothing, there being nothing selected yet. Any other message finds nothing to act on and
-/// answers kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
+/// NavCustomControl: a message to a running dialog, from its event procedure. kNavCtlTerminate ends the run with
+/// no user action and kNavCtlCancel ends it as canceled: from kNavCBStart, before anything is shown. kNavCtlAccept
+/// does what a file dialog's default button does; an alert takes it and changes nothing. Any other message finds
+/// nothing to act on and answers kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
 /// for what isn't a dialog.
 @c(NavCustomControl)
 public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ selector: Int32, _ parms: UnsafeMutableRawPointer?) -> Int16 {
@@ -372,11 +428,14 @@ public func navCustomControl(_ dialogReference: UnsafeMutableRawPointer?, _ sele
     switch selector {
     case terminateControl:
         controlled.isTerminated = true
+        controlled.control = .terminate
         return 0
     case cancelControl:
         controlled.isCanceled = true
+        controlled.control = .cancel
         return 0
     case acceptControl:
+        controlled.control = .accept
         return 0
     default:
         return Int16(messageFailed)
