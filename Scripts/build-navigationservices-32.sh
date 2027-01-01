@@ -1,8 +1,9 @@
 #!/bin/sh
 # Builds NavigationServices as a Linux library for 32-bit i386 or ppc, with
 # what Frameworks/NavigationServices/Sources32 has: Navigation Services'
-# calls, whose dialogs have no window yet, into libNavigationServices.so. It
-# links AE, for a reply's selection, and Core Foundation.
+# calls, into libNavigationServices.so. It needs the build directory's
+# libGraphiteToolbox.so, for what the alerts ask, libHIToolbox.so, whose
+# standard alert shows them, and libAE.so, for a reply's selection.
 #
 # Usage: Scripts/build-navigationservices-32.sh i386|ppc [build directory]
 #
@@ -29,6 +30,10 @@ if [ ! -e "$out/toolset.json" ]; then
 fi
 set -- --package-path "$root" --scratch-path "$out/package" --build-system native --swift-sdk "$triple" --toolset "$out/toolset.json"
 [ -n "${SWIFT_SDKS_PATH:-}" ] && set -- "$@" --swift-sdks-path "$SWIFT_SDKS_PATH"
+if [ ! -e "$out/libHIToolbox.so" ]; then
+    echo "no $out/libHIToolbox.so: run Scripts/build-hitoolbox-32-swift.sh $arch first" >&2
+    exit 1
+fi
 swift build "$@" --product NavigationServices32
 products=$(swift build "$@" --show-bin-path)
 swiftc=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}swiftc
@@ -36,6 +41,6 @@ objects=$(find "$products/NavigationServices32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name NavigationServices32 -o "$out/libNavigationServices.so" $objects \
-    -L "$out" -lAE -lFoundation -latomic \
+    -L "$out" -lHIToolbox -lGraphiteToolbox -lAE -lFoundation -latomic \
     -Xlinker -soname -Xlinker libNavigationServices.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libNavigationServices.so"
