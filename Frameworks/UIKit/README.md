@@ -2348,10 +2348,8 @@ Not done:
 - A content-unavailable configuration made with `init` keeps its zero measures
   in `updatedConfigurationForState:`, where the system gives the defaults back:
   it was seen for `init` only, and not how it treats measures that were set.
-- `UIInputView`'s tint is the default one, and the system's white: whether that
-  follows from its own look, which is not drawn here, was not found out.
-- `UIPasteControl` is its own target, so `allControlEvents` tells of an action
-  the system's does not.
+- `UIInputView`'s tint is the default one or the one set. The system's is a
+  black or white of its own look, whatever is set; that look is not drawn here.
 - `UINavigationBarAppearance`, `UIToolbarAppearance`, `UITabBarAppearance` and
   `UIDeferredMenuElement` cannot be in secure archives, and the system's can:
   each needs its own `supportsSecureCoding`.
@@ -2399,6 +2397,102 @@ not; a subclass of `UIColor` that gives a `CGColor` can be drawn with and made
 fainter, where the system raises an exception and answers nil; and a shape inset
 twice is described with the sum of the insets, where the system describes one
 inside the other.
+
+## What controls, text and lists start with
+
+`Tests/ControlDefaultTests.swift` has the properties of new controls, labels,
+stack views and cells that were compared with the system's on Mac Catalyst 27.0,
+in a program with a window, and `Tests/TextInputOptionTests.swift` those of text
+inputs:
+
+- Text fields, search fields and text views have the newer input traits (inline
+  prediction, math completion, grammar checking, password rules, the number pad
+  popover, the writing tools' and the conversation's), archived under the
+  system's keys by the class that archives each, and the optional members of
+  `UITextInput`: attributed text, placeholders, dictation and the floating
+  cursor. The traits are values; nothing here predicts, checks or completes.
+- A text view, and a text field while it is edited, has its own undo manager
+  (`Sources/TextUndo.swift`, `Tests/TextUndoTests.swift`). One undo takes back
+  everything typed, deleted and replaced since the last undo or redo, and the
+  actions the program registered between. The delegate is asked about each
+  change, which it can refuse. Setting the text, also as it is typed or undone,
+  leaves the changes to be taken back from the places they had; only with none
+  made since the last undo or redo are the earlier ones forgotten.
+- A table cell's label and separator go by the margins the table gives the cell,
+  or by the cell's or its content view's own (`runTableCellMarginTests`).
+- Constraints between baselines use the line of text of the view each side names
+  (`Sources/UIView+Baselines.swift`, `Tests/BaselineTests.swift`): labels,
+  fields, text views that do not scroll, buttons, segments, images with a
+  baseline and stack views, which also line their views up by it and space them
+  by it. Before, a baseline was the view's top or bottom.
+- Constraints, guides and stacks go by a view's alignment rectangle; an image
+  view has its image's.
+- `layoutMargins` adds the safe area and the margins the view preserves, as the
+  margins guide does.
+- A button without a configuration has room above and below its title, and a
+  least width of 30 points, only while it has no image, background image or
+  content insets (`Tests/ButtonTests.swift`); a background image is the least
+  size of the button.
+- Focus groups, effects and whether a text can be focused follow the window the
+  view is in (`Tests/FocusMovementTests.swift`).
+
+Different on purpose, because the system's answer belongs to the Mac, to the
+way its views are built, or to the moment it was asked:
+
+- What a view is made of: the private views, gesture recognizers, feedback
+  generators and constraints inside the system's controls and cells. The ones
+  here are listed where they are public classes. A segmented control draws its
+  segments, so it is its own view for baselines, where the system names a label;
+  `textInputView` is the text field or view itself, which its rectangles are
+  measured in.
+- The names of the system font, and the colors of an activity indicator.
+- A label, a text view and a calendar say they are not opaque, which their
+  layers are not on the system either.
+- `supportsTextReplacement` follows `isEditable`, as documented.
+- A new text view's `contentSize` is zero until it is laid out. The system's is
+  a height with no width, and not the same each time it was asked.
+- A label's background is nil, which draws as the system's clear color does.
+- `UICollectionViewLayoutAttributes` made with `init` are a cell's, and the
+  text properties and list configurations made so have the defaults of those the
+  factories make, where the system's have zeros.
+- `UIScrollView.directionalPressGestureRecognizer` is never nil, as declared.
+- The parts of a list's or a content-unavailable configuration made with `init`
+  are the defaults and not nil; see "Views, lists, tabs and their
+  configurations made with `init`".
+
+Not done:
+
+- `insertAdaptiveImageGlyph:replacementRange:` and `insertInputSuggestion:` of
+  text fields and views: the glyph's picture and the suggestions come from the
+  system's keyboard, and what they do to the text was not observed.
+- Other readings given to `insertText:alternatives:style:` are not kept; the
+  system's text view adds them to the text as an attribute.
+- Where a text set by the program is too short to have the place a change is
+  taken back from, or a placeholder was taken out before typed text, the system's
+  undo raises an exception. Here what is there is replaced.
+- The separator of a cell with an image starts at the margin; the system's starts
+  at the title.
+- The rows of an inset grouped table are 8 points from its edges. The system's are
+  at the table's margins, whatever they are, so wide ones move the rows there and
+  only the text inside them here.
+- Text dragged from one place to another in the same text is not taken back by
+  its undo manager: what the system does was not observed.
+- A search field is as high as a text field of its border (34 points). The
+  system's is 28 on Mac Catalyst, by a rule that was not found: 65.5 for a
+  30-point font.
+- The baseline of an empty text field is that of a line of its font. The
+  system's is the one its placeholder's view was left with: 16 points from the
+  top for most fonts, in a field of any height.
+- The system keeps a field's or a stretched image's baseline from before a new
+  height until the next layout; here the layout that changes the height uses the
+  new one.
+- The system spacing between baselines (`constraintEqualToSystemSpacingBelow…`,
+  or a stack's system spacing with baselines) is 8 points; the system's grows with
+  the fonts, by a rule that was not found.
+- A label that shrinks its font to fit has the baseline of the font it was given.
+- The detail, information, add and close kinds of a button have no picture, and so
+  the size of an empty button (30 by 31 points); the system's are 26 by 26, and
+  22 by 21 for the close button, from its own symbols.
 
 ## Header fidelity: what still differs from the SDK
 
