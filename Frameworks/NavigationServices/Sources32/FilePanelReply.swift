@@ -16,6 +16,8 @@ private func catalogInfo(_ reference: UnsafeRawPointer, _ which: UInt32, _ info:
                          _ spec: UnsafeMutableRawPointer?, _ parent: UnsafeMutableRawPointer?) -> Int16
 @_silgen_name("FSpMakeFSRef")
 private func makeReference(fromSpec spec: UnsafeRawPointer, _ reference: UnsafeMutableRawPointer) -> Int16
+@_silgen_name("AECreateDesc")
+private func createDescriptor(_ type: UInt32, _ data: UnsafeRawPointer, _ size: Int, _ result: UnsafeMutableRawPointer) -> Int16
 @_silgen_name("AECreateList")
 private func createList(_ factoring: UnsafeRawPointer?, _ factoredSize: Int, _ isRecord: Int32, _ list: UnsafeMutableRawPointer) -> Int16
 @_silgen_name("AEPutPtr")
@@ -129,6 +131,31 @@ func fillReply(_ reply: UnsafeMutableRawPointer, with result: FilePanelResult, a
         reply.storeBytes(of: UInt(bitPattern: makeString(nil, result.fileName, utf8)), toByteOffset: 24, as: UInt.self)
     }
     return true
+}
+
+/// Gives a body a descriptor of the item at a path, an FSSpec or an FSRef, for as long as it runs. The body isn't
+/// run for a path that names nothing.
+func withDescriptor(ofPath path: String, asSpec: Bool, _ body: (UnsafeMutableRawPointer) -> Void) {
+    guard let found = reference(ofPath: path), let item = asSpec ? spec(of: found) : found else { return }
+    var descriptor = [UInt32](repeating: 0, count: 2)
+    guard createDescriptor(asSpec ? specType : referenceType, item, item.count, &descriptor) == 0 else { return }
+    descriptor.withUnsafeMutableBytes { body($0.baseAddress!) }
+    _ = dispose(&descriptor)
+}
+
+/// Gives a body a list of descriptors of the items at some paths, FSSpecs or FSRefs, for as long as it runs: an
+/// empty list for no paths. A path that names nothing is left out.
+func withList(ofPaths paths: [String], asSpecs: Bool, _ body: (UnsafeMutableRawPointer) -> Void) {
+    var list = [UInt32](repeating: 0, count: 2)
+    guard createList(nil, 0, 0, &list) == 0 else { return }
+    var count = 0
+    for path in paths {
+        guard let found = reference(ofPath: path), let item = asSpecs ? spec(of: found) : found,
+              put(&list, count + 1, asSpecs ? specType : referenceType, item, item.count) == 0 else { continue }
+        count += 1
+    }
+    list.withUnsafeMutableBytes { body($0.baseAddress!) }
+    _ = dispose(&list)
 }
 
 /// A new CFString of text, which the caller releases.
