@@ -36,6 +36,8 @@ final class AnimationContext {
     /// The views whose properties the block changed, and how many animations it made.
     var touched: [UIView] = []
     var made = 0
+    /// Whether the one that made it runs it by a clock of its own, and not a finger that moves a change of controllers.
+    var ownClock = false
     /// Called with each animation a property change makes, with the value it starts from; property animators
     /// listen here.
     var onAnimation: ((CALayer, String, Any?, CAPropertyAnimation) -> Void)?
@@ -82,7 +84,32 @@ enum ViewAnimation {
         guard let context = contexts.last, !context.suppressed, enabled, animatableKeys.contains(key) else { return NSNull() }
         if !context.touched.contains(where: { $0 === view }) { context.touched.append(view) }
         let from = (layer.presentation() ?? layer).value(forKey: key)
-        return ViewAnimationAction(context: context, from: from)
+        return ViewAnimationAction(context: context, from: from, restore: HeldTransition.making == nil ? nil : restoring(view, layer, key))
+    }
+
+    /// What gives a view back the value it has for a key.
+    private static func restoring(_ view: UIView, _ layer: CALayer, _ key: String) -> () -> Void {
+        switch key {
+        case "position":
+            let center = view.center
+            return { view.center = center }
+        case "bounds":
+            let bounds = view.bounds
+            return { view.bounds = bounds }
+        case "backgroundColor":
+            // The color itself, which may be a dynamic one.
+            let color = view.backgroundColor
+            return { view.backgroundColor = color }
+        default:
+            let value = layer.value(forKey: key)
+            return { layer.setValue(value, forKey: key) }
+        }
+    }
+
+    /// Gives a layer a transition, which waits for a finger that moves the change it is part of.
+    static func add(_ transition: CATransition, to layer: CALayer) {
+        if let held = HeldTransition.making { return held.add(transition, to: layer, forKey: "transition") {} }
+        layer.add(transition, forKey: "transition")
     }
 
     /// The media timing function of a curve.
@@ -104,6 +131,7 @@ enum ViewAnimation {
         guard let completion else { return }
         let finished = context.touched.allSatisfy { $0.window != nil } && !context.suppressed
         let wait = context.made > 0 && finished ? context.delay + context.totalDuration : 0
+        if wait > 0, let held = HeldTransition.making { return held.wait(context.totalDuration) { completion(finished) } }
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) { completion(finished) }
     }
 }
@@ -123,10 +151,13 @@ extension AnimationContext {
 final class ViewAnimationAction: NSObject, CAAction {
     let context: AnimationContext
     let from: Any?
+    /// What gives the view back its old value, while the animation is to be held.
+    let restore: (() -> Void)?
 
-    init(context: AnimationContext, from: Any?) {
+    init(context: AnimationContext, from: Any?, restore: (() -> Void)?) {
         self.context = context
         self.from = from
+        self.restore = restore
     }
 
     func run(forKey event: String, object anObject: Any, arguments dict: [AnyHashable: Any]?) {
@@ -181,7 +212,13 @@ final class ViewAnimationAction: NSObject, CAAction {
         if options & UIView.AnimationOptions.autoreverse.rawValue != 0 { animation.autoreverses = true }
         if context.repeatCount > 0 { animation.repeatCount = context.repeatCount }
         if context.autoreverses { animation.autoreverses = true }
-        layer.add(animation, forKey: event)
+        // Core Animation runs the actions of a view's layer where the view is changed, on the main thread.
+        let isHeld = restore != nil && !context.ownClock && MainActor.assumeIsolated {
+            guard let restore, let held = HeldTransition.making else { return false }
+            held.add(animation, to: layer, forKey: event, restoring: restore)
+            return true
+        }
+        if !isHeld { layer.add(animation, forKey: event) }
         context.made += 1
         context.onAnimation?(layer, event, from, animation)
     }
@@ -276,7 +313,7 @@ extension UIView {
                                        options: options.rawValue)
         context.touched = [view]
         if ViewAnimation.enabled, duration > 0 {
-            view.layer.add(transitionAnimation(options: options, duration: duration), forKey: "transition")
+            ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: view.layer)
             context.made = 1
         }
         if let animations { performWithoutAnimation(animations) }
@@ -291,7 +328,7 @@ extension UIView {
                                        options: options.rawValue)
         context.touched = [fromView]
         if let container, ViewAnimation.enabled, duration > 0 {
-            container.layer.add(transitionAnimation(options: options, duration: duration), forKey: "transition")
+            ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: container.layer)
             context.made = 1
         }
         if options.contains(.showHideTransitionViews) {
@@ -330,6 +367,7 @@ extension UIView {
         inner.repeatCount = Float(count)
         inner.autoreverses = autoreverses
         inner.onAnimation = outer.onAnimation
+        inner.ownClock = outer.ownClock
         ViewAnimation.run(inner, animations)
         outer.made += inner.made
         outer.touched += inner.touched.filter { view in !outer.touched.contains { $0 === view } }
@@ -452,7 +490,7 @@ extension UIView {
                                                                                   cache: Bool) {
         guard let block = ViewAnimation.legacy.last, transition != .none else { return }
         let options = UIView.AnimationOptions(rawValue: UInt([0, 1, 2, 3, 4][transition.rawValue]) << 20)
-        view.layer.add(transitionAnimation(options: options, duration: block.animation.duration), forKey: "transition")
+        ViewAnimation.add(transitionAnimation(options: options, duration: block.animation.duration), to: view.layer)
         block.animation.made += 1
     }
 }
