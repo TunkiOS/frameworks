@@ -1291,6 +1291,29 @@ static OSErr openedApplication(const AppleEvent *event, AppleEvent *reply, SRefC
     launchesHandled++;
     return 0;
 }
+// The program's handler for the open documents Apple event: it counts the files and keeps the first one's path.
+static long documentsOpened;
+static char documentOpened[1024];
+static OSErr openedDocuments(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
+    extern OSErr AEGetParamDesc(const AppleEvent *event, FourCharCode keyword, DescType desiredType, AEDesc *result);
+    extern OSErr AECountItems(const AEDesc *list, long *count);
+    extern OSErr AEGetNthPtr(const AEDesc *list, long index, DescType desiredType, FourCharCode *keyword, DescType *type, void *data,
+                             long maximumSize, long *size);
+    extern OSStatus FSRefMakePath(const void *ref, UInt8 *path, UInt32 size);
+    (void)reply; (void)context;
+    launchesHandled++;
+    AEDesc list = { 0, NULL };
+    if (AEGetParamDesc(event, '----', 'list', &list) != 0) return -1701;
+    AECountItems(&list, &documentsOpened);
+    UInt8 reference[80];
+    FourCharCode keyword = 0;
+    DescType type = 0;
+    long size = 0;
+    if (AEGetNthPtr(&list, 1, 'fsrf', &keyword, &type, reference, sizeof reference, &size) == 0 && type == 'fsrf' && size == 80)
+        FSRefMakePath(reference, (UInt8 *)documentOpened, sizeof documentOpened);
+    AEDisposeDesc(&list);
+    return 0;
+}
 // The program's own handler for the quit Apple event, which ends the loop itself.
 static OSErr quitApplication(const AppleEvent *event, AppleEvent *reply, SRefCon context) {
     (void)event; (void)reply; (void)context;
@@ -3707,22 +3730,32 @@ int main(int argc, char **argv) {
         quit.commandID = kHICommandQuit;
         SetEventParameter(quitCommand, kEventParamDirectObject, typeHICommand, sizeof quit, &quit);
         // The Apple event the program launches with: a high-level event's record once, which AEProcessAppleEvent
-        // sends to the program's handler; the loop doesn't send it again.
+        // sends to the program's handler; the loop doesn't send it again. A program started with files, which its
+        // environment names, gets the open documents event with those that are there, in place of open application.
         {
             extern OSErr AEProcessAppleEvent(const EventRecord *theEventRecord);
             EventRecord launch, none;
             memset(&launch, 0, sizeof launch);
             OSType launchID = 0;
+            char started[2200], whole[1024];
+            if (realpath(argv[0], whole) == NULL) whole[0] = 0;
+            snprintf(started, sizeof started, "%s:/nowhere/at all:%s", whole, whole);
+            setenv("CARBON_OPEN_DOCUMENTS", started, 1);
             AEInstallEventHandler('aevt', 'oapp', openedApplication, NULL, false);
+            AEInstallEventHandler('aevt', 'odoc', openedDocuments, NULL, false);
             Boolean given = WaitNextEvent(highLevelEventMask, &launch, 0, NULL);
             memcpy(&launchID, &launch.where, sizeof launchID);
             Boolean again = WaitNextEvent(highLevelEventMask, &none, 0, NULL);
             OSErr processed = AEProcessAppleEvent(&launch);
             OSErr processedAgain = AEProcessAppleEvent(&launch);
-            if (!given || launch.what != kHighLevelEvent || launch.message != 'aevt' || launchID != 'oapp' || again
+            if (!given || launch.what != kHighLevelEvent || launch.message != 'aevt' || launchID != 'odoc' || again
                 || processed != noError || launchesHandled != 1 || processedAgain != -608) {
                 printf("the launch Apple event: given %d, what %d, ID %x, again %d, processed %d, handled %d, again %d\n",
                        given, launch.what, (unsigned)launchID, again, processed, launchesHandled, processedAgain);
+                failures++;
+            }
+            if (documentsOpened != 2 || whole[0] == 0 || strcmp(documentOpened, whole) != 0) {
+                printf("the open documents Apple event: %ld files, the first %s, not %s\n", documentsOpened, documentOpened, whole);
                 failures++;
             }
         }
