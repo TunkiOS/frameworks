@@ -130,11 +130,11 @@ API_AVAILABLE(ios(15.0)) API_UNAVAILABLE(tvos, watchos) NS_SWIFT_UI_ACTOR
 @interface UISheetPresentationController : UIPresentationController
 /// The object told about the sheet.
 @property (nonatomic, weak, nullable) id <UISheetPresentationControllerDelegate> delegate;
-/// The view a sheet attached to it points from.
+/// The view the sheet comes from, which it is centred over as far as the window has room.
 @property (nonatomic, strong, nullable) UIView *sourceView;
 /// Where the sheet goes; automatic by default.
 @property (nonatomic) UISheetPresentationControllerPlacement preferredPlacement API_AVAILABLE(ios(27.0), tvos(27.0), visionos(27.0)) API_UNAVAILABLE(watchos);
-/// Whether the sheet is sized like a page; YES by default.
+/// Whether the sheet is sized like a page; YES for a page sheet by default.
 @property (nonatomic) BOOL prefersPageSizing API_AVAILABLE(ios(17.0)) API_UNAVAILABLE(tvos, watchos);
 /// Whether the sheet sits on the bottom edge in a compact height; NO by default.
 @property (nonatomic) BOOL prefersEdgeAttachedInCompactHeight;
