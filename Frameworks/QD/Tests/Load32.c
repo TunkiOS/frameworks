@@ -2,7 +2,8 @@
 // functions through the library: Graphite's QuickDraw behind it answers the
 // ones it implements, QD's own work with CarbonCore's handles, and the others
 // resolve to placeholders. A graphics world's pixel map has Carbon's 32-bit
-// layout, two-byte aligned.
+// layout, two-byte aligned. Core Graphics' functions are found through the
+// library too, which needs ours.
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -263,6 +264,217 @@ static void fontProfiles(void *qd) {
 }
 
 // The pixels of the current port that aren't white.
+// Core Graphics' 32-bit types: a CGFloat is a float.
+typedef struct { float x, y, width, height; } CGRect;
+typedef const void *Ref;
+
+static int isRect(CGRect rect, float x, float y, float width, float height) {
+    return rect.x == x && rect.y == y && rect.width == width && rect.height == height;
+}
+
+// A Core Graphics context draws in a port between QDBeginCGContext and
+// QDEndCGContext, its y upwards from the port's height; and a region clips a
+// context the same way up, as macOS 27.0.1's Carbon does it, which still has
+// ClipCGContextToRegion.
+static void contexts(void *qd) {
+    int16_t (*newGWorld)(GWorldPtr *, int16_t, const Rect *, void *, void *, uint32_t) = find(qd, "NewGWorld");
+    void (*disposeGWorld)(GWorldPtr) = find(qd, "DisposeGWorld");
+    void (*setGWorld)(GWorldPtr, void *) = find(qd, "SetGWorld");
+    void (*eraseRect)(const Rect *) = find(qd, "EraseRect");
+    void (*setOrigin)(int16_t, int16_t) = find(qd, "SetOrigin");
+    void (*getCPixel)(int16_t, int16_t, uint16_t *) = find(qd, "GetCPixel");
+    int32_t (*begin)(GWorldPtr, Ref *) = find(qd, "QDBeginCGContext");
+    int32_t (*end)(GWorldPtr, Ref *) = find(qd, "QDEndCGContext");
+    int32_t (*create)(GWorldPtr, Ref *) = find(qd, "CreateCGContextForPort");
+    int32_t (*sync)(Ref, GWorldPtr) = find(qd, "SyncCGContextOriginWithPort");
+    int32_t (*clip)(Ref, const Rect *, char **) = find(qd, "ClipCGContextToRegion");
+    char **(*newRgn)(void) = find(qd, "NewRgn");
+    void (*disposeRgn)(char **) = find(qd, "DisposeRgn");
+    void (*rectRgn)(char **, const Rect *) = find(qd, "RectRgn");
+    void (*unionRgn)(char **, char **, char **) = find(qd, "UnionRgn");
+    void (*setFill)(Ref, float, float, float, float) = find(qd, "CGContextSetRGBFillColor");
+    void (*fillRect)(Ref, CGRect) = find(qd, "CGContextFillRect");
+    void (*translate)(Ref, float, float) = find(qd, "CGContextTranslateCTM");
+    void (*releaseContext)(Ref) = find(qd, "CGContextRelease");
+    CGRect (*clipBox)(Ref) = find(qd, "CGContextGetClipBoundingBox");
+    Ref (*createRGB)(void) = find(qd, "CGColorSpaceCreateDeviceRGB");
+    Ref (*createBitmap)(void *, size_t, size_t, size_t, size_t, Ref, uint32_t) = find(qd, "CGBitmapContextCreate");
+    if (!newGWorld || !disposeGWorld || !setGWorld || !eraseRect || !setOrigin || !getCPixel || !begin || !end || !create || !sync || !clip ||
+        !newRgn || !disposeRgn || !rectRgn || !unionRgn || !setFill || !fillRect || !translate || !releaseContext || !clipBox ||
+        !createRGB || !createBitmap) return;
+
+    const Rect page = { 0, 0, 40, 100 };
+    GWorldPtr world = NULL;
+    if (newGWorld(&world, 32, &page, NULL, NULL, 0) != 0 || world == NULL) { check(0, "NewGWorld for a context"); return; }
+    setGWorld(world, NULL);
+    eraseRect(&page);
+    Ref context = NULL, second = (Ref)&page;
+    uint16_t in[3] = { 0 }, above[3] = { 0 }, beside[3] = { 0 };
+    check(begin(world, &context) == 0 && context != NULL, "QDBeginCGContext");
+    check(begin(world, &second) == -50 && second == NULL, "QDBeginCGContext: twice in a port");
+    check(begin(NULL, &second) == -50 && begin(world, NULL) == -50, "QDBeginCGContext: nothing to begin with");
+    if (context) {
+        // 10 points up from the bottom of 40: rows 25 to 35 from the top.
+        setFill(context, 1, 0, 0, 1);
+        fillRect(context, (CGRect) { 10, 5, 20, 10 });
+        Ref other = NULL;
+        check(end(world, &other) == -50, "QDEndCGContext: no context");
+        check(end(world, &context) == 0 && context == NULL, "QDEndCGContext");
+        check(end(world, &context) == -50, "QDEndCGContext: twice");
+        getCPixel(15, 30, in);
+        getCPixel(15, 20, above);
+        getCPixel(35, 30, beside);
+        check(in[0] == 0xFFFF && in[1] == 0 && in[2] == 0 && above[1] == 0xFFFF && beside[1] == 0xFFFF, "QDBeginCGContext: what the context drew");
+    }
+    // The port's point (h, v) is at (h, 40 - v) wherever its origin is.
+    setOrigin(50, 100);
+    if (begin(world, &context) == 0 && context) {
+        setFill(context, 0, 0, 1, 1);
+        fillRect(context, (CGRect) { 60, 40 - 130, 10, 10 });
+        translate(context, 500, 500);
+        check(sync(context, world) == 0, "SyncCGContextOriginWithPort");
+        fillRect(context, (CGRect) { 100, 40 - 130, 10, 10 });
+        end(world, &context);
+        getCPixel(65, 125, in);
+        getCPixel(105, 125, above);
+        getCPixel(85, 125, beside);
+        check(in[2] == 0xFFFF && in[0] == 0 && above[2] == 0xFFFF && above[0] == 0 && beside[0] == 0xFFFF, "QDBeginCGContext: a port whose origin moved");
+    } else check(0, "QDBeginCGContext: a second time");
+    check(sync(NULL, world) == -50 && sync((Ref)&page, NULL) == -50, "SyncCGContextOriginWithPort: nothing to move");
+    setOrigin(0, 0);
+    // A context on the port's own pixels, which draws at once.
+    check(create(world, &context) == 0 && context != NULL, "CreateCGContextForPort");
+    check(create(NULL, &second) == -50 && second == NULL, "CreateCGContextForPort: no port");
+    if (context) {
+        setFill(context, 0, 1, 0, 1);
+        fillRect(context, (CGRect) { 80, 30, 10, 5 });
+        getCPixel(85, 7, in);
+        getCPixel(85, 12, above);
+        check(in[1] == 0xFFFF && in[0] == 0 && above[0] == 0xFFFF, "CreateCGContextForPort: what the context drew");
+        releaseContext(context);
+    }
+    disposeGWorld(world);
+
+    // Regions as clips.
+    const Rect inside = { 5, 6, 25, 46 }, lower = { 40, 50, 60, 90 }, whole = { 0, 0, 100, 200 }, part = { 15, 30, 75, 180 }, none = { 0, 0, 0, 0 };
+    char **region = newRgn(), **other = newRgn();
+    Ref space = createRGB();
+    static uint8_t pixels[100][200][4];
+    Ref bitmap = createBitmap(pixels, 200, 100, 8, 800, space, 1);
+    if (bitmap == NULL) { check(0, "CGBitmapContextCreate for a clip"); return; }
+    rectRgn(region, &inside);
+    check(clip(bitmap, &whole, region) == 0 && isRect(clipBox(bitmap), 6, 75, 40, 20), "ClipCGContextToRegion");
+    // The next one replaces it, and only the rectangle's height counts.
+    rectRgn(other, &lower);
+    unionRgn(region, other, region);
+    check(clip(bitmap, &part, region) == 0 && isRect(clipBox(bitmap), 6, 0, 84, 55), "ClipCGContextToRegion: a second region, in a port elsewhere");
+    check(clip(bitmap, &whole, NULL) == 0 && clip(NULL, &whole, region) == 0 && clip(bitmap, NULL, region) == 0 && isRect(clipBox(bitmap), 6, 0, 84, 55),
+          "ClipCGContextToRegion: nothing to clip with");
+    setFill(bitmap, 1, 1, 1, 1);
+    fillRect(bitmap, (CGRect) { 0, 0, 200, 100 });
+    check(pixels[99 - 10][60][3] == 255 && pixels[99 - 40][20][3] == 255 && pixels[99 - 30][30][3] == 0 && pixels[99 - 70][60][3] == 0,
+          "ClipCGContextToRegion: what gets through");
+    // An empty region lets nothing through.
+    rectRgn(region, &none);
+    memset(pixels, 0, sizeof pixels);
+    check(clip(bitmap, &whole, region) == 0, "ClipCGContextToRegion: an empty region");
+    fillRect(bitmap, (CGRect) { 0, 0, 200, 100 });
+    check(pixels[50][100][3] == 0 && pixels[0][0][3] == 0, "ClipCGContextToRegion: nothing gets through an empty region");
+    releaseContext(bitmap);
+    disposeRgn(region);
+    disposeRgn(other);
+}
+
+// A picture of 30 by 20 that paints a red rectangle, at a resolution.
+static size_t makePicture(uint8_t *to, int resolution) {
+    static const uint8_t start[] = {
+        0, 0, 0, 0, 0, 0, 0, 20, 0, 30,           // size, frame: 0, 0, 20, 30
+        0, 0x11, 2, 0xFF, 0x0C, 0, 0xFF, 0xFE, 0, 0, // version 2, an extended header
+    };
+    static const uint8_t rest[] = {
+        0, 0, 0, 0, 0, 20, 0, 30, 0, 0, 0, 0,     // the rectangle, reserved
+        0, 0x1A, 0xFF, 0xFF, 0, 0, 0, 0,          // a red foreground
+        0, 0x31, 0, 5, 0, 5, 0, 15, 0, 25,        // paint 5, 5, 15, 25
+        0, 0xFF,                                  // the end
+    };
+    const uint8_t fixed[] = { resolution >> 8, resolution, 0, 0, resolution >> 8, resolution, 0, 0 };
+    memcpy(to, start, sizeof start);
+    memcpy(to + sizeof start, fixed, sizeof fixed);
+    memcpy(to + sizeof start + sizeof fixed, rest, sizeof rest);
+    return sizeof start + sizeof fixed + sizeof rest;
+}
+
+// A picture's data becomes a QDPict, which Core Graphics draws.
+static void pictures(void *qd) {
+    Ref (*providerOf)(void *, const void *, size_t, void *) = find(qd, "CGDataProviderCreateWithData");
+    void (*releaseProvider)(Ref) = find(qd, "CGDataProviderRelease");
+    void *(*createPict)(Ref) = find(qd, "QDPictCreateWithProvider");
+    void *(*createFromURL)(Ref) = find(qd, "QDPictCreateWithURL");
+    void *(*retain)(void *) = find(qd, "QDPictRetain");
+    void (*release)(void *) = find(qd, "QDPictRelease");
+    CGRect (*bounds)(void *) = find(qd, "QDPictGetBounds");
+    void (*resolution)(void *, float *, float *) = find(qd, "QDPictGetResolution");
+    int32_t (*draw)(Ref, CGRect, void *) = find(qd, "QDPictDrawToCGContext");
+    Ref (*createRGB)(void) = find(qd, "CGColorSpaceCreateDeviceRGB");
+    Ref (*createBitmap)(void *, size_t, size_t, size_t, size_t, Ref, uint32_t) = find(qd, "CGBitmapContextCreate");
+    void (*releaseContext)(Ref) = find(qd, "CGContextRelease");
+    if (!providerOf || !releaseProvider || !createPict || !createFromURL || !retain || !release || !bounds || !resolution || !draw ||
+        !createRGB || !createBitmap || !releaseContext) return;
+
+    static uint8_t data[512 + 64], fine[64], broken[64];
+    size_t size = makePicture(data + 512, 72);
+    Ref provider = providerOf(NULL, data + 512, size, NULL), inFile = providerOf(NULL, data, 512 + size, NULL);
+    void *pict = createPict(provider), *fromFile = createPict(inFile);
+    float across = 0, down = 0;
+    check(pict != NULL && isRect(bounds(pict), 0, 0, 30, 20), "QDPictCreateWithProvider");
+    check(fromFile != NULL && isRect(bounds(fromFile), 0, 0, 30, 20), "QDPictCreateWithProvider: after a file's 512 bytes");
+    if (pict) resolution(pict, &across, &down);
+    check(across == 72 && down == 72, "QDPictGetResolution");
+    // Twice the pixels to the inch is half the points.
+    size_t fineSize = makePicture(fine, 144);
+    Ref fineProvider = providerOf(NULL, fine, fineSize, NULL);
+    void *finePict = createPict(fineProvider);
+    if (finePict) resolution(finePict, &across, &down);
+    check(finePict != NULL && across == 144 && down == 144 && isRect(bounds(finePict), 0, 0, 15, 10), "QDPictGetResolution: 144 pixels an inch");
+    // No picture: an empty frame, and no version.
+    makePicture(broken, 72);
+    broken[9] = 0;
+    Ref emptyProvider = providerOf(NULL, broken, size, NULL);
+    check(createPict(emptyProvider) == NULL, "QDPictCreateWithProvider: an empty frame");
+    makePicture(broken, 72);
+    broken[11] = 0x12;
+    Ref wrongProvider = providerOf(NULL, broken, size, NULL);
+    check(createPict(wrongProvider) == NULL && createPict(NULL) == NULL && createFromURL(NULL) == NULL, "QDPictCreateWithProvider: no picture");
+    check(isRect(bounds(NULL), 0, 0, 0, 0) && draw(NULL, (CGRect) { 0, 0, 30, 20 }, pict) == -50, "QDPictGetBounds, QDPictDrawToCGContext: nothing");
+
+    // Drawn the right way up, over what is there; and twice the size.
+    static uint8_t pixels[40][60][4];
+    Ref space = createRGB();
+    Ref bitmap = createBitmap(pixels, 60, 40, 8, 240, space, 1);
+    if (pict && bitmap) {
+        check(retain(pict) == pict, "QDPictRetain");
+        release(pict);
+        check(draw(bitmap, (CGRect) { 0, 20, 30, 20 }, pict) == 0, "QDPictDrawToCGContext");
+        const uint8_t *red = pixels[10][15], *clear = pixels[2][15], *outside = pixels[30][15];
+        check(red[0] == 255 && red[1] == 0 && red[2] == 0 && red[3] == 255 && clear[3] == 0 && outside[3] == 0, "QDPictDrawToCGContext: its pixels");
+        memset(pixels, 0, sizeof pixels);
+        check(draw(bitmap, (CGRect) { 0, 0, 60, 40 }, pict) == 0, "QDPictDrawToCGContext: scaled");
+        red = pixels[20][30];
+        clear = pixels[5][30];
+        check(red[0] == 255 && red[3] == 255 && pixels[28][48][3] == 255 && clear[3] == 0 && pixels[20][54][3] == 0, "QDPictDrawToCGContext: its pixels, scaled");
+    } else check(0, "CGBitmapContextCreate for a picture");
+    if (bitmap) releaseContext(bitmap);
+    release(pict);
+    release(fromFile);
+    release(finePict);
+    release(NULL);
+    releaseProvider(provider);
+    releaseProvider(inFile);
+    releaseProvider(fineProvider);
+    releaseProvider(emptyProvider);
+    releaseProvider(wrongProvider);
+}
+
 static int drawn(void *qd, int width, int height) {
     void (*getCPixel)(int16_t, int16_t, uint16_t *) = find(qd, "GetCPixel");
     int count = 0;
@@ -331,6 +543,8 @@ int main(int argc, char **argv) {
     routines(qd);
     styleHandles(qd);
     fontProfiles(qd);
+    contexts(qd);
+    pictures(qd);
     void (*setGWorld)(GWorldPtr, void *) = find(qd, "SetGWorld");
     void (*eraseRect)(const Rect *) = find(qd, "EraseRect");
     Rect page = { 0, 0, 40, 100 };
