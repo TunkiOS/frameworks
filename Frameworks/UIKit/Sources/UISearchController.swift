@@ -166,7 +166,13 @@ extension UISearchController {
         if scopeBarActivation == .automatic || scopeBarActivation == .onSearchActivation { searchBar.showsScopeBar = true }
         updateResultsVisibility()
         searchResultsUpdater?.updateSearchResults(for: self)
-        delegate?.didPresentSearchController?(self)
+        // QUIRK: it is being presented until the run loop goes on; observed on Mac Catalyst 27.0, pinned by
+        // runContainerProgramTests.
+        ChangeTurn.end { [weak self] in
+            guard let self else { return }
+            if activeValue { state.beingPresented = false }
+            delegate?.didPresentSearchController?(self)
+        }
     }
 
     /// Ends the search: clears the text, which tells the updater, and hides what the search showed.
@@ -180,8 +186,9 @@ extension UISearchController {
         searchBar.text = ""
         showsSearchResultsController = false
         textShowsResults = false
-        dismissFromBar()
-        if wasActive { delegate?.didDismissSearchController?(self) }
+        dismissFromBar { [weak self] in
+            if wasActive { ChangeTurn.end { self.map { $0.delegate?.didDismissSearchController?($0) } } }
+        }
     }
 
     /// Listens to the search bar: editing it starts the search, its cancel button ends it, and its text and scope
