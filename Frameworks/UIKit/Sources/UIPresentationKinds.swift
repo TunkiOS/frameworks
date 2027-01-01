@@ -553,7 +553,7 @@ extension UIPopoverController {
 
     @nonobjc final func showContent(from presenter: UIViewController, animated: Bool) {
         var top = presenter
-        while let presented = top.presentedViewController { top = presented }
+        while let presented = top.presentedViewController, !presented.isBeingDismissed { top = presented }
         top.present(content, animated: animated, completion: nil)
     }
 
