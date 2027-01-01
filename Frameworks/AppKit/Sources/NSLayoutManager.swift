@@ -23,6 +23,8 @@ private struct Fragment {
     var descent: CGFloat
     /// The number of units at the end of the range that are a line break.
     var breakLength: Int
+    /// How far from the start of its tab stops the line begins.
+    var tabOffset: CGFloat
 }
 
 private struct ExtraLine {
@@ -275,7 +277,7 @@ extension NSLayoutManager {
         guard let storage = textStorage, !containers.isEmpty else { return result }
         let text = storage.string as NSString
         let length = text.length
-        let typesetter = CTTypesetterCreateWithAttributedString(prepared(storage))
+        let typesetter = CTTypesetterCreateWithAttributedString(prepared(storage, inLayoutManager: true))
         var index = 0, y: CGFloat = 0, linesHere = 0, location = 0
         var lastHeight: CGFloat = 0
         func nextContainer() -> Bool {
@@ -299,7 +301,7 @@ extension NSLayoutManager {
                 if style.maximumLineHeight > 0 { height = min(height, style.maximumLineHeight) }
                 height = max(height, style.minimumLineHeight)
                 var remainingRect = CGRect.zero
-                let fragmentRect = container.lineFragmentRect(forProposedRect: CGRect(x: 0, y: y, width: container.size.width, height: height), at: UInt(from),
+                let fragmentRect = container.lineFragmentRect(forProposedRect: CGRect(x: 0, y: y, width: container.size.width > 0 ? container.size.width : 1e7, height: height), at: UInt(from),
                                                               writingDirection: .leftToRight, remaining: &remainingRect)
                 let overflowing = fragmentRect.isEmpty || (container.maximumNumberOfLines > 0 && linesHere >= Int(container.maximumNumberOfLines))
                 if overflowing && !(linesHere == 0 && !fragmentRect.isEmpty) {
@@ -313,6 +315,9 @@ extension NSLayoutManager {
                                                                    : CTTypesetterSuggestLineBreak(typesetter, from, Double(room))
                     count = min(max(count, 1), guess.length)
                 }
+                let tabs = LineTabs(stops: TabStops(style, inLayoutManager: true), typesetter: typesetter, text: text, origin: indent)
+                var isTab = false
+                if count > 0, style.lineBreakMode != .byClipping, let less = tabs.countWithoutRoom(from: from, count: count, room: room) { (count, isTab) = less }
                 let lineEnd = from + count >= contentsEnd ? end : from + count
                 let range = NSRange(location: from, length: lineEnd - from)
                 if count > 0 { measured = metrics(in: NSRange(location: from, length: count), of: storage) }
@@ -320,16 +325,18 @@ extension NSLayoutManager {
                 if style.lineHeightMultiple > 0 { h *= style.lineHeightMultiple }
                 if style.maximumLineHeight > 0 { h = min(h, style.maximumLineHeight) }
                 h = max(h, style.minimumLineHeight)
-                let line = CTTypesetterCreateLine(typesetter, CFRange(location: from, length: count))
-                let advance = count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
+                let line = tabs.line(from: from, count: count)
+                let advance = isTab ? tabs.widthOfTab(at: from, count: count) : count > 0 ? CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil)) : 0
                 var shift: CGFloat = 0
-                let free = max(fragmentRect.width - 2 * padding - indent - advance, 0)
+                // QUIRK: a line as wide as one in a container without a width, 10,000,000 points, is at the left whatever its
+                // alignment; observed on macOS 27.0, pinned by TabLayoutTests.
+                let free = fragmentRect.width >= 1e7 ? 0 : max(fragmentRect.width - 2 * padding - indent - advance, 0)
                 if style.alignment == .center { shift = free / 2 } else if style.alignment == .right { shift = free }
                 let rect = CGRect(x: fragmentRect.minX, y: y, width: fragmentRect.width, height: h)
-                let used = CGRect(x: fragmentRect.minX + shift, y: y, width: advance + 2 * padding + indent, height: h)
+                let used = CGRect(x: fragmentRect.minX + shift, y: y, width: min(advance + 2 * padding + indent, fragmentRect.width - shift), height: h)
                 result.fragments.append(Fragment(range: range, container: index, rect: rect, used: used,
                                                  location: CGPoint(x: padding + indent + shift, y: measured.baseline), line: line,
-                                                 ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count))
+                                                 ascent: measured.ascent, descent: measured.descent, breakLength: lineEnd - from - count, tabOffset: indent))
                 lastHeight = h
                 y += h + style.lineSpacing
                 linesHere += 1
@@ -569,12 +576,12 @@ extension NSLayoutManager {
     /// Draws the text, the origin of the container at the point.
     @objc(drawGlyphsForGlyphRange:atPoint:) func drawGlyphs(forGlyphRange glyphsToShow: NSRange, at origin: NSPoint) {
         guard let storage = textStorage else { return }
-        let whole = prepared(storage)
+        let typesetter = CTTypesetterCreateWithAttributedString(prepared(storage, inLayoutManager: true))
         var text = TextLayout()
         for f in layout().fragments where NSIntersectionRange(f.range, glyphsToShow).length > 0 {
             let count = f.range.length - f.breakLength
             guard count > 0 else { continue }
-            let line = CTLineCreateWithAttributedString(whole.attributedSubstring(from: NSRange(location: f.range.location, length: count)))
+            let line = CTTypesetterCreateLineWithOffset(typesetter, CFRange(location: f.range.location, length: count), Double(f.tabOffset))
             text.lines.append(TextLine(line: line, x: f.rect.minX + f.location.x, top: f.rect.minY, ascent: f.ascent, descent: f.descent.rounded(),
                                        height: f.rect.height, width: f.used.width))
         }
