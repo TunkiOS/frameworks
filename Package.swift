@@ -397,7 +397,9 @@ targets.append(.target(name: "CarbonSound32",
                        dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
                            ? [.product(name: "GraphiteToolbox", package: "Graphite")]
                            : ["GraphiteCore", "GraphiteSound"].map { .product(name: $0, package: "Graphite") },
-                       path: "Frameworks/CarbonSound/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+                       path: "Frameworks/CarbonSound/Sources32",
+                       exclude: clangFiles(in: "Frameworks/CarbonSound/Sources32"),
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
