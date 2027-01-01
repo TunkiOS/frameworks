@@ -20,7 +20,7 @@ every function and method stops the program when it is called.
 `Scripts/build-hiservices-32.sh` builds HIServices for Linux, for 32-bit i386 and
 ppc and for the machine's own x86_64 or aarch64,
 with HIView's shapes (`HIShape.h`) and the Pasteboard Manager (`Pasteboard.h`),
-and for the 32-bit processors the Icon Utilities, and nothing else so far. A shape is a Core
+and for the 32-bit processors the Icon Utilities and Icon Services, and nothing else so far. A shape is a Core
 Foundation object over Graphite's `Shape`; `HIShapeGetAsQDRgn`, `HIShapeCreateWithQDRgn`
 and `HIShapeSetQDClip` use QuickDraw's regions in the same Graphite library, and
 `HIShapeReplacePathInCGContext` our Core Graphics for Linux.
@@ -68,7 +68,25 @@ is, stretched or shrunk to the rectangle, from what `GetCIcon` read: changes a
 program makes to the record's pixels or colors afterwards aren't seen, and a
 record it built itself isn't plotted. `PlotCIconHandle` answers `unimpErr` for
 an alignment or a transform, which aren't applied to color icons here.
-Icon Services' `IconRef` calls aren't written.
+
+Icon Services is there too for the 32-bit processors, all of it from this
+library, as `Icons.h` declared it then (`Sources32/IconRefs.swift`). An
+`IconRef` is the address of an icon reference in the table that Graphite keeps
+for the process (`IconReferenceTable`), whose registry follows Mac OS X 10.5.8:
+icons registered by creator and type, counted by their owners, overridden,
+composited and varied. Here are the files and the drawing: a file's own icon is
+what Graphite's `IconFamily(ofItemAt:)` finds (its custom icon, its bundle's,
+or the .icns file it is); `PlotIconRef` plots in the current port, and
+`PlotIconRefInContext` draws the plot as an image through Core Graphics
+(`Sources32/Icons.c`), without looking at the label color or the flags.
+
+Nothing is registered to begin with: there is no desktop database and there
+are no system icons, so `GetIconRef` for a creator and type that the program
+didn't register, `GetIconRefFromFolder` and `GetIconRefFromComponent` give an
+icon with no data, which plots nothing. `GetIconRefFromTypeInfo` looks at the
+creator and type alone, `GetIconRefFromFileInfo` at the file alone, with label
+0. `FlushIconRefs` and `FlushIconRefsByVolume` have nothing to flush, and
+`SetCustomIconsEnabled` is remembered and changes no icon.
 
 ```sh
 Scripts/build-hitoolbox-32-swift.sh i386
