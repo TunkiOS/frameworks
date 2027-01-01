@@ -796,7 +796,12 @@ static CFBundleRef makeNibBundle(const char *program) {
         "<object name=\"submenu\" class=\"IBCarbonMenu\" id=\"3\"><string name=\"title\">File</string><int name=\"menuID\">211</int>"
         "<array name=\"items\"><object class=\"IBCarbonMenuItem\" id=\"4\"><string name=\"title\">Open &amp; Go</string>"
         "<string name=\"keyEquivalent\">o</string><int name=\"keyEquivalentModifier\">2</int><ostype name=\"command\">open</ostype></object>"
-        "<object class=\"IBCarbonMenuItem\" id=\"5\"><boolean name=\"isSeparator\">TRUE</boolean></object></array></object></object></array></object>"
+        "<object class=\"IBCarbonMenuItem\" id=\"5\"><boolean name=\"isSeparator\">TRUE</boolean></object></array></object></object>"
+        "<object class=\"IBCarbonMenuItem\" id=\"6\"><string name=\"title\">Application</string>"
+        "<object name=\"submenu\" class=\"IBCarbonMenu\" id=\"7\"><string name=\"title\">Application</string><int name=\"menuID\">212</int>"
+        "<string name=\"name\">_NSAppleMenu</string>"
+        "<array name=\"items\"><object class=\"IBCarbonMenuItem\" id=\"8\"><string name=\"title\">About</string></object></array></object></object>"
+        "</array></object>"
         "<object class=\"IBCarbonWindow\" id=\"10\"><string name=\"title\">Prefs</string><string name=\"windowRect\">60 70 260 370 </string>"
         "<object name=\"rootControl\" class=\"IBCarbonRootControl\" id=\"11\"><array name=\"subviews\">"
         "<object class=\"IBCarbonButton\" id=\"12\"><string name=\"bounds\">160 200 180 270 </string><string name=\"title\">OK</string>"
@@ -7628,6 +7633,22 @@ int main(int argc, char **argv) {
             || openModifiers != kMenuOptionModifier || openCommand != 'open') {
             printf("SetMenuBarFromNib: %d, menu %p, key %d, modifiers %d, command %x\n", (int)barSet, (void *)fileMenu, openKey, openModifiers,
                    (unsigned)openCommand);
+            failures++;
+        }
+        // The application menu of a nib ends with a separator and Quit.
+        MenuRef applicationMenu = GetMenuHandle(212);
+        Str255 quitText = "";
+        CharParameter quitKey = 0;
+        MenuCommand quitCommand = 0;
+        if (applicationMenu) {
+            GetMenuItemText(applicationMenu, 3, quitText);
+            GetItemCmd(applicationMenu, 3, &quitKey);
+            GetMenuItemCommandID(applicationMenu, 3, &quitCommand);
+        }
+        if (applicationMenu == NULL || CountMenuItems(applicationMenu) != 3 || quitText[0] < 4 || memcmp(quitText + 1, "Quit", 4) != 0
+            || quitKey != 'Q' || quitCommand != kHICommandQuit) {
+            printf("SetMenuBarFromNib: the application menu %p has %d items, the last with %d letters, key %d, command %x\n",
+                   (void *)applicationMenu, applicationMenu ? CountMenuItems(applicationMenu) : 0, quitText[0], quitKey, (unsigned)quitCommand);
             failures++;
         }
         SetMenuBar(barBefore);
