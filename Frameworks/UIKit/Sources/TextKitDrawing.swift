@@ -34,7 +34,7 @@ func coreTextFont(_ font: UIFont?) -> CTFont {
 private let ownAttributes = NSAttributedString.Key("UIKitTextAttributes")
 
 /// The string as CoreText is to see it: a font on every run, color taken from the context, and the run's own attributes out of its way.
-func textKitPrepared(_ string: NSAttributedString) -> NSAttributedString {
+func textKitPrepared(_ string: NSAttributedString, asTextKit1: Bool = false) -> NSAttributedString {
     let result = NSMutableAttributedString(string: string.string)
     string.enumerateAttributes(in: NSRange(location: 0, length: string.length), options: []) { attributes, range, _ in
         var added: [NSAttributedString.Key: Any] = [
@@ -43,7 +43,7 @@ func textKitPrepared(_ string: NSAttributedString) -> NSAttributedString {
             ownAttributes: attributes as NSDictionary,
         ]
         if let room = attributes[SearchTokenRoom.key] { added[SearchTokenRoom.key] = room }
-        if let style = attributes[.paragraphStyle] as? NSParagraphStyle, let directed = directionStyle(of: style) {
+        if let style = attributes[.paragraphStyle] as? NSParagraphStyle, let directed = coreTextStyle(of: style, asTextKit1: asTextKit1) {
             added[NSAttributedString.Key(kCTParagraphStyleAttributeName as String)] = directed
         }
         if let kern = attributes[.kern] as? NSNumber { added[NSAttributedString.Key(kCTKernAttributeName as String)] = kern }
@@ -62,7 +62,10 @@ struct TextLine {
     var descent: CGFloat
     var height: CGFloat
     /// How far the baseline is below the line's top, a whole number of points.
-    var baseline: CGFloat { (height - descent).rounded(.down) }
+    var baseline: CGFloat { origin ?? (height - descent).rounded(.down) }
+    /// Where the line's layout has its baseline below its top, or the middle of a line of vertical text; nil where that goes by
+    /// the line's height.
+    var origin: CGFloat?
     var width: CGFloat
     /// Set for a line placed by its baseline, whose background covers its ascent and descent alone.
     var tight = false
@@ -106,7 +109,7 @@ func render(_ text: TextLayout, top: CGFloat, context cg: CGContext) {
             CTRunGetPositions(run, CFRange(location: 0, length: 1), &position)
             let width = CGFloat(CTRunGetTypographicBounds(run, CFRange(location: 0, length: 0), nil, nil, nil))
             let x = line.x + position.applying(CTRunGetTextMatrix(run)).x
-            let raise = CGFloat((value(TextKeys.baselineOffset) as? NSNumber)?.doubleValue ?? 0)
+            let raise = CGFloat((value(TextKeys.baselineOffset) as? NSNumber)?.doubleValue ?? 0) - TurnedText.drop(of: attributes)
             if let background = value(TextKeys.backgroundColor) as? UIColor {
                 cg.setFillColor(background.cgColor)
                 cg.fill(line.tight ? CGRect(x: x, y: baseline - line.descent, width: width, height: line.ascent + line.descent)
