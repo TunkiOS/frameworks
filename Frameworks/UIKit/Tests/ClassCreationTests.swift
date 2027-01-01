@@ -538,8 +538,7 @@ UIZoomTransitionSourceViewProviderContext ok - -
 
 /// Classes that end otherwise here on purpose, with how they end. The system stops the program where these are made
 /// with nothing (a font, where it is read back), by a fault of its own rather than by an exception that says why; no program can rely on that, and
-/// making one here does no harm. A corner configuration, which the system reads from a secure archive only, is read
-/// from any.
+/// making one here does no harm.
 ///
 /// Mac Catalyst has no motion effects, so its copies and archives of one are nil; here they are what iOS documents. A
 /// background extension view is read from an archive, where the system stops the program. The system refuses a window
@@ -547,7 +546,6 @@ UIZoomTransitionSourceViewProviderContext ok - -
 /// no data.
 let deliberateEndings: [String: String] = [
     "UIBackgroundExtensionView": "ok - ok",
-    "UICornerConfiguration": "ok ok ok",
     "UIDocumentBrowserTransitionController": "ok - -",
     "UIFont": "ok ok ok",
     "UIInterpolatingMotionEffect": "ok ok ok",
