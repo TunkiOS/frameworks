@@ -23,6 +23,15 @@ import GraphiteEvents
         run.endRun()
     }
 
+    @Test func theLaunchEventGoesOutOnce() {
+        let queued = ApplicationRun()
+        #expect(queued.takeLaunchRecord() && !queued.takeLaunchRecord())
+        #expect(queued.takeLaunchSend() && !queued.takeLaunchSend())
+        let sentFirst = ApplicationRun()
+        #expect(sentFirst.takeLaunchSend())
+        #expect(!sentFirst.takeLaunchRecord() && !sentFirst.takeLaunchSend())
+    }
+
     @Test func modalWindowsStack() {
         let run = ApplicationRun()
         #expect(run.beginModalState(for: 1) && run.beginModalState(for: 2))

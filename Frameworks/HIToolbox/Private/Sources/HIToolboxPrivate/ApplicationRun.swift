@@ -14,6 +14,8 @@ public final class ApplicationRun: @unchecked Sendable {
     private let lock = NSLock()
     private var runs = 0
     private var quitsRun = false
+    private var launchRecordGiven = false
+    private var launchEventSent = false
     private var modal: [UInt] = []
     private var modalLoops: [(window: UInt, quits: Bool)] = []
     private var coalesces = true
@@ -64,6 +66,29 @@ public final class ApplicationRun: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return quitsRun
+    }
+
+    // MARK: The launch Apple event
+
+    /// Whether the event queue should give the record of the Apple event
+    /// the application launches with: once, and not after the event was
+    /// sent some other way.
+    public func takeLaunchRecord() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !launchRecordGiven, !launchEventSent else { return false }
+        launchRecordGiven = true
+        return true
+    }
+
+    /// Whether the launch Apple event is still to be sent to the
+    /// application's handler: once, whoever asks first.
+    public func takeLaunchSend() -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !launchEventSent else { return false }
+        launchEventSent = true
+        return true
     }
 
     // MARK: Application-modal windows

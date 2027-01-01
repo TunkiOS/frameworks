@@ -100,6 +100,18 @@ public func waitNextEvent(_ mask: UInt16, _ output: UnsafeMutablePointer<EventRe
                 return 1
             }
         }
+        // The Apple event the program launches with comes after every other event: a high-level event of the
+        // core class, with the event's ID where the mouse's place would be.
+        if ClassicEventConversion.mask(mask, selects: ClassicEventKind.highLevel), ApplicationRun.shared.takeLaunchRecord() {
+            var launch = nullRecord()
+            launch.what = ClassicEventKind.highLevel
+            launch.message = 0x6165_7674  // kCoreEventClass
+            store(launch, in: output)
+            if let output {
+                withUnsafeMutableBytes(of: &output.pointee.`where`) { $0.storeBytes(of: openApplicationID, as: UInt32.self) }
+            }
+            return 1
+        }
         let left = deadline - ProcessInfo.processInfo.systemUptime
         guard left > 0 else { break }
         // Timers fire while the loop waits; new events are looked for

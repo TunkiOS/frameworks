@@ -774,6 +774,10 @@ extern OSErr AEDisposeDesc(AEDesc *theAEDesc);
 extern OSErr AEGetAttributePtr(const AppleEvent *theAppleEvent, FourCharCode theAEKeyword, FourCharCode desiredType, FourCharCode *typeCode, void *dataPtr, long maximumSize, long *actualSize);
 /// Gives the handler installed for an Apple event's class and ID, and its reference constant.
 extern OSErr AEGetEventHandler(FourCharCode theAEEventClass, FourCharCode theAEEventID, AEEventHandlerUPP *handler, SRefCon *handlerRefcon, Boolean isSysHandler);
+/// Makes an Apple event descriptor of a type from a buffer's bytes.
+extern OSErr AECreateDesc(DescType typeCode, const void *dataPtr, long dataSize, AEDesc *result);
+/// Installs the handler for an Apple event's class and ID, in place of any there.
+extern OSErr AEInstallEventHandler(FourCharCode theAEEventClass, FourCharCode theAEEventID, AEEventHandlerUPP handler, SRefCon handlerRefcon, Boolean isSysHandler);
 /// Makes an Apple event of a class and ID for a target.
 extern OSErr AECreateAppleEvent(FourCharCode theAEEventClass, FourCharCode theAEEventID, const AEAddressDesc *target, SInt16 returnID, AETransactionID transactionID, AppleEvent *result);
 /// Sends an Apple event, and gives its reply.

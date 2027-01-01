@@ -301,6 +301,16 @@ against:
   through the Apple Event Manager's own run-loop source. The 64-bit Linux
   build links no Apple Event Manager: there `AESend` reports no handler
   (`errAEEventNotHandled`).
+- The required Apple events, in the 32-bit Linux library. The program gets
+  the open application event once: `RunApplicationEventLoop` sends it to the
+  handler installed for it as the loop starts, or, for a program with its own
+  loop, `WaitNextEvent` gives a high-level event (class in `message`, ID in
+  `where`) after every other event, and `AEProcessAppleEvent` on that record
+  sends it. `RunApplicationEventLoop` installs a quit Apple event handler
+  where the program has none, which asks the application to quit
+  (`kEventAppQuit`); a Quit command nothing else handled goes to the quit
+  event's handler. No other program sends events, and no open documents
+  event is made. The order of these steps is ours, unchecked on a Mac.
 
 ## 32-bit Linux (i386 and ppc)
 
