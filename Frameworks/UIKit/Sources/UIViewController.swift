@@ -25,8 +25,11 @@ extension UIViewController {
 
     /// The nib's name, as given.
     @objc var nibName: String? { state.nibName }
-    /// The nib's bundle, as given.
-    @objc var nibBundle: Bundle? { state.nibBundle }
+    /// The nib's bundle: the one given, else the program's own.
+    ///
+    /// QUIRK: a controller made with no bundle, whatever its class and its nib's name, has the main bundle; observed on
+    /// Mac Catalyst 27.0, pinned by runControllerDefaultTests.
+    @objc var nibBundle: Bundle? { state.nibBundle ?? .main }
     /// The title, free for the app to use.
     @objc var title: String? {
         get { state.title }
@@ -104,8 +107,10 @@ extension UIViewController {
         endDisappearance(animated)
     }
 
-    /// Every child takes part, unless a container says otherwise.
-    @objc(_compatAppearingChildren) func _compatAppearingChildren() -> [UIViewController] { state.children }
+    /// Every child takes part, unless the controller says it sends its children these callbacks itself.
+    @objc(_compatAppearingChildren) func _compatAppearingChildren() -> [UIViewController] {
+        shouldAutomaticallyForwardAppearanceMethods ? state.children : []
+    }
 
     // MARK: Containment
 
@@ -142,9 +147,13 @@ extension UIViewController {
 
     // MARK: Presentation
 
-    /// How this controller covers the screen when presented; automatic by default.
+    /// How this controller covers the screen when presented. The automatic style, the default, reads as the style it
+    /// stands for, as the header describes.
+    ///
+    /// QUIRK: that is a form sheet, but for a classic split view controller, which reads as custom; observed on Mac
+    /// Catalyst 27.0, pinned by runControllerDefaultTests.
     @objc var modalPresentationStyle: UIModalPresentationStyle {
-        get { state.style }
+        get { state.style == .automatic ? state.automaticStyle : state.style }
         set { state.style = newValue }
     }
 
@@ -292,6 +301,8 @@ final class ControllerRecord {
     weak var parent: UIViewController?
     var children: [UIViewController] = []
     var style: UIModalPresentationStyle = .automatic
+    /// What the automatic style reads as.
+    var automaticStyle: UIModalPresentationStyle = .formSheet
     var presented: UIViewController?
     weak var presenting: UIViewController?
     var coversPresenter = false
