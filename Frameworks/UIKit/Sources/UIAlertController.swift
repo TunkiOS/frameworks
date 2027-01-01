@@ -89,6 +89,10 @@ extension UIAlertController {
         modalPresentationStyle = .custom
     }
 
+    /// An alert can be the first responder.
+    /// QUIRK: observed on Mac Catalyst 27.0, pinned by runSystemControllerDefaultTests.
+    @objc public override var canBecomeFirstResponder: Bool { true }
+
     @objc(alertControllerWithTitle:message:preferredStyle:)
     class func alertController(title: String?, message: String?, preferredStyle: UIAlertController.Style) -> Self {
         let controller = (self as NSObject.Type).init() as! Self
