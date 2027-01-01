@@ -15,25 +15,33 @@ extension UITableViewHeaderFooterView {
     ///
     /// QUIRK: titles are shown by a list content configuration, not by the view's text label, with the text over
     /// the rows' text in an inset grouped table; observed on Mac Catalyst 27.0, pinned by runTableTitleTests.
-    @nonobjc private static func titleContent(_ title: String, header: Bool, insetGrouped: Bool) -> UIListContentConfiguration {
+    @nonobjc private static func titleContent(_ title: String, header: Bool, sideMargin: CGFloat?) -> UIListContentConfiguration {
         var content = header ? UIListContentConfiguration._sectionHeader()._named("Header")
                              : UIListContentConfiguration._sectionFooter()._named("Footer")
         content.text = title
-        if insetGrouped {
-            content.directionalLayoutMargins.leading = 16
-            content.directionalLayoutMargins.trailing = 16
+        if let sideMargin {
+            content.directionalLayoutMargins.leading = sideMargin
+            content.directionalLayoutMargins.trailing = sideMargin
         }
         return content
     }
 
-    /// Shows a title.
-    @nonobjc func showTitle(_ title: String, header: Bool, insetGrouped: Bool) {
-        setHeaderFooterContent(.from(swift: Self.titleContent(title, header: header, insetGrouped: insetGrouped)))
+    /// Shows a title, in an inset grouped table with the side margins given.
+    @nonobjc func showTitle(_ title: String, header: Bool, sideMargin: CGFloat?) {
+        setHeaderFooterContent(.from(swift: Self.titleContent(title, header: header, sideMargin: sideMargin)))
+    }
+
+    /// Changes the side margins of the title shown, where the program left them as they were given.
+    @nonobjc func moveTitle(from old: CGFloat, to new: CGFloat) {
+        guard var content = contentConfiguration as? UIListContentConfiguration else { return }
+        if content.directionalLayoutMargins.leading == old { content.directionalLayoutMargins.leading = new }
+        if content.directionalLayoutMargins.trailing == old { content.directionalLayoutMargins.trailing = new }
+        setHeaderFooterContent(.from(swift: content))
     }
 
     /// How tall a title is at a width: one line of the header's or footer's font in its margins at the least.
-    @nonobjc static func titleHeight(_ title: String, header: Bool, insetGrouped: Bool, width: CGFloat) -> CGFloat {
-        let content = UIListContentView(configuration: titleContent(title, header: header, insetGrouped: insetGrouped))
+    @nonobjc static func titleHeight(_ title: String, header: Bool, sideMargin: CGFloat?, width: CGFloat) -> CGFloat {
+        let content = UIListContentView(configuration: titleContent(title, header: header, sideMargin: sideMargin))
         return max(header ? 40.5 : 30, content.sizeThatFits(CGSize(width: width, height: 0)).height)
     }
 }
