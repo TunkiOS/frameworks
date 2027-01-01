@@ -421,7 +421,7 @@ extension UIPointerInteraction {
 
     /// An interaction with the delegate, which is not retained.
     @objc(initWithDelegate:) init(delegate: (any UIPointerInteractionDelegate)?) {
-        self.delegate = delegate
+        heldDelegate = delegate
         super.init()
     }
 
@@ -431,7 +431,8 @@ extension UIPointerInteraction {
     }
 
     /// The object that gives the regions and styles.
-    @objc private(set) weak var delegate: (any UIPointerInteractionDelegate)?
+    @objc weak var delegate: (any UIPointerInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIPointerInteractionDelegate)?
 
     /// Whether the interaction applies; turning it off takes the pointer out of its region.
     @objc(enabled) var isEnabled: Bool {
