@@ -124,10 +124,15 @@ public enum ContentSizeCategories {
     /// Whether a category is one of the accessibility sizes.
     public static func isAccessibility(_ category: String) -> Bool { category.hasPrefix("UICTContentSizeCategoryAccessibility") }
 
+    /// The place of a category in the order of sizes, nil for what is none.
+    /// QUIRK: the category that says no size comes before every other. Observed with `UIContentSizeCategory`'s `<` on Mac
+    /// Catalyst 27.0, pinned by runMenuWordingTests.
+    public static func place(_ category: String) -> Int? { category == unspecified ? -1 : ordered.firstIndex(of: category) }
+
     /// Orders two categories: negative if the first is smaller, zero if equal
-    /// or either is not a size, positive if larger.
+    /// or either is not a category, positive if larger.
     public static func compare(_ first: String, _ second: String) -> Int {
-        guard let a = ordered.firstIndex(of: first), let b = ordered.firstIndex(of: second) else { return 0 }
+        guard let a = place(first), let b = place(second) else { return 0 }
         return a < b ? -1 : (a == b ? 0 : 1)
     }
 }
