@@ -10,7 +10,7 @@
 //  share as it can. Each row is as tall as its tallest child. Every child
 //  is made, not only those its scroll view shows.
 
-#if os(iOS) || os(visionOS)
+#if os(iOS) || os(visionOS) || os(macOS)
 public import SwiftUICore
 
 // MARK: - GridItem
