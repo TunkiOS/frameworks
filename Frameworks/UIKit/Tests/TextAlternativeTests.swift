@@ -80,6 +80,26 @@ func runTextAlternativeTests() {
         } catch { check(false, "a secure archive: \(error)") }
     }
 
+    // The archive, and the value, say whether the text was typed with low confidence.
+    for (style, mark) in [(UITextAlternativeStyle.none, false), (.lowConfidence, true)] {
+        expect("one two| \(kept)", "an archive of a style", style: style) { view in
+            guard let data = try? NSKeyedArchiver.archivedData(withRootObject: view.attributedText!, requiringSecureCoding: true),
+                  let read = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSAttributedString.self, from: data) else { check(false, "a secure archive"); return }
+            for (text, name) in [(view.attributedText!, "typed"), (read, "read back")] {
+                let value = text.attribute(NSAttributedString.Key("NSTextAlternatives"), at: 4, effectiveRange: nil) as? NSObject
+                check(value?.value(forKey: "isLowConfidence") as? Bool == mark, "QUIRK: text of style \(style.rawValue), \(name): \(String(describing: value))")
+            }
+            let list = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any], objects = list?["$objects"] as? [Any] ?? []
+            let marks = objects.compactMap { ($0 as? [String: Any])?["NSLowConfidence"] }.map { value -> Bool? in
+                if let value = value as? Bool { return value }
+                // The value is an object of its own, which a reference names by its place.
+                guard let place = "\(value)".components(separatedBy: "value = ").last.flatMap({ Int($0.prefix { $0.isNumber }) }), objects.indices.contains(place) else { return nil }
+                return objects[place] as? Bool
+            }
+            check(marks == [mark], "QUIRK: the archive of text of style \(style.rawValue): \(marks)")
+        }
+    }
+
     let field = UITextField(frame: CGRect(x: 0, y: 120, width: 300, height: 40))
     window.addSubview(field)
     field.insertText("two", alternatives: ["too"], style: .none)
