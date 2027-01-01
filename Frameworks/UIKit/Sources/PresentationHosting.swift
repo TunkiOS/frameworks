@@ -41,8 +41,16 @@ class PresentationContainer: UIView {
         if let hearing { content.frame = hearing.frameOfPresentedViewInContainerView }
     }
 
+    /// The size classes may ask for another style, in which this container is done.
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        hearing?.adaptAgain()
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        hearing?.adaptAgain()
+        guard superview != nil else { return }
         hearing?.containerViewWillLayoutSubviews()
         place()
         hearing?.containerViewDidLayoutSubviews()
@@ -177,15 +185,20 @@ extension UIPresentationController {
     @nonobjc func askToDismiss() {
         guard container is PresentationHost, !presentedViewController.isBeingDismissed else { return }
         let popover = self as? UIPopoverPresentationController
-        guard !presentedViewController.isModalInPresentation, delegate?.presentationControllerShouldDismiss?(self) ?? true,
-              popover?.mayGo ?? true else {
-            delegate?.presentationControllerDidAttempt?(toDismiss: self)
+        // The delegate of a presentation this one stands in for hears of that one, unless this one has its own.
+        let asked = delegate == nil ? origin ?? self : self, delegate = asked.delegate
+        guard !presentedViewController.isModalInPresentation, !asked.presentedViewController.isModalInPresentation,
+              delegate?.presentationControllerShouldDismiss?(asked) ?? true, popover?.mayGo ?? true else {
+            delegate?.presentationControllerDidAttempt?(toDismiss: asked)
             return
         }
-        delegate?.presentationControllerWillDismiss?(self)
-        presentingViewController.dismiss(animated: true, completion: nil)
-        delegate?.presentationControllerDidDismiss?(self)
-        popover?.didGo()
+        delegate?.presentationControllerWillDismiss?(asked)
+        let leaving = presentedViewController
+        presentingViewController.dismiss(animated: true) {
+            guard leaving.presentingViewController == nil else { return }
+            delegate?.presentationControllerDidDismiss?(asked)
+            popover?.didGo()
+        }
     }
 
     /// Shows a change of the presentation, when it is on screen: with the changes around it when they are animated.
@@ -201,7 +214,7 @@ extension UIPresentationController {
         let made: UIView
         if let hosted = self as? any HostedPresentation {
             made = PresentationHost(hosting: hosted, over: window)
-        } else if type(of: self) != UIPresentationController.self {
+        } else if type(of: self) != UIPresentationController.self || origin != nil {
             made = PresentationContainer(for: self, over: window)
         } else {
             return window
@@ -227,6 +240,14 @@ final class PresentedPanel: UIView {
     private let effect = UIVisualEffectView(effect: nil)
     private let grabber = UIView()
     private let arrow = CAShapeLayer()
+    /// The view of a program's class that draws a popover instead.
+    var customBackground: UIView? {
+        didSet {
+            guard oldValue !== customBackground else { return }
+            oldValue?.removeFromSuperview()
+            if let customBackground { insertSubview(customBackground, at: 0) }
+        }
+    }
 
     /// The size of a grabber and how far it is from the top; this implementation's.
     static let grabberSize = CGSize(width: 36, height: 5), grabberTop: CGFloat = 5
@@ -339,19 +360,37 @@ final class SheetDrag: NSObject, UIGestureRecognizerDelegate {
         host.panel.content?.frame = sheet.dress(host.panel)
     }
 
-    /// A finger on something that scrolls or is used itself does that.
+    /// What scrolls under the finger: a list, say, and the row of pictures in it.
+    private let scrolls = NSHashTable<UIScrollView>.weakObjects()
+
+    /// A finger on something that is used itself does that.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         var view = touch.view
+        scrolls.removeAllObjects()
         while let current = view, current !== gestureRecognizer.view {
-            if current is UIScrollView || current is UIControl { return false }
+            if let found = current as? UIScrollView, found.isScrollEnabled { scrolls.add(found) }
+            if current is UIControl { return false }
             view = current.superview
         }
         return true
     }
 
+    /// On what scrolls, the finger moves the sheet only from the content's top: down, and up while the sheet can be larger and
+    /// its controller has scrolling expand it. Else it scrolls.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         let moved = pan.translation(in: host)
-        return abs(moved.y) >= abs(moved.x)
+        guard abs(moved.y) >= abs(moved.x) else { return false }
+        let scrolls = scrolls.allObjects
+        guard !scrolls.isEmpty else { return true }
+        guard let sheet = host?.sheet, scrolls.allSatisfy({ !$0.dragOptions.scrollsVertically || $0.contentOffset.y <= -$0.adjustedContentInset.top }) else { return false }
+        if moved.y > 0 { return true }
+        let geometry = sheet.geometry, most = sheet.activeDetents(geometry).map(\.height).max() ?? 0
+        return sheet.scrollingExpands && sheet.current(geometry).height < most
+    }
+
+    /// What scrolls waits to hear whether the sheet moves.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        scrolls.allObjects.contains { $0.panGestureRecognizer === other }
     }
 }
 
@@ -378,9 +417,16 @@ extension UISheetPresentationController: HostedPresentation {
     @nonobjc var geometry: SheetGeometry {
         let size = container?.bounds.size ?? .zero, around = container?.safeAreaInsets ?? .zero
         return SheetGeometry(container: size, top: around.top, bottom: around.bottom, preferred: presentedViewController.preferredContentSize,
-                             isPage: presentationStyle == .pageSheet, compactWidth: BarSizes.isCompactWidth(size.width),
+                             isPage: prefersPageSizing, compactWidth: BarSizes.isCompactWidth(size.width),
                              compactHeight: container?.traitCollection.verticalSizeClass == .compact, attachedInCompactHeight: edgeAttached,
-                             widthFollows: widthFollows, hasSeveralHeights: detentList.count > 1)
+                             widthFollows: widthFollows, hasSeveralHeights: detentList.count > 1, source: sourceCenter)
+    }
+
+    /// The middle of the source view, in the container.
+    @nonobjc private var sourceCenter: CGPoint? {
+        guard let source, let container, source.window != nil, source.window === container.window else { return nil }
+        let frame = container.convert(source.bounds, from: source)
+        return CGPoint(x: frame.midX, y: frame.midY)
     }
 
     /// The detents that count: one a block, or a compact height, makes inactive does not.
@@ -437,7 +483,7 @@ extension UIPopoverPresentationController: HostedPresentation {
         guard container != nil else { return .zero }
         let place = place
         guard let arrow = place.arrow else { return place.frame }
-        let length = PopoverPlacement.arrowLength
+        let length = arrowLength
         switch arrow {
         case .up: return CGRect(x: place.frame.minX, y: place.frame.minY - length, width: place.frame.width, height: place.frame.height + length)
         case .down: return CGRect(x: place.frame.minX, y: place.frame.minY, width: place.frame.width, height: place.frame.height + length)
@@ -456,6 +502,10 @@ extension UIPopoverPresentationController: HostedPresentation {
         return frame.isNull || frame == .zero ? nil : frame
     }
 
+    /// The class of the program's that draws the popover and its arrow, and how far that comes out.
+    @nonobjc private var backgroundType: UIPopoverBackgroundView.Type? { backgroundClass as? UIPopoverBackgroundView.Type }
+    @nonobjc private var arrowLength: CGFloat { backgroundType?.arrowHeight() ?? PopoverPlacement.arrowLength }
+
     /// Where the popover is placed. One that points at nothing is in the middle.
     @nonobjc fileprivate var place: PopoverPlacement {
         guard let container else { return PopoverPlacement(frame: .zero, arrow: nil, tip: .zero) }
@@ -465,10 +515,15 @@ extension UIPopoverPresentationController: HostedPresentation {
         var size = presentedViewController.preferredContentSize
         if size.width <= 0 { size.width = PopoverPlacement.standard.width }
         if size.height <= 0 { size.height = PopoverPlacement.standard.height }
+        if let background = backgroundType {
+            let insets = background.contentViewInsets()
+            size = CGSize(width: size.width + insets.left + insets.right, height: size.height + insets.top + insets.bottom)
+        }
         guard let source = pointedAt else {
             return PopoverPlacement.beside(CGRect(x: bounds.midX, y: bounds.midY, width: 0, height: 0), size: size, permitted: 0, in: bounds, overlaps: true)
         }
-        return PopoverPlacement.beside(source, size: size, permitted: permitted.rawValue, in: bounds, overlaps: overlaps)
+        return PopoverPlacement.beside(source, size: size, permitted: permitted.rawValue, in: bounds, overlaps: overlaps,
+                                       arrowLength: arrowLength, arrowHalfWidth: backgroundType.map { $0.arrowBase() / 2 } ?? PopoverPlacement.arrowHalfWidth)
     }
 
     /// Which way the arrow points on screen.
@@ -483,6 +538,8 @@ extension UIPopoverPresentationController: HostedPresentation {
 
     @nonobjc func dress(_ panel: PresentedPanel) -> CGRect {
         let place = place, origin = panel.frame.origin, body = place.frame.offsetBy(dx: -origin.x, dy: -origin.y)
+        if let backgroundType { return dress(panel, body, with: backgroundType, place) }
+        panel.customBackground = nil
         let color = background ?? presentedViewController.viewIfLoaded?.backgroundColor ?? .systemBackground
         panel.dress(body: body, effect: drawnEffect, color: color, radius: PopoverPlacement.cornerRadius,
                     corners: [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], grabber: false)
@@ -492,6 +549,28 @@ extension UIPopoverPresentationController: HostedPresentation {
 }
 
 extension UIPopoverPresentationController {
+    /// Has a view of the program's own class draw the popover: it is told of its arrow, and the content is inside the insets
+    /// of the class.
+    @nonobjc private func dress(_ panel: PresentedPanel, _ body: CGRect, with type: UIPopoverBackgroundView.Type, _ place: PopoverPlacement) -> CGRect {
+        let view: UIPopoverBackgroundView
+        if let shown = panel.customBackground as? UIPopoverBackgroundView, Swift.type(of: shown) == type { view = shown } else {
+            guard let made = (type as NSObject.Type).init() as? UIPopoverBackgroundView else { return body }
+            view = made
+        }
+        panel.customBackground = view
+        view.frame = panel.bounds
+        view.arrowDirection = place.arrow.map { UIPopoverArrowDirection(rawValue: $0.rawValue) } ?? .unknown
+        switch place.arrow {
+        case .up, .down: view.arrowOffset = place.tip.x - place.frame.midX
+        case .left, .right: view.arrowOffset = place.tip.y - place.frame.midY
+        case nil: view.arrowOffset = 0
+        }
+        let inside = body.inside(type.contentViewInsets()), usual = type.wantsDefaultContentAppearance
+        panel.dress(body: inside, effect: nil, color: nil, radius: usual ? PopoverPlacement.cornerRadius : 0,
+                    corners: [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], grabber: false)
+        return CGRect(origin: .zero, size: inside.size)
+    }
+
     @nonobjc private var popoverDelegate: (any UIPopoverPresentationControllerDelegate)? { delegate as? any UIPopoverPresentationControllerDelegate }
 
     /// Tells the delegate that the popover is about to be shown.

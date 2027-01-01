@@ -1,4 +1,5 @@
 import Foundation
+import UIKitPrivate
 import CoreGraphics
 
 // Navigation bars, tab bars, toolbars and search bars in an archive, on top
@@ -238,6 +239,11 @@ extension UISearchBar {
         }
         if coder.decodeBool(forKey: SearchBarArchivedValues.disabledKey) { isEnabled = false }
         updateParts()
+        // QUIRK: a bar in an archive that gives it no width is as wide as the screen, and any is as high as its parts need
+        // without the prompt; observed on Mac Catalyst 27.0 with no window shown, pinned by runSearchBarDecodedSizeTests.
+        let size = CGSize(width: bounds.width > 0 ? bounds.width : UIScreen.main.bounds.width,
+                          height: SearchBarLayout.height(prompt: false, scopeBar: showsScopeBar))
+        frame = CGRect(origin: frame.origin, size: size)
     }
 
     /// Writes the values that differ from their defaults, the text, and the field's input traits.

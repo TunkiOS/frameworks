@@ -432,6 +432,8 @@ API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos)
 @property (nonatomic, readwrite, copy, nullable) UIActivityViewController *(^activityViewControllerProvider)(void);
 /// Whether the title shows the document's icon; no by default.
 @property (nonatomic) BOOL wantsIconRepresentation;
+/// The file whose metadata has not been asked for yet, for this framework's own use.
+- (nullable NSURL *)_compatPendingURL;
 @end
 
 NS_ASSUME_NONNULL_END

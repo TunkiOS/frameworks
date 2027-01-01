@@ -21,10 +21,14 @@ final class NavigationBarViews {
     lazy var backdrop = UIView(frame: .zero)
     /// The buttons the bar makes itself, when it needs them.
     var own: NavigationBarOwnItems?
+    /// The title being edited.
+    var renaming: TitleRenaming?
     /// What opens items under a drag.
     var spring: BarSpringLoading?
     /// The title view and the custom views in the bar.
     var custom: [UIView] = []
+    /// The groups that are shown by their representative items.
+    var represented: [UIBarButtonItemGroup] = []
 }
 
 /// A navigation bar's row laid out: its items beside their frames, in the bar's coordinates.
@@ -36,6 +40,8 @@ struct NavigationBarRow {
     var title: CGRect
     /// The items behind the overflow button.
     var overflowed: [UIBarButtonItem] = []
+    /// The groups in whose place their representative item shows.
+    var represented: [UIBarButtonItemGroup] = []
     /// Where a title that opens a menu is touched, its mark included.
     var titleButton: CGRect?
 }
@@ -73,7 +79,7 @@ extension UINavigationBar {
         let look = currentAppearance().appearance ?? standard
         let width: (UIBarButtonItem) -> CGFloat = { $0.barWidth(Self.look(of: $0, in: look)) }
         let back = backItem
-        let searches = hosted.search?.inRow == true, opensMenu = top.titleMenuProvider != nil && parts.title <= 0
+        let searches = hosted.search?.inRow == true, opensMenu = top.opensTitleMenu && parts.title <= 0
         var titleSize = top.titleView.map(\.bounds.size) ?? ((top.title ?? "") as NSString).size(withAttributes: text.title)
         if opensMenu { titleSize.width += NavigationBarOwnItems.mark }
         let searchWidth = searches ? min(Self.rowSearchWidth, row.width / 2) : 0
@@ -114,7 +120,7 @@ extension UINavigationBar {
         if opensMenu { title.size.width = max(0, title.width - NavigationBarOwnItems.mark) }
         return NavigationBarRow(top: top, back: layout.back.map { ($0.title, placed($0.frame)) },
                                 items: Array(zip(leading, layout.leading.map(placed))) + middle + Array(zip(trailing, trailingFrames)),
-                                search: search, title: title, overflowed: items.overflowed, titleButton: button)
+                                search: search, title: title, overflowed: items.overflowed, represented: items.represented, titleButton: button)
     }
 
     /// The buttons the bar makes itself.
@@ -140,7 +146,7 @@ extension UINavigationBar {
         if let (title, frame) = row.back {
             (("‹ " + title) as NSString).draw(at: CGPoint(x: frame.minX, y: frame.midY - 10), withAttributes: text.button)
         }
-        if let button = row.titleButton, let mark = UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10)) {
+        if hosted.renaming == nil, let button = row.titleButton, let mark = UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10)) {
             let room = CGRect(x: row.title.maxX + 4, y: button.midY - mark.size.height / 2, width: mark.size.width, height: mark.size.height)
             mark.drawInBar(room, color: tintColor)
         }
@@ -150,7 +156,7 @@ extension UINavigationBar {
         }
         if parts.title > 0 {
             drawLargeTitle(of: row.top, appearance)
-        } else if row.top.titleView == nil {
+        } else if row.top.titleView == nil, hosted.renaming == nil {
             drawTitle(of: row.top, in: row.title.offsetBy(dx: 0, dy: titleVerticalPositionAdjustment(for: .default)), appearance, text.title)
         }
     }
@@ -212,6 +218,7 @@ extension UINavigationBar {
         let row = rowLayout()
         for item in stack.last?.everyItem ?? [] { item.holder = self }
         for group in stack.last?.everyGroup ?? [] { group.holder = self }
+        markRepresented(row?.represented ?? [])
         if let row { hosted.own?.overflowed = row.overflowed }
         placeBackdrop()
         var wanted: [(view: UIView, frame: CGRect)] = []
@@ -235,6 +242,14 @@ extension UINavigationBar {
             if view.frame != frame { view.frame = frame }
         }
         placeSearchBar(inRow: row?.search)
+        placeRenaming(row)
+    }
+
+    /// Has each group know whether its representative item shows, also one that is no longer in the bar or under another item.
+    @nonobjc private func markRepresented(_ groups: [UIBarButtonItemGroup]) {
+        for group in hosted.represented where group.holder === self && !groups.contains(where: { $0 === group }) { group.showsRepresentative = false }
+        for group in stack.last?.everyGroup ?? [] { group.showsRepresentative = groups.contains { $0 === group } }
+        hosted.represented = groups
     }
 
     /// Puts the search bar in the row or under the title, in the part of the bar that scrolling left it.
@@ -284,7 +299,11 @@ extension UINavigationBar: MenuShowingBar {
     @nonobjc func drawnItem(at point: CGPoint) -> (item: UIBarButtonItem, frame: CGRect)? {
         guard let row = rowLayout() else { return nil }
         if let found = row.items.first(where: { $0.frame.contains(point) && $0.item.customView == nil }) { return found }
-        return row.titleButton.flatMap { $0.contains(point) ? (ownItems.title, $0) : nil }
+        guard let button = row.titleButton, button.contains(point), hosted.renaming == nil else { return nil }
+        // The document's commands are the controller's, if the bar is a navigation controller's.
+        let content = (delegate as? UINavigationController)?.topViewController
+        ownItems.title.menuResponder = content?.viewIfLoaded ?? content
+        return (ownItems.title, button)
     }
 }
 

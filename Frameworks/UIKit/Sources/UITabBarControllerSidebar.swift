@@ -67,10 +67,8 @@ extension UITabBarController.Sidebar {
         set { placementValue = newValue.rawValue; tabBarController?.layoutTabs() }
     }
     @nonobjc final var hiddenValue = false
-    /// Whether the sidebar is hidden.
-    @objc(isHidden) final func hiddenGetter() -> Bool { hiddenValue }
     @objc(hidden) var isHidden: Bool {
-        get { hiddenValue }
+        @objc(isHidden) get { hiddenValue }
         set {
             guard hiddenValue != newValue else { return }
             hiddenValue = newValue

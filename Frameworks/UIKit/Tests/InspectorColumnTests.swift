@@ -77,6 +77,88 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     split.setViewController(nil, for: .inspector)
     check(log.take().filter { $0.hasSuffix("4") } == ["willHide 4", "didHide 4"] && inspector.navigationController?.parent == nil, "taking the controller away hides the column (system)")
 
+    // A side column asked for while the inspector has its room.
+    split.minimumInspectorColumnWidth = UISplitViewController.automaticDimension
+    split.preferredInspectorColumnWidth = UISplitViewController.automaticDimension
+    split.setViewController(inspector, for: .inspector)
+    nav = inspector.navigationController
+    let side = split.viewController(for: .primary)!.navigationController!
+    func resize(_ width: CGFloat) { window.frame.size.width = width; window.layoutIfNeeded() }
+    resize(800)
+    check(split.displayMode == .oneBesideSecondary && side.view.frame.width == 352, "the primary column beside the secondary (system)")
+    split.show(.inspector)
+    _ = log.take()
+    check(split.displayMode == .secondaryOnly && nav!.view.frame == CGRect(x: 448, y: 0, width: 352, height: 700), "no room for it with the inspector (system): \(nav!.view.frame)")
+    split.hide(.primary)
+    check(log.take().isEmpty, "hiding it then does nothing (system)")
+    split.show(.primary)
+    var heard = log.take()
+    check(heard == ["mode 3", "willShow 0", "didShow 0"], "showing it tells of what happens: \(heard)")
+    check(split.displayMode == .oneOverSecondary && split.splitBehavior == .overlay && split.isShowing(.primary) && split.isShowing(.inspector), "it is over the secondary one (system)")
+    check(side.view.frame == CGRect(x: 0, y: 0, width: 416, height: 700) && nav!.view.frame.minX == 448, "with the inspector beside them (system): \(side.view.frame)")
+    window.setNeedsLayout()
+    split.view.setNeedsLayout()
+    window.layoutIfNeeded()
+    split.show(.primary)
+    check(split.displayMode == .oneOverSecondary && log.take().isEmpty, "where it stays (system)")
+    split.show(.secondary)
+    check(log.take() == ["mode 1", "willHide 0", "didHide 0"] && split.displayMode == .secondaryOnly, "until the secondary one is asked for (system)")
+    split.show(.primary)
+    _ = log.take()
+    split.show(.inspector)
+    check(log.take() == ["mode 1", "willHide 0", "didHide 0"] && split.isShowing(.inspector) && !split.isShowing(.primary), "or the inspector (system)")
+    split.show(.primary)
+    _ = log.take()
+    split.hide(.inspector)
+    check(log.take() == ["mode 2"] && split.displayMode == .oneBesideSecondary && side.view.frame.width == 352, "without the inspector it is beside (system): \(side.view.frame)")
+    split.show(.inspector)
+    split.show(.primary)
+    _ = log.take()
+    resize(1400)
+    check(log.take() == ["mode 2"] && split.displayMode == .oneBesideSecondary && nav!.view.frame.minX == 1036, "and with room for all (system)")
+    resize(800)
+    check(log.take() == ["mode 1", "willHide 0", "didHide 0"] && split.displayMode == .secondaryOnly, "and gone again without (system)")
+    split.show(.primary)
+    split.hide(.primary)
+    split.hide(.inspector)
+    check(split.displayMode == .secondaryOnly, "one hidden while it showed stays hidden (system)")
+    split.show(.inspector)
+    _ = log.take()
+    split.show(.primary)
+    check(split.displayMode == .oneOverSecondary && log.take() == ["mode 3", "willShow 0", "didShow 0"], "and shows over the secondary one: \(split.displayMode.rawValue)")
+    split.preferredDisplayMode = .secondaryOnly
+    _ = log.take()
+    split.preferredDisplayMode = .oneBesideSecondary
+    check(split.displayMode == .oneOverSecondary && log.take() == ["mode 3", "willShow 0", "didShow 0"], "a display mode puts it over the secondary one (system): \(split.displayMode.rawValue)")
+    split.hide(.inspector)
+    resize(720)
+    split.show(.primary)
+    _ = log.take()
+    split.show(.inspector)
+    heard = log.take()
+    check(heard == ["mode 1", "willHide 0", "didHide 0"] && split.isShowing(.inspector), "the inspector takes away one that is over the secondary (system): \(heard)")
+    split.hide(.inspector)
+    check(split.displayMode == .secondaryOnly && log.take().isEmpty, "which does not come back (system)")
+
+    // Three columns.
+    let three = UISplitViewController(style: .tripleColumn)
+    for column in [UISplitViewController.Column.primary, .supplementary, .secondary, .inspector] { three.setViewController(page("\(column.rawValue)"), for: column) }
+    resize(800)
+    window.rootViewController = three
+    window.layoutIfNeeded()
+    three.show(.inspector)
+    three.show(.supplementary)
+    check(three.displayMode == .oneOverSecondary && three.isShowing(.supplementary) && !three.isShowing(.primary), "the supplementary column alone is over the secondary (system)")
+    three.hide(.inspector)
+    check(three.displayMode == .oneBesideSecondary && three.isShowing(.supplementary), "and beside it after (system)")
+    three.show(.inspector)
+    three.show(.primary)
+    check(three.displayMode == .twoOverSecondary && three.isShowing(.inspector), "the primary column brings the supplementary one (system): \(three.displayMode.rawValue)")
+    three.show(.secondary)
+    check(three.displayMode == .secondaryOnly && !three.isShowing(.supplementary), "and both go (system)")
+    window.rootViewController = split
+    split.setViewController(nil, for: .inspector)
+
     // Collapsed.
     window.frame.size.width = 400
     window.layoutIfNeeded()

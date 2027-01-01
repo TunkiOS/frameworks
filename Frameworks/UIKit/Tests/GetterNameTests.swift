@@ -62,6 +62,9 @@ private final class AlwaysHidden: UIView {
         (NSClassFromString("UICellConfigurationState")!, ["editing", "expanded", "swiped", "reordering"]),
         (NSClassFromString("UICellAccessory")!, ["hidden"]),
         (NSClassFromString("UIContentUnavailableButtonProperties")!, ["enabled"]),
+        (UIViewController.self, ["viewLoaded", "viewAppeared", "beingPresented", "beingDismissed", "movingToParentViewController", "movingFromParentViewController"]),
+        (UINavigationController.self, ["navigationBarHidden", "toolbarHidden"]),
+        (UITabBarController.Sidebar.self, ["hidden"]),
     ]
     for (type, names) in cases {
         for name in names {
@@ -70,6 +73,10 @@ private final class AlwaysHidden: UIView {
                   "\(type) answers \(getter) and not \(name)")
         }
     }
+    let controller = UIViewController(), stack = UINavigationController()
+    _ = controller.view
+    stack.isNavigationBarHidden = true
+    check(controller.value(forKey: "viewLoaded") as? Bool == true && stack.value(forKey: "navigationBarHidden") as? Bool == true, "a controller's are found by key")
     // Nor does a property that cannot be set answer a setter.
     let fixed: [(AnyClass, String)] = [
         (UIContextMenuInteraction.self, "setDelegate:"), (UIDragInteraction.self, "setDelegate:"), (UIDropInteraction.self, "setDelegate:"),

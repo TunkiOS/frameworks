@@ -253,6 +253,28 @@ func runScrollDragTests() {
     stiff.move(50, 120, at: 6300.5)
     check(scroll.contentOffset == .zero, "no bounce, no overscroll")
     stiff.up(at: 6301)
+
+    // A row that scrolls across, in a list that scrolls up and down.
+    scroll.bounces = true
+    scroll.delegate = nil
+    let row = UIScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 200))
+    row.contentSize = CGSize(width: 1000, height: 200)
+    scroll.addSubview(row)
+    func drag(_ x: CGFloat, _ y: CGFloat, _ time: TimeInterval) {
+        let finger = Finger(window, 90, 190, at: time)
+        for step in 1...5 { finger.move(90 + x * CGFloat(step) / 5, 190 + y * CGFloat(step) / 5, at: time + Double(step) * 0.2) }
+        finger.move(90 + x, 190 + y, at: time + 2)
+        finger.up(at: time + 2.1)
+    }
+    drag(0, -100, 6400)
+    check(row.contentOffset == .zero && scroll.contentOffset.y > 50, "a drag up on the row scrolls the list: \(row.contentOffset) \(scroll.contentOffset)")
+    scroll.contentOffset = .zero
+    drag(-80, 0, 6500)
+    check(row.contentOffset.x > 50 && scroll.contentOffset == .zero, "one across scrolls the row: \(row.contentOffset) \(scroll.contentOffset)")
+    row.contentOffset = .zero
+    row.contentSize = CGSize(width: 100, height: 2000)
+    drag(0, -100, 6600)
+    check(row.contentOffset.y > 50 && scroll.contentOffset == .zero, "a row that scrolls up and down too has the drag itself: \(row.contentOffset) \(scroll.contentOffset)")
     scroll.removeFromSuperview()
     window.isHidden = true
 }

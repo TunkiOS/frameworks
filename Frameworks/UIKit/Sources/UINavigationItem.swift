@@ -119,7 +119,9 @@ extension UINavigationItem {
     /// Takes part in renaming. Not retained.
     @objc(renameDelegate) weak var __renameDelegate: (any __UINavigationItemRenameDelegate)?
     /// The document the item stands for.
-    @objc var documentProperties: UIDocumentProperties?
+    @objc var documentProperties: UIDocumentProperties? {
+        didSet { barChanged() }
+    }
 
     /// The leading items; nil and an empty list are kept apart.
     @objc var leftBarButtonItems: [UIBarButtonItem]? {

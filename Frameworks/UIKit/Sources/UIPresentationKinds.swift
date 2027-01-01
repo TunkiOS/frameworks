@@ -82,7 +82,7 @@ extension UIPopoverPresentationController {
     }
     @objc var popoverBackgroundViewClass: (any UIPopoverBackgroundViewMethods.Type)? {
         get { backgroundClass }
-        set { backgroundClass = newValue }
+        set { backgroundClass = newValue; hostChanged() }
     }
 
     /// QUIRK: the sheet a popover adapts to is a form sheet, made the first time it is asked for; observed on
@@ -96,7 +96,7 @@ extension UIPopoverPresentationController {
 }
 
 extension UIPopoverPresentationController {
-    /// The style a popover adapts to when space is short: a form sheet.
+    /// The style a popover adapts to when space is short, unless its delegate has another: a form sheet.
     @objc public override var adaptivePresentationStyle: UIModalPresentationStyle { .formSheet }
 }
 
@@ -178,7 +178,8 @@ extension UISheetPresentationController.Detent {
 extension UISheetPresentationController {
     @nonobjc final var source: UIView?
     @nonobjc final var placement = 0
-    @nonobjc final var pageSizing = true
+    /// Whether the sheet has a page's size, where the program says so.
+    @nonobjc final var pageSizing: Bool?
     @nonobjc final var edgeAttached = false
     @nonobjc final var widthFollows = false
     @nonobjc final var grabber = false
@@ -198,16 +199,20 @@ extension UISheetPresentationController {
 
     @objc var sourceView: UIView? {
         get { source }
-        set { source = newValue }
+        set { source = newValue; hostChanged() }
     }
     @available(iOS 27.0, macCatalyst 27.0, tvOS 27.0, visionOS 27.0, *)
     @objc var preferredPlacement: UISheetPresentationController.Placement {
         get { UISheetPresentationController.Placement(rawValue: placement) ?? .automatic }
         set { placement = newValue.rawValue; hostChanged() }
     }
+    /// Whether the sheet has the size of a page, and not that of a form or the one its content prefers.
+    ///
+    /// QUIRK: it alone decides the size, and is yes for a controller presented as a page sheet and no for any other until it
+    /// is set; observed on Mac Catalyst 27.0, pinned by runSheetSizingTests.
     @objc var prefersPageSizing: Bool {
-        get { pageSizing }
-        set { pageSizing = newValue }
+        get { pageSizing ?? (presentationStyle == .pageSheet) }
+        set { pageSizing = newValue; hostChanged() }
     }
     @objc var prefersEdgeAttachedInCompactHeight: Bool {
         get { edgeAttached }

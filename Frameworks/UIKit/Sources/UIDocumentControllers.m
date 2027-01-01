@@ -652,6 +652,8 @@ static const char *const UIKitLinkPresentationPath = "/System/Library/Frameworks
     return self;
 }
 
+- (NSURL *)_compatPendingURL { return _pendingURL; }
+
 // QUIRK: properties made from a file have metadata whose original URL is the file; observed on Mac Catalyst
 // 27.0, pinned by testDocumentControllers.
 - (LPLinkMetadata *)metadata {

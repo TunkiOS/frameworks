@@ -37,9 +37,12 @@ public struct SheetGeometry: Equatable, Sendable {
     public var widthFollows: Bool
     /// Whether the sheet has several heights to rest at.
     public var hasSeveralHeights: Bool
+    /// The middle of what the sheet comes from, in the container, which a sheet that does not fill the width is centred over.
+    public var source: CGPoint?
 
     public init(container: CGSize, top: CGFloat, bottom: CGFloat, preferred: CGSize = .zero, isPage: Bool = false, compactWidth: Bool = false,
-                compactHeight: Bool = false, attachedInCompactHeight: Bool = false, widthFollows: Bool = false, hasSeveralHeights: Bool = false) {
+                compactHeight: Bool = false, attachedInCompactHeight: Bool = false, widthFollows: Bool = false, hasSeveralHeights: Bool = false,
+                source: CGPoint? = nil) {
         self.container = container
         self.top = top
         self.bottom = bottom
@@ -50,6 +53,7 @@ public struct SheetGeometry: Equatable, Sendable {
         self.attachedInCompactHeight = attachedInCompactHeight
         self.widthFollows = widthFollows
         self.hasSeveralHeights = hasSeveralHeights
+        self.source = source
     }
 
     /// Whether the sheet covers the container.
@@ -66,11 +70,22 @@ public struct SheetGeometry: Equatable, Sendable {
         guard isAttached else {
             let inset = max(top, Self.margin), high = max(0, container.height - 2 * inset)
             let size = CGSize(width: min(wanted, wide), height: min(isPage ? high : preferred.height > 0 ? preferred.height : Self.form.height, high))
-            return CGRect(x: (container.width - size.width) / 2, y: (container.height - size.height) / 2, width: size.width, height: size.height)
+            var y = (container.height - size.height) / 2
+            if let source { y = min(max(source.y - size.height / 2, inset + Self.sourceTop), container.height - inset - size.height) }
+            return CGRect(x: across(size.width), y: y, width: size.width, height: size.height)
         }
         let fills = compactWidth || compactHeight
         let width = fills ? (widthFollows && preferred.width > 0 ? min(preferred.width, container.width) : container.width) : min(wanted, wide)
-        return CGRect(x: (container.width - width) / 2, y: top, width: width, height: max(0, container.height - top))
+        return CGRect(x: fills ? (container.width - width) / 2 : across(width), y: top, width: width, height: max(0, container.height - top))
+    }
+
+    /// How far below the least room at the top a sheet over its source stays, when there is as much room.
+    public static let sourceTop: CGFloat = 10
+
+    /// Where a sheet of a width starts: in the middle, or over its source, with the least room at the sides.
+    private func across(_ width: CGFloat) -> CGFloat {
+        guard let source else { return (container.width - width) / 2 }
+        return min(max(source.x - width / 2, Self.margin), container.width - Self.margin - width)
     }
 
     /// The most a height worked out by the program can be, which leaves the safe area at the bottom out.
@@ -135,7 +150,9 @@ public struct PopoverPlacement: Equatable, Sendable {
     /// - Parameters:
     ///   - permitted: the ways the arrow may point, as `UIPopoverArrowDirection` numbers them.
     ///   - overlaps: whether the popover may cover the rectangle rather than be made smaller.
-    public static func beside(_ source: CGRect, size: CGSize, permitted: UInt, in bounds: CGRect, overlaps: Bool = false) -> PopoverPlacement {
+    ///   - arrowLength: how far the arrow comes out, and `arrowHalfWidth` half its width.
+    public static func beside(_ source: CGRect, size: CGSize, permitted: UInt, in bounds: CGRect, overlaps: Bool = false,
+                              arrowLength: CGFloat = arrowLength, arrowHalfWidth: CGFloat = arrowHalfWidth) -> PopoverPlacement {
         let ways = Arrow.allCases.filter { permitted & $0.rawValue != 0 }
         func room(_ arrow: Arrow) -> CGSize {
             switch arrow {

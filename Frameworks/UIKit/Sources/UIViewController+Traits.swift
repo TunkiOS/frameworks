@@ -71,7 +71,7 @@ extension UIViewController: TraitNode {
     /// view is, else the main screen's.
     @nonobjc var containerTraits: UITraitCollection {
         if let parent = state.parent { return parent.traitCollection }
-        if state.presenting != nil, let presentation = presentationRecord.presentationController {
+        if state.presenting != nil, let presentation = ownActivePresentation ?? presentationRecord.presentationController {
             return presentation.traitCollection
         }
         if let superview = state.view?.superview { return superview.traitCollection }
@@ -87,7 +87,7 @@ extension UIViewController: TraitNode {
         if let view = state.view { children.append(view) }
         children += state.children.map { $0 as any TraitNode }
         if let presented = state.presented {
-            children.append(presented.presentationRecord.presentationController.map { $0 as any TraitNode } ?? presented)
+            children.append((presented.ownActivePresentation ?? presented.presentationRecord.presentationController).map { $0 as any TraitNode } ?? presented)
         }
         return children
     }

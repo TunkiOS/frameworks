@@ -20,6 +20,16 @@ extension UIBarButtonItem {
     @nonobjc final var axisValue = 0
     @nonobjc final var paddingRemovedValue = false
     @nonobjc final weak var group: UIBarButtonItemGroup?
+    /// The group this item can be shown in place of.
+    @nonobjc final weak var represents: UIBarButtonItemGroup?
+    /// Who the commands of the menu go to, if not the bar.
+    @nonobjc final weak var menuResponder: UIResponder?
+    /// The menu the item opens: its own, or as the representative of a group with nothing of its own to do, the group's items.
+    @nonobjc final var shownMenu: UIMenu? {
+        if let menu { return menu }
+        guard primaryAction == nil, action == nil, let group = represents else { return nil }
+        return plainMenu(of: group.barButtonItems.filter { !$0.isHidden }.map(\.overflowElement))
+    }
 
     /// The group the item is in, held weakly; read through buttonGroup
     /// (UnretainedReferences.m).
@@ -326,9 +336,9 @@ extension UIBarButtonItem {
 
     /// Shows the item's menu beside a rectangle of a view, and gives the menu on screen.
     @nonobjc final func presentMenu(from view: UIView, rect: CGRect) -> MenuPresentation? {
-        guard isEnabled, let menu, let window = view.window else { return nil }
+        guard isEnabled, let menu = shownMenu, let window = view.window else { return nil }
         let setting = MenuPresentation.Setting(source: view.convert(rect, to: nil), startsAtSource: preferredMenuElementOrder != .fixed)
-        let presentation = MenuPresentation(menu: menu, setting: setting, responder: view, sender: self)
+        let presentation = MenuPresentation(menu: menu, setting: setting, responder: menuResponder ?? view, sender: self)
         guard !presentation.list.isEmpty else { return nil }
         presentation.dismiss = { [weak presentation] in presentation?.hide(animator: ContextMenuAnimator(previewViewController: nil)) }
         presentation.show(in: window, animator: nil)
@@ -382,12 +392,15 @@ extension UIBarButtonItemGroup {
         super.init()
         self.barButtonItems = barButtonItems
         self.representativeItem = representativeItem
+        // A property's observer does not run in an initializer.
+        representativeItem?.represents = self
     }
 
     /// A group read from an archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
         readGroupArchive(coder)
+        representativeItem?.represents = self
     }
 
     /// A group kept in place.
@@ -429,10 +442,18 @@ extension UIBarButtonItemGroup {
         }
     }
 
-    /// The item shown in the group's place when room is short.
-    @objc var representativeItem: UIBarButtonItem?
-    /// Never true: the items that do not fit go behind an overflow button, as on Mac Catalyst 27.0.
-    @objc(displayingRepresentativeItem) var isDisplayingRepresentativeItem: Bool { @objc(isDisplayingRepresentativeItem) get { false } }
+    /// The item shown in the group's place when room is short; one with neither an action nor a menu opens a menu of the
+    /// group's items.
+    @objc var representativeItem: UIBarButtonItem? {
+        didSet {
+            oldValue?.represents = nil
+            representativeItem?.represents = self
+            holder?.contentsChanged()
+        }
+    }
+    /// Whether a bar shows that item in the group's place now.
+    @nonobjc final var showsRepresentative = false
+    @objc(displayingRepresentativeItem) var isDisplayingRepresentativeItem: Bool { @objc(isDisplayingRepresentativeItem) get { showsRepresentative } }
     /// Whether the group stays when room is short.
     @objc var alwaysAvailable = false {
         didSet { holder?.contentsChanged() }

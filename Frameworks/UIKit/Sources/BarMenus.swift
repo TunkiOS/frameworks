@@ -25,7 +25,7 @@ final class BarMenuRecognizer: MenuOpeningRecognizer {
 
     override func takes(_ touch: UITouch) -> Bool {
         guard let bar = view as? any MenuShowingBar, let found = bar.drawnItem(at: touch.location(in: bar)),
-              found.item.isEnabled, found.item.menu != nil else { return false }
+              found.item.isEnabled, found.item.shownMenu != nil else { return false }
         touched = found
         return true
     }

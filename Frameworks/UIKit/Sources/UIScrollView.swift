@@ -274,6 +274,24 @@ extension UIScrollView {
         true
     }
 
+    /// The pan recognizer leaves a drag along an axis the content does not move on to a scroll view around this one that does:
+    /// one that starts on a row of pictures in a list, and goes up, scrolls the list.
+    @objc(gestureRecognizerShouldBegin:) public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === panGestureRecognizer else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
+        let moved = panGestureRecognizer.translation(in: self), across = abs(moved.x) > abs(moved.y)
+        func scrolls(_ view: UIScrollView) -> Bool {
+            let options = view.dragOptions
+            return across ? options.scrollsHorizontally : options.scrollsVertically
+        }
+        guard !scrolls(self) else { return true }
+        var current = superview
+        while let view = current {
+            if let around = view as? UIScrollView, around.isScrollEnabled, scrolls(around) { return false }
+            current = view.superview
+        }
+        return true
+    }
+
     /// YES, except for a control, whose touches a drag does not take over.
     @objc(touchesShouldCancelInContentView:) func touchesShouldCancel(in view: UIView) -> Bool {
         guard let control: AnyClass = NSClassFromString("UIControl") else { return true }

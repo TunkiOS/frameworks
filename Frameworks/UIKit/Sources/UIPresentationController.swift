@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import ObjectiveC
+import UIKitPrivate
 
 @objc @implementation
 extension UIPresentationController {
@@ -10,6 +11,13 @@ extension UIPresentationController {
     @nonobjc private var traitOverride: UITraitCollection?
     /// The effect behind the presented view.
     @nonobjc final var drawnEffect: UIVisualEffect?
+    /// The style of a presentation that stands in for another one, its `origin`.
+    @nonobjc final var styleInstead: UIModalPresentationStyle?
+    @nonobjc final weak var origin: UIPresentationController?
+    /// The presentation that stands in for this one, and what it was chosen in.
+    @nonobjc final var adapted: UIPresentationController?
+    @nonobjc final var adaptedStyle = UIModalPresentationStyle.none
+    @nonobjc final var adaptedIn: UITraitCollection?
 
     /// Raises: a presentation controller presents a controller, which `init` has not got.
     /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
@@ -35,7 +43,7 @@ extension UIPresentationController {
     /// QUIRK: automatic resolves to a form sheet; observed by reading the style of the presentation controller of
     /// a controller never presented on Mac Catalyst 27.0, pinned by testPresentationControllerDefaults.
     @objc var presentationStyle: UIModalPresentationStyle {
-        presented.presentedStyle
+        styleInstead ?? presented.presentedStyle
     }
 
     @objc var containerView: UIView? { container }
@@ -43,8 +51,15 @@ extension UIPresentationController {
 
     @objc var adaptivePresentationStyle: UIModalPresentationStyle { .none }
 
+    /// The style the presentation takes in an environment: the one its delegate asks for, if that is one it can have.
     @objc(adaptivePresentationStyleForTraitCollection:)
-    func adaptivePresentationStyle(for traitCollection: UITraitCollection) -> UIModalPresentationStyle { adaptivePresentationStyle }
+    func adaptivePresentationStyle(for traitCollection: UITraitCollection) -> UIModalPresentationStyle {
+        let answer = delegateStyle(for: traitCollection)
+        let style = PresentationAdaptation.style(own: presentationStyle.rawValue, answer: answer?.rawValue,
+                                                 compactWidth: traitCollection.horizontalSizeClass == .compact)
+        if answer == nil, !(self is UIPopoverPresentationController) { return adaptivePresentationStyle }
+        return UIModalPresentationStyle(rawValue: style) ?? .none
+    }
 
     @objc func containerViewWillLayoutSubviews() {}
     @objc func containerViewDidLayoutSubviews() {}
@@ -73,6 +88,9 @@ extension UIPresentationController {
         presenting = controller
         container = view
     }
+
+    /// Has the presentation present another controller than it was made for.
+    @nonobjc func adopt(_ controller: UIViewController) { presented = controller }
 }
 
 /// What a controller keeps for its presentation and layout, in an object of its own.
@@ -86,6 +104,8 @@ final class ControllerPresentationRecord {
     weak var transitioningDelegate: (any UIViewControllerTransitioningDelegate)?
     var presentationController: UIPresentationController?
     var active = false
+    /// The controller its presentation's delegate put around this one, for the style it adapted to.
+    weak var wrapper: UIViewController?
     var preferredContentSize = CGSize.zero
     var additionalSafeArea = UIEdgeInsets.zero
     var respectsMinimumMargins = true
@@ -152,8 +172,15 @@ extension UIViewController {
         return made
     }
 
+    /// The one that presents this controller, or the nearest controller above it that is presented: the one standing in
+    /// for its own where it has adapted.
     @objc var activePresentationController: UIPresentationController? {
-        presentationRecord.active ? presentationRecord.presentationController : nil
+        var current: UIViewController? = self
+        while let each = current {
+            if let active = each.ownActivePresentation { return active }
+            current = each.state.parent
+        }
+        return nil
     }
 
     @objc var preferredContentSize: CGSize {
@@ -162,7 +189,7 @@ extension UIViewController {
             guard presentationRecord.preferredContentSize != newValue else { return }
             presentationRecord.preferredContentSize = newValue
             parent?.preferredContentSizeDidChange(forChildContentContainer: self)
-            if let presentation = activePresentationController {
+            if let presentation = ownActivePresentation {
                 presentation.preferredContentSizeDidChange(forChildContentContainer: self)
                 presentation.hostChanged()
             }
@@ -260,9 +287,14 @@ extension UIViewController {
         return method_getImplementation(own) != method_getImplementation(base)
     }
 
+    /// The presentation this controller itself is shown by, while it is.
+    @nonobjc var ownActivePresentation: UIPresentationController? {
+        presentationRecord.active ? presentationRecord.presentationController.map { $0.adapted ?? $0 } : nil
+    }
+
     /// The presentation controller of a presentation that starts: the transitioning delegate's for a custom
-    /// style, else this controller's own, with its container over the window.
-    @nonobjc func beginPresentation(from presenter: UIViewController, in window: UIView) -> UIPresentationController {
+    /// style, else this controller's own.
+    @nonobjc func choosePresentation(from presenter: UIViewController) -> UIPresentationController {
         var presentation = presentationRecord.presentationController
         if modalPresentationStyle == .custom,
            let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: presenter, source: presenter) {
@@ -270,17 +302,13 @@ extension UIViewController {
         }
         let chosen = presentation ?? makePresentationController(presenting: presenter)
         presentationRecord.presentationController = chosen
-        presentationRecord.active = true
-        (chosen as? UIPopoverPresentationController)?.aboutToShow()
-        chosen.attach(presenting: presenter, container: chosen.makeContainer(in: window))
-        chosen.presentationTransitionWillBegin()
         return chosen
     }
 
     /// Runs the transitioning delegate's animator for a presentation, if it gives one.
     /// An interaction controller the delegate gives for the animator drives it instead, interactively.
     @nonobjc func runPresentationTransition(_ presentation: UIPresentationController, presenting presenter: UIViewController, animated: Bool) {
-        guard let delegate = transitioningDelegate,
+        guard animated, let delegate = transitioningDelegate,
               let animator = delegate.animationController?(forPresented: self, presenting: presenter, source: presenter),
               let container = presentation.containerView else {
             if animated { (presentation.container as? PresentationHost)?.enter() }
@@ -292,6 +320,7 @@ extension UIViewController {
         let context = TransitionContext(from: presenter, to: self, container: container, animated: animated,
                                         style: presentation.presentationStyle, presenting: true)
         context.animator = animator
+        context.movesPresenter = state.coversPresenter
         context.presentedFrame = presentation.frameOfPresentedViewInContainerView
         context.whenCompleted = { [weak host] in if $0 { host?.takeFromAnimator() } }
         if let interaction, interaction.wantsInteractiveStart ?? true {
@@ -301,6 +330,35 @@ extension UIViewController {
             animator.animateTransition(using: context)
         }
         animator.animationEnded?(!context.transitionWasCancelled)
+    }
+
+    /// Runs the transitioning delegate's animator for a dismissal, if it gives one, alone or as an interaction controller
+    /// of the delegate drives it. `ended` hears whether the view went, once the animator says so, and at once without one.
+    ///
+    /// QUIRK: the delegate is asked only when the dismissal is animated; observed on Mac Catalyst 27.0, pinned by
+    /// runDismissalAnimatorTests.
+    @nonobjc func runDismissalTransition(to presenter: UIViewController, animated: Bool, ended: @escaping (Bool) -> Void) {
+        guard animated, let delegate = transitioningDelegate, let presentation = ownActivePresentation, let container = presentation.containerView,
+              let view = viewIfLoaded, view.window != nil, let animator = delegate.animationController?(forDismissed: self) else { return ended(true) }
+        let interaction = delegate.interactionControllerForDismissal?(using: animator)
+        let context = TransitionContext(from: self, to: presenter, container: container, animated: true, style: presentation.presentationStyle, presenting: false)
+        context.animator = animator
+        context.movesPresenter = state.coversPresenter
+        context.presentedFrame = presentation.frameOfPresentedViewInContainerView
+        let host = container as? PresentationHost, place = state.coversPresenter ? presenter.viewIfLoaded.map(ViewPlace.init) : nil
+        host?.giveToAnimator()
+        context.whenCompleted = { completed in
+            place?.restore()
+            if !completed { host?.takeFromAnimator() }
+            ended(completed)
+            animator.animationEnded?(completed)
+        }
+        if let interaction, interaction.wantsInteractiveStart ?? true {
+            context.drivenInteractively = true
+            interaction.startInteractiveTransition(context)
+        } else {
+            animator.animateTransition(using: context)
+        }
     }
 
     /// A presentation controller of the class the controller's style calls for.
@@ -329,10 +387,11 @@ extension UIViewController {
 
     /// Ends a presentation as its controller is dismissed.
     @nonobjc func endPresentation() {
-        guard presentationRecord.active, let presentation = presentationRecord.presentationController else { return }
+        guard let presentation = ownActivePresentation else { return }
         presentationRecord.active = false
-        if let made = presentation.container as? PresentationContainer { made.removeFromSuperview() }
-        presentation.container = nil
+        presentationRecord.presentationController?.adapted = nil
+        presentation.origin?.adapted = nil
+        presentation.leaveContainer()
         presentation.dismissalTransitionDidEnd(true)
     }
 }
@@ -361,7 +420,9 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     let isAnimated: Bool
     let presentationStyle: UIModalPresentationStyle
     let presenting: Bool
-    /// Where the presented view goes, when that is not all of the container.
+    /// Whether the presenter's view comes or goes too, and is not only under the presented one.
+    var movesPresenter = true
+    /// Where the presented view goes, or is, when that is not all of the container.
     var presentedFrame: CGRect?
     private(set) var transitionWasCancelled = false
     private(set) var completed = false
@@ -395,9 +456,38 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     }
 
     func view(forKey key: UITransitionContextViewKey) -> UIView? {
-        key == .from ? (presenting ? nil : fromController.viewIfLoaded) : key == .to ? toController.viewIfLoaded : nil
+        switch key {
+        case .from: !presenting || movesPresenter ? fromController.viewIfLoaded : nil
+        case .to: presenting || movesPresenter ? toController.viewIfLoaded : nil
+        default: nil
+        }
     }
 
-    func initialFrame(for vc: UIViewController) -> CGRect { vc === fromController ? containerView.bounds : .zero }
-    func finalFrame(for vc: UIViewController) -> CGRect { vc === toController ? presentedFrame ?? containerView.bounds : .zero }
+    func initialFrame(for vc: UIViewController) -> CGRect {
+        vc === fromController ? (presenting ? nil : presentedFrame) ?? containerView.bounds : .zero
+    }
+    func finalFrame(for vc: UIViewController) -> CGRect {
+        vc === toController ? (presenting ? presentedFrame : nil) ?? containerView.bounds : .zero
+    }
+}
+
+/// Where a view is, to put it back after an animator has had it.
+@MainActor
+struct ViewPlace {
+    let view: UIView
+    private let holder: UIView?
+    private let index: Int
+    private let frame: CGRect
+
+    init(_ view: UIView) {
+        (self.view, holder, frame) = (view, view.superview, view.frame)
+        index = view.superview?.subviews.firstIndex { $0 === view } ?? 0
+    }
+
+    /// Puts the view back in the same view, at its place among the others, if it went elsewhere.
+    func restore() {
+        guard let holder, view.superview !== holder || holder.subviews.firstIndex(where: { $0 === view }) != index else { return }
+        holder.insertSubview(view, at: min(index, holder.subviews.count))
+        view.frame = frame
+    }
 }

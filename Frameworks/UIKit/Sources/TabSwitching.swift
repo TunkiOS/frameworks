@@ -178,6 +178,7 @@ extension UITabBarController {
     /// program hid gives the content no inset; observed by reading and setting it with and without the sidebar on Mac
     /// Catalyst 27.0, pinned by runTabSidebarTests and runHiddenTabBarTests.
     @nonobjc func layoutTabs() {
+        arrangeTabs()
         guard let container = viewIfLoaded, !record.layingOut else { return }
         record.layingOut = true
         defer { record.layingOut = false }
@@ -222,6 +223,7 @@ extension UITabBarController {
     @available(iOS 18.0, macCatalyst 18.0, *)
     @nonobjc private func placeSidebar(shown: Bool, in container: UIView, around: UIEdgeInsets) -> CGFloat {
         guard shown else {
+            record.sidebarView?.endEditing()
             record.sidebarView?.removeFromSuperview()
             record.sidebarView = nil
             return 0

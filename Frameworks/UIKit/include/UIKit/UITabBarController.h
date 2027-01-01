@@ -47,7 +47,7 @@ typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) {
 - (void)tabBarController:(UITabBarController *)tabBarController didSelectTab:(UITab *)selectedTab previousTab:(nullable UITab *)previousTab NS_SWIFT_NAME(tabBarController(_:didSelectTab:previousTab:)) API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 /// The orientation to present the controller in; never asked here.
 - (UIInterfaceOrientation)tabBarControllerPreferredInterfaceOrientationForPresentation:(UITabBarController *)tabBarController API_AVAILABLE(ios(7.0), macCatalyst(13.1));
-/// What a drop onto a tab would do; never asked here.
+/// What a drop onto a tab in the sidebar would do.
 - (UIDropOperation)tabBarController:(UITabBarController *)tabBarController tab:(UITab *)tab operationForAcceptingItemsFromDropSession:(id<UIDropSession>)session API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 /// The orientations the controller supports; never asked here.
 - (UIInterfaceOrientationMask)tabBarControllerSupportedInterfaceOrientations:(UITabBarController *)tabBarController API_AVAILABLE(ios(7.0), macCatalyst(13.1));
@@ -59,19 +59,19 @@ typedef NS_ENUM(NSInteger, UITabBarMinimizeBehavior) {
 - (nullable id<UIViewControllerInteractiveTransitioning>)tabBarController:(UITabBarController *)tabBarController interactionControllerForAnimationController:(id<UIViewControllerAnimatedTransitioning>)animationController API_AVAILABLE(ios(7.0), macCatalyst(13.1));
 /// The user finished rearranging the tabs; never sent here.
 - (void)tabBarController:(UITabBarController *)tabBarController didEndCustomizingViewControllers:(NSArray<__kindof UIViewController *> *)viewControllers changed:(BOOL)changed;
-/// The order of a tab group changed; never sent here.
+/// The user changed the order of a tab group.
 - (void)tabBarController:(UITabBarController *)tabBarController displayOrderDidChangeForGroup:(UITabGroup *)group API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-/// Items were dropped onto a tab; never sent here.
+/// Items were dropped onto a tab in the sidebar.
 - (void)tabBarController:(UITabBarController *)tabBarController tab:(UITab *)tab acceptItemsFromDropSession:(id<UIDropSession>)session API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-/// Tabs were shown or hidden; never sent here.
+/// The user hid or showed tabs.
 - (void)tabBarController:(UITabBarController *)tabBarController visibilityDidChangeForTabs:(NSArray<UITab *> *)tabs API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 /// The user is about to rearrange the tabs; never sent here.
 - (void)tabBarController:(UITabBarController *)tabBarController willBeginCustomizingViewControllers:(NSArray<__kindof UIViewController *> *)viewControllers API_AVAILABLE(ios(3.0), macCatalyst(13.1));
 /// The user is about to finish rearranging the tabs; never sent here.
 - (void)tabBarController:(UITabBarController *)tabBarController willEndCustomizingViewControllers:(NSArray<__kindof UIViewController *> *)viewControllers changed:(BOOL)changed API_AVAILABLE(ios(3.0), macCatalyst(13.1));
-/// Editing of the sidebar ended; never sent here.
+/// The user finished editing the sidebar.
 - (void)tabBarControllerDidEndEditing:(UITabBarController *)tabBarController API_AVAILABLE(ios(18.0), macCatalyst(18.0));
-/// Editing of the sidebar is about to begin; never sent here.
+/// The user is about to edit the sidebar.
 - (void)tabBarControllerWillBeginEditing:(UITabBarController *)tabBarController API_AVAILABLE(ios(18.0), macCatalyst(18.0));
 @end
 
@@ -137,7 +137,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(2.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, strong, nullable) UITabAccessory *bottomAccessory API_AVAILABLE(ios(26.0)) API_UNAVAILABLE(visionos) API_UNAVAILABLE(watchos, tvos);
 /// The part of the controller's view that no tab bar, sidebar or accessory covers.
 @property (nonatomic, strong, readonly) UILayoutGuide *contentLayoutGuide API_AVAILABLE(ios(26.0), tvos(26.0), visionos(26.0)) API_UNAVAILABLE(watchos);
-/// A name for the user's arrangement of the tabs. It is kept, and nothing is saved under it.
+/// The name the user's arrangement of the tabs is saved under.
 @property (nonatomic, copy, nullable) NSString *customizationIdentifier API_AVAILABLE(ios(18.0), tvos(18.0), visionos(2.0)) API_UNAVAILABLE(watchos);
 /// The identifier of the tab shown on its own at the end of a compact bar. With nil, it is a search tab that activates
 /// its search by itself.

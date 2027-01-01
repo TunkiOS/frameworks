@@ -231,8 +231,7 @@ NS_SWIFT_UI_ACTOR API_AVAILABLE(ios(9.0)) API_UNAVAILABLE(watchos)
 @property (nonatomic, readwrite, copy) NSArray<UIBarButtonItem *> *barButtonItems;
 /// The item shown in place of the others when they do not fit.
 @property (nonatomic, readwrite, strong, nullable) UIBarButtonItem *representativeItem;
-/// Whether the representative item stands in for the group now; never, as
-/// bars here show every item.
+/// Whether the representative item stands in for the group now.
 @property (nonatomic, readonly, assign, getter=isDisplayingRepresentativeItem) BOOL displayingRepresentativeItem;
 /// Whether the group stays even when room is short.
 @property (nonatomic, readwrite, assign) BOOL alwaysAvailable API_AVAILABLE(ios(16.0)) API_UNAVAILABLE(tvos, watchos);
