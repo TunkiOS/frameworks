@@ -293,10 +293,10 @@ extension UIView {
     // MARK: Hit testing and coordinates
 
     /// The deepest view at the point, front to back, among those that are visible, take touches and are
-    /// not nearly transparent (below 0.01). A point outside the view finds nothing, whatever lies outside
+    /// not nearly transparent (up to 0.01; runAnchoredResizeTests). A point outside the view finds nothing, whatever lies outside
     /// its bounds.
     @objc(hitTest:withEvent:) func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard !isHidden, isUserInteractionEnabled, layer.opacity >= 0.01, self.point(inside: point, with: event) else { return nil }
+        guard !isHidden, isUserInteractionEnabled, Double(layer.opacity) > 0.01, self.point(inside: point, with: event) else { return nil }
         for subview in record.subviews.reversed() {
             if let hit = subview.hitTest(convert(point, to: subview), with: event) { return hit }
         }
@@ -621,11 +621,12 @@ extension UIView {
         let delta = CGSize(width: new.width - old.width, height: new.height - old.height)
         for subview in record.subviews where !subview.record.autoresizing.isEmpty {
             let mask = subview.record.autoresizing
-            // The view's own rectangle, before its transform: its center and its bounds' size.
+            // The view's own rectangle, before its transform: its bounds' size, around its anchor point at its center.
             let size = subview.layer.bounds.size
             let center = subview.layer.position
-            let x = center.x - size.width / 2 - layer.bounds.origin.x
-            let y = center.y - size.height / 2 - layer.bounds.origin.y
+            let anchor = subview.layer.anchorPoint
+            let x = center.x - size.width * anchor.x - layer.bounds.origin.x
+            let y = center.y - size.height * anchor.y - layer.bounds.origin.y
             let horizontal = Autoresizing.resize(
                 leading: x, length: size.width, trailing: old.width - (x + size.width), by: delta.width,
                 leadingFlexible: mask.contains(.flexibleLeftMargin), lengthFlexible: mask.contains(.flexibleWidth),
@@ -637,8 +638,8 @@ extension UIView {
             var resized = subview.bounds
             resized.size = CGSize(width: horizontal.length, height: vertical.length)
             subview.bounds = resized
-            subview.center = CGPoint(x: horizontal.start + layer.bounds.origin.x + horizontal.length / 2,
-                                     y: vertical.start + layer.bounds.origin.y + vertical.length / 2)
+            subview.center = CGPoint(x: horizontal.start + layer.bounds.origin.x + horizontal.length * anchor.x,
+                                     y: vertical.start + layer.bounds.origin.y + vertical.length * anchor.y)
         }
     }
 
