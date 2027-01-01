@@ -199,7 +199,10 @@ extension UICollectionViewCell: ConfigurationHost {
     var configurationRecord: ConfigurationRecord { collectionCell.configuration }
     var hostedContentView: UIView {
         get { collectionCell.contentView }
-        set { collectionCell.contentView = newValue }
+        set {
+            collectionCell.contentView = newValue
+            takeDirection(newValue)
+        }
     }
     func hostState() -> (any UIConfigurationState, __UIViewConfigurationState) {
         let state = configurationState
@@ -216,7 +219,10 @@ extension UITableViewCell: ConfigurationHost {
     var configurationRecord: ConfigurationRecord { cell.configuration }
     var hostedContentView: UIView {
         get { cell.contentView }
-        set { cell.contentView = newValue }
+        set {
+            cell.contentView = newValue
+            takeDirection(newValue)
+        }
     }
     func hostState() -> (any UIConfigurationState, __UIViewConfigurationState) {
         let state = configurationState
@@ -243,7 +249,10 @@ extension UITableViewHeaderFooterView: ConfigurationHost {
     var configurationRecord: ConfigurationRecord { headerFooter.configuration }
     var hostedContentView: UIView {
         get { headerFooter.contentView }
-        set { headerFooter.contentView = newValue }
+        set {
+            headerFooter.contentView = newValue
+            takeDirection(newValue)
+        }
     }
     func hostState() -> (any UIConfigurationState, __UIViewConfigurationState) {
         let state = configurationState
@@ -328,8 +337,9 @@ extension UICollectionViewListCell {
         contentView.frame = content
         let start = separatorStart(content: content)
         collectionCell.separatorStart = start
-        listCell.separatorGuide._compatSetLayoutFrame(CGRect(x: max(start, content.minX), y: bounds.height - 0.5,
-                                                             width: max(0, bounds.width - max(start, content.minX)), height: 0.5))
+        let begins = max(start, directed(content, in: bounds).minX)
+        listCell.separatorGuide._compatSetLayoutFrame(directed(CGRect(x: begins, y: bounds.height - 0.5, width: max(0, bounds.width - begins), height: 0.5),
+                                                               in: bounds))
     }
 }
 
