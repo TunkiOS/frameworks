@@ -35,7 +35,7 @@ extension UITableViewCell {
         cell.placement = TableCellPlacement(table: table)
         let untouched = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
         let margins = Self.tableMargins(style: table.style)
-        for view in [self, contentView] where !(view is UIListContentView) && insetsMatch(view.layoutMargins, untouched) {
+        for view in [self, contentView] where !(view is UIListContentView) && insetsMatch(view.ownMargins, untouched) {
             view.layoutMargins = margins
         }
         if backgroundColor == nil, !showsBackgroundConfiguration, cell.backgroundView == nil {
@@ -59,9 +59,13 @@ extension UITableViewCell {
         let given = cell.separatorInsetIsSet ? cell.separatorInset : table.table.separatorInsetIsSet ? table.separatorInset : nil
         // QUIRK: a cell's own inset is from its edges in a table, and past its margins outside one; observed on Mac
         // Catalyst 27.0, pinned by runTableSeparatorTests.
+        // QUIRK: a separator that was given no inset starts where the text does, at the table's left margin or the content
+        // view's if they are deeper than 16 points. The rows of an inset grouped table are already inside the table's.
+        // Observed on Mac Catalyst 27.0, pinned by runTableCellMarginTests.
         return TableSeparators.insets(given: given.map { ($0.left, $0.right) },
                                       fromMargins: table.separatorInsetReference == .fromAutomaticInsets,
-                                      margins: (margins.left, margins.right))
+                                      margins: (margins.left, margins.right),
+                                      leadingMargins: [table.style == .insetGrouped ? 0 : table.layoutMargins.left, contentView.layoutMargins.left])
     }
 
     /// Places the lines the table asked for over the cell's first and last points.
