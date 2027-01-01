@@ -144,7 +144,11 @@ final class TabSidebarView: UIView, UICollectionViewDataSource, UICollectionView
             return reload()
         case .tab(let tab, _):
             let previous = tabs.selectedTab
-            if tabs.delegate?.tabBarController?(tabs, shouldSelectTab: tab) ?? true, tabs.select(tab) {
+            guard tabs.delegate?.tabBarController?(tabs, shouldSelectTab: tab) ?? true else { break }
+            tabs.record.changingTabs += 1
+            let found = tabs.select(tab)
+            tabs.record.changingTabs -= 1
+            if found {
                 tabs.delegate?.tabBarController?(tabs, didSelectTab: tab, previousTab: previous)
             }
         }
