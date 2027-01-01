@@ -177,11 +177,13 @@ extension UICollectionViewLayout {
     /// Makes a layout that no collection view uses yet.
     @objc override init() {
         super.init()
+        readDirection()
     }
 
     /// Makes a layout with its default settings; a flow layout reads its own from the archive.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
+        readDirection()
     }
 
     /// Writes nothing: only a flow layout has settings to archive.
@@ -291,6 +293,17 @@ extension UICollectionViewLayout {
     @objc var flipsHorizontallyInOppositeLayoutDirection: Bool { false }
 }
 
+extension UICollectionViewLayout {
+    /// Takes the layout's direction, and whether its places are turned around, from the getters a subclass overrides.
+    ///
+    /// QUIRK: they are asked while the layout is made and never again: a layout that answers from a property set later is not
+    /// turned around. Observed on Mac Catalyst 27.0, pinned by runMirroredCollectionTests.
+    @nonobjc func readDirection() {
+        layoutState.flips = flipsHorizontallyInOppositeLayoutDirection
+        layoutState.direction = developmentLayoutDirection
+    }
+}
+
 /// The members the SDK declares in its `UIReorderingSupportHooks` category.
 @objc(UIReorderingSupportHooks) @implementation
 extension UICollectionViewLayout {
@@ -340,6 +353,9 @@ final class LayoutRecord {
     weak var collectionView: UICollectionView?
     /// Whether `prepareLayout` has run since the layout was last invalidated.
     var prepared = false
+    /// What its `flipsHorizontallyInOppositeLayoutDirection` and `developmentLayoutDirection` were when it was made.
+    var flips = false
+    var direction = UIUserInterfaceLayoutDirection.leftToRight
     var decorationClasses: [String: AnyClass] = [:]
     var decorationNibs: [String: UINib] = [:]
 }
