@@ -390,6 +390,14 @@ targets.append(.target(name: "AE32", dependencies: ["AEPrivate"], path: "Framewo
 // 64-bit processors there is nothing in it.
 products.append(.library(name: "OSServices32", type: .dynamic, targets: ["OSServices32"]))
 targets.append(.target(name: "OSServices32", path: "Frameworks/OSServices/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// CarbonSound on Linux has the Sound Manager's channels, over Graphite's, for the 32-bit processors
+// (Scripts/build-carbonsound-32.sh). On Apple platforms and 64-bit processors there is nothing in it.
+products.append(.library(name: "CarbonSound32", type: .dynamic, targets: ["CarbonSound32"]))
+targets.append(.target(name: "CarbonSound32",
+                       dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
+                           ? [.product(name: "GraphiteToolbox", package: "Graphite")]
+                           : ["GraphiteCore", "GraphiteSound"].map { .product(name: $0, package: "Graphite") },
+                       path: "Frameworks/CarbonSound/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
@@ -579,7 +587,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.11", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.66", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.67", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
