@@ -75,6 +75,11 @@ final class NativeFontDescriptor: NSObject {
                 let part = weight == .ultralight ? "UltraLight" : weight == .semibold ? "SemiBold" : weight == .regular && isItalic ? "" : weight.rawValue
                 usages.append((.compact(weight, isItalic: isItalic), "CTFontSystemUIAlternate\(part)\(end)"))
                 if !isItalic { usages.append((.condensed(weight), "CTFontSystemUICondensed\(part)")) }
+                if SystemRole.serifWeights.contains(weight) { usages.append((.serif(weight, isItalic: isItalic), "CTFontSystemUISerif\(weight == .regular && isItalic ? "" : weight.rawValue)\(end)")) }
+                if !isItalic {
+                    usages.append((.rounded(weight, isCompact: false), "CTFontSystemUIRounded\(weight.rawValue)"))
+                    usages.append((.rounded(weight, isCompact: true), "CTFontSystemUICompactRounded\(weight.rawValue)"))
+                }
             }
         }
         return usages
