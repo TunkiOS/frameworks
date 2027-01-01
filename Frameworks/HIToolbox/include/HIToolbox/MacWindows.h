@@ -1818,6 +1818,33 @@ extern OSStatus HIWindowReleaseCollapsedDockTileContext(WindowRef inWindow, CGCo
 /// Gives the port a window's frame is drawn in.
 extern CGrafPtr GetWindowStructurePort(WindowRef inWindow);
 
+struct Palette;
+/// A pointer to a palette of the Palette Manager.
+typedef struct Palette *PalettePtr;
+/// A handle to a palette.
+typedef PalettePtr *PaletteHandle;
+
+/// Gives a window a palette, and says whether the window is to be told when its colors change.
+extern void SetPalette(WindowRef dstWindow, PaletteHandle srcPalette, Boolean cUpdates);
+
+/// Gives a window a palette, with the updates it wants as the Palette Manager's update constants.
+extern void NSetPalette(WindowRef dstWindow, PaletteHandle srcPalette, short nCUpdates);
+
+/// The palette a window was given, or NULL.
+extern PaletteHandle GetPalette(WindowRef srcWindow);
+
+/// Makes a window's palette the one the display's colors follow. Displays here show every color, so nothing changes.
+extern void ActivatePalette(WindowRef srcWindow);
+
+/// Frees a palette.
+extern void DisposePalette(PaletteHandle srcPalette);
+
+/// Gives one animated entry of a window's palette another color.
+extern void AnimateEntry(WindowRef dstWindow, short dstEntry, const RGBColor *srcRGB);
+
+/// Gives a run of the animated entries of a window's palette the colors of a color table.
+extern void AnimatePalette(WindowRef dstWindow, CTabHandle srcCTab, short srcIndex, short dstEntry, short dstLength);
+
 /// The display a window's region is most on, and its bounds without the menu bar.
 extern OSStatus HIWindowGetGreatestAreaDisplay(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, CGDirectDisplayID *outGreatestDisplay, HIRect *outGreatestDisplayRect);
 

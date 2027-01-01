@@ -492,6 +492,13 @@ a Control-click (or, for an event, the secondary button).
 
 ### Window Manager
 
+The Palette Manager's calls on windows that the 32-bit HIToolbox exports
+(`SetPalette`, `NSetPalette`, `GetPalette`, `ActivatePalette`, `AnimateEntry`,
+`AnimatePalette`, `DisposePalette`) are the shared Graphite library's, beside
+the rest of its Palette Manager: this library defines none of them, and a
+program finds them through the library it is built over. A window keeps the
+palette it is given; no display's colors change for it.
+
 `HIToolboxPrivate`'s `WindowManager.swift` keeps a window's Carbon state
 over a GraphiteWindows window, which has the geometry, the order of the
 windows, their regions, zooming, collapsing and updates: what Carbon adds

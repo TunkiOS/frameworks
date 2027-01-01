@@ -6578,6 +6578,32 @@ int main(int argc, char **argv) {
             AEDisposeDesc(&sent);
             AEDisposeDesc(&target);
         }
+        // A window's palette: the Palette Manager's calls on windows are the shared Graphite library's, and no
+        // placeholder of this library's stands in their way.
+        {
+            extern PaletteHandle NewPalette(short entries, CTabHandle colors, short usage, short tolerance);
+            extern void GetEntryColor(PaletteHandle palette, short entry, RGBColor *color);
+            Rect paletteBounds = { 60, 60, 120, 160 };
+            WindowRef paletteWindow = NULL;
+            CreateNewWindow(kDocumentWindowClass, 0, &paletteBounds, &paletteWindow);
+            // pmAnimated is 4.
+            PaletteHandle colors = NewPalette(2, NULL, 4, 0);
+            RGBColor red = { 0xFFFF, 0, 0 }, entry = { 1, 1, 1 };
+            PaletteHandle before = GetPalette(paletteWindow);
+            SetPalette(paletteWindow, colors, false);
+            PaletteHandle after = GetPalette(paletteWindow);
+            ActivatePalette(paletteWindow);
+            AnimateEntry(paletteWindow, 1, &red);
+            if (colors) GetEntryColor(colors, 1, &entry);
+            NSetPalette(paletteWindow, NULL, 0);
+            if (colors == NULL || before != NULL || after != colors || entry.red != 0xFFFF || entry.green != 0
+                || GetPalette(paletteWindow) != NULL) {
+                printf("SetPalette: %p, before %p, after %p, entry %x %x\n", (void *)colors, (void *)before, (void *)after, entry.red, entry.green);
+                failures++;
+            }
+            if (colors) DisposePalette(colors);
+            DisposeWindow(paletteWindow);
+        }
         // A drag holds a pasteboard: the one it was made with, or one of its own.
         {
             extern OSStatus PasteboardCreate(CFStringRef name, PasteboardRef *pasteboard);
