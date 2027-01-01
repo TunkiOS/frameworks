@@ -34,10 +34,8 @@ extern OSStatus (HIWindowSetColorSpace)(WindowRef inWindow, CGColorSpaceRef inCo
 extern CGColorSpaceRef (HIWindowCopyColorSpace)(WindowRef inWindow);
 extern OSStatus (HIWindowSetDepth)(WindowRef inWindow, HIWindowDepth inDepth);
 extern HIWindowDepth (HIWindowGetDepth)(WindowRef inWindow);
-extern OSStatus (HIWindowCopyShape)(WindowRef inWindow, WindowRegionCode inRegion, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern OSStatus (HIWindowCreateCollapsedDockTileContext)(WindowRef inWindow, CGContextRef *outContext, HISize *outContextSize);
 extern OSStatus (HIWindowReleaseCollapsedDockTileContext)(WindowRef inWindow, CGContextRef inContext);
-extern OSStatus (HIWindowCopyAvailablePositioningShape)(CGDirectDisplayID inDisplay, HICoordinateSpace inSpace, HIShapeRef *outShape);
 extern Boolean (HIWindowIsOnActiveSpace)(WindowRef inWindow);
 extern CGFloat (HIWindowGetBackingScaleFactor)(WindowRef inWindow);
 extern OSStatus (HIWindowToggleFullScreen)(WindowRef inWindow);
@@ -85,11 +83,7 @@ enum {
 enum {
     kEventControlArbitraryMessage = 201,
 };
-extern OSStatus (HIViewCopyShape)(HIViewRef inView, HIViewPartCode inPart, HIShapeRef *outShape);
 extern OSStatus (HIViewGetThemeTextInfo)(HIViewRef inView, HIViewPartCode inPart, UInt32 inVersion, HIThemeTextInfo *outTextInfo);
-extern OSStatus (HIViewTrackMouseShape)(HIViewRef inView, HIShapeRef inShape, Boolean *ioWasInShape, OptionBits inOptions, EventTimeout inTimeout, ItemCount inClientEventCount, EventTypeSpec *inClientEventList, UInt32 *outModifiers, EventRef *outEvent, MouseTrackingResult *outResult);
-extern OSStatus (HIViewSetNeedsDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
-extern OSStatus (HIViewSetSubviewsNeedDisplayInShape)(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
 extern OSStatus (HIViewCreateOffscreenImage)(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage);
 extern OSStatus (HIViewDrawCGImage)(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage);
 extern OSStatus (HICreateTransformedCGImage)(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage);
