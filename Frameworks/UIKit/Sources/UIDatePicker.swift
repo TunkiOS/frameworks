@@ -94,7 +94,16 @@ extension UIDatePicker {
     /// QUIRK: a compact picker reads a count-down of 0 whatever was set, and setting one moves the date to
     /// the start of today plus its whole minutes; observed on Mac Catalyst 27.0, pinned by runDatePickerTests.
     @objc var countDownDuration: TimeInterval {
-        get { datePickerStyle == .compact ? 0 : pickerRecord.countDown }
+        // QUIRK: a picker for dates and times answers the time of day of its date with wheels, and nothing with a calendar; observed on
+        // Mac Catalyst 27.0, pinned by runDatePickerDurationTests.
+        get {
+            if datePickerStyle == .compact || datePickerStyle == .inline { return 0 }
+            if datePickerMode == .countDownTimer { return pickerRecord.countDown }
+            var calendar = self.calendar ?? Calendar.current
+            if let zone = pickerRecord.timeZone { calendar.timeZone = zone }
+            let parts = calendar.dateComponents([.hour, .minute, .second], from: date)
+            return TimeInterval((parts.hour ?? 0) * 3600 + (parts.minute ?? 0) * 60 + (parts.second ?? 0))
+        }
         set {
             pickerRecord.countDown = DatePickerMath.countDown(newValue, interval: pickerRecord.minuteInterval)
             var calendar = self.calendar ?? Calendar.current
