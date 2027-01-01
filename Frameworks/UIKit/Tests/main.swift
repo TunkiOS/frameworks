@@ -275,6 +275,18 @@ MainActor.assumeIsolated { runBarAppearanceDefaultTests() }
 MainActor.assumeIsolated { runBarDefaultTests() }
 MainActor.assumeIsolated { runTabDefaultTests() }
 MainActor.assumeIsolated { runSystemControllerDefaultTests() }
+MainActor.assumeIsolated { runTextAlternativeTests() }
+MainActor.assumeIsolated { runCellImageAndSubtitleTests() }
+MainActor.assumeIsolated { runCellHeightTests() }
+MainActor.assumeIsolated { runInsetGroupedMarginTests() }
+MainActor.assumeIsolated { runHeaderMarginTests() }
+MainActor.assumeIsolated { runButtonKindPictureTests() }
+MainActor.assumeIsolated { runButtonImageColorTests() }
+MainActor.assumeIsolated { runSearchFieldHeightTests() }
+MainActor.assumeIsolated { runBaselineSpacingTests() }
+runLabelResizeTests()
+runSettledLayoutTests()
+MainActor.assumeIsolated { runGrayColorTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
