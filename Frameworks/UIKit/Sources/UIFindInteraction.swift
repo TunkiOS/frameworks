@@ -198,7 +198,7 @@ extension UIFindInteraction {
     @nonobjc final let findRecord = FindInteractionRecord()
 
     @objc(initWithSessionDelegate:) init(sessionDelegate: any UIFindInteractionDelegate) {
-        self.delegate = sessionDelegate
+        heldDelegate = sessionDelegate
         super.init()
     }
 
@@ -207,7 +207,8 @@ extension UIFindInteraction {
         super.init()
     }
 
-    @objc private(set) weak var delegate: (any UIFindInteractionDelegate)?
+    @objc weak var delegate: (any UIFindInteractionDelegate)? { heldDelegate }
+    @nonobjc private final weak var heldDelegate: (any UIFindInteractionDelegate)?
 
     @objc var view: UIView? { findRecord.view }
 
@@ -219,8 +220,8 @@ extension UIFindInteraction {
         findRecord.view = view
     }
 
-    @objc(isFindNavigatorVisible) final func navigatorVisibleGetter() -> Bool { findRecord.session != nil }
-    @objc(findNavigatorVisible) var isFindNavigatorVisible: Bool { findRecord.session != nil }
+    /// Whether a session is on, and with it the panel to search in.
+    @objc(findNavigatorVisible) var isFindNavigatorVisible: Bool { @objc(isFindNavigatorVisible) get { findRecord.session != nil } }
 
     @objc var activeFindSession: UIFindSession? { findRecord.session }
 
