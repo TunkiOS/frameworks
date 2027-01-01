@@ -183,6 +183,27 @@ extern ScriptCode GetApplicationScript(void);
 #if !__LP64__
 /// The application's object, whose event target is the application's.
 extern HIObjectRef HIApplicationGetCurrent(void);
+
+/// Makes an image the application's Dock tile, in place of its icon.
+extern OSStatus SetApplicationDockTileImage(CGImageRef inImage);
+
+/// Puts an image over the application's Dock tile, as a badge is.
+extern OSStatus OverlayApplicationDockTileImage(CGImageRef inImage);
+
+/// Makes the application's Dock tile its icon again.
+extern OSStatus RestoreApplicationDockTileImage(void);
+
+/// Locks the application's Dock tile and gives a context to draw in it, 128 by 128. NULL while it is locked.
+extern CGContextRef BeginCGContextForApplicationDockTile(void);
+
+/// The same as BeginCGContextForApplicationDockTile, with the size to draw in, in the context's own pixels.
+extern CGContextRef HIApplicationCreateDockTileContext(HISize *outContextSize);
+
+/// Ends the drawing of the application's Dock tile, and the context with it.
+extern void EndCGContextForApplicationDockTile(CGContextRef inContext);
+
+/// Makes an image of a pixel map, with another of the same size as its mask, which the caller releases.
+extern OSStatus CreateCGImageFromPixMaps(PixMapHandle inImage, PixMapHandle inMask, CGImageRef *outImage);
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus

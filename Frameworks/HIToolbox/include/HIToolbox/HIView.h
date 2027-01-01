@@ -772,6 +772,18 @@ extern OSStatus HIViewSetNeedsDisplayInShape(HIViewRef inView, HIShapeRef inArea
 /// Marks a shape of a view and of all the views in it, as HIViewSetNeedsDisplayInShape does.
 extern OSStatus HIViewSetSubviewsNeedDisplayInShape(HIViewRef inView, HIShapeRef inArea, Boolean inNeedsDisplay);
 
+/// Makes an image of a view and the views in it, which the caller releases, and gives where the view is in the image, from its top left.
+extern OSStatus HIViewCreateOffscreenImage(HIViewRef inView, OptionBits inOptions, HIRect *outFrame, CGImageRef *outImage);
+
+/// Draws an image the right way up in a context whose y grows downwards, as a view's does.
+extern OSStatus HIViewDrawCGImage(CGContextRef inContext, const HIRect *inBounds, CGImageRef inImage);
+
+/// Makes an image with the disabled or the selected look of another, which the caller releases.
+extern OSStatus HICreateTransformedCGImage(CGImageRef inImage, OptionBits inTransform, CGImageRef *outImage);
+
+/// Sets a context's fill color to that of a view's text as the view is: active and enabled, or not.
+extern OSStatus HIViewSetUpTextColor(HIViewRef inView, CGContextRef inContext);
+
 #endif /* !__LP64__ */
 
 #pragma pack(pop)

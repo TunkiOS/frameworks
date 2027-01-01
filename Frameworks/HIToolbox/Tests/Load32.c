@@ -7377,6 +7377,181 @@ int main(int argc, char **argv) {
             printf("BeginQDContextForApplicationDockTile: the tile isn't locked and unlocked\n");
             failures++;
         }
+        // The same tiles with Core Graphics: what a context fills is in the tile's pixels, from its bottom left.
+        CGContextRef tileContext = NULL, sameContext = NULL;
+        HISize tileSize = { 0, 0 };
+        RGBColor filled = { 0, 0, 0 }, unfilled = { 0, 0, 0 };
+        tile = NULL;
+        CreateQDContextForCollapsedWindowDockTile(tiled, &tile);
+        OSStatus contextMade = HIWindowCreateCollapsedDockTileContext(tiled, &tileContext, &tileSize);
+        HIWindowCreateCollapsedDockTileContext(tiled, &sameContext, NULL);
+        if (tileContext && tile) {
+            CGContextSetRGBFillColor(tileContext, 1, 0, 0, 1);
+            CGContextFillRect(tileContext, CGRectMake(0, 0, 10, 10));
+            CGContextFlush(tileContext);
+            SetPort(tile);
+            GetCPixel(5, 122, &filled);
+            GetCPixel(5, 5, &unfilled);
+            SetPort(beforeTile);
+        }
+        OSStatus noContext = HIWindowReleaseCollapsedDockTileContext(tiled, NULL);
+        OSStatus contextReleased = HIWindowReleaseCollapsedDockTileContext(tiled, tileContext);
+        CollapseWindow(tiled, 0);
+        CGContextRef notCollapsed = NULL;
+        OSStatus expanded = HIWindowCreateCollapsedDockTileContext(tiled, &notCollapsed, NULL);
+        CollapseWindow(tiled, 1);
+        if (contextMade != noError || tileContext == NULL || sameContext != tileContext || tileSize.width != 128 || tileSize.height != 128
+            || filled.red != 0xFFFF || filled.green != 0 || unfilled.green != 0xFFFF || noContext != parameterError
+            || contextReleased != noError || expanded != -5615 || HIWindowCreateCollapsedDockTileContext(NULL, &notCollapsed, NULL) != -5600) {
+            printf("HIWindowCreateCollapsedDockTileContext: %d, %d, %d, %d; %g by %g; red %u, green %u and %u\n", (int)contextMade,
+                   (int)noContext, (int)contextReleased, (int)expanded, (double)tileSize.width, (double)tileSize.height,
+                   filled.red, filled.green, unfilled.green);
+            failures++;
+        }
+        HISize applicationSize = { 0, 0 };
+        CGContextRef ownContext = BeginCGContextForApplicationDockTile(), lockedContext = HIApplicationCreateDockTileContext(NULL);
+        CGrafPtr lockedPort = BeginQDContextForApplicationDockTile();
+        EndCGContextForApplicationDockTile(ownContext);
+        CGContextRef sized = HIApplicationCreateDockTileContext(&applicationSize);
+        EndCGContextForApplicationDockTile(sized);
+        CGrafPtr unlocked = BeginQDContextForApplicationDockTile();
+        EndQDContextForApplicationDockTile(unlocked);
+        if (ownContext == NULL || lockedContext != NULL || lockedPort != NULL || sized == NULL || unlocked == NULL
+            || applicationSize.width != 128 || applicationSize.height != 128) {
+            printf("BeginCGContextForApplicationDockTile: %d, %d, %d, %d, %d; %g by %g\n", ownContext != NULL, lockedContext != NULL,
+                   lockedPort != NULL, sized != NULL, unlocked != NULL, (double)applicationSize.width, (double)applicationSize.height);
+            failures++;
+        }
+        // Images: one of 4 by 4 whose top half is red and bottom half blue, with its bytes red, green, blue and alpha.
+        UInt8 source[64] = { 0 }, target[64] = { 0 };
+        CGColorSpaceRef imageSpace = CGColorSpaceCreateDeviceRGB();
+        CGContextRef sourceContext = CGBitmapContextCreate(source, 4, 4, 8, 16, imageSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+        CGContextRef targetContext = CGBitmapContextCreate(target, 4, 4, 8, 16, imageSpace, (CGBitmapInfo)kCGImageAlphaPremultipliedLast);
+        CGContextSetRGBFillColor(sourceContext, 0, 0, 1, 1);
+        CGContextFillRect(sourceContext, CGRectMake(0, 0, 4, 4));
+        CGContextSetRGBFillColor(sourceContext, 1, 0, 0, 1);
+        CGContextFillRect(sourceContext, CGRectMake(0, 2, 4, 2));
+        CGImageRef halves = CGBitmapContextCreateImage(sourceContext);
+        HIRect all = { { 0, 0 }, { 4, 4 } };
+        // In a context whose y grows downwards, as a view's, the image is still the right way up.
+        CGContextTranslateCTM(targetContext, 0, 4);
+        CGContextScaleCTM(targetContext, 1, -1);
+        OSStatus imageDrawn = HIViewDrawCGImage(targetContext, &all, halves);
+        CGContextFlush(targetContext);
+        if (imageDrawn != noError || target[0] != 255 || target[2] != 0 || target[3] != 255 || target[48] != 0 || target[50] != 255
+            || HIViewDrawCGImage(NULL, &all, halves) != parameterError || HIViewDrawCGImage(targetContext, NULL, halves) != parameterError
+            || HIViewDrawCGImage(targetContext, &all, NULL) != parameterError) {
+            printf("HIViewDrawCGImage: %d; top %u, %u, %u; bottom %u, %u\n", (int)imageDrawn, target[0], target[2], target[3],
+                   target[48], target[50]);
+            failures++;
+        }
+        CGImageRef untouched = NULL, dimmed = NULL, chosen = NULL, none = (CGImageRef)halves;
+        OSStatus kept = HICreateTransformedCGImage(halves, kHITransformNone, &untouched);
+        OSStatus dimming = HICreateTransformedCGImage(halves, kHITransformDisabled, &dimmed);
+        OSStatus choosing = HICreateTransformedCGImage(halves, kHITransformSelected, &chosen);
+        OSStatus noImage = HICreateTransformedCGImage(NULL, kHITransformDisabled, &none);
+        UInt8 dimmedAlpha = 0, chosenRed = 0, chosenAlpha = 0;
+        CGContextClearRect(targetContext, CGRectMake(0, 0, 4, 4));
+        HIViewDrawCGImage(targetContext, &all, dimmed);
+        CGContextFlush(targetContext);
+        dimmedAlpha = target[3];
+        CGContextClearRect(targetContext, CGRectMake(0, 0, 4, 4));
+        HIViewDrawCGImage(targetContext, &all, chosen);
+        CGContextFlush(targetContext);
+        chosenRed = target[0];
+        chosenAlpha = target[3];
+        if (kept != noError || untouched != halves || dimming != noError || dimmed == NULL || dimmed == halves || CGImageGetWidth(dimmed) != 4
+            || dimmedAlpha < 120 || dimmedAlpha > 135 || choosing != noError || chosen == NULL || chosenAlpha != 255 || chosenRed < 120
+            || chosenRed > 135 || noImage != parameterError || none != NULL || HICreateTransformedCGImage(halves, 0, NULL) != parameterError) {
+            printf("HICreateTransformedCGImage: %d, %d, %d, %d; alpha %u; red %u, alpha %u\n", (int)kept, (int)dimming, (int)choosing,
+                   (int)noImage, dimmedAlpha, chosenRed, chosenAlpha);
+            failures++;
+        }
+        OSStatus tileImage = SetApplicationDockTileImage(halves), overlaid = OverlayApplicationDockTileImage(dimmed);
+        if (tileImage != noError || overlaid != noError || SetApplicationDockTileImage(NULL) != parameterError
+            || OverlayApplicationDockTileImage(NULL) != parameterError || RestoreApplicationDockTileImage() != noError) {
+            printf("SetApplicationDockTileImage: %d, %d\n", (int)tileImage, (int)overlaid);
+            failures++;
+        }
+        CGImageRelease(untouched);
+        CGImageRelease(dimmed);
+        CGImageRelease(chosen);
+        // An image of pixel maps: a red one, and a mask whose left half is black.
+        extern PixMapHandle GetGWorldPixMap(GWorldPtr world);
+        Rect mapBounds = { 0, 0, 4, 4 }, maskLeft = { 0, 0, 4, 2 };
+        const RGBColor pureRed = { 0xFFFF, 0, 0 }, pureBlack = { 0, 0, 0 };
+        GWorldPtr redWorld = NULL, maskWorld = NULL;
+        NewGWorld(&redWorld, 32, &mapBounds, NULL, NULL, 0);
+        NewGWorld(&maskWorld, 32, &mapBounds, NULL, NULL, 0);
+        SetPort((GrafPtr)redWorld);
+        RGBForeColor(&pureRed);
+        PaintRect(&mapBounds);
+        SetPort((GrafPtr)maskWorld);
+        EraseRect(&mapBounds);
+        RGBForeColor(&pureBlack);
+        PaintRect(&maskLeft);
+        SetPort(beforeTile);
+        CGImageRef masked = NULL, opaque = NULL, unmade = halves;
+        OSStatus maskedMade = CreateCGImageFromPixMaps(GetGWorldPixMap(redWorld), GetGWorldPixMap(maskWorld), &masked);
+        OSStatus opaqueMade = CreateCGImageFromPixMaps(GetGWorldPixMap(redWorld), NULL, &opaque);
+        OSStatus noPixels = CreateCGImageFromPixMaps(NULL, NULL, &unmade);
+        CGContextClearRect(targetContext, CGRectMake(0, 0, 4, 4));
+        HIViewDrawCGImage(targetContext, &all, masked);
+        CGContextFlush(targetContext);
+        if (maskedMade != noError || masked == NULL || CGImageGetWidth(masked) != 4 || CGImageGetHeight(masked) != 4 || target[0] != 255
+            || target[1] != 0 || target[3] != 255 || target[15] != 0 || opaqueMade != noError || opaque == NULL || noPixels != parameterError
+            || unmade != NULL) {
+            printf("CreateCGImageFromPixMaps: %d, %d, %d; left %u, %u, %u; right %u\n", (int)maskedMade, (int)opaqueMade, (int)noPixels,
+                   target[0], target[1], target[3], target[15]);
+            failures++;
+        }
+        CGImageRelease(masked);
+        CGImageRelease(opaque);
+        DisposeGWorld(redWorld);
+        DisposeGWorld(maskWorld);
+        // An image of a view is of the view's size, with the view at its top left.
+        Rect picturedBounds = { 10, 10, 30, 90 }, picturedContent = { 100, 100, 200, 300 };
+        WindowRef picturedWindow = NULL;
+        ControlRef pictured = NULL;
+        CGImageRef picture = NULL, refused = halves;
+        HIRect picturedFrame = { { 9, 9 }, { 9, 9 } };
+        CreateNewWindow(kDocumentWindowClass, kWindowStandardDocumentAttributes, &picturedContent, &picturedWindow);
+        ShowWindow(picturedWindow);
+        CreatePushButtonControl(picturedWindow, &picturedBounds, CFSTR("OK"), &pictured);
+        OSStatus picturing = HIViewCreateOffscreenImage(pictured, 0, &picturedFrame, &picture);
+        OSStatus optioned = HIViewCreateOffscreenImage(pictured, 1, NULL, &refused);
+        if (picturing != noError || picture == NULL || CGImageGetWidth(picture) != 80 || CGImageGetHeight(picture) != 20
+            || picturedFrame.origin.x != 0 || picturedFrame.origin.y != 0 || picturedFrame.size.width != 80 || picturedFrame.size.height != 20
+            || optioned != parameterError || HIViewCreateOffscreenImage(pictured, 0, NULL, NULL) != parameterError
+            || HIViewCreateOffscreenImage(NULL, 0, NULL, &refused) == noError) {
+            printf("HIViewCreateOffscreenImage: %d, %d; %d by %d at %g, %g\n", (int)picturing, (int)optioned,
+                   picture ? (int)CGImageGetWidth(picture) : 0, picture ? (int)CGImageGetHeight(picture) : 0,
+                   (double)picturedFrame.origin.x, (double)picturedFrame.origin.y);
+            failures++;
+        }
+        CGImageRelease(picture);
+        // A view's text is black, and gray while the view is disabled.
+        UInt8 enabledText = 9, disabledText = 9;
+        OSStatus colored = HIViewSetUpTextColor(pictured, targetContext);
+        CGContextFillRect(targetContext, CGRectMake(0, 0, 4, 4));
+        CGContextFlush(targetContext);
+        enabledText = target[0];
+        DisableControl(pictured);
+        HIViewSetUpTextColor(pictured, targetContext);
+        CGContextFillRect(targetContext, CGRectMake(0, 0, 4, 4));
+        CGContextFlush(targetContext);
+        disabledText = target[0];
+        if (colored != noError || enabledText != 0 || disabledText < 120 || disabledText > 135 || target[3] != 255
+            || HIViewSetUpTextColor(pictured, NULL) != parameterError || HIViewSetUpTextColor(NULL, targetContext) == noError
+            || HIViewFlashDirtyArea(picturedWindow) != noError || HIViewFlashDirtyArea(NULL) != -5600) {
+            printf("HIViewSetUpTextColor: %d; %u, then %u\n", (int)colored, enabledText, disabledText);
+            failures++;
+        }
+        DisposeWindow(picturedWindow);
+        CGImageRelease(halves);
+        CGContextRelease(sourceContext);
+        CGContextRelease(targetContext);
+        CGColorSpaceRelease(imageSpace);
         // A view in a toolbar's place, which the window then owns.
         HIViewRef tools = NULL;
         HIScrollViewCreate(kHIScrollViewOptionsVertScroll, &tools);

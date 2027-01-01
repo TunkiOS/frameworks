@@ -31,9 +31,9 @@ func drawingSymbol<Function>(_ name: String, as type: Function.Type) -> Function
 enum DrawingGraphics {
     typealias State = @convention(c) (OpaquePointer?) -> Void
     typealias Rects = @convention(c) (OpaquePointer?, UnsafePointer<HIRect>?, Int) -> Void
-    typealias Color = @convention(c) (OpaquePointer?, Double, Double, Double, Double) -> Void
-    typealias MakeColor = @convention(c) (Double, Double, Double, Double) -> OpaquePointer?
-    typealias Position = @convention(c) (OpaquePointer?, Double, Double) -> Void
+    typealias Color = @convention(c) (OpaquePointer?, ThemeFloat, ThemeFloat, ThemeFloat, ThemeFloat) -> Void
+    typealias MakeColor = @convention(c) (ThemeFloat, ThemeFloat, ThemeFloat, ThemeFloat) -> OpaquePointer?
+    typealias Position = @convention(c) (OpaquePointer?, ThemeFloat, ThemeFloat) -> Void
     typealias SetMatrix = @convention(c) (OpaquePointer?, CGAffineTransform) -> Void
     typealias GetMatrix = @convention(c) (OpaquePointer?) -> CGAffineTransform
 
@@ -72,7 +72,7 @@ extension HIRect {
 /// Sets a context's fill or stroke color.
 func setDrawingColor(_ color: Theme.Color, stroke: Bool, in context: OpaquePointer) -> Int32 {
     guard let set = stroke ? DrawingGraphics.setStrokeColor : DrawingGraphics.setFillColor else { return drawingUnimplemented }
-    set(context, color.red, color.green, color.blue, color.alpha)
+    set(context, ThemeFloat(color.red), ThemeFloat(color.green), ThemeFloat(color.blue), ThemeFloat(color.alpha))
     return 0
 }
 
@@ -85,7 +85,7 @@ func performDrawing(_ operations: [ThemeCanvasOperation], in context: OpaquePoin
         switch operation {
         case .saveState: save(context)
         case .restoreState: restore(context)
-        case .setFillColor(let value): color(context, value.red, value.green, value.blue, value.alpha)
+        case .setFillColor(let value): color(context, ThemeFloat(value.red), ThemeFloat(value.green), ThemeFloat(value.blue), ThemeFloat(value.alpha))
         case .fillRects(let rects):
             let boxes = rects.map(HIRect.init)
             boxes.withUnsafeBufferPointer { fill(context, $0.baseAddress, $0.count) }

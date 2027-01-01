@@ -151,7 +151,7 @@ public func themeDrawTextBox(_ string: UnsafeRawPointer?, _ bounds: UnsafePointe
     setMatrix(context, matrix)
     for line in layout.lines where !line.text.isEmpty {
         guard let made = font.line(line.text) else { continue }
-        position(context, line.x, canvas.isInverted ? canvas.row(line.baseline) : line.baseline)
+        position(context, ThemeFloat(line.x), ThemeFloat(canvas.isInverted ? canvas.row(line.baseline) : line.baseline))
         drawLine(made, context)
         TextCalls.release?(made)
     }

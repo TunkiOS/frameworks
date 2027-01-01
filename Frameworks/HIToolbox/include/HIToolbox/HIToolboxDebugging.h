@@ -63,6 +63,9 @@ extern void DebugFlashWindowVisRgn(WindowRef windowRef);
 /// Flashes a window's update region.
 extern void DebugFlashWindowUpdateRgn(WindowRef inWindow);
 
+/// Flashes what a window is about to draw again.
+extern OSStatus HIViewFlashDirtyArea(WindowRef inWindow);
+
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus
