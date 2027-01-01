@@ -28,7 +28,7 @@ caller-owned or allocated 32-bit RGB buffers, preserving row padding and
 supporting premultiplied or skipped alpha in default, big-endian and little-endian
 byte orders. Native context functions expose bitmap creation, drawing state,
 paths, clipping and immutable image snapshots. Bitmap rendering supports RGB
-color spaces. The renderer dependency is pinned to Silica 3.2.1.
+color spaces. The renderer dependency is pinned to Silica 3.3.0.
 
 ## Path geometry
 
@@ -138,6 +138,39 @@ What differs:
   (PDF contexts and outlines, tone mapping, high dynamic range) with the system's.
 - The released dependency graph and path and bitmap tests have been verified
   on arm64 macOS.
+
+## The library for Linux
+
+`Scripts/build-coregraphics-32.sh` builds Core Graphics for Linux: for 32-bit i386
+and ppc, for loaders that run 32-bit Mac programs on ELF libraries, and for the
+machine's own x86_64 or aarch64. The functions are
+those of Silica's C library (`libSilicaCoreGraphicsABI.so`), drawn in Swift, which
+`libCoreGraphics.so` needs, so a program finds them through it. `Sources32` adds
+what ties them to Core Foundation:
+
+- each object is a Core Foundation one, of its own type, that `CFRetain`,
+  `CFRelease`, `CFEqual` and `CGPathRetain` and the like all work on;
+- strings, arrays, dictionaries and data are Core Foundation's;
+- the constant strings, which Silica's library can't have.
+
+What Silica's library doesn't have isn't there: PDF documents, displays, events
+and window lists among them. Colors aren't matched: Generic RGB is sRGB.
+
+```sh
+Scripts/build-hitoolbox-32-swift.sh i386
+Scripts/build-coregraphics-32.sh i386
+Scripts/test-coregraphics-32.sh i386
+```
+
+The 64-bit library needs no Swift SDK and no build before it:
+
+```sh
+Scripts/build-coregraphics-32.sh x86_64
+Scripts/test-coregraphics-32.sh x86_64
+```
+
+`Tests/Load32.c` is the test. What it expects is what the same program, built for
+64 bits, finds in macOS 27.0.1's library.
 
 ## ABI status
 
