@@ -422,6 +422,10 @@ targets.append(.target(name: "Help32", path: "Frameworks/Help/Sources32", swiftS
 products.append(.library(name: "Ink32", type: .dynamic, targets: ["Ink32"]))
 targets.append(.target(name: "Ink32", path: "Frameworks/Ink/Sources32", exclude: clangFiles(in: "Frameworks/Ink/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
+// HTMLRendering on Linux has the HTML Rendering Library's calls, with no renderer, for the 32-bit processors
+// (Scripts/build-htmlrendering-32.sh). On Apple platforms and 64-bit processors there is nothing in it.
+products.append(.library(name: "HTMLRendering32", type: .dynamic, targets: ["HTMLRendering32"]))
+targets.append(.target(name: "HTMLRendering32", path: "Frameworks/HTMLRendering/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 products.append(.library(name: "QuartzCorePrivate", targets: ["QuartzCorePrivate"]))
 // Use the same Swift implementation and test sources as the native framework.
 // Core Graphics and Core Text dependent layer state is available on Darwin.
