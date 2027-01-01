@@ -39,6 +39,22 @@ private final class Log: NSObject, UITextDragDelegate, UITextDropDelegate, UITex
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool { lines.append("should \(range.location)+\(range.length) '\(string)'"); return allows }
 }
 
+/// Whether a loader has given its data, which it may do on any queue.
+private final class Given: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    var isSet: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return value
+    }
+    func set() {
+        lock.lock()
+        value = true
+        lock.unlock()
+    }
+}
+
 /// Gives items from a view of its own, as something elsewhere in the program would.
 private final class Elsewhere: NSObject, UIDragInteractionDelegate {
     let items: [UIDragItem]
@@ -197,9 +213,12 @@ func runTextDragTests() {
     // Text whose data comes after the drag ended goes where it was dropped, less what was taken out before it.
     for (to, result) in [(13, "hello wowiderld"), (2, "hewidello world")] {
         for late in [false, true] {
-            let provider = NSItemProvider()
+            let provider = NSItemProvider(), given = Given()
             provider.registerDataRepresentation(forTypeIdentifier: "public.utf8-plain-text", visibility: .all) { completion in
-                let give = { completion(Data("wide".utf8), nil) }
+                let give = {
+                    completion(Data("wide".utf8), nil)
+                    given.set()
+                }
                 if late { DispatchQueue.global().asyncAfter(deadline: .now() + 1, execute: give) } else { give() }
                 return nil
             }
@@ -213,6 +232,10 @@ func runTextDragTests() {
             view.selectedRange = NSRange(location: 6, length: 4)
             drag(window, from: middle, through: [place(view, 4), place(view, to)])
             if late { check(view.text == "hello world", "the text goes before its data comes: \(view.text!)") }
+            // The data is given on another queue, a second after it is asked for: the wait is for it, and then for
+            // the main queue to have it put in.
+            let limit = Date(timeIntervalSinceNow: 10)
+            while !given.isSet && Date() < limit { settle(0.05) }
             settle(1)
             check(view.text == result, "a move that loads its data \(late ? "late" : "at once") to \(to): \(view.text!)")
         }
