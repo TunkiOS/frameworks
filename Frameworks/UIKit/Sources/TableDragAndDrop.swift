@@ -239,7 +239,7 @@ extension UITableView {
             var y = layout.gapTop(above: path)
             for entry in entries {
                 guard let cell = table.placeholderCells[entry.key] else { continue }
-                cell.frame = CGRect(x: layout.rowInset, y: y, width: layout.width - layout.rowInset * 2, height: entry.height)
+                cell.frame = CGRect(x: layout.rowMargins.left, y: y, width: max(0, layout.width - layout.rowMargins.left - layout.rowMargins.right), height: entry.height)
                 if cell.superview !== self { addSubview(cell) }
                 y += entry.height
             }
