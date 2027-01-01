@@ -14,6 +14,35 @@ extension UIView {
         return class_getMethodImplementation(type(of: self), selector) != class_getMethodImplementation(UIView.self, selector)
     }
 
+    /// Gives a view that draws itself the screen's scale as it enters a window, and has it drawn again at that scale.
+    ///
+    /// QUIRK: a scale the program set before is replaced, the scale stays when the view leaves the window, and a view that
+    /// does not draw itself keeps its own; observed on Mac Catalyst 27.0, pinned by runContentScaleTests.
+    @nonobjc func takeScreenScale() {
+        guard drawsItself, let screen = window?.screen, layer.contentsScale != screen.scale else { return }
+        layer.contentsScale = screen.scale
+        if layer.contents != nil { setNeedsDisplay() }
+    }
+
+    /// The scale a layer's contents were drawn at, when they are the view's own drawing and not an image that the
+    /// program has given the layer.
+    @nonobjc final func drawingScale(of contents: Any?) -> CGFloat? {
+        guard let image = record.drawnImage, let contents, image === contents as AnyObject else { return nil }
+        return record.drawnScale
+    }
+
+    /// Draws the view's own contents if they are not there, are out of date, or are too coarse. In a window that is at the
+    /// layer's scale. Outside one the layer's scale is 1, so a view drawn into a finer picture is drawn at the screen's.
+    /// Contents that the program has set stay, however fine the picture.
+    @nonobjc func displayIfDue(in ctx: CGContext) {
+        let fine = sqrt(abs(ctx.ctm.a * ctx.ctm.d - ctx.ctm.b * ctx.ctm.c)) > max(layer.contentsScale, 1) * 1.001
+        let raised = fine && (window == nil || self is UIWindow) ? max(layer.contentsScale, UIScreen.main.scale) : nil
+        guard layer.contents == nil || layer.needsDisplay() || drawingScale(of: layer.contents) ?? .infinity < raised ?? 0 else { return }
+        record.scaleWhileDrawn = raised
+        layer.display()
+        record.scaleWhileDrawn = nil
+    }
+
     /// Calls `drawRect:` for a part of the view with `ctx` current and turned to UIKit's top-left orientation.
     /// `ctx` is in layer coordinates with y up, `rect` in the view's with y down.
     @nonobjc func drawContents(in ctx: CGContext, bounds: CGRect, rect: CGRect) {
@@ -114,7 +143,7 @@ enum LayerCompositing {
     /// The background, contents, own drawing, sublayers and border of a layer.
     private static func drawOwn(_ layer: CALayer, model: CALayer, into ctx: CGContext, bounds: CGRect, outline: CGPath,
                                 moment: CALayerMoment, scene: CABackdropScene?) {
-        if let view = model.delegate as? UIView, view.drawsItself, model.contents == nil || model.needsDisplay() { model.display() }
+        if let view = model.delegate as? UIView, view.drawsItself { view.displayIfDue(in: ctx) }
         else if !(model.delegate is UIView), model.needsDisplay() { model.display() }
         let showsBackdrop = (layer as? CABackdropLayer).flatMap { scene?.drawBackdrop(of: $0, model: model, outline: outline, in: ctx) } == true
         if !showsBackdrop, let color = layer.backgroundColor {
@@ -128,7 +157,7 @@ enum LayerCompositing {
             ctx.clip()
         }
         if let contents = model.contents, CFGetTypeID(contents as CFTypeRef) == CGImage.typeID {
-            drawContents(contents as! CGImage, of: layer, into: ctx, bounds: bounds)
+            drawContents(contents as! CGImage, of: layer, model: model, into: ctx, bounds: bounds)
         }
         model._compatDrawOwnContents(in: ctx)
         let children = (model.sublayers ?? []).enumerated().sorted {
@@ -216,17 +245,19 @@ enum LayerCompositing {
         return area
     }
 
-    /// Draws contents where the layer's gravity puts them, upright in a y-down space.
-    private static func drawContents(_ image: CGImage, of layer: CALayer, into ctx: CGContext, bounds: CGRect) {
+    /// Draws contents where the layer's gravity puts them, upright in a y-down space. Their scale and gravity are the
+    /// model's, since `displayLayer:` may have set them just now, with the contents.
+    private static func drawContents(_ image: CGImage, of layer: CALayer, model: CALayer, into ctx: CGContext, bounds: CGRect) {
         let unit = layer.contentsRect
         let w = CGFloat(image.width), h = CGFloat(image.height)
         let crop = CGRect(x: unit.minX * w, y: unit.minY * h, width: unit.width * w, height: unit.height * h).integral
         guard let part = crop == CGRect(x: 0, y: 0, width: w, height: h) ? image : image.cropping(to: crop) else { return }
-        let scale = max(layer.contentsScale, 1)
+        let drawn = (model.delegate as? UIView)?.drawingScale(of: image)
+        let scale = max(drawn ?? model.contentsScale, 1)
         let placed = ContentGravity.frame(
             size: (Double(part.width) / scale, Double(part.height) / scale),
             bounds: LayoutRect(x: bounds.minX, y: bounds.minY, width: bounds.width, height: bounds.height),
-            gravity: layer.contentsGravity.rawValue)
+            gravity: model.contentsGravity.rawValue)
         let rect = CGRect(x: placed.x, y: placed.y, width: placed.width, height: placed.height)
         ctx.saveGState()
         ctx.clip(to: bounds)
