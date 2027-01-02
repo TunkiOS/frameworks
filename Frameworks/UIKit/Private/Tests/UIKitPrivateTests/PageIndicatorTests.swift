@@ -47,4 +47,12 @@ import Testing
         #expect(reversed.page(afterTapAt: CGPoint(x: 150, y: 20), in: bounds) == 0)
         #expect(PageIndicators().page(afterTapAt: .zero, in: bounds) == 0)
     }
+
+    @Test func theNearestDot() {
+        let bounds = CGRect(x: 0, y: 0, width: 200, height: 40), row = PageIndicators(pages: 3)
+        #expect([0, 82, 90, 92, 110, 300].map { row.page(nearest: CGPoint(x: $0, y: 5), in: bounds) } == [0, 0, 0, 1, 2, 2])
+        #expect(PageIndicators(pages: 3, direction: .rightToLeft).page(nearest: .zero, in: bounds) == 2)
+        #expect(PageIndicators(pages: 2, direction: .topToBottom).page(nearest: CGPoint(x: 0, y: 50), in: CGRect(x: 0, y: 0, width: 26, height: 56)) == 1)
+        #expect(PageIndicators().page(nearest: .zero, in: bounds) == 0)
+    }
 }
