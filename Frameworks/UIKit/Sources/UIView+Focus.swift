@@ -11,7 +11,7 @@ extension UIView {
     /// observed on Mac Catalyst 27.0, pinned by runListFocusValueTests.
     @objc var canBecomeFocused: Bool {
         if let field = self as? UITextField { return field.window != nil && field.isEnabled }
-        if self is UITableViewCell || self is UICollectionViewCell, let list = superview as? any ListFocusing {
+        if self is UITableViewCell || self is UICollectionViewCell, let list = superview as? any ListFocusing ?? (self as? UICollectionViewCell)?.collectionView {
             return list.focusPath(of: self).map { list.mayFocus($0) } ?? false
         }
         return self is UITextView && window != nil

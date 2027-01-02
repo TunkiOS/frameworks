@@ -184,32 +184,29 @@ extension UICollectionView {
 
     // MARK: Selection
 
+    // QUIRK: allowing several items allows selecting, allowing none takes that back and clears the selection, and allowing one of
+    // several leaves one; observed on Mac Catalyst 27.0, where that one is any of them, pinned by runListSelectionTests.
+
     /// Whether the user can select items; YES by default.
     @objc var allowsSelection: Bool {
-        get { collection.allowsSelection }
-        set {
-            collection.allowsSelection = newValue
-            if !newValue && !collection.editing { clearSelection() }
-        }
+        get { collection.allowance.any }
+        set { change(\.allowance, editing: false) { $0.allowAny(newValue) } }
     }
 
-    /// Whether several items can be selected; NO by default.
+    /// Whether several items can be selected, which allows selecting too; NO by default.
     @objc var allowsMultipleSelection: Bool {
-        get { collection.allowsMultipleSelection }
-        set {
-            collection.allowsMultipleSelection = newValue
-            // Observed on Mac Catalyst 27.0: turning multiple selection off keeps the latest selected item
-            // (runCollectionViewTests checks it).
-            if !newValue && !collection.editing, let latest = collection.selection.last { keepOnlySelected(latest) }
-        }
+        get { collection.allowance.several }
+        set { change(\.allowance, editing: false) { $0.allowSeveral(newValue, leavesOne: true) } }
     }
 
     /// The selected items, in order.
     @objc var indexPathsForSelectedItems: [IndexPath]? { collection.selection.sorted().map(IndexPath.init) }
 
-    /// Selects an item, or clears the selection for nil, scrolling to it unless the position is empty.
+    /// Selects an item, or clears the selection for nil, scrolling to it unless the position is empty. Nothing happens where
+    /// selecting is not allowed now.
     @objc(selectItemAtIndexPath:animated:scrollPosition:)
     func selectItem(at indexPath: IndexPath?, animated: Bool, scrollPosition: UICollectionView.ScrollPosition) {
+        guard currentAllowance.any else { return }
         guard let indexPath else {
             clearSelection()
             return
@@ -292,6 +289,7 @@ extension UICollectionView {
     /// The item whose frame holds a point.
     @objc(indexPathForItemAtPoint:) func indexPathForItem(at point: CGPoint) -> IndexPath? {
         prepareLayoutIfNeeded()
+        let point = layoutPoint(at: point)
         let probe = CGRect(x: point.x - 0.5, y: point.y - 0.5, width: 1, height: 1)
         let found = (collectionViewLayout.layoutAttributesForElements(in: probe) ?? [])
             .filter { $0.representedElementCategory == .cell && !$0.isHidden && $0.frame.contains(point) }
@@ -339,24 +337,38 @@ extension UICollectionView {
         collection.visibleSupplementaryViews.keys.filter { $0.kind == elementKind }.sorted().map(\.indexPath)
     }
 
-    /// Scrolls an item to a position on each axis; an axis with no position scrolls as little as shows the item.
+    /// Scrolls an item to a position on each axis, or as little as shows the item when no position is given.
+    ///
+    /// QUIRK: an axis without a position stays as it is when the other one has one; observed on Mac Catalyst 27.0 with flow and
+    /// compositional layouts, pinned by runCollectionScrollPlaceTests.
     @objc(scrollToItemAtIndexPath:atScrollPosition:animated:)
     func scrollToItem(at indexPath: IndexPath, at scrollPosition: UICollectionView.ScrollPosition, animated: Bool) {
-        guard let frame = layoutAttributesForItem(at: indexPath)?.frame else {
+        guard layoutAttributesForItem(at: indexPath) != nil else {
             NSException(name: .invalidArgumentException,
                         reason: "UICollectionView cannot scroll to item \(indexPath), which does not exist", userInfo: nil).raise()
             return
         }
-        let inset = adjustedContentInset
         let vertical: ScrollAlignment = scrollPosition.contains(.top) ? .start
             : scrollPosition.contains(.centeredVertically) ? .center : scrollPosition.contains(.bottom) ? .end : .nearest
         let horizontal: ScrollAlignment = scrollPosition.contains(.left) ? .start
             : scrollPosition.contains(.centeredHorizontally) ? .center : scrollPosition.contains(.right) ? .end : .nearest
-        let x = horizontal.offset(showing: frame.minX, frame.maxX, current: contentOffset.x, view: bounds.width,
-                                  insetStart: inset.left, insetEnd: inset.right, content: contentSize.width)
-        let y = vertical.offset(showing: frame.minY, frame.maxY, current: contentOffset.y, view: bounds.height,
-                                insetStart: inset.top, insetEnd: inset.bottom, content: contentSize.height)
-        setContentOffset(CGPoint(x: x, y: y), animated: animated)
+        // Items that come into view take their sizes, which can move the item; a few more tries settle it.
+        for _ in 0..<4 {
+            guard let frame = layoutAttributesForItem(at: indexPath)?.frame else { return }
+            let inset = adjustedContentInset, cover = pinnedCover(of: indexPath[0])
+            let x = horizontal == .nearest && !scrollPosition.isEmpty ? contentOffset.x : horizontal.offset(showing: frame.minX - cover.left, frame.maxX + cover.right, centre: frame.midX, current: contentOffset.x, view: bounds.width,
+                                      insetStart: inset.left, insetEnd: inset.right, content: contentSize.width)
+            let y = vertical == .nearest && !scrollPosition.isEmpty ? contentOffset.y : vertical.offset(showing: frame.minY - cover.top, frame.maxY + cover.bottom, centre: frame.midY, current: contentOffset.y, view: bounds.height,
+                                    insetStart: inset.top, insetEnd: inset.bottom, content: contentSize.height)
+            guard !animated else {
+                setContentOffset(CGPoint(x: x, y: y), animated: true)
+                break
+            }
+            guard CGPoint(x: x, y: y) != contentOffset else { break }
+            setContentOffset(CGPoint(x: x, y: y), animated: false)
+            layoutIfNeeded()
+        }
+        scrollSection(to: indexPath, at: scrollPosition, animated: animated)
     }
 
     // MARK: Updates
@@ -469,6 +481,10 @@ extension UICollectionView {
         @objc(isEditing) get { collection.editing }
         set {
             guard collection.editing != newValue else { return }
+            if !SelectionAllowance.keepsSelection(beginning: newValue, normally: collection.allowance.amount,
+                                                  editing: collection.allowanceEditing.amount) {
+                clearSelection()
+            }
             collection.editing = newValue
             collection.swipes?.close(animated: true)
             for (path, cell) in collection.visibleCells { place(cell, at: path) }
@@ -477,14 +493,14 @@ extension UICollectionView {
 
     /// Whether the user can select items while editing; NO by default.
     @objc var allowsSelectionDuringEditing: Bool {
-        get { collection.allowsSelectionDuringEditing }
-        set { collection.allowsSelectionDuringEditing = newValue }
+        get { collection.allowanceEditing.any }
+        set { change(\.allowanceEditing, editing: true) { $0.allowAny(newValue) } }
     }
 
-    /// Whether several items can be selected while editing; NO by default.
+    /// Whether several items can be selected while editing, which allows selecting then too; NO by default.
     @objc var allowsMultipleSelectionDuringEditing: Bool {
-        get { collection.allowsMultipleSelectionDuringEditing }
-        set { collection.allowsMultipleSelectionDuringEditing = newValue }
+        get { collection.allowanceEditing.several }
+        set { change(\.allowanceEditing, editing: true) { $0.allowSeveral(newValue, leavesOne: true) } }
     }
 
     // MARK: Layout
@@ -498,6 +514,7 @@ extension UICollectionView {
             layout.invalidateLayout(with: layout.invalidationContext(forBoundsChange: bounds))
         }
         collection.laidOutBounds = bounds
+        invalidateForMargins()
         if scroll.phase == .dragging { collection.swipes?.close(animated: true) }
         layOutElements()
     }
@@ -508,8 +525,21 @@ extension UICollectionView {
 extension UICollectionView {
     @nonobjc var collectionDelegate: (any UICollectionViewDelegate)? { delegate as? any UICollectionViewDelegate }
 
-    @nonobjc var currentlyAllowsMultipleSelection: Bool {
-        collection.editing ? collection.allowsMultipleSelectionDuringEditing : collection.allowsMultipleSelection
+    @nonobjc var currentAllowance: SelectionAllowance { collection.editing ? collection.allowanceEditing : collection.allowance }
+
+    @nonobjc var currentlyAllowsMultipleSelection: Bool { currentAllowance.several }
+
+    /// Changes what can be selected in editing or out of it, and what is selected with it where that is what counts now.
+    @nonobjc func change(_ part: ReferenceWritableKeyPath<CollectionRecord, SelectionAllowance>, editing: Bool, _ body: (inout SelectionAllowance) -> Void) {
+        let old = collection[keyPath: part].amount
+        body(&collection[keyPath: part])
+        let new = collection[keyPath: part].amount
+        guard collection.editing == editing, old != new else { return }
+        switch new {
+        case .none: clearSelection()
+        case .one: keepOnlySelected(collection.selection.min())
+        case .several: break
+        }
     }
 
     /// The item counts, asked of the data source when not known.
@@ -540,8 +570,16 @@ extension UICollectionView {
     }
 
     @nonobjc func adopt(_ layout: UICollectionViewLayout) {
+        if collection.layout !== layout { leaveSections() }
         collection.layout = layout
         layout.layoutState.collectionView = self
+        // QUIRK: a compositional layout makes the view it is set on bounce the way it scrolls and not the other, unless the
+        // program set either; a flow layout leaves that as it is. Observed on Mac Catalyst 27.0, pinned by
+        // runScrollableAxisTests.
+        if let direction = (layout as? UICollectionViewCompositionalLayout)?.configuration.scrollDirection, !scroll.bounceIsSet {
+            scroll.alwaysBounceVertical = direction == .vertical
+            scroll.alwaysBounceHorizontal = direction == .horizontal
+        }
         invalidateLayoutState()
     }
 
@@ -576,14 +614,51 @@ extension UICollectionView {
         let isHeader = path.row < headers
         let corners = list?.listAppearance == .insetGrouped && !isHeader
             ? SectionCorners(row: path.row - headers, rows: numberOfItems(inSection: path.section) - headers) : nil
-        place(cell, ListPlace(part: isHeader ? .header : .row, appearance: list?.listAppearance, corners: corners),
+        place(cell, listPlace(isHeader ? .header : .row, list?.listAppearance, corners: corners),
               level: collection.outline?.level(at: path) ?? 0)
     }
 
     /// Tells a cell shown as a header or footer what it is in a list.
     @nonobjc func place(_ cell: UICollectionViewCell, kind: String, section: Int) {
         let part = kind == UICollectionView.elementKindSectionFooter ? ListPlace.Part.footer : .header
-        place(cell, ListPlace(part: part, appearance: listConfiguration(section: section)?.listAppearance), level: 0)
+        place(cell, listPlace(part, listConfiguration(section: section)?.listAppearance), level: 0)
+    }
+
+    /// What a cell is in a list, with the sides the list gives it.
+    @nonobjc private func listPlace(_ part: ListPlace.Part, _ appearance: __UICollectionLayoutListAppearance?,
+                                    corners: SectionCorners? = nil) -> ListPlace {
+        var place = ListPlace(part: part, appearance: appearance, corners: corners)
+        guard let appearance else { return place }
+        place.margins = listMargins(appearance, part: part)
+        let reachesSides = appearance == .plain || appearance == .grouped || (appearance == .sidebarPlain && part != .row)
+        if reachesSides { place.safe = ListSides(left: safeAreaInsets.left, right: safeAreaInsets.right) }
+        return place
+    }
+
+    /// The margin at the sides of a list's rows when the program gives the view none.
+    @nonobjc var listRowMargin: CGFloat {
+        ListSectionMetrics.rowMargin(width: bounds.width, safeLeft: safeAreaInsets.left, safeRight: safeAreaInsets.right)
+    }
+
+    /// The margins of the cells of a list, beside the safe area.
+    ///
+    /// QUIRK: wider margins of the view's own take their place in the plain and grouped appearances, and keep an inset
+    /// group farther from the sides instead. Observed on Mac Catalyst 27.0 with margins of 0 and 40, pinned by
+    /// runListMarginTests.
+    @nonobjc func listMargins(_ appearance: __UICollectionLayoutListAppearance, part: ListPlace.Part = .row) -> ListSides {
+        switch appearance {
+        case .sidebar: return ListSides(left: ListSectionMetrics.sidebarRowMargin, right: ListSectionMetrics.sidebarRowMargin)
+        case .sidebarPlain:
+            let side = part == .row ? ListSectionMetrics.sidebarRowMargin : ListSectionMetrics.sidebarHeaderMargin
+            return ListSides(left: side, right: side)
+        case .insetGrouped: return ListSides(left: listRowMargin, right: listRowMargin)
+        default: return widerListMargins
+        }
+    }
+
+    /// The list's margin at each side, or the view's own where that is wider.
+    @nonobjc var widerListMargins: ListSides {
+        ListSides(left: max(listRowMargin, ownMargins.left), right: max(listRowMargin, ownMargins.right))
     }
 
     @nonobjc private func place(_ cell: UICollectionViewCell, _ place: ListPlace, level: Int) {
@@ -593,6 +668,7 @@ extension UICollectionView {
         record.editing = collection.editing
         record.place = place
         record.level = level
+        cell.followListMargins()
         cell._compatPlaced()
         if editingChanged { cell.setNeedsUpdate() }
         cell.setNeedsLayout()
@@ -633,8 +709,10 @@ extension UICollectionView {
         defer { collection.layingOut = false }
         prepareLayoutIfNeeded()
         // The item kept in place as the ones above it take their sizes.
-        let kept = contentOffset.y > -adjustedContentInset.top || contentOffset.x > -adjustedContentInset.left
-            ? collection.visibleCells.filter { bounds.intersects($0.value.frame) }.keys.min() : nil
+        let anchored = collection.anchor.flatMap { $0.offset == contentOffset ? $0.path : nil }
+        let kept = anchored ?? (isScrolledIn ? collection.visibleCells.filter { bounds.intersects(placeInContent(of: $0.value, at: $0.key)) }.keys.min() : nil)
+        collection.anchor = nil
+        collection.updatedPlaces = [:]
         let origin = kept.flatMap { collectionViewLayout.layoutAttributesForItem(at: placeInLayout(IndexPath($0)))?.frame.origin }
         // Cells that size themselves have the layout done again, with one more to show perhaps.
         var passes = 0
@@ -649,7 +727,7 @@ extension UICollectionView {
 
     /// Places the views of the elements in the bounds. Returns whether one of them changed the layout with its size.
     @nonobjc private func layOutVisibleElements() -> Bool {
-        let elements = collectionViewLayout.layoutAttributesForElements(in: bounds) ?? []
+        let elements = elementsOnShow()
         var cells: [RowPath: UICollectionViewLayoutAttributes] = [:]
         var placeholders: [ObjectIdentifier: UICollectionViewLayoutAttributes] = [:]
         var supplementary: [SupplementaryKey: UICollectionViewLayoutAttributes] = [:]
@@ -717,7 +795,8 @@ extension UICollectionView {
             if let cell = collection.visibleCells[path] {
                 cell.apply(attributes)
                 place(cell, at: path)
-                if cell.superview !== self { addSubview(cell) }
+                let host = host(ofSection: path.section)
+                if cell.superview !== host { host.addSubview(cell) }
                 if collection.remeasured.contains(ObjectIdentifier(cell)), measure(cell, attributes) { changed = true }
                 continue
             }
@@ -735,7 +814,7 @@ extension UICollectionView {
             let selected = collection.selection.contains(path)
             if cell.isSelected != selected { cell.isSelected = selected }
             collection.visibleCells[path] = cell
-            addSubview(cell)
+            host(ofSection: path.section).addSubview(cell)
             collectionDelegate?.collectionView?(self, willDisplay: cell, forItemAt: indexPath)
         }
         return changed
@@ -751,7 +830,8 @@ extension UICollectionView {
         for (key, attributes) in wanted.sorted(by: { $0.key < $1.key }) {
             if let view = collection.visibleSupplementaryViews[key] {
                 view.apply(attributes)
-                if view.superview !== self { addSubview(view) }
+                let host = host(of: key)
+                if view.superview !== host { host.addSubview(view) }
                 if collection.remeasured.contains(ObjectIdentifier(view)), measure(view, attributes) { changed = true }
                 continue
             }
@@ -763,7 +843,7 @@ extension UICollectionView {
             if let cell = view as? UICollectionViewCell { place(cell, kind: key.kind, section: key.indexPath.first ?? 0) }
             if measure(view, attributes) { changed = true }
             collection.visibleSupplementaryViews[key] = view
-            addSubview(view)
+            host(of: key).addSubview(view)
             collectionDelegate?.collectionView?(self, willDisplaySupplementaryView: view, forElementKind: key.kind, at: key.indexPath)
         }
         return changed
@@ -868,6 +948,7 @@ extension UICollectionView {
         // Observed on Mac Catalyst 27.0: cells and the selection follow their items at once, and new or
         // reloaded items are asked for at the next layout (runCollectionViewTests checks it).
         let map = update.rowMap(before: before, after: after)
+        let anchor = anchorItem(through: update, before: before, after: after)
         var moved: [RowPath: UICollectionViewCell] = [:]
         for (path, cell) in collection.visibleCells {
             if let destination = map[path], !update.reloadedRows.contains(path) {
@@ -886,8 +967,58 @@ extension UICollectionView {
         collection.dragging?.follow(map)
         moveFocusPaths { map[$0] }
         retireSupplementaryViews()
+        // A section stays scrolled as it was; one that is loaded again starts anew.
+        let scrollers = collection.scrollers, sections = update.sectionMap(before: before.count, after: after.count)
+        collection.scrollers = Dictionary(scrollers.compactMap { old, scroller in sections[old].map { ($0, scroller) } }, uniquingKeysWith: { first, _ in first })
+        for (old, scroller) in scrollers where sections[old] == nil { scroller.view.removeFromSuperview() }
         collection.counts = after
         invalidateLayoutState()
+        // The content and the offset are those of after the update from now on: an offset the program sets next stays as it is.
+        let offset = contentOffset
+        prepareLayoutIfNeeded()
+        collection.updatedPlaces = [:]
+        for path in Set(collection.visibleCells.keys).union(anchor.map { [$0.path] } ?? []) {
+            collection.updatedPlaces[path] = layoutAttributesForItem(at: IndexPath(path))?.frame
+        }
+        collection.anchor = nil
+        guard let anchor else { return }
+        // Content that became shorter may have moved the offset to its end already, which is not a part of the item's way.
+        keepInPlace(anchor.path, from: anchor.origin, at: offset)
+        collection.anchor = (anchor.path, contentOffset)
+    }
+
+    /// Where a cell on show is in the content: at its frame, or where the layout has its item since an update that the cells
+    /// were not laid out after.
+    @nonobjc private func placeInContent(of cell: UICollectionViewCell, at path: RowPath) -> CGRect {
+        collection.updatedPlaces[path] ?? cell.frame
+    }
+
+    /// The item an update leaves where it is on the screen, by its new place, and where it is in the content before.
+    ///
+    /// QUIRK: it is the first one on show, or the next that stays when that one goes, and the offset changes by what comes
+    /// before it, before the update returns. At the start of the content nothing is kept in place, nor where the program turns
+    /// animations off. Observed by adding, removing and reloading items at three offsets in flow and compositional layouts of
+    /// given and of estimated sizes on Mac Catalyst 27.0, pinned by runCollectionUpdatePlaceTests.
+    @nonobjc private func anchorItem(through update: ListUpdate, before: [Int], after: [Int]) -> (path: RowPath, origin: CGPoint)? {
+        guard isScrolledIn, UIView.areAnimationsEnabled else { return nil }
+        // An item that is loaded again keeps its place.
+        var places = update
+        places.reloadedRows = []
+        let map = places.rowMap(before: before, after: after)
+        // Of two updates before a layout, the second keeps the item of the first, whose cell may be gone to be loaded again.
+        if let anchor = collection.anchor, anchor.offset == contentOffset, let frame = collection.updatedPlaces[anchor.path], let place = map[anchor.path] {
+            return (place, frame.origin)
+        }
+        for (path, cell) in collection.visibleCells.sorted(by: { $0.key < $1.key }) {
+            let frame = placeInContent(of: cell, at: path)
+            if bounds.intersects(frame), let place = map[path] { return (place, frame.origin) }
+        }
+        return nil
+    }
+
+    /// Whether the content is scrolled away from its start.
+    @nonobjc private var isScrolledIn: Bool {
+        contentOffset.y > -adjustedContentInset.top || contentOffset.x > -adjustedContentInset.left
     }
 
     /// Handles a tap on an item: highlight, then select it (or, when several can be selected, deselect a selected
@@ -907,8 +1038,7 @@ extension UICollectionView {
     /// the delegate, and then performs its primary action if the user asked for that. An item that focus moved to is
     /// selected alone.
     @nonobjc func choose(_ path: RowPath, by choice: ListChoice) {
-        let allowed = collection.editing ? collection.allowsSelectionDuringEditing : collection.allowsSelection
-        guard allowed else { return }
+        guard currentAllowance.any else { return }
         let indexPath = IndexPath(path)
         let delegate = collectionDelegate
         // Nothing is pressed when focus moves.
@@ -945,13 +1075,14 @@ extension UICollectionView {
 enum ScrollAlignment {
     case nearest, start, center, end
 
-    /// The offset that shows the span from `low` to `high` in a view `view` points long, kept inside the content.
-    func offset(showing low: CGFloat, _ high: CGFloat, current: CGFloat, view: CGFloat,
+    /// The offset that shows the span from `low` to `high`, or its `centre` in the middle, in a view `view` points long, kept
+    /// inside the content.
+    func offset(showing low: CGFloat, _ high: CGFloat, centre: CGFloat, current: CGFloat, view: CGFloat,
                 insetStart: CGFloat, insetEnd: CGFloat, content: CGFloat) -> CGFloat {
         let target: CGFloat
         switch self {
         case .start: target = low - insetStart
-        case .center: target = (low + high) / 2 - view / 2
+        case .center: target = centre - view / 2
         case .end: target = high - view + insetEnd
         case .nearest:
             if low - insetStart < current { target = low - insetStart }
@@ -962,6 +1093,23 @@ enum ScrollAlignment {
         let lowest = -insetStart
         let highest = max(lowest, content - view + insetEnd)
         return min(max(target, lowest), highest)
+    }
+}
+
+extension UICollectionView {
+    /// What the headers and footers of a section cover of its items where they stay in view.
+    ///
+    /// QUIRK: only those of a compositional layout count, not those of a flow layout that pins them; observed on Mac Catalyst
+    /// 27.0, pinned by runCollectionScrollPlaceTests.
+    @nonobjc func pinnedCover(of section: Int) -> UIEdgeInsets {
+        guard let solution = (collectionViewLayout as? UICollectionViewCompositionalLayout)?.compositional.solution,
+              solution.sections.indices.contains(section) else { return .zero }
+        var cover = UIEdgeInsets.zero
+        for element in solution.sections[section].boundaries where element.pinned {
+            if CompositionalAlignment.isTop(element.alignment) { cover.top += element.frame.height }
+            else if CompositionalAlignment.isBottom(element.alignment) { cover.bottom += element.frame.height }
+        }
+        return cover
     }
 }
 
@@ -1032,13 +1180,13 @@ final class CollectionRecord {
         visibleCells.values.map { $0 as UICollectionReusableView } + Array(visibleSupplementaryViews.values) + Array(decorationViews.values)
     }
     var decorationViews: [SupplementaryKey: UICollectionReusableView] = [:]
+    /// The scroll views of the sections that scroll by themselves.
+    var scrollers: [Int: SectionScroller] = [:]
     var reconfiguring: UICollectionViewCell?
 
     var editing = false
-    var allowsSelection = true
-    var allowsMultipleSelection = false
-    var allowsSelectionDuringEditing = false
-    var allowsMultipleSelectionDuringEditing = false
+    var allowance = SelectionAllowance(allowsOne: true)
+    var allowanceEditing = SelectionAllowance(allowsOne: false)
     /// The selected items, the latest last.
     var selection: [RowPath] = []
 
@@ -1051,6 +1199,10 @@ final class CollectionRecord {
     /// The background the view or its list layout chose, while the program sets none of its own.
     var layoutBackground: UIColor?
     var layingOut = false
+    /// The item an update left in place on the screen, and the offset it did so with, until the cells are laid out.
+    var anchor: (path: RowPath, offset: CGPoint)?
+    /// Where the layout has that item and those of the cells on show since the update, as long.
+    var updatedPlaces: [RowPath: CGRect] = [:]
     /// The views whose content changed since they were measured.
     var remeasured: Set<ObjectIdentifier> = []
     var prefetch = PrefetchWindow()

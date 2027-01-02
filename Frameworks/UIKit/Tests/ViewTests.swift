@@ -218,8 +218,9 @@ func runViewTests() {
     check(right.frame == CGRect(x: 170, y: 10, width: 20, height: 20), "a flexible left margin follows the right edge")
     check(bottom.frame == CGRect(x: 10, y: 130, width: 20, height: 20), "a flexible top margin follows the bottom edge")
     check(centered.frame == CGRect(x: 90, y: 70, width: 20, height: 20), "flexible margins on both sides keep a view centered")
-    // width 30, right margin 60: the 100 points are shared 30:60, one third to the width.
-    check(abs(both.frame.width - (30 + 100.0 * 30 / 90)) < 1e-9 && abs(both.frame.minX - 10) < 1e-9, "the change is shared in proportion to the flexible sizes")
+    // width 30, right margin 60: the 100 points are shared 30:60, one third to the width, whose end goes back to a whole pixel.
+    let pixels = UIScreen.main.scale
+    check(both.frame == CGRect(x: 10, y: 10, width: ((40 + 100.0 * 30 / 90) * pixels).rounded(.down) / pixels - 10, height: 30), "the change is shared in proportion to the flexible sizes")
     container.bounds = CGRect(x: 0, y: 0, width: 100, height: 100)
     check(fill.frame == CGRect(x: 10, y: 10, width: 80, height: 80), "shrinking reverses it")
     container.autoresizesSubviews = false

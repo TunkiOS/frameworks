@@ -624,29 +624,50 @@ extension UIView {
         guard record.autoresizesSubviews else { return }
         ViewRecord.resizing += 1
         defer { ViewRecord.resizing -= 1 }
-        let delta = CGSize(width: new.width - old.width, height: new.height - old.height)
+        let scale = pixelsOfPoint, origin = layer.bounds.origin
         for subview in record.subviews where !subview.record.autoresizing.isEmpty {
-            let mask = subview.record.autoresizing
-            // The view's own rectangle, before its transform: its bounds' size, around its anchor point at its center.
-            let size = subview.layer.bounds.size
-            let center = subview.layer.position
-            let anchor = subview.layer.anchorPoint
-            let x = center.x - size.width * anchor.x - layer.bounds.origin.x
-            let y = center.y - size.height * anchor.y - layer.bounds.origin.y
-            let horizontal = Autoresizing.resize(
-                leading: x, length: size.width, trailing: old.width - (x + size.width), by: delta.width,
-                leadingFlexible: mask.contains(.flexibleLeftMargin), lengthFlexible: mask.contains(.flexibleWidth),
-                trailingFlexible: mask.contains(.flexibleRightMargin))
-            let vertical = Autoresizing.resize(
-                leading: y, length: size.height, trailing: old.height - (y + size.height), by: delta.height,
-                leadingFlexible: mask.contains(.flexibleTopMargin), lengthFlexible: mask.contains(.flexibleHeight),
-                trailingFlexible: mask.contains(.flexibleBottomMargin))
-            var resized = subview.bounds
-            resized.size = CGSize(width: horizontal.length, height: vertical.length)
-            subview.bounds = resized
-            subview.center = CGPoint(x: horizontal.start + layer.bounds.origin.x + horizontal.length * anchor.x,
-                                     y: vertical.start + layer.bounds.origin.y + vertical.length * anchor.y)
+            subview.autoresize(from: old, to: new, origin: origin, scale: scale)
         }
+    }
+
+    /// The pixels of a point where the view is, or on the main screen.
+    @nonobjc var pixelsOfPoint: CGFloat {
+        let scale = traitCollection.displayScale
+        return scale > 0 ? scale : UIScreen.main.scale
+    }
+
+    /// Gives the view its place in a superview of a new size, by its mask.
+    ///
+    /// QUIRK: an axis with nothing but its last margin flexible stays as it is, and the other is brought to whole pixels even
+    /// where the superview has the length it had. What the pixels cut off is kept for the next time, as long as the view is
+    /// where it was put, and the view is given its frame once, if that changed. A transformed view is resized by its frame as
+    /// any other, so one that is turned changes its shape. Observed on Mac Catalyst 27.0, pinned by runAutoresizedPixelTests
+    /// and runTurnedResizeTests.
+    @nonobjc private func autoresize(from old: CGSize, to new: CGSize, origin: CGPoint, scale: CGFloat) {
+        let mask = record.autoresizing, shown = frame
+        let exact = record.autoresized.flatMap { $0.shown == shown ? $0.exact : nil } ?? shown
+        var given = shown, kept = exact
+        if mask.contains(.flexibleLeftMargin) || mask.contains(.flexibleWidth) {
+            let span = Autoresizing.resize(.init(start: exact.minX - origin.x, length: exact.width), from: old.width, to: new.width,
+                                           leadingFlexible: mask.contains(.flexibleLeftMargin), lengthFlexible: mask.contains(.flexibleWidth),
+                                           trailingFlexible: mask.contains(.flexibleRightMargin))
+            let whole = span.onPixels(scale: scale)
+            (kept.origin.x, kept.size.width) = (span.start + origin.x, span.length)
+            (given.origin.x, given.size.width) = (whole.start + origin.x, whole.length)
+        }
+        if mask.contains(.flexibleTopMargin) || mask.contains(.flexibleHeight) {
+            let span = Autoresizing.resize(.init(start: exact.minY - origin.y, length: exact.height), from: old.height, to: new.height,
+                                           leadingFlexible: mask.contains(.flexibleTopMargin), lengthFlexible: mask.contains(.flexibleHeight),
+                                           trailingFlexible: mask.contains(.flexibleBottomMargin))
+            let whole = span.onPixels(scale: scale)
+            (kept.origin.y, kept.size.height) = (span.start + origin.y, span.length)
+            (given.origin.y, given.size.height) = (whole.start + origin.y, whole.length)
+        }
+        if given != shown { frame = given }
+        // A view that is turned or flipped may have another frame than it was given, and what was cut off is added to that one.
+        let now = frame
+        record.autoresized = (now, CGRect(x: now.minX + kept.minX - given.minX, y: now.minY + kept.minY - given.minY,
+                                          width: now.width + kept.width - given.width, height: now.height + kept.height - given.height))
     }
 
     @nonobjc func indexOfSubview(_ view: UIView) -> Int? { record.subviews.firstIndex { $0 === view } }
@@ -776,6 +797,8 @@ final class ViewRecord {
     /// The color last given to the layer for it.
     var shownBackground: CGColor?
     var autoresizing: UIView.AutoresizingMask = []
+    /// The frame the view had once its superview resized it by its mask, and that with what was cut off for whole pixels.
+    var autoresized: (shown: CGRect, exact: CGRect)?
     var autoresizesSubviews = true
     var needsLayout = true
     var laying = false

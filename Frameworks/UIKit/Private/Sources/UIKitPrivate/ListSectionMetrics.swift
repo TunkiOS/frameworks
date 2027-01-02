@@ -41,6 +41,19 @@ public enum ListSectionMetrics {
     /// appearances. Observed on Mac Catalyst 27.0, pinned by `ListSectionMetricsTests` and runCollectionSizingTests.
     public static func headerTopPadding(_ appearance: Appearance) -> CGFloat { appearance == .plain ? 22 : 0 }
 
+    /// The margin at the sides of a list's rows, beside the safe area.
+    ///
+    /// QUIRK: 16 points, 20 in a view wider than 402, but 16 again when both of its sides are in the safe area's insets.
+    /// Observed with lists of 300 to 600 points and six safe areas on Mac Catalyst 27.0, pinned by `ListSectionMetricsTests`
+    /// and runListMarginTests.
+    public static func rowMargin(width: CGFloat, safeLeft: CGFloat, safeRight: CGFloat) -> CGFloat {
+        width > 402 && !(safeLeft > 0 && safeRight > 0) ? 20 : 16
+    }
+
+    /// The margin of a sidebar's rows, and of a plain sidebar's headers, which begin at the view's side.
+    public static let sidebarRowMargin: CGFloat = 7.792
+    public static let sidebarHeaderMargin: CGFloat = 20.779
+
     /// The metrics of a section of a list.
     ///
     /// - Parameters:

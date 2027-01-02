@@ -37,6 +37,8 @@ public struct TextChange: Equatable, Sendable {
     public var inserted: String
     /// Whether it was made at the insertion point or to marked text, and not to a selection or a range.
     public var atInsertionPoint = false
+    /// Whether the selection is another than before.
+    public var movesSelection = true
 }
 
 /// The text, selection and marked text of an editable text.
@@ -139,20 +141,23 @@ public struct TextEditingState: Equatable, Sendable {
     /// QUIRK: wherever it was; observed on Mac Catalyst 27.0, pinned by runTextUndoTests.
     @discardableResult
     public mutating func replaceRange(_ span: TextSpan, with text: String) -> TextChange {
-        let change = replace(span, with: text)
+        let before = selection
+        var change = replace(span, with: text)
         selection = TextSpan(location: change.replaced.location + text.utf16.count, length: 0)
+        change.movesSelection = selection != before
         return change
     }
 
     /// Types text: it replaces the marked text if there is some, else the selection, and the insertion point goes after it.
     @discardableResult
     public mutating func insert(_ text: String) -> TextChange {
-        let target = marked ?? selection, atInsertionPoint = marked != nil || selection.isEmpty
+        let before = selection, target = marked ?? selection, atInsertionPoint = marked != nil || selection.isEmpty
         marked = nil
         markedSelection = nil
         var change = replace(target, with: text)
         change.atInsertionPoint = atInsertionPoint
         selection = TextSpan(location: target.location + text.utf16.count, length: 0)
+        change.movesSelection = selection != before
         return change
     }
 
@@ -183,7 +188,7 @@ public struct TextEditingState: Equatable, Sendable {
     /// it the input method asks for. Empty marked text removes the marking.
     @discardableResult
     public mutating func setMarkedText(_ text: String, selectedRange: TextSpan) -> TextChange {
-        let target = marked ?? selection, atInsertionPoint = marked != nil || selection.isEmpty
+        let before = selection, target = marked ?? selection, atInsertionPoint = marked != nil || selection.isEmpty
         marked = nil
         markedSelection = nil
         var change = replace(target, with: text)
@@ -196,6 +201,7 @@ public struct TextEditingState: Equatable, Sendable {
             markedSelection = inner
         }
         selection = TextSpan(location: target.location + inner.location, length: inner.length)
+        change.movesSelection = selection != before
         return change
     }
 

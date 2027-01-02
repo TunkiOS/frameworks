@@ -55,6 +55,13 @@ public enum TableMetrics {
     /// The side margins of a table in a window that was given none, by its width as it came there, and of the cells of an
     /// inset grouped one.
     public static func sideMargin(width: CGFloat) -> CGFloat { width > 402 ? 20 : 16 }
+    /// The side margins of the cells of an inset grouped table, and of its titles.
+    ///
+    /// QUIRK: 16 points however wide the table is where the safe area leaves out something at both of its sides; observed on
+    /// Mac Catalyst 27.0 with a half to 300 points, pinned by `TableLayoutTests` and runTableSafeAreaTests.
+    public static func rowSideMargin(tableWidth: CGFloat, betweenSafeAreas: Bool) -> CGFloat {
+        betweenSafeAreas ? 16 : sideMargin(width: tableWidth)
+    }
     /// What a row counts for until it is shown and measured: the least height of a list cell,
     /// `ListContentMinimumHeight`'s for a cell in the iPad idiom under Mac Catalyst.
     public static let unmeasuredRowHeight: CGFloat = 40.04
@@ -62,6 +69,9 @@ public enum TableMetrics {
     public static let separatorHeight: CGFloat = 1
     /// A header or footer view that has nothing to measure, in a plain table.
     public static let plainViewHeight: CGFloat = 28
+    /// A plain table's header and footer where the delegate has no view to give.
+    public static let emptyHeaderHeight: CGFloat = 20
+    public static let emptyFooterHeight: CGFloat = 14
     /// The value that leaves a height to the table, `UITableViewAutomaticDimension`.
     public static let automatic: CGFloat = -1
 
@@ -137,14 +147,17 @@ public struct TableLayout: Equatable, Sendable {
         /// Space above the header that belongs to the section.
         public var topPadding: CGFloat
         public var headerHeight: CGFloat
+        /// Whether the section has a header to show, whatever its height.
+        public var hasHeader: Bool
         public var rowHeights: [CGFloat]
         public var footerHeight: CGFloat
         /// Space kept for something that is no row, by the row it is above; the row after the last for the end.
         public var gaps: [Int: CGFloat] = [:]
 
-        public init(topPadding: CGFloat = 0, headerHeight: CGFloat = 0, rowHeights: [CGFloat], footerHeight: CGFloat = 0) {
+        public init(topPadding: CGFloat = 0, headerHeight: CGFloat = 0, hasHeader: Bool = false, rowHeights: [CGFloat], footerHeight: CGFloat = 0) {
             self.topPadding = topPadding
             self.headerHeight = headerHeight
+            self.hasHeader = hasHeader
             self.rowHeights = rowHeights
             self.footerHeight = footerHeight
         }
@@ -180,8 +193,8 @@ public struct TableLayout: Equatable, Sendable {
         /// QUIRK: 16 points, 20 in a table wider than 402, and 8 when the rows reach a side of the table; observed with
         /// margins of 0 to 100 points and widths of 300 to 460 on Mac Catalyst 27.0, pinned by `TableLayoutTests` and
         /// runInsetGroupedMarginTests.
-        public func cellMargin(tableWidth: CGFloat) -> CGFloat {
-            left == 0 || right == 0 ? 8 : TableMetrics.sideMargin(width: tableWidth)
+        public func cellMargin(tableWidth: CGFloat, betweenSafeAreas: Bool = false) -> CGFloat {
+            left == 0 || right == 0 ? 8 : TableMetrics.rowSideMargin(tableWidth: tableWidth, betweenSafeAreas: betweenSafeAreas)
         }
     }
 
@@ -205,22 +218,30 @@ public struct TableLayout: Equatable, Sendable {
         sectionTops = tops
     }
 
-    /// A table of a style laid out with its standard spacing; `headerTopPadding` replaces the space a
-    /// plain table leaves above its headers, and `rowMargins` are the sides of an inset grouped table's rows.
+    /// A table of a style laid out with its standard spacing; `headerTopPadding` is the space
+    /// above its headers, nil for that of a plain table and none in the others, and `rowMargins` are the sides of an inset grouped table's rows.
     public static func styled(_ style: TableStyle, width: CGFloat, sections: [Section],
                               tableHeaderHeight: CGFloat = 0, tableFooterHeight: CGFloat = 0,
-                              headerTopPadding: CGFloat = TableMetrics.plainHeaderTopPadding,
+                              headerTopPadding: CGFloat? = nil,
                               rowMargins: RowMargins = RowMargins()) -> TableLayout {
         var sections = sections
         var top: CGFloat = 0, bottom: CGFloat = 0
         switch style {
         case .plain:
-            for index in sections.indices where sections[index].headerHeight > 0 {
-                sections[index].topPadding = headerTopPadding
+            // QUIRK: a header that is given no height keeps the space above it; observed on Mac Catalyst 27.0, pinned by
+            // groupedTableEnds.
+            for index in sections.indices where sections[index].headerHeight > 0 || sections[index].hasHeader {
+                sections[index].topPadding = headerTopPadding ?? TableMetrics.plainHeaderTopPadding
             }
         case .grouped, .insetGrouped:
-            if let first = sections.first, first.headerHeight == 0 { top = TableMetrics.groupedTopPadding }
-            if !sections.isEmpty { bottom = TableMetrics.groupedBottomPadding }
+            // QUIRK: a header or footer view of the table's, however low, takes the place of these, and so does a title or view
+            // of the first section's that is given no height; observed with views of 0 to 50 points on Mac Catalyst 27.0,
+            // pinned by groupedTableEnds.
+            // QUIRK: the other styles have the space above a header that shows something too, where one is given; observed on
+            // Mac Catalyst 27.0, pinned by groupedHeaderPadding and runHeaderPaddingTests.
+            for index in sections.indices where sections[index].hasHeader { sections[index].topPadding = headerTopPadding ?? 0 }
+            if let first = sections.first, first.headerHeight == 0, !first.hasHeader, tableHeaderHeight <= 0 { top = TableMetrics.groupedTopPadding }
+            if !sections.isEmpty, tableFooterHeight <= 0 { bottom = TableMetrics.groupedBottomPadding }
         }
         return TableLayout(width: width, sections: sections, tableHeaderHeight: tableHeaderHeight,
                            tableFooterHeight: tableFooterHeight, topPadding: top, bottomPadding: bottom,
@@ -281,7 +302,7 @@ public struct TableLayout: Equatable, Sendable {
 
     /// The table's footer view's rectangle.
     public var tableFooterRect: CGRect {
-        CGRect(x: 0, y: contentHeight - tableFooterHeight, width: width, height: tableFooterHeight)
+        CGRect(x: 0, y: contentHeight - bottomPadding - tableFooterHeight, width: width, height: tableFooterHeight)
     }
 
     /// A section's rectangle, padding, header and footer included; empty for one that is not there.
@@ -391,23 +412,26 @@ public struct TableLayout: Equatable, Sendable {
     /// The offset of the content that puts a row at a position in a visible part of `viewHeight`
     /// points, with `insetTop` and `insetBottom` of it covered: its top at the top, its middle in the
     /// middle, its bottom at the bottom, or (for `none`) as little scrolling as shows it.
-    public func offset(toShow path: RowPath, position: TableScrollPosition, current: CGFloat,
-                       viewHeight: CGFloat, insetTop: CGFloat, insetBottom: CGFloat) -> CGFloat {
-        let row = rect(forRow: path)
-        let visible = viewHeight - insetTop - insetBottom
-        var target: CGFloat
+    ///
+    /// QUIRK: a row at the top is below the header that floats there and one at the bottom above such a footer; in the other
+    /// styles the first row of a section brings its header into view and the last one its footer. The middle counts neither.
+    /// Observed with 120 scrolls in six tables on Mac Catalyst 27.0, pinned by scrollingLeavesRoomForHeaders.
+    public func offset(toShow path: RowPath, position: TableScrollPosition, current: CGFloat, viewHeight: CGFloat,
+                       insetTop: CGFloat, insetBottom: CGFloat, style: TableStyle = .plain) -> CGFloat {
+        let row = rect(forRow: path), visible = viewHeight - insetTop - insetBottom
+        var (above, below): (CGFloat, CGFloat) = (0, 0)
+        if sections.indices.contains(path.section) {
+            let section = sections[path.section]
+            if style == .plain || path.row == 0 { above = section.headerHeight }
+            if style == .plain || path.row == section.rowHeights.count - 1 { below = section.footerHeight }
+        }
+        let atTop = row.minY - above - insetTop, atBottom = row.maxY + below - viewHeight + insetBottom
+        let target: CGFloat
         switch position {
-        case .top: target = row.minY - insetTop
+        case .top: target = atTop
         case .middle: target = row.midY - insetTop - visible / 2
-        case .bottom: target = row.maxY - viewHeight + insetBottom
-        case .none:
-            if row.minY < current + insetTop {
-                target = row.minY - insetTop
-            } else if row.maxY > current + viewHeight - insetBottom {
-                target = row.maxY - viewHeight + insetBottom
-            } else {
-                target = current
-            }
+        case .bottom: target = atBottom
+        case .none: target = atTop < current ? atTop : atBottom > current ? atBottom : current
         }
         let low = -insetTop, high = max(low, contentHeight + insetBottom - viewHeight)
         return min(max(target, low), high)
@@ -490,11 +514,13 @@ public enum CellLayout {
     ///   - margin: the space after the accessory: 8 points in a cell alone, 16 or the cell's own margin in a table.
     ///   - leadingMargin: the cell's margin where its content begins, 16 or more.
     ///   - reserved: the width at the trailing edge that the content leaves free.
+    ///   - leadingReserved: the width at the leading edge that content which is not moved in leaves free.
     ///   - editControlSize: the size of the control at the leading edge, or nil for none.
     ///   - indents: whether the content moves in, with or without a control.
     ///   - reorderControlWidth: the width of the reorder control, or nil for none.
     public static func parts(in bounds: CGRect, accessoryType: Int, accessoryViewSize: CGSize?, margin: CGFloat,
-                             leadingMargin: CGFloat = 16, reserved: CGFloat = 0, editControlSize: CGSize? = nil, indents: Bool = false, reorderControlWidth: CGFloat? = nil) -> Parts {
+                             leadingMargin: CGFloat = 16, reserved: CGFloat = 0, leadingReserved: CGFloat = 0, editControlSize: CGSize? = nil,
+                             indents: Bool = false, reorderControlWidth: CGFloat? = nil) -> Parts {
         var parts = Parts(content: bounds)
         var trailing = bounds.maxX - margin
         var contentEnd = bounds.maxX - reserved
@@ -536,12 +562,12 @@ public enum CellLayout {
             default: break
             }
         }
-        var start = bounds.minX
+        var start = bounds.minX + leadingReserved
         if let size = editControlSize {
             parts.editControl = CGRect(x: bounds.minX + leadingMargin - 1, y: bounds.minY + ((bounds.height - 1 - size.height) / 2).rounded(.down),
                                        width: size.width, height: size.height)
         }
-        if editControlSize != nil || indents { start += leadingMargin + editingIndent }
+        if editControlSize != nil || indents { start = bounds.minX + leadingMargin + editingIndent }
         parts.content = CGRect(x: start, y: bounds.minY, width: max(0, contentEnd - start), height: bounds.height)
         return parts
     }

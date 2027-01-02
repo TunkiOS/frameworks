@@ -69,21 +69,28 @@ extension UITableViewCell {
             leadingMargin: margins.leading, trailingMargin: margins.trailing, imageSize: image?.size,
             titleSize: title.sizeThatFits(unlimited),
             detailSize: detailText.isEmpty ? nil : cell.detailTextLabel?.sizeThatFits(unlimited),
-            titlePointSize: title.font?.pointSize ?? 17, textStart: margins.textStart, indentation: indentation)
+            titlePointSize: title.font?.pointSize ?? 17,
+            baselines: (title.font?.ascender ?? 0, cell.detailTextLabel?.font?.ascender ?? 0), textStart: margins.textStart, indentation: indentation)
         title.frame = directed(frames.title, in: content.bounds)
         if let detail = cell.detailTextLabel { detail.frame = frames.detail.map { directed($0, in: content.bounds) } ?? .zero }
         if let frame = frames.image { cell.imageView?.frame = directed(frame, in: content.bounds) }
     }
 
-    /// The space before and after the image and labels in the content view, which are its margins, and the least before
-    /// the text, which is the separator's inset in a table.
-    @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat, textStart: CGFloat) {
-        let margins = sideMargins(of: cell.contentView)
-        guard let table = cell.placement?.table else { return (margins.left, margins.right, 0) }
-        // An automatic inset is where the text after the image starts already.
-        // The text of a row moved in for editing goes by the content's margins alone.
-        let follows = shownImageSize != nil && givenSeparatorInset(in: table) == nil || cell.placement?.contentIsIndented == true
-        return (margins.left, margins.right, follows ? 0 : separatorEnds.left)
+    /// The space before and after the image and labels in the content view, which are its margins, and where the separator
+    /// has the text begin, or nil where the separator goes by the image.
+    @nonobjc var labelMargins: (leading: CGFloat, trailing: CGFloat, textStart: CGFloat?) {
+        let margins = sideMargins(of: cell.contentView), table = cell.placement?.table
+        let isGiven = table.map { givenSeparatorInset(in: $0) != nil } ?? cell.separatorInsetIsSet
+        guard isGiven || shownImageSize == nil else { return (margins.left, margins.right, nil) }
+        // The line is measured from the cell's edge, and the text from that of the content, which the safe area and editing may
+        // move in.
+        var moved: CGFloat = 0
+        if cell.placement?.contentIsIndented == true {
+            moved = directed(cell.contentView.frame, in: restingBounds).minX
+        } else if let free = table?.contentSafeArea {
+            moved = runsRightToLeft ? free.right : free.left
+        }
+        return (margins.left, margins.right, separatorEnds.left - moved)
     }
 
     /// How far the indentation moves the text.
@@ -97,7 +104,7 @@ extension UITableViewCell {
 
     /// The height the image and labels need in a content view of a width.
     @nonobjc func fittingLabelHeight(width: CGFloat) -> CGFloat {
-        guard let title = cell.textLabel else { return CellLabelLayout.minimumHeight }
+        guard let title = cell.textLabel else { return CellLabelLayout.minimumHeight + TableMetrics.separatorHeight - separatorRoom }
         let style = CellLabelLayout.Style(rawValue: cell.style.rawValue) ?? .default
         let margins = labelMargins
         let image = cell.imageView?.image?.size
@@ -108,7 +115,7 @@ extension UITableViewCell {
         let font = title.font ?? .systemFont(ofSize: 17)
         return CellLabelLayout.fittingHeight(
             style: style, imageHeight: image?.height, titleLines: title.numberOfLines, titleHeight: (title.text ?? "").isEmpty ? 0 : title.sizeThatFits(limit).height,
-            detailHeight: detail, lineSpacing: font.lineHeight + font.leading)
+            detailHeight: detail, lineSpacing: font.lineHeight + font.leading, separator: separatorRoom)
     }
 }
 
@@ -156,10 +163,11 @@ extension UITableViewHeaderFooterView {
         let tops = TableMetrics.labelTops(style: TableStyle(rawValue: headerFooter.tableStyle), section: headerFooter.section,
                                           header: headerFooter.isHeader, height: content.bounds.height, text: size.height, detail: shown?.height)
         // QUIRK: in a view that runs as its table does, the text starts at the table's margin on that side, or 16 points from
-        // the table's edge (20 in a table wider than 402) where the margin is less. In one that runs the other way, it starts
+        // the table's edge (20 in a table wider than 402) where the margin is less, and never before its content; the safe
+        // area does not count with the margin. In one that runs the other way, it starts
         // 16 points into the content, or 20 in a wide inset grouped table that has a margin there. Observed on Mac Catalyst
         // 27.0 in tables of every style, both directions, widths of 320 to 1000 and margins of 0 to 40, pinned by
-        // runHeaderLabelTests, runMirroredHeaderTests and runHeaderLabelMarginTests.
+        // runHeaderLabelTests, runMirroredHeaderTests, runHeaderLabelMarginTests and runHeaderSafeAreaTests.
         // Outside a table the text is 15 points in, and not at all where it runs from right to left.
         let mirrored = runsRightToLeft, inner = headerFooter.contentMargins, outer = headerFooter.tableMargins
         let contentMargin = mirrored ? inner.right : inner.left, side = TableMetrics.sideMargin(width: bounds.width)
@@ -167,9 +175,9 @@ extension UITableViewHeaderFooterView {
         if headerFooter.tableStyle < 0 {
             leading = mirrored ? 0 : 15
         } else if mirrored == headerFooter.tableIsMirrored {
-            leading = max(side, contentMargin + (mirrored ? outer.right : outer.left)) - contentMargin
+            leading = max(side, contentMargin, mirrored ? outer.right : outer.left) - contentMargin
         } else {
-            leading = contentMargin > 0 ? side : Self.textInset
+            leading = headerFooter.tableStyle == UITableView.Style.insetGrouped.rawValue && contentMargin > 0 ? headerFooter.rowSideMargin : Self.textInset
         }
         let room = max(0, content.bounds.width - leading - Self.textInset)
         func frame(_ size: CGSize, _ top: CGFloat) -> CGRect {

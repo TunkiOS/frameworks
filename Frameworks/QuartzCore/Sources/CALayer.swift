@@ -437,16 +437,14 @@ extension CALayer {
             return CGRect(x: box.minX + state.position.x, y: box.minY + state.position.y, width: box.width, height: box.height)
         }
         set {
-            // The size a frame of this box takes through the transform's inverse.
-            let t = planar(state.transform)
-            let determinant = abs(t.a * t.d - t.b * t.c)
-            var size = state.bounds.size
-            if determinant > 1e-9 {
-                size = CGSize(width: (abs(t.d * newValue.width) + abs(t.c * newValue.height)) / determinant,
-                              height: (abs(t.b * newValue.width) + abs(t.a * newValue.height)) / determinant)
-            }
-            position = CGPoint(x: newValue.minX + state.anchorPoint.x * newValue.width,
-                               y: newValue.minY + state.anchorPoint.y * newValue.height)
+            // QUIRK: the size goes through the transform's inverse as a pair of lengths, whose signs are then dropped, so under a
+            // turn that is not a quarter one the frame read back is not the one given. A transform without an inverse is
+            // taken as its own. Observed on Mac Catalyst 27.0, pinned by the turned frames in runLayerTests.
+            let planar = planar(state.transform)
+            let turned = CGSize(width: newValue.width, height: newValue.height).applying(planar.inverted())
+            let size = CGSize(width: abs(turned.width), height: abs(turned.height))
+            position = CGPoint(x: newValue.minX + state.anchorPoint.x * newValue.width - planar.tx,
+                               y: newValue.minY + state.anchorPoint.y * newValue.height - planar.ty)
             if size != state.bounds.size {
                 var changed = state.bounds
                 changed.size = size
@@ -508,7 +506,8 @@ extension CALayer {
 
     /// Applies the layer's autoresizing mask along each axis.
     @objc(resizeWithOldSuperlayerSize:) func resize(withOldSuperlayerSize size: CGSize) {
-        guard let parent = superlayer else { return }
+        // A layer without a mask is left alone: its frame set to itself would change the size of one that is turned.
+        guard let parent = superlayer, !autoresizingMask.isEmpty else { return }
         let frame = self.frame
         let mask = autoresizingMask.rawValue
         let x = autoresizedAxis(origin: frame.origin.x, extent: frame.width, oldSize: size.width,

@@ -661,14 +661,26 @@ static const CGFloat CVCDecelerationRateAutomatic = -1;
 - (NSInteger)contentInsetsReference { return _contentInsetsReference; }
 - (void)setContentInsetsReference:(NSInteger)reference { _contentInsetsReference = reference; }
 - (NSInteger)supplementaryContentInsetsReference { return _supplementaryContentInsetsReference; }
-- (void)setSupplementaryContentInsetsReference:(NSInteger)reference { _supplementaryContentInsetsReference = reference; }
+/// QUIRK: any choice here, the automatic one too, stops the boundary items from following the content insets. Observed on
+/// Mac Catalyst 27.0, pinned by CollectionLayoutTests.
+- (void)setSupplementaryContentInsetsReference:(NSInteger)reference {
+    _supplementaryContentInsetsReference = reference;
+    _supplementariesFollowContentInsets = NO;
+}
 - (NSInteger)orthogonalScrollingBehavior { return _orthogonalScrollingBehavior; }
 - (void)setOrthogonalScrollingBehavior:(NSInteger)behavior { _orthogonalScrollingBehavior = behavior; }
 - (UICollectionLayoutSectionOrthogonalScrollingProperties *)orthogonalScrollingProperties { return _orthogonalScrollingProperties; }
 - (NSArray<NSCollectionLayoutBoundarySupplementaryItem *> *)boundarySupplementaryItems { return _boundarySupplementaryItems; }
 - (void)setBoundarySupplementaryItems:(NSArray<NSCollectionLayoutBoundarySupplementaryItem *> *)items { _boundarySupplementaryItems = [items copy]; }
 - (BOOL)supplementariesFollowContentInsets { return _supplementariesFollowContentInsets; }
-- (void)setSupplementariesFollowContentInsets:(BOOL)flag { _supplementariesFollowContentInsets = flag; }
+/// QUIRK: following the content insets beside a reference of their own raises; observed on Mac Catalyst 27.0, pinned by
+/// runContentInsetsReferenceTests in UIKit's tests.
+- (void)setSupplementariesFollowContentInsets:(BOOL)flag {
+    if (flag && _supplementaryContentInsetsReference != 0) {
+        [NSException raise:NSInternalInconsistencyException format:@"The boundary items can't follow the content insets and have a reference for their insets: set one of supplementariesFollowContentInsets and supplementaryContentInsetsReference."];
+    }
+    _supplementariesFollowContentInsets = flag;
+}
 - (nullable NSCollectionLayoutSectionVisibleItemsInvalidationHandler)visibleItemsInvalidationHandler { return _visibleItemsInvalidationHandler; }
 - (void)setVisibleItemsInvalidationHandler:(nullable NSCollectionLayoutSectionVisibleItemsInvalidationHandler)handler { _visibleItemsInvalidationHandler = [handler copy]; }
 - (NSArray<NSCollectionLayoutDecorationItem *> *)decorationItems { return _decorationItems; }

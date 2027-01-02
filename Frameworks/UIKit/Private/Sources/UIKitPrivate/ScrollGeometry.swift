@@ -33,7 +33,7 @@ public struct ContentInsets: Equatable, Hashable, Sendable {
 
 /// How a scroll view folds its safe area into the insets of its content.
 public enum ContentInsetAdjustment: Int, Sendable {
-    /// As `scrollableAxes`, except that the vertical edges are always adjusted.
+    /// As `scrollableAxes`, and the vertical edges too where the view is the main content of a screen with bars.
     case automatic
     /// Only the edges of an axis that scrolls.
     case scrollableAxes
@@ -47,14 +47,15 @@ public enum ContentInsetAdjustment: Int, Sendable {
     /// - Parameters:
     ///   - scrollsHorizontally: whether the content is wider than the view, or the view always bounces sideways.
     ///   - scrollsVertically: the same, for the height.
-    public func adjustment(safeArea: ContentInsets, scrollsHorizontally: Bool, scrollsVertically: Bool) -> ContentInsets {
+    ///   - isMainContent: whether the view is what a controller inside a navigation controller shows first of all.
+    public func adjustment(safeArea: ContentInsets, scrollsHorizontally: Bool, scrollsVertically: Bool, isMainContent: Bool = false) -> ContentInsets {
         switch self {
         case .never:
             return .zero
         case .always:
             return safeArea
         case .automatic, .scrollableAxes:
-            let vertical = self == .automatic || scrollsVertically
+            let vertical = self == .automatic && isMainContent || scrollsVertically
             return ContentInsets(top: vertical ? safeArea.top : 0, left: scrollsHorizontally ? safeArea.left : 0,
                               bottom: vertical ? safeArea.bottom : 0, right: scrollsHorizontally ? safeArea.right : 0)
         }
@@ -92,6 +93,15 @@ public struct ScrollGeometry: Equatable, Sendable {
     /// Whether the content and its insets are taller than the view.
     public var overflowsVertically: Bool { contentSize.height + inset.top + inset.bottom > viewSize.height }
 
+    /// Whether the content alone is wider than the view, which makes it one that scrolls sideways for the safe area.
+    ///
+    /// QUIRK: the content inset does not count: content of 395 points with 10 more at each side in a view of 400 takes no safe
+    /// area in. Observed on Mac Catalyst 27.0, pinned by runScrollableAxisTests.
+    public var contentIsWider: Bool { contentSize.width > viewSize.width }
+
+    /// Whether the content alone is taller than the view.
+    public var contentIsTaller: Bool { contentSize.height > viewSize.height }
+
     /// The offset moved inside the range the content allows.
     public func clamp(_ offset: CGPoint) -> CGPoint {
         let low = minimumOffset, high = maximumOffset
@@ -99,16 +109,22 @@ public struct ScrollGeometry: Equatable, Sendable {
         return CGPoint(x: min(max(offset.x, low.x), high.x) + 0, y: min(max(offset.y, low.y), high.y) + 0)
     }
 
-    /// The offset once the adjusted inset goes from `old` to `new`: content resting at the
+    /// The offset once the adjusted inset goes from `old` to `new` for bars or a refresh control: content resting at the
     /// top or left edge of the old inset rests at the edge of the new one; elsewhere it stays.
-    ///
-    /// QUIRK: observed on Mac Catalyst 27.0 by changing `contentInset` with the offset at the
-    /// old inset's edge and away from it, pinned by `insetChangeKeepsContentAtTheEdge`.
     public static func offset(_ offset: CGPoint, afterInsetChangeFrom old: ContentInsets, to new: ContentInsets) -> CGPoint {
         var moved = offset
         if offset.y == -old.top { moved.y = -new.top }
         if offset.x == -old.left { moved.x = -new.left }
         return moved
+    }
+
+    /// The offset once the safe area has made the adjusted inset `inset` in place of `old`.
+    ///
+    /// QUIRK: the content moves along with the edge wherever it is scrolled to, and is then kept in range; observed on Mac
+    /// Catalyst 27.0 with the offset at the top, near it and at the end, pinned by `safeAreaMovesTheContent` and
+    /// runScrollableAxisTests.
+    public func offset(_ offset: CGPoint, afterSafeAreaChangeFrom old: ContentInsets) -> CGPoint {
+        clamp(CGPoint(x: offset.x + old.left - inset.left, y: offset.y + old.top - inset.top))
     }
 
     /// Whether the offset is inside the range the content allows.

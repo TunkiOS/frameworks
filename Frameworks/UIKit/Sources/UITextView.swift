@@ -330,6 +330,13 @@ extension UITextView {
                       height: ((used.height + inset.top + inset.bottom) * scale).rounded(.up) / scale)
     }
 
+    /// The size of the whole text of a view that does not scroll, wrapped in the width the constraints gave it; a view that
+    /// scrolls has none of its own.
+    @objc public override var intrinsicContentSize: CGSize {
+        guard !isScrollEnabled else { return CGSize(width: UIView.noIntrinsicMetric, height: UIView.noIntrinsicMetric) }
+        return sizeThatFits(CGSize(width: wrapWidth ?? 0, height: 0))
+    }
+
     /// The text laid out by itself in a view of a width, with no limit to its height.
     @nonobjc final func laidOut(width: CGFloat) -> (storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer) {
         let inset = textView.inset
@@ -419,14 +426,19 @@ extension UITextView {
     @objc var hasText: Bool { textView.storage.length > 0 }
 
     /// Types text, line breaks included, in place of the marked text or the selection.
+    ///
+    /// QUIRK: the delegate is not asked about text the program inserts or deletes, also while editing; observed on Mac Catalyst
+    /// 27.0, pinned by runInsertedTextTests.
     @objc(insertText:) func insertText(_ text: String) {
+        let typed = KeyTextInput.takeTyping()
         let target = input.editing.marked ?? input.editing.selection
-        guard mayChange(target, to: text) else { return }
+        guard !typed || mayChange(target, to: text) else { return }
         apply(input.editing.insert(text), typed: true)
     }
 
     /// Deletes the selection, or the character before the insertion point.
     @objc func deleteBackward() {
+        let typed = KeyTextInput.takeTyping()
         let target: TextSpan?
         if let mark = input.editing.marked {
             target = mark.isEmpty ? input.editing.characterSpan(extending: mark.location, forward: false) : mark
@@ -434,7 +446,7 @@ extension UITextView {
             let selection = input.editing.selection
             target = selection.isEmpty ? input.editing.characterSpan(extending: selection.location, forward: false) : selection
         }
-        guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
+        guard let target, !target.isEmpty, !typed || mayChange(target, to: "") else { return }
         if let change = input.editing.deleteBackward() { apply(change, typed: true) }
     }
 
@@ -537,9 +549,14 @@ extension UITextView {
     }
 
     /// Keeps the marked text as ordinary text.
+    /// QUIRK: the delegate hears of the selection twice and of a change, though the text is the same; observed on Mac Catalyst 27.0,
+    /// pinned by runInsertedTextTests.
     @objc func unmarkText() {
+        guard input.editing.marked != nil else { return }
         input.editing.unmarkText()
         setNeedsDisplay()
+        delegate?.textViewDidChangeSelection?(self)
+        toldOfChange()
     }
 
     /// The start of the text.
@@ -925,11 +942,14 @@ extension UITextView {
     /// runTextUndoTests.
     /// - Parameter plain: whether it was set without attributes: then a text with the same letters is no other one to undo.
     @nonobjc final func setContent(_ content: NSAttributedString, plain: Bool = false) {
-        let isSame = plain && content.string == textView.storage.string
+        let isSame = plain && content.string == textView.storage.string, before = input.editing.selection
         if !isSame { extras.undo?.textWasSet() }
         textView.storage.setAttributedString(content)
         if !isSame { input.editing.setText(content.string) }
         textChanged()
+        // QUIRK: the delegate hears of a selection that this moved, and not of the change; observed on Mac Catalyst 27.0, pinned by
+        // runInsertedTextTests.
+        if input.editing.selection != before { delegate?.textViewDidChangeSelection?(self) }
     }
 
     /// Whether the character at an offset breaks the line.
@@ -953,7 +973,7 @@ extension UITextView {
         return delegate?.textView?(self, shouldChangeTextIn: NSRange(location: span.location, length: span.length), replacementText: text) ?? true
     }
 
-    /// Applies a change of the editing model to the text storage; while editing, the delegate and the observers hear of it.
+    /// Applies a change of the editing model to the text storage, and tells the delegate and the observers.
     @nonobjc final func apply(_ change: TextChange, attributed: NSAttributedString? = nil, as kind: TextUndo.Step.Kind = .typing,
                               placeholder: TextPlaceholderChange? = nil, typed: Bool = false) {
         let range = NSRange(location: change.replaced.location, length: change.replaced.length)
@@ -961,7 +981,7 @@ extension UITextView {
         textUndo.record(change, of: undoContent(of: change.replaced), insertedLength: inserted.length, as: kind, placeholder: placeholder)
         textView.storage.replaceCharacters(in: range, with: inserted)
         if typed { forgetAlternatives() }
-        toldOfChange()
+        toldOfChange(selectionMoved: change.movesSelection)
     }
 
     /// The part of a span that is in the text, and what stands there.
@@ -988,15 +1008,15 @@ extension UITextView {
         return made
     }
 
-    /// Lays out again; while editing, the delegate and the observers hear that the text changed.
-    @nonobjc private func toldOfChange() {
+    /// Lays out again, and tells the delegate and the observers that the text changed.
+    /// QUIRK: also while the view is not edited, and of the selection only where it moved; observed on Mac Catalyst 27.0, pinned by
+    /// runInsertedTextTests.
+    @nonobjc private func toldOfChange(selectionMoved: Bool = true) {
         textChanged()
         extras.pointing?.changed()
-        if textView.editing {
-            delegate?.textViewDidChangeSelection?(self)
-            delegate?.textViewDidChange?(self)
-            NotificationCenter.default.post(name: UITextView.textDidChangeNotification, object: self)
-        }
+        if selectionMoved { delegate?.textViewDidChangeSelection?(self) }
+        delegate?.textViewDidChange?(self)
+        NotificationCenter.default.post(name: UITextView.textDidChangeNotification, object: self)
     }
 
     /// Lays out and draws again after the text changed.
@@ -1005,6 +1025,7 @@ extension UITextView {
         setNeedsLayout()
         updateContentSize()
         setNeedsDisplay()
+        if !isScrollEnabled { invalidateIntrinsicContentSize() }
     }
 
     /// Makes the content as wide as the view and as tall as the laid-out text with the insets; without text, as the

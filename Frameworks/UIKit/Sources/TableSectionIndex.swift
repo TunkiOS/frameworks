@@ -95,8 +95,12 @@ final class TableIndexView: UIControl {
 }
 
 extension UITableView {
-    /// The width the cells leave to the index.
-    @nonobjc var sectionIndexWidth: CGFloat { table.sectionIndex == nil ? 0 : TableIndexView.width }
+    /// The width the cells leave to the index, and to the safe area beside it.
+    @nonobjc var sectionIndexWidth: CGFloat {
+        guard table.sectionIndex != nil else { return 0 }
+        let safe = safeAreaInsets
+        return TableIndexView.width + (runsRightToLeft ? safe.left : safe.right)
+    }
 
     /// Asks the data source for the titles when they may have changed, and shows them if there are enough rows.
     @nonobjc func updateSectionIndex() {
@@ -118,7 +122,8 @@ extension UITableView {
     /// Keeps the index over the visible part, before the views that scroll.
     @nonobjc func layOutSectionIndex() {
         guard let index = table.sectionIndex else { return }
-        index.frame = directed(CGRect(x: bounds.maxX - TableIndexView.width, y: bounds.minY, width: TableIndexView.width, height: bounds.height), in: bounds)
+        let width = sectionIndexWidth
+        index.frame = directed(CGRect(x: bounds.maxX - width, y: bounds.minY, width: width, height: bounds.height), in: bounds)
         index.layer.zPosition = 1
         if index.superview !== self { addSubview(index) }
     }

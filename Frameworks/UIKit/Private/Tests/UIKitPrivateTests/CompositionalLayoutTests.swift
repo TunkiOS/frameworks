@@ -138,6 +138,111 @@ import Testing
         #expect(leading.contentSize.height == 480)
     }
 
+    /// Measured on Mac Catalyst 27.0, as the values of the tests after it up to `pinnedHeaders`.
+    @Test func boundariesAtTheSides() {
+        func item(_ kind: String, _ alignment: Int, _ size: (CGFloat, CGFloat), extends: Bool = true) -> CompositionalBoundary {
+            CompositionalBoundary(size: CompositionalSize(width: .absolute(size.0), height: .absolute(size.1)), kind: kind, alignment: alignment,
+                                  extendsBoundary: extends)
+        }
+        func placed(_ items: [CompositionalBoundary], global: Bool = false, vertical: Bool = true, mirrored: Bool = false) -> ([CGRect], CGSize, CGRect) {
+            let cell = CompositionalNode(arrangement: .item, size: CompositionalSize(width: .absolute(200), height: .absolute(100)))
+            let group = CompositionalNode(arrangement: .horizontal, size: CompositionalSize(width: .absolute(200), height: .absolute(100)), subitems: [cell])
+            let section = CompositionalSection(group: group, contentInsets: CompositionalInsets(top: 1, leading: 2, bottom: 3, trailing: 4),
+                                               boundaries: global ? [] : items)
+            var settings = CompositionalConfiguration(vertical: vertical, boundaries: global ? items : [])
+            settings.mirrorsBoundaries = mirrored
+            let made = CompositionalLayoutSolution(sections: [section], counts: [2], container: CGSize(width: 600, height: 600), configuration: settings)
+            return ((global ? made.globals : made.sections[0].boundaries).sorted { $0.kind < $1.kind }.map(\.frame), made.contentSize, made.sections[0].items[0])
+        }
+        func rect(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat = 50, _ height: CGFloat = 20) -> CGRect { CGRect(x: x, y: y, width: width, height: height) }
+        let alignments = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+        #expect(alignments.map { placed([item("h", $0, (50, 20))]).0[0] }
+            == [.zero, rect(274, 0), rect(2, 0), rect(2, 92), rect(2, 204), rect(274, 204), rect(546, 204), rect(546, 92), rect(546, 0)])
+        #expect(alignments.map { placed([item("h", $0, (50, 20), extends: false)]).0[0] }
+            == [.zero, rect(274, 0), rect(2, 0), rect(2, 92), rect(2, 184), rect(274, 184), rect(546, 184), rect(546, 92), rect(546, 0)])
+        #expect(alignments.map { placed([item("h", $0, (50, 20))], vertical: false).0[0] }
+            == [.zero, rect(178, 1), rect(0, 1), rect(0, 289), rect(0, 577), rect(178, 577), rect(406, 577), rect(406, 289), rect(406, 1)])
+        #expect(alignments.map { placed([item("h", $0, (50, 20))], vertical: false).1.width } == [406, 406, 456, 456, 456, 406, 456, 456, 456])
+        let several = placed([item("a", 1, (50, 21)), item("b", 5, (51, 25)), item("c", 7, (52, 29))])
+        #expect(several.0 == [rect(274, 0, 50, 21), rect(273.5, 225, 51, 25), rect(544, 108.5, 52, 29)] && several.1.height == 250)
+        let tall = placed([item("a", 3, (50, 290)), item("b", 1, (51, 21))])
+        #expect(tall.0 == [rect(2, 21, 50, 290), rect(273.5, 0, 51, 21)] && tall.1.height == 311 && tall.2.minY == 22)
+        #expect(placed([item("a", 3, (50, 290), extends: false)]).0 == [rect(2, -43, 50, 290)])
+    }
+
+    /// The layout's own items go by the whole width, and change sides where the text runs from right to left.
+    @Test func layoutsOwnBoundaries() {
+        func placed(_ alignment: Int, vertical: Bool = true, mirrored: Bool = false) -> [CGFloat] {
+            var settings = CompositionalConfiguration(vertical: vertical, boundaries: [
+                CompositionalBoundary(size: CompositionalSize(width: .absolute(50), height: .absolute(20)), kind: "h", alignment: alignment)])
+            settings.mirrorsBoundaries = mirrored
+            var section = listSection()
+            section.margins = CompositionalMargins(start: 30, end: 50)
+            let made = CompositionalLayoutSolution(sections: [section], counts: [1], container: CGSize(width: 600, height: 600), configuration: settings)
+            return [made.globals[0].frame.minX, made.globals[0].frame.minY, made.sections[0].items[0].minX]
+        }
+        #expect((1...8).map { placed($0) } == [[275, 0, 30], [0, 0, 30], [0, 12, 30], [0, 44, 30], [275, 44, 30], [550, 44, 30], [550, 12, 30], [550, 0, 30]])
+        #expect((1...8).map { placed($0, mirrored: true)[0] } == [275, 550, 550, 550, 275, 0, 0, 0])
+    }
+
+    /// An item's own insets take away from its size, and the one towards the section's side from what it moves the content by.
+    @Test func boundariesWithInsets() {
+        func placed(_ alignment: Int, extends: Bool = true) -> [CGFloat] {
+            var section = CompositionalSection(group: listSection().group, contentInsets: CompositionalInsets(top: 1, leading: 2, bottom: 3, trailing: 4))
+            section.boundaries = [CompositionalBoundary(size: CompositionalSize(width: .absolute(100), height: .absolute(20)), kind: "h", alignment: alignment,
+                                                        insets: CompositionalInsets(top: 1, leading: 5, bottom: 2, trailing: 6), extendsBoundary: extends)]
+            let made = solve([section], [1]), frame = made.sections[0].boundaries[0].frame
+            return [frame.minX, frame.minY, frame.width, frame.height, made.sections[0].items[0].minY, made.contentSize.height]
+        }
+        #expect(placed(CompositionalAlignment.topLeading) == [7, 0, 89, 17, 20, 67])
+        #expect(placed(CompositionalAlignment.bottomLeading) == [7, 49, 89, 17, 1, 66])
+        #expect(placed(CompositionalAlignment.topLeading, extends: false) == [7, 1, 89, 17, 1, 48])
+        #expect(placed(CompositionalAlignment.leading) == [7, 15, 89, 17, 1, 48])
+    }
+
+    /// The margins come off both sides before the section's insets, also for groups that scroll across, and the boundary items and
+    /// what is behind the section have margins of their own.
+    @Test func sectionsInMargins() {
+        func placed(_ change: (inout CompositionalSection) -> Void = { _ in }) -> [CGFloat] {
+            let half = CompositionalNode(arrangement: .item, size: CompositionalSize(width: .fractionalWidth(0.5), height: .fractionalHeight(1)))
+            let group = CompositionalNode(arrangement: .horizontal, size: CompositionalSize(width: .fractionalWidth(1), height: .absolute(40)), subitems: [half])
+            var section = CompositionalSection(group: group, contentInsets: CompositionalInsets(top: 1, leading: 2, bottom: 3, trailing: 4))
+            section.boundaries = [CompositionalBoundary(size: CompositionalSize(width: .fractionalWidth(1), height: .absolute(20)), kind: "h", alignment: 1)]
+            section.decorations = [CompositionalDecoration(kind: "d")]
+            section.margins = CompositionalMargins(start: 30, end: 50)
+            section.boundaryMargins = section.margins
+            change(&section)
+            let made = CompositionalLayoutSolution(sections: [section], counts: [2], container: CGSize(width: 600, height: 600)).sections[0]
+            return [made.items[0], made.items[1], made.boundaries[0].frame, made.decorations[0].frame].flatMap { [$0.minX, $0.width] }
+        }
+        #expect(placed() == [32, 257, 289, 257, 32, 514, 30, 520])
+        #expect(placed { $0.supplementariesFollowContentInsets = false } == [32, 257, 289, 257, 30, 520, 30, 520])
+        #expect(placed { $0.supplementariesFollowContentInsets = false; $0.boundaryMargins = CompositionalMargins() } == [32, 257, 289, 257, 0, 600, 0, 600])
+        #expect(placed { $0.orthogonalScrolling = .continuous } == [32, 260, 292, 260, 32, 514, 30, 520])
+    }
+
+    /// Measured on Mac Catalyst 27.0 in a view 300 points wide and 400 high.
+    @Test func pinnedItemsStayInside() {
+        func placed(_ breadth: CGFloat, extends: Bool, offset: CGPoint, alignment: Int = CompositionalAlignment.topTrailing, at scroll: CGFloat = 0) -> CGPoint {
+            let cell = CompositionalNode(arrangement: .item, size: CompositionalSize(width: .fractionalWidth(1), height: .fractionalHeight(1)))
+            let group = CompositionalNode(arrangement: .horizontal, size: CompositionalSize(width: .absolute(breadth), height: .absolute(100)), subitems: [cell])
+            var section = CompositionalSection(group: group, contentInsets: CompositionalInsets(top: 1, leading: 2, bottom: 3, trailing: 4))
+            section.boundaries = [CompositionalBoundary(size: CompositionalSize(width: .absolute(50), height: .absolute(20)), kind: "h", alignment: alignment,
+                                                        offset: offset, extendsBoundary: extends, pinToVisibleBounds: true)]
+            let made = solve([section, section], [8, 8], container: CGSize(width: 300, height: 400))
+            return made.pinnedFrame(of: made.sections[0].boundaries[0], in: 0, visible: CGRect(x: 0, y: scroll, width: 300, height: 400), vertical: true).origin
+        }
+        func point(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+        #expect([0, -10, 10].map { placed(100, extends: true, offset: point($0, 0)) } == [point(246, 0), point(236, 0), point(250, 0)])
+        #expect([0, -60, 60].map { placed(280, extends: false, offset: point($0, 0)) } == [point(230, 0), point(186, 0), point(230, 0)])
+        #expect(placed(100, extends: false, offset: .zero, at: 50) == point(50, 50))
+        #expect(placed(100, extends: false, offset: point(-10, -7), alignment: CompositionalAlignment.topLeading) == .zero)
+        #expect(placed(100, extends: false, offset: point(0, 7), alignment: CompositionalAlignment.bottom, at: 420) == point(50, 784))
+        #expect(placed(100, extends: true, offset: .zero, alignment: CompositionalAlignment.leading) == point(2, 392))
+        // Out of view it is where it would be without being pinned.
+        #expect(placed(100, extends: true, offset: point(10, 0), at: 1000).x == 256)
+    }
+
     @Test func pinnedHeaders() {
         var section = listSection()
         section.boundaries = [CompositionalBoundary(size: CompositionalSize(width: .fractionalWidth(1), height: .absolute(30)), kind: "h",
@@ -147,9 +252,8 @@ import Testing
         #expect(header.zIndex == 1_000_000_001)
         #expect(header.frame == CGRect(x: 0, y: 0, width: 320, height: 30))
         #expect(solution.sections[1].boundaries[0].frame.minY == 118)
-        let sectionFrame = solution.sections[0].frame
-        #expect(solution.pinnedFrame(of: header, in: sectionFrame, visible: CGRect(x: 0, y: 50, width: 320, height: 100), vertical: true).minY == 50)
-        #expect(solution.pinnedFrame(of: header, in: sectionFrame, visible: CGRect(x: 0, y: 100, width: 320, height: 100), vertical: true).minY == 88)
+        #expect(solution.pinnedFrame(of: header, in: 0, visible: CGRect(x: 0, y: 50, width: 320, height: 100), vertical: true).minY == 50)
+        #expect(solution.pinnedFrame(of: header, in: 0, visible: CGRect(x: 0, y: 100, width: 320, height: 100), vertical: true).minY == 88)
     }
 
     @Test func itemSupplementariesAndDecorations() {
@@ -321,6 +425,31 @@ import Testing
         #expect(solution.sections[0].items.map(\.minX) == [0, 44, 99, 165, 0, 88, 187])
         #expect(solution.sections[0].items.map(\.minY) == [0, 0, 0, 0, 51, 51, 51])
         #expect(solution.contentSize.height == 123)
+    }
+
+    @Test func fractionsAreWholePixels() {
+        func items(_ fraction: CGFloat, count: Int, width: CGFloat) -> CompositionalLayoutSolution {
+            let cell = item(.fractionalWidth(fraction), .fractionalHeight(1))
+            return solve([CompositionalSection(group: row(.fractionalWidth(1), .fractionalWidth(fraction), [cell]))], [count],
+                         container: CGSize(width: width, height: 700))
+        }
+        let thirds = items(1.0 / 3, count: 7, width: 500)
+        #expect(thirds.sections[0].items.map(\.minX) == [0, 166.5, 333, 0, 166.5, 333, 0])
+        #expect(thirds.sections[0].items.map(\.minY) == [0, 0, 0, 166.5, 166.5, 166.5, 333])
+        #expect(thirds.sections[0].items.allSatisfy { $0.size == CGSize(width: 166.5, height: 166.5) })
+        #expect(thirds.contentSize.height == 499.5)
+        #expect(items(1.0 / 3, count: 7, width: 390).sections[0].items[2] == CGRect(x: 260, y: 0, width: 130, height: 130))
+        #expect(items(1.0 / 7, count: 7, width: 390).contentSize.height == 55.5)
+        #expect(items(1.0 / 7, count: 7, width: 1000).sections[0].items[6] == CGRect(x: 855, y: 0, width: 142.5, height: 142.5))
+        // What is cut off leaves room for more of them.
+        #expect(items(1.0 / 50, count: 60, width: 390).sections[0].items.filter { $0.minY == 0 }.count == 52)
+        // Lengths in points go to the nearest pixel, the place and the size each by itself.
+        var section = CompositionalSection(group: row(.absolute(100.3), .absolute(33.3), [item(.absolute(33.4), .absolute(33.3))]))
+        section.interGroupSpacing = 2.2
+        section.contentInsets = CompositionalInsets(top: 1.1, leading: 2.3, bottom: 0, trailing: 0)
+        let given = solve([section], [4], container: CGSize(width: 390, height: 700)).sections[0].items
+        #expect(given == [CGRect(x: 2.5, y: 1, width: 33.5, height: 33.5), CGRect(x: 35.5, y: 1, width: 33.5, height: 33.5),
+                          CGRect(x: 69, y: 1, width: 33.5, height: 33.5), CGRect(x: 2.5, y: 36.5, width: 33.5, height: 33.5)])
     }
 
     @Test func dimensionsAndAnchors() {

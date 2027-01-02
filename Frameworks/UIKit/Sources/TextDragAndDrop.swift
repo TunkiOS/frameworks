@@ -443,11 +443,6 @@ extension UITextView: DraggableText, UndoableText {
         let change = input.editing.replace(span, with: text)
         if asking { input.editing.select(TextSpan(location: span.location + text.utf16.count, length: 0)) }
         apply(change, attributed: attributed)
-        // A view that is not being edited tells of dropped text all the same.
-        guard !textView.editing else { return }
-        delegate?.textViewDidChangeSelection?(self)
-        delegate?.textViewDidChange?(self)
-        NotificationCenter.default.post(name: UITextView.textDidChangeNotification, object: self)
     }
 
     @nonobjc final func moveForDrag(_ span: TextSpan, to position: Int) {

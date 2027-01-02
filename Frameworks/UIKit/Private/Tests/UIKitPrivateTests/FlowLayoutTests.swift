@@ -76,6 +76,21 @@ import Testing
         #expect(layout.contentSize == CGSize(width: 360, height: 400))
     }
 
+    /// Measured on Mac Catalyst 27.0 with a safe area of 11, 30, 17 and 50 points and a content inset of 1 at the top.
+    @Test func flowMargins() {
+        func section(_ count: Int) -> FlowSection {
+            FlowSection(itemSizes: Array(repeating: CGSize(width: 150, height: 90), count: count), inset: ContentInsets(top: 1, left: 2, bottom: 3, right: 4),
+                        headerSize: CGSize(width: 10, height: 20), footerSize: CGSize(width: 11, height: 21))
+        }
+        let down = FlowLayout(sections: [section(3), section(1)], breadth: 600, vertical: true, margins: ContentInsets(top: 10, left: 30, bottom: 17, right: 50))
+        #expect(down.itemFrames[0].map(\.minX) == [32, 214, 396] && down.itemFrames.map { $0[0].minY } == [31, 166])
+        #expect(down.headerFrames == [CGRect(x: 0, y: 10, width: 600, height: 20), CGRect(x: 0, y: 145, width: 600, height: 20)])
+        #expect(down.footerFrames[1].minY == 259 && down.contentSize == CGSize(width: 600, height: 297))
+        let along = FlowLayout(sections: [section(3), section(1)], breadth: 599, vertical: false, margins: ContentInsets(top: 10, left: 30, bottom: 17, right: 50))
+        #expect(along.itemFrames[0].map(\.minY) == [11, 130.5, 250] && along.itemFrames.map { $0[0].minX } == [42, 219])
+        #expect(along.headerFrames[0] == CGRect(x: 30, y: 0, width: 10, height: 599) && along.contentSize == CGSize(width: 434, height: 599))
+    }
+
     @Test func queries() {
         let layout = FlowLayout(sections: [FlowSection(itemSizes: uniform(5, CGSize(width: 100, height: 50)))], breadth: 330, vertical: true)
         #expect(layout.item(at: CGPoint(x: 120, y: 70)) == RowPath(section: 0, row: 4))

@@ -50,15 +50,15 @@ private func runSearchBarTypingTests() {
     watcher.begins = true
     check(bar.canBecomeFirstResponder && bar.becomeFirstResponder() && field.isFirstResponder && bar.isFirstResponder, "QUIRK: the bar is first responder while its field is")
     check(watcher.take() == ["shouldBegin", "didBegin"], "the delegate hears of editing")
-    field.insertText("ab")
-    check(bar.text == "ab" && watcher.take() == ["change 0,0 'ab'", "text ab"], "typing is asked for and told")
-    field.deleteBackward()
+    typeKeys("ab")
+    check(bar.text == "ab" && watcher.take() == ["change 0,0 'a'", "text a", "change 1,0 'b'", "text ab"], "typing is asked for and told")
+    typeKeys("<")
     check(watcher.take() == ["change 1,1 ''", "text a"], "deleting too")
     watcher.changes = false
-    field.insertText("z")
+    typeKeys("z")
     check(bar.text == "a" && watcher.take() == ["change 1,0 'z'"], "a refused change is not made")
     watcher.changes = true
-    field.insertText("\n")
+    typeKeys("\n")
     check(watcher.take() == ["search"] && bar.isFirstResponder && bar.text == "a", "QUIRK: the Return key searches and goes on editing")
     bar.text = "new"
     field.text = "newer"
@@ -66,6 +66,11 @@ private func runSearchBarTypingTests() {
     watcher.ends = false
     check(!bar.resignFirstResponder() && bar.isFirstResponder && watcher.take() == ["shouldEnd"], "the delegate can keep editing from ending")
     watcher.ends = true
+    field.insertText("?\n")
+    field.insertText("\n")
+    let inserted = watcher.take()
+    check(inserted == ["text newer? ", "search"] && bar.isFirstResponder, "QUIRK: text the program puts in is told, and not asked for, and a line feed searches: \(inserted)")
+    field.text = "newer"
     check(bar.resignFirstResponder() && !bar.isFirstResponder && watcher.take() == ["shouldEnd", "didEnd"], "and hears of its end")
     field.insertText("!")
     let told = watcher.take()

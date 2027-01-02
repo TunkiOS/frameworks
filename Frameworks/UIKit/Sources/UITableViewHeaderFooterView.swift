@@ -131,12 +131,14 @@ final class HeaderFooterRecord {
     var tableIsMirrored = false
     var floating = false
     var textAlignment = -1
-    /// How far the content view is in from the sides, in an inset grouped table.
+    /// How far the content view is in from the sides, for the rows of an inset grouped table or the safe area.
     var contentMargins = TableLayout.RowMargins()
     /// The side margins of the title the table had the view show, in an inset grouped table.
-    var titleMargin: CGFloat?
-    /// The side margins of a table that is not inset grouped.
+    var titleMargins: TableLayout.RowMargins?
+    /// The side margins of a table that is not inset grouped, beside its safe area.
     var tableMargins: (left: CGFloat, right: CGFloat) = (0, 0)
+    /// The side margin of the table's rows.
+    var rowSideMargin: CGFloat = 16
     /// The margins an inset grouped table gave the view.
     var givenMargins: UIEdgeInsets?
     /// Whether the table made the view for a title.

@@ -91,7 +91,12 @@ extension UITableView {
     /// The height of filler rows; kept, as no filler rows are drawn.
     @objc var fillerRowHeight: CGFloat {
         get { table.fillerRowHeight }
-        set { table.fillerRowHeight = newValue }
+        set {
+            // QUIRK: only a plain table keeps one; observed on Mac Catalyst 27.0, pinned by runFillerRowTests.
+            guard table.style == .plain else { return }
+            table.fillerRowHeight = newValue
+            if table.layout != nil { setNeedsLayout() }
+        }
     }
 
     /// The space above each header of a plain table; automatic by default, which is 22 points.
@@ -101,9 +106,9 @@ extension UITableView {
     }
 
     /// The inset of the rows' separators, which the rows' text follows. Until one is set, or while one of its
-    /// sides is negative, it is automatic: 16 points at the left, and the cell's margin at the right.
+    /// sides is negative, it is automatic: where the text starts at the left, and the cell's margin at the right.
     @objc var separatorInset: UIEdgeInsets {
-        get { table.separatorInset }
+        get { table.separatorInsetIsSet ? table.separatorInset : automaticSeparatorInset }
         set {
             table.separatorInset = newValue
             table.separatorInsetIsSet = newValue.left >= 0 && newValue.right >= 0
@@ -224,7 +229,7 @@ extension UITableView {
         for _ in 0..<4 {
             measureRow(at: path)
             let y = tableLayout.offset(toShow: path, position: position, current: contentOffset.y, viewHeight: bounds.height,
-                                       insetTop: inset.top, insetBottom: inset.bottom)
+                                       insetTop: inset.top, insetBottom: inset.bottom, style: TableStyle(rawValue: table.style.rawValue) ?? .plain)
             if animated || table.heightsAreFixed {
                 setContentOffset(CGPoint(x: contentOffset.x, y: y), animated: animated)
                 return
@@ -373,6 +378,10 @@ extension UITableView {
             table.movement = nil
             setNeedsLayout()
         }
+        if table.editing != editing, !SelectionAllowance.keepsSelection(beginning: editing, normally: table.allowance.amount,
+                                                                        editing: table.allowanceEditing.amount) {
+            keepOnlySelected(nil)
+        }
         table.editing = editing
         for (path, cell) in table.visibleCells.sorted(by: { $0.key < $1.key }) {
             prepareEditing(cell, at: path, animated: animated)
@@ -381,47 +390,46 @@ extension UITableView {
 
     // MARK: Selection
 
+    // QUIRK: allowing several rows allows selecting, allowing none takes that back, and a selection is dropped as several rows
+    // are allowed no longer, by setters that tell no delegate; observed on Mac Catalyst 27.0, pinned by runListSelectionTests.
+
     /// Whether the user can select rows; YES by default.
     @objc var allowsSelection: Bool {
-        get { table.allowsSelection }
-        set { table.allowsSelection = newValue }
+        get { table.allowance.any }
+        set { change(\.allowance, editing: false) { $0.allowAny(newValue) } }
     }
 
     /// Whether the user can select rows while editing; NO by default.
     @objc var allowsSelectionDuringEditing: Bool {
-        get { table.allowsSelectionDuringEditing }
-        set { table.allowsSelectionDuringEditing = newValue }
+        get { table.allowanceEditing.any }
+        set { change(\.allowanceEditing, editing: true) { $0.allowAny(newValue) } }
     }
 
-    /// Whether several rows can be selected. Turning it off keeps only the latest selected row.
+    /// Whether several rows can be selected, which allows selecting too. Turning it off clears the selection.
     @objc var allowsMultipleSelection: Bool {
-        get { table.allowsMultipleSelection }
-        set {
-            table.allowsMultipleSelection = newValue
-            // QUIRK: turning multiple selection off leaves only the row selected last; observed on Mac
-            // Catalyst 27.0 by selecting two rows, reselecting one and turning it off, pinned by
-            // `tableMultipleSelectionOff` in Tests/TableViewTests.swift.
-            if !newValue, let last = table.selection.last { keepOnlySelected(last) }
-        }
+        get { table.allowance.several }
+        set { change(\.allowance, editing: false) { $0.allowSeveral(newValue) } }
     }
 
-    /// Whether several rows can be selected while editing.
+    /// Whether several rows can be selected while editing, which allows selecting then too.
     @objc var allowsMultipleSelectionDuringEditing: Bool {
-        get { table.allowsMultipleSelectionDuringEditing }
-        set { table.allowsMultipleSelectionDuringEditing = newValue }
+        get { table.allowanceEditing.several }
+        set { change(\.allowanceEditing, editing: true) { $0.allowSeveral(newValue) } }
     }
 
     /// The first selected row.
     @objc var indexPathForSelectedRow: IndexPath? { table.selection.min().map(IndexPath.init) }
 
-    /// The selected rows in order, or nil when none is.
+    /// The selected rows in the order they were selected, or nil when none is.
     @objc var indexPathsForSelectedRows: [IndexPath]? {
-        table.selection.isEmpty ? nil : table.selection.sorted().map(IndexPath.init)
+        table.selection.isEmpty ? nil : table.selection.map(IndexPath.init)
     }
 
-    /// Selects a row, or clears the selection for nil, and scrolls to it; the delegate is not told.
+    /// Selects a row, or clears the selection for nil, and scrolls to it; the delegate is not told. Where the table does not
+    /// allow selecting now, nothing happens.
     @objc(selectRowAtIndexPath:animated:scrollPosition:)
     func selectRow(at indexPath: IndexPath?, animated: Bool, scrollPosition: UITableView.ScrollPosition) {
+        guard currentAllowance.any else { return }
         guard let indexPath else {
             keepOnlySelected(nil)
             return
@@ -469,8 +477,13 @@ extension UITableView {
     @objc var separatorStyle: UITableViewCell.SeparatorStyle {
         get { table.separatorStyle }
         set {
+            let changesRoom = (table.separatorStyle == .none) != (newValue == .none)
             table.separatorStyle = newValue
             updateSeparators()
+            if changesRoom, table.layout != nil {
+                table.measuredRows.removeAll()
+                setNeedsLayout()
+            }
         }
     }
 
@@ -492,16 +505,24 @@ extension UITableView {
         }
     }
 
-    /// Whether cell margins follow the readable width; kept.
+    /// Whether the rows, headers and footers keep their content to the readable width; NO by default.
     @objc var cellLayoutMarginsFollowReadableWidth: Bool {
         get { table.cellLayoutMarginsFollowReadableWidth }
-        set { table.cellLayoutMarginsFollowReadableWidth = newValue }
+        set {
+            guard table.cellLayoutMarginsFollowReadableWidth != newValue else { return }
+            table.cellLayoutMarginsFollowReadableWidth = newValue
+            marginsChanged()
+        }
     }
 
-    /// Whether content views stay out of the safe area; kept.
+    /// Whether the content views of rows, headers and footers stay out of the safe area at the sides; YES by default.
     @objc var insetsContentViewsToSafeArea: Bool {
         get { table.insetsContentViewsToSafeArea }
-        set { table.insetsContentViewsToSafeArea = newValue }
+        set {
+            guard table.insetsContentViewsToSafeArea != newValue else { return }
+            table.insetsContentViewsToSafeArea = newValue
+            setNeedsLayout()
+        }
     }
 
     /// A view above the sections, as tall as its frame and as wide as the table.
@@ -728,9 +749,9 @@ extension UITableView {
             let header = supplementaryHeight(section: section, header: true, style: style)
             let footer = supplementaryHeight(section: section, header: false, style: style)
             let heights = placeholderHeights(section: section, rows: rows)
-            sections.append(TableLayout.Section(headerHeight: header, rowHeights: heights, footerHeight: footer))
+            sections.append(TableLayout.Section(headerHeight: header, hasHeader: table.sectionsWithHeader.contains(section), rowHeights: heights, footerHeight: footer))
         }
-        let padding = table.sectionHeaderTopPadding >= 0 ? table.sectionHeaderTopPadding : TableMetrics.plainHeaderTopPadding
+        let padding = table.sectionHeaderTopPadding >= 0 ? table.sectionHeaderTopPadding : nil
         var layout = TableLayout.styled(style, width: bounds.width, sections: sections,
                                         tableHeaderHeight: table.tableHeaderView?.frame.height ?? 0,
                                         tableFooterHeight: table.tableFooterView?.frame.height ?? 0,
@@ -768,6 +789,7 @@ extension UITableView {
             return
         }
         let map = update.rowMap(before: before, after: after)
+        let anchor = anchorRow(through: update, before: before, after: after)
         var moved: [RowPath: UITableViewCell] = [:]
         for (path, cell) in table.visibleCells {
             if let destination = map[path] {
@@ -795,7 +817,48 @@ extension UITableView {
         table.layout = measured
         contentSize = CGSize(width: bounds.width, height: measured.contentHeight)
         setNeedsLayout()
+        if let anchor {
+            let range = adjustedContentInset, lowest = measured.contentHeight + range.bottom - bounds.height
+            let offset = min(measured.rect(forRow: anchor.row).minY - anchor.top, max(lowest, -range.top))
+            scroll.motion.shift(by: CGPoint(x: 0, y: offset - contentOffset.y))
+            moveContent(to: CGPoint(x: contentOffset.x, y: offset))
+        } else {
+            // The content does not move, so new rows above count with their own heights.
+            var next = measured.row(after: nil)
+            while let row = next, let layout = table.layout, layout.rect(forRow: row).minY < contentOffset.y {
+                if table.lastHeights[row] == nil { measureRow(at: row) }
+                next = layout.row(after: row)
+            }
+        }
+        table.held = anchor.map { .row($0.row) } ?? .offset
         layoutIfNeeded()
+        table.held = .visibleRows
+    }
+
+    /// The row an update leaves where it is on the screen, by its new place, and how far its top is below the table's.
+    ///
+    /// QUIRK: it is the first one on show, or the next that stays when that one goes, and the offset changes by what comes
+    /// before it. At the top of the content the offset stays instead, and so it does where the first row is still on show, unless
+    /// the program gives an estimate for the rows, and where the program turns animations off. Observed by adding, removing and
+    /// reloading rows at five offsets in tables of six ways of sizing on Mac Catalyst 27.0, pinned by runTableUpdatePlaceTests.
+    @nonobjc private func anchorRow(through update: ListUpdate, before: [Int], after: [Int]) -> (row: RowPath, top: CGFloat)? {
+        guard UIView.areAnimationsEnabled, let layout = table.layout, contentOffset.y > 0, let first = layout.rows(in: bounds).first else { return nil }
+        if !givesRowEstimates, layout.row(after: nil) == first { return nil }
+        // A row that is loaded again keeps its place.
+        var places = update
+        places.reloadedRows = []
+        let map = places.rowMap(before: before, after: after)
+        var next: RowPath? = first
+        while let row = next {
+            if let place = map[row] { return (place, layout.rect(forRow: first).minY - contentOffset.y) }
+            next = layout.row(after: row)
+        }
+        return nil
+    }
+
+    /// Whether the program estimates the heights of the rows.
+    @nonobjc private var givesRowEstimates: Bool {
+        table.estimatedRowHeight > 0 || tableDelegate?.responds(to: #selector(UITableViewDelegate.tableView(_:estimatedHeightForRowAt:))) == true
     }
 
     /// Takes a cell off the table into its reuse queue and tells the delegate.
@@ -849,15 +912,21 @@ extension UITableView {
         if cell.isEditing != table.editing { cell.setEditing(table.editing, animated: animated) }
     }
 
-    @nonobjc var currentlyAllowsMultipleSelection: Bool {
-        table.editing ? table.allowsMultipleSelectionDuringEditing : table.allowsMultipleSelection
+    @nonobjc var currentAllowance: SelectionAllowance { table.editing ? table.allowanceEditing : table.allowance }
+
+    @nonobjc var currentlyAllowsMultipleSelection: Bool { currentAllowance.several }
+
+    /// Changes what can be selected in editing or out of it, and drops the selection where that is what counts now.
+    @nonobjc func change(_ part: ReferenceWritableKeyPath<TableRecord, SelectionAllowance>, editing: Bool, _ body: (inout SelectionAllowance) -> Void) {
+        let old = table[keyPath: part].amount
+        body(&table[keyPath: part])
+        if table.editing == editing, SelectionAllowance.tableForgets(from: old, to: table[keyPath: part].amount, editing: editing) {
+            keepOnlySelected(nil)
+        }
     }
 
     @nonobjc func select(_ path: RowPath, animated: Bool) {
-        if !table.selection.contains(path) { table.selection.append(path) } else {
-            table.selection.removeAll { $0 == path }
-            table.selection.append(path)
-        }
+        if !table.selection.contains(path) { table.selection.append(path) }
         if let cell = table.visibleCells[path], !cell.isSelected { cell.setSelected(true, animated: animated) }
     }
 
@@ -887,8 +956,7 @@ extension UITableView {
     /// delegate, and then performs its primary action if the user asked for that. A row that focus moved to is
     /// selected alone.
     @nonobjc func choose(_ row: RowPath, by choice: ListChoice) {
-        let allowed = table.editing ? table.allowsSelectionDuringEditing : table.allowsSelection
-        guard allowed else { return }
+        guard currentAllowance.any else { return }
         let delegate = tableDelegate
         var indexPath = IndexPath(row)
         if choice == .focus {
@@ -994,8 +1062,10 @@ final class TableRecord {
     var estimatedSectionHeaderHeight = TableMetrics.automatic
     var estimatedSectionFooterHeight = TableMetrics.automatic
     var fillerRowHeight: CGFloat = 0
+    /// The lines of the empty rows below the content.
+    var fillerLines: [UIView] = []
     var sectionHeaderTopPadding = TableMetrics.automatic
-    var separatorInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)
+    var separatorInset = UIEdgeInsets.zero
     var separatorInsetIsSet = false
     var separatorInsetReference = UITableView.SeparatorInsetReference.fromCellEdges
     var selfSizingInvalidation = UITableView.SelfSizingInvalidation.enabled
@@ -1037,6 +1107,8 @@ final class TableRecord {
     var pendingHeaderViews: [Int: UIView?] = [:]
     var pendingFooterViews: [Int: UIView?] = [:]
     var headerTitles: [Int: String] = [:]
+    /// The sections that have a header to show, whatever its height.
+    var sectionsWithHeader: Set<Int> = []
     var footerTitles: [Int: String] = [:]
     /// The rows whose heights are known; the others count for estimates.
     var measuredRows: Set<RowPath> = []
@@ -1045,16 +1117,16 @@ final class TableRecord {
     /// Whether no row is measured: all have the table's height, or estimates are off.
     var heightsAreFixed = false
     var layingOut = false
+    /// What stays in place on the screen as the rows are measured after an update.
+    var held = TableHeldPlace.visibleRows
     var swipes: SwipeActionsController?
     /// The row being dragged by its reorder control.
     var movement: TableMovement?
     var reconfiguring: UITableViewCell?
 
     var editing = false
-    var allowsSelection = true
-    var allowsSelectionDuringEditing = false
-    var allowsMultipleSelection = false
-    var allowsMultipleSelectionDuringEditing = false
+    var allowance = SelectionAllowance(allowsOne: true)
+    var allowanceEditing = SelectionAllowance(allowsOne: false)
     /// The selected rows, the latest last.
     var selection: [RowPath] = []
 

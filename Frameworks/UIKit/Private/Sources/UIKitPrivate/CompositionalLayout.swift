@@ -189,8 +189,8 @@ public enum CompositionalAlignment {
     public static let none = 0, top = 1, topLeading = 2, leading = 3, bottomLeading = 4, bottom = 5, bottomTrailing = 6,
                       trailing = 7, topTrailing = 8
 
-    static func isTop(_ a: Int) -> Bool { a == top || a == topLeading || a == topTrailing }
-    static func isBottom(_ a: Int) -> Bool { a == bottom || a == bottomLeading || a == bottomTrailing }
+    public static func isTop(_ a: Int) -> Bool { a == top || a == topLeading || a == topTrailing }
+    public static func isBottom(_ a: Int) -> Bool { a == bottom || a == bottomLeading || a == bottomTrailing }
     static func isLeading(_ a: Int) -> Bool { a == leading || a == topLeading || a == bottomLeading }
     static func isTrailing(_ a: Int) -> Bool { a == trailing || a == topTrailing || a == bottomTrailing }
 }
@@ -201,12 +201,15 @@ public struct CompositionalBoundary: Equatable, Sendable {
     public var kind: String
     public var alignment: Int
     public var offset: CGPoint
+    /// What the view leaves free inside its size.
+    public var insets: CompositionalInsets
     public var extendsBoundary: Bool
     public var pinToVisibleBounds: Bool
     public var zIndex: Int
 
-    public init(size: CompositionalSize, kind: String, alignment: Int, offset: CGPoint = .zero, extendsBoundary: Bool = true,
-                pinToVisibleBounds: Bool = false, zIndex: Int = 1) {
+    public init(size: CompositionalSize, kind: String, alignment: Int, offset: CGPoint = .zero, insets: CompositionalInsets = .zero,
+                extendsBoundary: Bool = true, pinToVisibleBounds: Bool = false, zIndex: Int = 1) {
+        self.insets = insets
         self.size = size
         self.kind = kind
         self.alignment = alignment
@@ -289,6 +292,13 @@ public enum CompositionalOrthogonalScrolling: Int, Sendable {
     case none, continuous, continuousGroupLeadingBoundary, paging, groupPaging, groupPagingCentered
 }
 
+/// What the safe area or the margins of a view leave free at the two sides across the scrolling direction.
+public struct CompositionalMargins: Equatable, Sendable {
+    public var start, end: CGFloat
+
+    public init(start: CGFloat = 0, end: CGFloat = 0) { (self.start, self.end) = (start, end) }
+}
+
 /// A section's description.
 public struct CompositionalSection {
     public var group: CompositionalNode
@@ -300,6 +310,10 @@ public struct CompositionalSection {
     public var supplementariesFollowContentInsets: Bool
     /// The space before the section's headers.
     public var spaceBefore: CGFloat = 0
+    /// What is kept free across the scrolling direction, before the section's own insets, for its groups.
+    public var margins = CompositionalMargins()
+    /// The same for its boundary items where they do not follow the section's insets, and for what is behind it.
+    public var boundaryMargins = CompositionalMargins()
 
     public init(group: CompositionalNode, contentInsets: CompositionalInsets = .zero, interGroupSpacing: CGFloat = 0,
                 orthogonalScrolling: CompositionalOrthogonalScrolling = .none, boundaries: [CompositionalBoundary] = [],
@@ -355,6 +369,11 @@ public struct CompositionalPlacedSection: Equatable, Sendable {
     public var estimatedHeights: Set<Int> = []
     /// Boundary kinds whose size the view is asked for.
     public var estimatedBoundaries: Set<String> = []
+    /// The length across, from the container's side, that pinned items keep to; nil for the whole container.
+    public var pinnedRoom: CGFloat?
+    /// Where the items of a section that scrolls by itself are on show, and where it scrolls to.
+    public var scrollFrame: CGRect = .zero
+    public var scrollRoom: SectionScrollRoom?
 
     public init() {}
 }
@@ -364,6 +383,8 @@ public struct CompositionalConfiguration {
     public var vertical: Bool
     public var interSectionSpacing: CGFloat
     public var boundaries: [CompositionalBoundary]
+    /// Whether the boundary items are placed from right to left; the sections never are.
+    public var mirrorsBoundaries = false
 
     public init(vertical: Bool = true, interSectionSpacing: CGFloat = 0, boundaries: [CompositionalBoundary] = []) {
         self.vertical = vertical
@@ -398,22 +419,10 @@ public struct CompositionalLayoutSolution: Equatable, Sendable {
                 scale: CGFloat = 2) {
         let vertical = configuration.vertical
         let solver = SectionSolver(container: container, vertical: vertical, measured: measured, scale: max(scale, 1))
-        var along: CGFloat = 0
-        let globalStart = configuration.boundaries.filter { vertical ? CompositionalAlignment.isTop($0.alignment) : CompositionalAlignment.isLeading($0.alignment) }
-        let globalEnd = configuration.boundaries.filter { vertical ? CompositionalAlignment.isBottom($0.alignment) : CompositionalAlignment.isTrailing($0.alignment) }
-        var kindCounts: [String: Int] = [:]
-        func placeGlobal(_ boundary: CompositionalBoundary) {
-            let size = solver.boundarySize(boundary, across: vertical ? container.width : container.height, section: -1)
-            let frame = vertical ? CGRect(x: boundary.offset.x, y: along + boundary.offset.y, width: size.width, height: size.height)
-                                 : CGRect(x: along + boundary.offset.x, y: boundary.offset.y, width: size.width, height: size.height)
-            let index = kindCounts[boundary.kind, default: 0]
-            kindCounts[boundary.kind] = index + 1
-            globals.append(CompositionalElement(kind: boundary.kind, item: nil, index: index, frame: solver.snap(frame),
-                                                zIndex: boundary.zIndex + (boundary.pinToVisibleBounds ? 1_000_000_000 : 0),
-                                                pinned: boundary.pinToVisibleBounds, alignment: boundary.alignment))
-            if boundary.extendsBoundary { along += vertical ? size.height : size.width }
-        }
-        globalStart.forEach(placeGlobal)
+        let across = vertical ? container.width : container.height
+        var edges = BoundaryPlacer(solver: solver, boundaries: configuration.boundaries, section: -1, across: 0, room: across)
+        var along = edges.placeStarts(at: 0)
+        let first = along
         for (index, description) in descriptions.enumerated() {
             if index > 0 { along += configuration.interSectionSpacing }
             let count = index < counts.count ? counts[index] : 0
@@ -428,17 +437,38 @@ public struct CompositionalLayoutSolution: Equatable, Sendable {
             sections.append(placed)
             along = vertical ? placed.frame.maxY : placed.frame.maxX
         }
-        globalEnd.forEach(placeGlobal)
+        along = edges.placeOthers(from: 0, body: first..<max(first, along))
+        globals = edges.placed
+        // QUIRK: the layout's own boundary items change sides with the direction, though nothing in a section does; observed on
+        // Mac Catalyst 27.0 with every alignment of a layout that scrolls down, pinned by layoutsOwnBoundaries.
+        if configuration.mirrorsBoundaries, vertical {
+            for index in globals.indices { globals[index].frame.origin.x = container.width - globals[index].frame.maxX }
+        }
         let length = (along * solver.scale).rounded(.up) / solver.scale
         contentSize = vertical ? CGSize(width: container.width, height: max(0, length))
                                : CGSize(width: max(0, length), height: container.height)
     }
 
     /// Where a pinned boundary element is with the visible part of the layout at a rectangle.
-    public func pinnedFrame(of element: CompositionalElement, in sectionFrame: CGRect?, visible: CGRect, vertical: Bool) -> CGRect {
+    ///
+    /// QUIRK: one whose section is in view also stays within the section and, across, within the container, whatever its offset
+    /// is; in a section that no boundary item makes longer, within a length as long as its groups are, counted from the
+    /// container's side. Observed on Mac Catalyst 27.0 with groups of four widths, two insets and offsets to both sides, pinned
+    /// by pinnedItemsStayInside.
+    public func pinnedFrame(of element: CompositionalElement, in section: Int?, visible: CGRect, vertical: Bool) -> CGRect {
         guard element.pinned else { return element.frame }
         var frame = element.frame
-        let limit = sectionFrame ?? CGRect(origin: .zero, size: contentSize)
+        let placed = section.map { sections[$0] }
+        let limit = placed?.frame ?? CGRect(origin: .zero, size: contentSize)
+        func kept() -> CGRect {
+            if limit.intersects(visible) {
+                let across = placed?.pinnedRoom ?? (vertical ? contentSize.width : contentSize.height)
+                func within(_ value: CGFloat, _ length: CGFloat, _ low: CGFloat, _ high: CGFloat) -> CGFloat { max(low, min(value, high - length)) }
+                frame.origin.x = vertical ? within(frame.minX, frame.width, 0, across) : within(frame.minX, frame.width, limit.minX, limit.maxX)
+                frame.origin.y = vertical ? within(frame.minY, frame.height, limit.minY, limit.maxY) : within(frame.minY, frame.height, 0, across)
+            }
+            return frame
+        }
         let atEnd = vertical ? CompositionalAlignment.isBottom(element.alignment) : CompositionalAlignment.isTrailing(element.alignment)
         if vertical {
             if atEnd {
@@ -453,7 +483,89 @@ public struct CompositionalLayoutSolution: Equatable, Sendable {
                 frame.origin.x = min(max(frame.minX, visible.minX), limit.maxX - frame.width)
             }
         }
-        return frame
+        return kept()
+    }
+}
+
+/// Places the boundary items of a section, or of a whole layout.
+struct BoundaryPlacer {
+    let solver: SectionSolver
+    let boundaries: [CompositionalBoundary]
+    /// The section, or -1 for the layout.
+    let section: Int
+    /// Where the items' room across the scrolling direction starts, and how much there is.
+    let across, room: CGFloat
+    var placed: [CompositionalElement] = []
+    var estimated: Set<String> = []
+    var counts: [String: Int] = [:]
+
+    init(solver: SectionSolver, boundaries: [CompositionalBoundary], section: Int, across: CGFloat, room: CGFloat) {
+        (self.solver, self.boundaries, self.section, self.across, self.room) = (solver, boundaries, section, across, room)
+    }
+
+    private var vertical: Bool { solver.vertical }
+
+    func isStart(_ item: CompositionalBoundary) -> Bool {
+        vertical ? CompositionalAlignment.isTop(item.alignment) : CompositionalAlignment.isLeading(item.alignment)
+    }
+    func isEnd(_ item: CompositionalBoundary) -> Bool {
+        vertical ? CompositionalAlignment.isBottom(item.alignment) : CompositionalAlignment.isTrailing(item.alignment)
+    }
+    private func length(_ size: CGSize) -> CGFloat { vertical ? size.height : size.width }
+    private func offset(_ item: CompositionalBoundary) -> CGFloat { vertical ? item.offset.y : item.offset.x }
+
+    /// Puts an item at a place along the scrolling direction; its alignment says where it is across.
+    private mutating func put(_ item: CompositionalBoundary, size: CGSize, along: CGFloat) {
+        let breadth = vertical ? size.width : size.height
+        let before = vertical ? CompositionalAlignment.isLeading(item.alignment) : CompositionalAlignment.isTop(item.alignment)
+        let after = vertical ? CompositionalAlignment.isTrailing(item.alignment) : CompositionalAlignment.isBottom(item.alignment)
+        let side = across + (before ? 0 : after ? room - breadth : (room - breadth) / 2) + (vertical ? item.offset.x : item.offset.y)
+        let origin = vertical ? CGPoint(x: side, y: along + offset(item)) : CGPoint(x: along + offset(item), y: side)
+        let none = item.alignment == CompositionalAlignment.none
+        let index = counts[item.kind, default: 0]
+        counts[item.kind] = index + 1
+        placed.append(CompositionalElement(kind: item.kind, item: nil, index: index,
+                                           frame: none ? .zero : solver.snap(item.insets.inset(CGRect(origin: origin, size: size))),
+                                           zIndex: item.zIndex + (item.pinToVisibleBounds ? 1_000_000_000 : 0),
+                                           pinned: item.pinToVisibleBounds, alignment: item.alignment))
+        if item.size.width.isEstimated || item.size.height.isEstimated { estimated.insert(item.kind) }
+    }
+
+    /// Places the items at the start that move the content, and answers where the content begins.
+    ///
+    /// QUIRK: each ends where the content begins, moved by its offset, and the section begins with the one that reaches furthest,
+    /// counted without what its insets leave free at that side; those at the end are the same the other way round. Observed on
+    /// Mac Catalyst 27.0 with one and two items, offsets either way and insets, pinned by boundariesWithOffsets and
+    /// boundariesWithInsets.
+    mutating func placeStarts(at start: CGFloat) -> CGFloat {
+        let items = boundaries.filter { isStart($0) && $0.extendsBoundary }.map { ($0, solver.boundarySize($0, across: room, section: section)) }
+        let depth = items.map { length($0.1) - (vertical ? $0.0.insets.top : $0.0.insets.leading) - offset($0.0) }.reduce(0, max)
+        for (item, size) in items { put(item, size: size, along: start + depth - length(size)) }
+        return start + depth
+    }
+
+    /// Places every other item, and answers where the whole ends.
+    ///
+    /// QUIRK: one at a side is in the middle of the content, which is made as long as it where it moves the content, and one
+    /// without an alignment has no size; observed on Mac Catalyst 27.0 with every alignment in both scrolling directions, pinned
+    /// by boundariesAtTheSides.
+    mutating func placeOthers(from start: CGFloat, body: Range<CGFloat>) -> CGFloat {
+        let sides = boundaries.filter { !isStart($0) && !isEnd($0) && $0.extendsBoundary && $0.alignment != CompositionalAlignment.none }
+            .map { length(solver.boundarySize($0, across: room, section: section)) }
+        let body = body.lowerBound..<max(body.upperBound, body.lowerBound + (sides.max() ?? 0))
+        var end = body.upperBound
+        for item in boundaries where isEnd(item) && item.extendsBoundary {
+            let size = solver.boundarySize(item, across: room, section: section)
+            put(item, size: size, along: body.upperBound)
+            end = max(end, body.upperBound + length(size) - (vertical ? item.insets.bottom : item.insets.trailing) + offset(item))
+        }
+        for item in boundaries where !(item.extendsBoundary && (isStart(item) || isEnd(item))) {
+            let size = solver.boundarySize(item, across: room, section: section), long = length(size)
+            put(item, size: size, along: isEnd(item) ? body.upperBound - long : isStart(item) ? start
+                : (body.lowerBound + body.upperBound - long) / 2)
+        }
+        placed.sort { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+        return end
     }
 }
 
@@ -467,10 +579,25 @@ struct SectionSolver {
     func snap(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
     func floorToPixel(_ value: CGFloat) -> CGFloat { (value * scale).rounded(.down) / scale }
 
-    /// A frame with both edges on the pixel grid.
+    /// A frame whose origin and size are whole pixels, each by itself, so that equal items stay equal.
     func snap(_ rect: CGRect) -> CGRect {
-        let minX = snap(rect.minX), minY = snap(rect.minY)
-        return CGRect(x: minX, y: minY, width: snap(rect.maxX) - minX, height: snap(rect.maxY) - minY)
+        CGRect(x: snap(rect.minX), y: snap(rect.minY), width: snap(rect.width), height: snap(rect.height))
+    }
+
+    /// The size of a group or an item, whose fractions of its container are cut down to whole pixels.
+    ///
+    /// QUIRK: three items of a third of 500 points are 166.5 points wide and stand at 0, 166.5 and 333, and a group a third
+    /// of that width tall is 166.5 tall; lengths given in points are not cut. Observed with 44 layouts on Mac Catalyst 27.0
+    /// (two pixels to a point), pinned by fractionsAreWholePixels.
+    func wholePixels(_ size: CompositionalSize, in room: CGSize) -> CGSize {
+        func length(_ dimension: CompositionalDimension) -> CGFloat {
+            let length = dimension.resolved(in: room)
+            switch dimension {
+            case .fractionalWidth, .fractionalHeight: return floorToPixel(length + 0.0001)
+            default: return length
+            }
+        }
+        return CGSize(width: length(size.width), height: length(size.height))
     }
 
     func boundarySize(_ boundary: CompositionalBoundary, across: CGFloat, section: Int) -> CGSize {
@@ -487,29 +614,16 @@ struct SectionSolver {
         var placed = CompositionalPlacedSection()
         placed.items = Array(repeating: .zero, count: count)
         placed.itemZIndex = Array(repeating: description.decorations.isEmpty ? 0 : 1, count: count)
-        let insets = description.contentInsets
-        let follow = description.supplementariesFollowContentInsets
+        let insets = description.contentInsets, margins = description.margins, outer = description.boundaryMargins
         // The extent across the scrolling direction, and where it starts, of the section's content.
         let fullAcross = vertical ? container.width : container.height
-        let contentAcrossStart = vertical ? insets.leading : insets.top
-        let contentAcross = max(0, fullAcross - (vertical ? insets.leading + insets.trailing : insets.top + insets.bottom))
-        let boundaryAcrossStart = follow ? contentAcrossStart : 0
-        let boundaryAcross = follow ? contentAcross : fullAcross
-
-        func isStart(_ b: CompositionalBoundary) -> Bool {
-            vertical ? CompositionalAlignment.isTop(b.alignment) : CompositionalAlignment.isLeading(b.alignment)
-        }
-        func isEnd(_ b: CompositionalBoundary) -> Bool {
-            vertical ? CompositionalAlignment.isBottom(b.alignment) : CompositionalAlignment.isTrailing(b.alignment)
-        }
-        /// The offset across of a boundary item of a length, for its alignment.
-        func acrossOffset(_ b: CompositionalBoundary, length: CGFloat) -> CGFloat {
-            let before = vertical ? CompositionalAlignment.isLeading(b.alignment) : CompositionalAlignment.isTop(b.alignment)
-            let after = vertical ? CompositionalAlignment.isTrailing(b.alignment) : CompositionalAlignment.isBottom(b.alignment)
-            if before { return boundaryAcrossStart }
-            if after { return boundaryAcrossStart + boundaryAcross - length }
-            return boundaryAcrossStart + (boundaryAcross - length) / 2
-        }
+        let contentAcrossStart = margins.start + (vertical ? insets.leading : insets.top)
+        let contentAcross = max(0, fullAcross - margins.start - margins.end
+                                - (vertical ? insets.leading + insets.trailing : insets.top + insets.bottom))
+        let follow = description.supplementariesFollowContentInsets
+        var edges = BoundaryPlacer(solver: self, boundaries: description.boundaries, section: section,
+                                   across: follow ? contentAcrossStart : outer.start,
+                                   room: follow ? contentAcross : max(0, fullAcross - outer.start - outer.end))
         func rect(along: CGFloat, across: CGFloat, size: CGSize) -> CGRect {
             vertical ? CGRect(x: across, y: along, width: size.width, height: size.height)
                      : CGRect(x: along, y: across, width: size.width, height: size.height)
@@ -517,38 +631,18 @@ struct SectionSolver {
         func alongLength(_ size: CGSize) -> CGFloat { vertical ? size.height : size.width }
         func acrossLength(_ size: CGSize) -> CGFloat { vertical ? size.width : size.height }
 
-        var kindCounts: [String: Int] = [:]
-        var pending: [(CompositionalBoundary, CGSize)] = []
-        func addBoundary(_ b: CompositionalBoundary, frame: CGRect) {
-            let index = kindCounts[b.kind, default: 0]
-            kindCounts[b.kind] = index + 1
-            placed.boundaries.append(CompositionalElement(kind: b.kind, item: nil, index: index, frame: snap(frame),
-                                                          zIndex: b.zIndex + (b.pinToVisibleBounds ? 1_000_000_000 : 0),
-                                                          pinned: b.pinToVisibleBounds, alignment: b.alignment))
-            if b.size.width.isEstimated || b.size.height.isEstimated { placed.estimatedBoundaries.insert(b.kind) }
-        }
-
-        var along = start + description.spaceBefore
-        func alongOffset(_ b: CompositionalBoundary) -> CGFloat { vertical ? b.offset.y : b.offset.x }
-        // Boundary items at the start that move the content.
-        // QUIRK: each ends where the content begins, moved by its offset, and the section begins with the one that reaches
-        // furthest; those at the end are the same the other way round. Observed on Mac Catalyst 27.0 with one and two items and
-        // offsets either way, pinned by boundariesWithOffsets.
-        let starts = description.boundaries.filter { isStart($0) && $0.extendsBoundary }.map { ($0, boundarySize($0, across: boundaryAcross, section: section)) }
-        let startDepth = starts.map { alongLength($0.1) - alongOffset($0.0) }.reduce(0, max)
-        for (b, size) in starts {
-            addBoundary(b, frame: rect(along: along + startDepth - alongLength(size) + alongOffset(b),
-                                       across: acrossOffset(b, length: acrossLength(size)) + (vertical ? b.offset.x : b.offset.y), size: size))
-        }
-        along += startDepth
+        var along = edges.placeStarts(at: start + description.spaceBefore)
+        let first = along
+        let orthogonal = description.orthogonalScrolling != .none
+        var groupBreadth: CGFloat = 0
+        var groups: [SectionScrollRoom.Group] = []
 
         if count > 0 {
             along += vertical ? insets.top : insets.leading
-            let orthogonal = description.orthogonalScrolling != .none
-            // QUIRK: the groups of a section that scrolls across are measured by the whole container, and not by what the
-            // section's insets leave of it; observed on Mac Catalyst 27.0 with groups of 0.4, 0.45 and 0.9 of the width and every
+            // QUIRK: the groups of a section that scrolls across are measured by the container, and not by what the
+            // section's own insets leave of it; observed on Mac Catalyst 27.0 with groups of 0.4, 0.45 and 0.9 of the width and every
             // kind of scrolling, pinned by orthogonalGroupsTakeTheContainersWidth.
-            let room = orthogonal ? fullAcross : contentAcross
+            let room = orthogonal ? max(0, fullAcross - margins.start - margins.end) : contentAcross
             let contentRoom = vertical ? CGSize(width: room, height: container.height) : CGSize(width: container.width, height: room)
             var cursor = 0
             var groupAlong = along
@@ -557,7 +651,7 @@ struct SectionSolver {
             var first = true
             while cursor < count {
                 let before = cursor
-                let groupSize = description.group.size.resolved(in: contentRoom)
+                let groupSize = wholePixels(description.group.size, in: contentRoom)
                 if !first {
                     if orthogonal { groupAcross += description.interGroupSpacing } else { groupAlong += description.interGroupSpacing }
                 }
@@ -578,49 +672,45 @@ struct SectionSolver {
                     placed.supplementaries.append(element)
                 }
                 if cursor == before { break }
+                groupBreadth = max(groupBreadth, acrossLength(frame.size))
                 let length = cursor >= count && outcome.partial
                     ? partialLength(of: description.group, size: groupSize, frame: frame, from: before, section: section, reached: sink)
                     : alongLength(frame.size)
                 if orthogonal {
+                    groups.append(SectionScrollRoom.Group(start: groupAcross, end: groupAcross + acrossLength(frame.size)))
                     groupAcross += acrossLength(frame.size)
                     deepest = max(deepest, length)
                 } else {
                     groupAlong += length
                 }
             }
+            if orthogonal {
+                placed.scrollFrame = rect(along: along, across: contentAcrossStart, size: vertical ? CGSize(width: contentAcross, height: deepest)
+                                                                                                   : CGSize(width: deepest, height: contentAcross))
+                placed.scrollRoom = SectionScrollRoom(behavior: description.orthogonalScrolling, start: contentAcrossStart, length: contentAcross, groups: groups)
+            }
             along = orthogonal ? along + deepest : groupAlong
             along += vertical ? insets.bottom : insets.trailing
         }
 
-        // Boundary items at the end that move the content.
-        var endDepth: CGFloat = 0
-        for b in description.boundaries where isEnd(b) && b.extendsBoundary {
-            let size = boundarySize(b, across: boundaryAcross, section: section)
-            addBoundary(b, frame: rect(along: along + (vertical ? b.offset.y : b.offset.x),
-                                       across: acrossOffset(b, length: acrossLength(size)) + (vertical ? b.offset.x : b.offset.y), size: size))
-            endDepth = max(endDepth, alongLength(size) + alongOffset(b))
-        }
-        along += endDepth
-
-        // Side items, and those that do not move the content, are placed on the section's frame.
-        var sectionEnd = along
-        for b in description.boundaries where !(b.extendsBoundary && (isStart(b) || isEnd(b))) {
-            let size = boundarySize(b, across: boundaryAcross, section: section)
-            let alongPosition: CGFloat
-            if isEnd(b) { alongPosition = along - alongLength(size) } else if isStart(b) { alongPosition = start }
-            else { alongPosition = start + startDepth }
-            addBoundary(b, frame: rect(along: alongPosition + (vertical ? b.offset.y : b.offset.x),
-                                       across: acrossOffset(b, length: acrossLength(size)) + (vertical ? b.offset.x : b.offset.y), size: size))
-            if b.extendsBoundary { sectionEnd = max(sectionEnd, alongPosition + alongLength(size)) }
-        }
-        placed.boundaries.sort { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }
+        let sectionEnd = edges.placeOthers(from: start, body: first..<max(first, along))
+        placed.boundaries = edges.placed
+        // The length across that the pinned items of the section keep to.
+        let moved = description.boundaries.contains { $0.extendsBoundary && (edges.isStart($0) || edges.isEnd($0)) }
+        if !moved, !orthogonal, groupBreadth > 0 { placed.pinnedRoom = groupBreadth }
+        placed.estimatedBoundaries = edges.estimated
         placed.frame = vertical ? CGRect(x: 0, y: start, width: container.width, height: sectionEnd - start)
                                 : CGRect(x: start, y: 0, width: sectionEnd - start, height: container.height)
+        // QUIRK: what is behind a section keeps to the margins its boundary items are measured from; observed on Mac Catalyst 27.0
+        // with the safe area, the layout margins and neither, pinned by sectionsInMargins.
+        let behind = vertical
+            ? CGRect(x: outer.start, y: start, width: max(0, fullAcross - outer.start - outer.end), height: sectionEnd - start)
+            : CGRect(x: start, y: outer.start, width: sectionEnd - start, height: max(0, fullAcross - outer.start - outer.end))
         for decoration in description.decorations {
-            let count = kindCounts[decoration.kind, default: 0]
-            kindCounts[decoration.kind] = count + 1
+            let count = edges.counts[decoration.kind, default: 0]
+            edges.counts[decoration.kind] = count + 1
             placed.decorations.append(CompositionalElement(kind: decoration.kind, item: nil, index: count,
-                                                           frame: snap(decoration.insets.inset(placed.frame)), zIndex: decoration.zIndex))
+                                                           frame: snap(decoration.insets.inset(behind)), zIndex: decoration.zIndex))
         }
         return placed
     }
@@ -723,7 +813,7 @@ struct SectionSolver {
         if let n = node.equalCount, let child = node.subitems.first, n > 0 {
             let each = floorToPixel(max(0, length - spacing * CGFloat(n - 1)) / CGFloat(n))
             children = Array(repeating: child, count: n)
-            let resolved = child.size.resolved(in: room(for: n))
+            let resolved = wholePixels(child.size, in: room(for: n))
             sizes = Array(repeating: rowGroup ? CGSize(width: each, height: resolved.height) : CGSize(width: resolved.width, height: each), count: n)
         } else if !node.subitems.isEmpty {
             func candidates(_ n: Int) -> [CompositionalNode] { (0..<n).map { node.subitems[$0 % node.subitems.count] } }
@@ -733,7 +823,7 @@ struct SectionSolver {
                 // QUIRK: items of an estimated length are counted at the lengths found so far, so a row takes as many as fit it;
                 // observed on Mac Catalyst 27.0 with cells of growing widths, pinned by compositionalRowsOfMeasuredWidths.
                 for (index, child) in candidates(n).enumerated() {
-                    let guess = child.size.resolved(in: space)
+                    let guess = wholePixels(child.size, in: space)
                     total += lengthOf(child.isItem ? measuredSize(child, item: cursor + index, section: sink.section, resolved: guess) : guess) + (leadingSpace(child)?.points ?? 0) + (trailingSpace(child)?.points ?? 0)
                 }
                 return total <= length + 0.001
@@ -752,7 +842,7 @@ struct SectionSolver {
             }
             children = candidates(n)
             let space = room(for: n)
-            sizes = children.map { $0.size.resolved(in: space) }
+            sizes = children.map { wholePixels($0.size, in: space) }
         }
 
         // Estimated item children take their measured sizes, for the items they will hold.

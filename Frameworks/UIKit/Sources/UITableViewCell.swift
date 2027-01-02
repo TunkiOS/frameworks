@@ -312,15 +312,21 @@ extension UITableViewCell {
         CGSize(width: size.width, height: fittingContentHeight(width: size.width))
     }
 
-    /// The cell's fitting size; one that keeps the target's width goes through `sizeThatFits`.
+    /// The cell's fitting size with its separator; one that keeps the target's width goes through `sizeThatFits`.
     @objc(systemLayoutSizeFittingSize:withHorizontalFittingPriority:verticalFittingPriority:)
     open override func systemLayoutSizeFitting(_ targetSize: CGSize, withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
                                                verticalFittingPriority: UILayoutPriority) -> CGSize {
         guard horizontalFittingPriority == .required, targetSize.width > 0 else {
-            return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
-                                                 verticalFittingPriority: verticalFittingPriority)
+            guard contentView.hasConstrainedContent, !showsContentConfiguration else {
+                return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
+                                                     verticalFittingPriority: verticalFittingPriority)
+            }
+            let content = contentView.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontalFittingPriority,
+                                                              verticalFittingPriority: verticalFittingPriority)
+            return CGSize(width: content.width, height: content.height + separatorRoom)
         }
-        return sizeThatFits(targetSize)
+        let fitted = sizeThatFits(targetSize)
+        return CGSize(width: fitted.width, height: fitted.height + separatorRoom)
     }
 }
 
@@ -379,6 +385,8 @@ final class CellRecord {
     var imageView: UIImageView?
     /// The cell's place in a table, once one has shown it.
     var placement: TableCellPlacement?
+    /// Whether the cell leaves room for a separator; one of a table without them does not.
+    var hasSeparator = true
     /// Whether the row can be moved, as the table was told.
     var movable = false
     /// The views the cell draws its accessory and editing controls with.

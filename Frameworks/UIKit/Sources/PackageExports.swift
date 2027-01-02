@@ -1,6 +1,7 @@
 #if SWIFT_PACKAGE
 @_exported import UIKitHeaders
 @_exported import QuartzCore
+import UIKitPrivate
 #endif
 
 #if SWIFT_PACKAGE
@@ -20,8 +21,8 @@ extension UIView {
 }
 
 extension UITableViewHeaderFooterView {
-    @nonobjc func showTitle(_ title: String, header: Bool, sideMargin: CGFloat?) { textLabel?.text = title }
-    @nonobjc func moveTitle(from old: CGFloat, to new: CGFloat) {}
-    @nonobjc static func titleHeight(_ title: String, header: Bool, sideMargin: CGFloat?, width: CGFloat) -> CGFloat { 40.5 }
+    @nonobjc func showTitle(_ title: String, header: Bool, margins: TableLayout.RowMargins?) { textLabel?.text = title }
+    @nonobjc func moveTitle(from old: TableLayout.RowMargins, to new: TableLayout.RowMargins) {}
+    @nonobjc static func titleHeight(_ title: String, header: Bool, margins: TableLayout.RowMargins?, width: CGFloat) -> CGFloat { 40.5 }
 }
 #endif

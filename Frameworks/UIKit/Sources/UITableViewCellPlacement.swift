@@ -28,7 +28,7 @@ extension UITableViewCell {
     /// The margins a table gives the cells it shows, whose sides in an inset grouped one go by its width and its own
     /// margins; observed on Mac Catalyst 27.0, pinned by runTableSeparatorTests and runInsetGroupedMarginTests.
     @nonobjc static func tableMargins(in table: UITableView) -> UIEdgeInsets {
-        let side: CGFloat = table.style == .insetGrouped ? table.rowMargins.cellMargin(tableWidth: table.bounds.width) : 8
+        let side: CGFloat = table.style == .insetGrouped ? table.rowMargins.cellMargin(tableWidth: table.bounds.width, betweenSafeAreas: table.isBetweenSafeAreas) : 8
         return UIEdgeInsets(top: 15, left: side, bottom: 15, right: side)
     }
 
@@ -183,10 +183,12 @@ extension UITableViewCell {
         let accessory = cell.editing ? cell.editingAccessoryView : cell.accessoryView
         let type = cell.editing ? cell.editingAccessoryType : cell.accessoryType
         let inTable = cell.placement != nil, margins = sideMargins(of: self), index = indexWidth
+        let free = cell.placement?.table?.contentSafeArea ?? TableLayout.RowMargins()
         let parts = CellLayout.parts(
             in: whole, accessoryType: type.rawValue, accessoryViewSize: accessory?.frame.size,
             margin: inTable ? max(16, margins.right, index) : CellLayout.accessoryMargin,
-            leadingMargin: inTable ? max(16, margins.left) : 16, reserved: index,
+            leadingMargin: inTable ? max(16, margins.left) : 16, reserved: max(index, runsRightToLeft ? free.left : free.right),
+            leadingReserved: runsRightToLeft ? free.right : free.left,
             editControlSize: cell.editing && cell.editingStyle != .none ? CellGlyph.delete.size : nil,
             indents: cell.editing && cell.shouldIndentWhileEditing,
             reorderControlWidth: cell.editing && cell.showsReorderControl && cell.movable ? CellGlyph.reorder.size.width : nil)
@@ -196,7 +198,8 @@ extension UITableViewCell {
     /// The width of the table's section index where it is over the cell.
     ///
     /// QUIRK: the rows of an inset grouped table are laid out as without one, and in the others the cell's margin at that side
-    /// is part of it; observed on Mac Catalyst 27.0, pinned by runEditedCellTests.
+    /// is part of it, while the safe area at that side is beside it; observed on Mac Catalyst 27.0, pinned by
+    /// runEditedCellTests and runTableSafeAreaTests.
     @nonobjc private var indexWidth: CGFloat {
         guard let table = cell.placement?.table, table.style != .insetGrouped else { return 0 }
         return table.sectionIndexWidth
@@ -284,10 +287,16 @@ extension UITableViewCell {
         return fittingLabelHeight(width: room)
     }
 
-    /// The height of a self-sized row: what the cell fits in at its width, and its separator.
+    /// The room for the separator below the content, which a cell of a table without separators does not have.
+    ///
+    /// QUIRK: a cell in no table has it too, and it counts in the fitting size; observed with the three separator styles in
+    /// the three table styles on Mac Catalyst 27.0, pinned by runTableScrollPlaceTests.
+    @nonobjc var separatorRoom: CGFloat { cell.hasSeparator ? TableMetrics.separatorHeight : 0 }
+
+    /// The height of a self-sized row: what the cell fits in at its width, with its separator.
     @nonobjc var fittingRowHeight: CGFloat {
         systemLayoutSizeFitting(CGSize(width: bounds.width, height: 0), withHorizontalFittingPriority: .required,
-                                verticalFittingPriority: .fittingSizeLevel).height + TableMetrics.separatorHeight
+                                verticalFittingPriority: .fittingSizeLevel).height
     }
 }
 

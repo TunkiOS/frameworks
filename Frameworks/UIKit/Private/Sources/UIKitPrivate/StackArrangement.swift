@@ -57,7 +57,8 @@ public enum StackArrangement {
         let horizontal = !description.vertical
         let (leading, trailing, length) = horizontal ? (5, 6, 7) : (3, 4, 8)
         let (near, far, middle, thickness) = horizontal ? (3, 4, 10, 8) : (5, 6, 9, 7)
-        let tiny = 0.001
+        // Weaker than any priority, but stronger than the wish of views to stay where they are.
+        let tie = 1.5
         var made: [C] = []
 
         func edge(_ attribute: Int) -> ConstraintModel.Anchor {
@@ -112,7 +113,7 @@ public enum StackArrangement {
         switch description.distribution {
         case 0:
             // Ties go to the first view: the others weigh slightly against growing.
-            for view in visible.dropFirst() { made.append(C(of(view, length), 0, nil, constant: 0, strength: tiny)) }
+            for view in visible.dropFirst() { made.append(C(of(view, length), 0, nil, constant: 0, strength: tie)) }
         case 1:
             for view in visible.dropFirst() { made.append(C(of(view, length), 0, of(first, length))) }
         case 2:

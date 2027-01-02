@@ -53,8 +53,12 @@ public struct FlowLayout: Equatable, Sendable {
 
     /// Lays sections out in a view `breadth` points across the scrolling direction (its width when
     /// scrolling vertically).
-    public init(sections: [FlowSection], breadth: CGFloat, vertical: Bool) {
-        var along: CGFloat = 0
+    ///
+    /// QUIRK: `margins` stay free beside the items of every section and before and after all of the sections, where the headers
+    /// and footers go from side to side through them; observed on Mac Catalyst 27.0 with the safe area and the layout margins in
+    /// both scrolling directions, pinned by `flowMargins`.
+    public init(sections: [FlowSection], breadth: CGFloat, vertical: Bool, margins: ContentInsets = .zero) {
+        var along: CGFloat = vertical ? margins.top : margins.left
 
         func rect(across: CGFloat, along: CGFloat, breadth: CGFloat, depth: CGFloat) -> CGRect {
             vertical ? CGRect(x: across, y: along, width: breadth, height: depth)
@@ -68,7 +72,8 @@ public struct FlowLayout: Equatable, Sendable {
             headerFrames.append(rect(across: 0, along: along, breadth: headerDepth > 0 ? breadth : 0, depth: headerDepth))
             along += headerDepth
             let inset = section.inset
-            let (leading, trailing) = vertical ? (inset.left, inset.right) : (inset.top, inset.bottom)
+            let (leading, trailing) = vertical ? (inset.left + margins.left, inset.right + margins.right)
+                                               : (inset.top + margins.top, inset.bottom + margins.bottom)
             along += vertical ? inset.top : inset.left
             let room = breadth - leading - trailing
             let spacing = section.interitemSpacing
@@ -127,6 +132,7 @@ public struct FlowLayout: Equatable, Sendable {
             footerFrames.append(rect(across: 0, along: along, breadth: footerDepth > 0 ? breadth : 0, depth: footerDepth))
             along += footerDepth
         }
+        along += vertical ? margins.bottom : margins.right
         contentSize = vertical ? CGSize(width: breadth, height: along) : CGSize(width: along, height: breadth)
     }
 

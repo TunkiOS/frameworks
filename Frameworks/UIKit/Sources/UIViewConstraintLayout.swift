@@ -39,6 +39,8 @@ final class ViewLayoutRecord {
     var safeAreaGuide: UILayoutGuide?
     var marginsGuide: UILayoutGuide?
     var readableGuide: UILayoutGuide?
+    /// The width constraints last gave a view whose text wraps, which its intrinsic size goes by.
+    var wrapWidth: CGFloat?
 }
 
 private nonisolated(unsafe) var layoutRecordKey: UInt8 = 0
@@ -110,7 +112,7 @@ extension UIView {
         set {
             guard layoutRecord.preservesSuperviewMargins != newValue else { return }
             layoutRecord.preservesSuperviewMargins = newValue
-            marginsChanged()
+            tellOfMargins()
         }
     }
 
@@ -130,6 +132,7 @@ extension UIView {
         if hasLayoutRecord, let given = layoutRecord.safeAreaGiven {
             insets = given
         } else if let superview {
+            let frame = frameAsSeen(in: superview)
             let inherited = ViewInsets.inherited(layoutInsets(superview.safeAreaInsets),
                                                  superviewBounds: (Double(superview.bounds.minX), Double(superview.bounds.minY),
                                                                    Double(superview.bounds.width), Double(superview.bounds.height)),
@@ -182,6 +185,13 @@ extension UIView {
         return guide
     }
 
+    /// The view's frame with the sides where they are seen: a list that runs from right to left counts its frames from the right,
+    /// while its margins and its safe area are at the sides of the screen.
+    @nonobjc private func frameAsSeen(in superview: UIView) -> CGRect {
+        guard (superview as? UICollectionView)?.collection.countsFromRight == true else { return frame }
+        return CGRect(x: superview.bounds.minX + superview.bounds.maxX - frame.maxX, y: frame.minY, width: frame.width, height: frame.height)
+    }
+
     /// The margins the view was given, without what the safe area and the superview add.
     @nonobjc var ownMargins: UIEdgeInsets {
         guard hasLayoutRecord else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
@@ -193,7 +203,8 @@ extension UIView {
     /// The margins layout uses: the view's own, measured from the safe area if it says so, and no smaller than
     /// the part of its superview's it overlaps if it preserves them.
     @nonobjc var effectiveMargins: UIEdgeInsets {
-        guard hasLayoutRecord || record.owner is UIViewController else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
+        let readable = (self as? UITableView)?.readableSideMargin
+        guard hasLayoutRecord || readable != nil || record.owner is UIViewController else { return UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8) }
         let record = layoutRecord
         var inherited: LayoutInsets?
         if record.preservesSuperviewMargins, let superview {
@@ -203,12 +214,15 @@ extension UIView {
             if !edges.contains(.left) { margins.left = 0 }
             if !edges.contains(.bottom) { margins.bottom = 0 }
             if !edges.contains(.right) { margins.right = 0 }
+            let frame = frameAsSeen(in: superview)
             inherited = ViewInsets.inherited(layoutInsets(margins),
                                              superviewBounds: (Double(superview.bounds.minX), Double(superview.bounds.minY),
                                                                Double(superview.bounds.width), Double(superview.bounds.height)),
                                              frame: (Double(frame.minX), Double(frame.minY), Double(frame.width), Double(frame.height)))
         }
-        let effective = ViewInsets.effectiveMargins(own: layoutInsets(ownOrLeastMargins), safeArea: layoutInsets(safeAreaInsets),
+        var own = ownOrLeastMargins
+        if let readable { (own.left, own.right) = (readable, readable) }
+        let effective = ViewInsets.effectiveMargins(own: layoutInsets(own), safeArea: layoutInsets(safeAreaInsets),
                                                     insetFromSafeArea: record.insetsMarginsFromSafeArea, superviewMargins: inherited)
         return insetsOf(effective)
     }
@@ -228,11 +242,21 @@ extension UIView {
         return margins
     }
 
-    /// Tells a controller's view, and its controller, of margins that are not what they were last told.
+    /// Tells a controller's view, and its controller, or a view that preserves its superview's margins, of margins that are not
+    /// what they were last told.
     @nonobjc func marginsMayHaveChanged() {
-        guard record.owner is UIViewController else { return }
-        let now = effectiveMargins
-        guard !insetsEqual(now, layoutRecord.reportedMargins ?? .zero) else { return }
+        guard record.owner is UIViewController || hasLayoutRecord && layoutRecord.preservesSuperviewMargins else { return }
+        tellOfMargins()
+    }
+
+    /// Tells the view of its margins if it was told others, or none that are not those of a new view.
+    ///
+    /// QUIRK: a view hears of the margins it has from its superview as those change, as it moves and as it comes into a window, after
+    /// the superview and once; observed on Mac Catalyst 27.0, pinned by runGuideTests.
+    @nonobjc private func tellOfMargins() {
+        let new: CGFloat = record.owner is UIViewController ? 0 : 8
+        let told = layoutRecord.reportedMargins ?? UIEdgeInsets(top: new, left: new, bottom: new, right: new)
+        guard !insetsEqual(effectiveMargins, told) else { return }
         marginsChanged()
     }
 
@@ -245,7 +269,8 @@ extension UIView {
         case .bar(let edge, let extent): insets = barInsets(edge, extent)
         case .aspectFit(let ratio): insets = aspectFitInsets(ratio)
         case .safeArea: insets = aligned(safeAreaInsets)
-        case .margins, .readable: insets = aligned(effectiveMargins)
+        case .margins: insets = aligned(effectiveMargins)
+        case .readable: insets = aligned(readableInsets)
         }
         return CGRect(x: bounds.minX + insets.left, y: bounds.minY + insets.top,
                       width: max(0, bounds.width - insets.left - insets.right), height: max(0, bounds.height - insets.top - insets.bottom))
@@ -259,7 +284,8 @@ extension UIView {
         case .bar(let edge, let extent): return barInsets(edge, extent)
         case .aspectFit(let ratio): return aspectFitInsets(ratio)
         case .safeArea: return aligned(safeAreaInsets)
-        case .margins, .readable: return aligned(effectiveMargins)
+        case .margins: return aligned(effectiveMargins)
+        case .readable: return aligned(readableInsets)
         }
     }
 
@@ -280,12 +306,15 @@ extension UIView {
     }
 
     @nonobjc func marginsChanged() {
-        if record.owner is UIViewController { layoutRecord.reportedMargins = effectiveMargins }
+        layoutRecord.reportedMargins = effectiveMargins
         layoutMarginsDidChange()
         (record.owner as? UIViewController)?.viewLayoutMarginsDidChange()
         constraintsChanged(near: self)
-        // The rows of a table go by its margins, without constraints.
-        if self is UITableView { setNeedsLayout() }
+        // The rows of a table go by its margins, and the sections of a collection view may, without constraints.
+        if self is UITableView || self is UICollectionView { setNeedsLayout() }
+        // The accessories of a row are at the table's margins.
+        (self as? UITableView)?.visibleCells.forEach { $0.setNeedsLayout() }
+        for subview in subviews { subview.marginsMayHaveChanged() }
     }
 
     /// Sets what a container controller's bars cover of the view, which its safe area leaves out.
@@ -321,11 +350,17 @@ extension UIView {
                 if record.insetsMarginsFromSafeArea { marginsMayHaveChanged() }
                 safeAreaInsetsDidChange()
                 controller?.viewSafeAreaInsetsDidChange()
-                if record.insetsMarginsFromSafeArea, controller == nil { layoutMarginsDidChange() }
+                if record.insetsMarginsFromSafeArea, controller == nil {
+                    record.reportedMargins = effectiveMargins
+                    layoutMarginsDidChange()
+                }
                 setNeedsLayout()
             }
         }
-        for subview in subviews { subview.reportSafeAreaChanges() }
+        for subview in subviews {
+            subview.reportSafeAreaChanges()
+            subview.marginsMayHaveChanged()
+        }
     }
 }
 
@@ -588,6 +623,8 @@ enum ConstraintEngine {
         var contentGuides: [Int: Int] = [:]
         /// The views whose baselines the constraints use, with the size their baselines were taken at.
         var baselines: [Int: CGSize] = [:]
+        /// The views whose text wraps at the width they get, with the one it wrapped at before.
+        var wrapping: [Int: CGFloat?] = [:]
     }
 
     /// The left, top and leading attributes, which place a guide without sizing it.
@@ -618,6 +655,10 @@ enum ConstraintEngine {
                 entry.placedByConstraints = !view.translatesAutoresizingMaskIntoConstraints
                 if entry.placedByConstraints { built.usesConstraints = true }
                 entry.autoresizing = view.superview?.autoresizesSubviews == false ? 0 : UInt(view.autoresizingMask.rawValue)
+            }
+            if entry.placedByConstraints, view.wrapsAtLayoutWidth {
+                built.wrapping[index] = view.wrapWidth
+                view.wrapWidth = nil
             }
             let intrinsic = view.layoutContentSize
             entry.intrinsicWidth = intrinsic.width >= 0 ? Double(intrinsic.width) : nil
@@ -765,9 +806,31 @@ enum ConstraintEngine {
         built.model.views[index].lastBaseline = Double(lines.last) - alignment.bottom
     }
 
+    /// Wraps the text of views in the width a first solution gives them, and says whether any is of another size then.
+    ///
+    /// QUIRK: the width of that first solution, in which each text is on one line, is the one the text wraps at: a label that
+    /// only has to end before its superview does is then as wide as the longest of its lines. Observed with 57 layouts on
+    /// Mac Catalyst 27.0, pinned by runWrappedTextLayoutTests.
+    private static func wrap(_ built: inout Built, by solution: ConstraintSolution) -> Bool {
+        var changed = false
+        for index in built.wrapping.keys {
+            let view = built.views[index]
+            let width = ConstraintLayout.pixelAligned(solution.frames[index], scale: Double(UIScreen.main.scale)).width
+            guard width > 0 else { continue }
+            view.wrapWidth = width
+            guard let whole = built.model.views[index].intrinsicWidth, whole > Double(width) + 0.01 else { continue }
+            let size = view.layoutContentSize
+            built.model.views[index].intrinsicWidth = size.width >= 0 ? Double(size.width) : nil
+            built.model.views[index].intrinsicHeight = size.height >= 0 ? Double(size.height) : nil
+            changed = true
+        }
+        return changed
+    }
+
     /// Solves the model, and again while views come out at other sizes than those their baselines were taken at.
     private static func solve(_ built: inout Built, target: ConstraintTarget = .fixed) -> ConstraintSolution {
         var solution = ConstraintLayout.solve(built.model, target: target)
+        if wrap(&built, by: solution) { solution = ConstraintLayout.solve(built.model, target: target) }
         for _ in 0..<3 {
             let moved = built.baselines.filter { index, size in
                 let solved = solution.frames[index].size
@@ -828,6 +891,7 @@ enum ConstraintEngine {
         let intrinsic = view.layoutContentSize
         let ownSize = intrinsic.width >= 0 || intrinsic.height >= 0
         guard built.usesConstraints || ownSize else { return view.bounds.size }
+        if !built.usesConstraints, view.wrapsAtLayoutWidth { return view.wrappedFittingSize(target, fillsWidth: horizontal >= 1000) }
         // The view's own intrinsic size counts as it would in a superview.
         let hugging = view.hasLayoutRecord ? view.layoutRecord.hugging : (250, 250)
         let compression = view.hasLayoutRecord ? view.layoutRecord.compression : (750, 750)
@@ -839,6 +903,7 @@ enum ConstraintEngine {
             built.model.constraints.append(.init(.view(0, 8), 1, nil, constant: Double(intrinsic.height), priority: compression.1))
             built.model.constraints.append(.init(.view(0, 8), -1, nil, constant: Double(intrinsic.height), priority: hugging.1))
         }
+        defer { for (index, width) in built.wrapping { built.views[index].wrapWidth = width } }
         let solution = solve(&built, target: .fitting(width: Double(target.width), widthPriority: horizontal,
                                                       height: Double(target.height), heightPriority: vertical))
         let scale = Double(UIScreen.main.scale)

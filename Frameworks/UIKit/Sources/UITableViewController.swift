@@ -55,10 +55,12 @@ extension UITableViewController {
         set { tableController.clearsSelectionOnViewWillAppear = newValue }
     }
 
-    /// Makes a table of the controller's style, the size of the screen, with the controller as its
+    /// Makes a table of the controller's style, with the controller as its
     /// data source and delegate.
     @objc open override func loadView() {
-        let table = UITableView(frame: UIScreen.main.bounds, style: tableController.style)
+        // QUIRK: the view has no size until something gives it one, unlike a plain controller's; observed on Mac Catalyst
+        // 27.0, pinned by runControllerTableTests.
+        let table = UITableView(frame: .zero, style: tableController.style)
         table.dataSource = self
         table.delegate = self
         view = table

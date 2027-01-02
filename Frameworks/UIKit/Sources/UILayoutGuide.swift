@@ -17,7 +17,14 @@ extension UILayoutGuide {
     /// The guide's identifier, frame and view, as `ViewDescriptions.swift` writes them.
     @objc(_compatDescription) private func compatDescription() -> String { describedInFull }
 
-    @objc var layoutFrame: CGRect { solvedFrame }
+    /// The guide's rectangle in its view. One the view places is where the view's margins and safe area have it now, also before
+    /// the next layout.
+    @objc var layoutFrame: CGRect {
+        switch role {
+        case .margins, .readable, .safeArea: owningView?.guideRect(role) ?? solvedFrame
+        default: solvedFrame
+        }
+    }
     @objc weak var owningView: UIView?
     @objc var identifier: String {
         get { name }
@@ -65,7 +72,7 @@ enum LayoutGuideRole: Equatable {
     case safeArea
     /// It is its owner's bounds inside the effective layout margins.
     case margins
-    /// It is the readable part of the margins; the margins, here.
+    /// It is the part of the margins whose lines are short enough to read.
     case readable
     /// It is its owner's bounds: a scroll view's frame guide.
     case bounds

@@ -79,7 +79,7 @@ extension NSCollectionLayoutSupplementaryItem {
 
 extension NSCollectionLayoutBoundarySupplementaryItem {
     @nonobjc var boundaryModel: CompositionalBoundary {
-        CompositionalBoundary(size: layoutSize.model, kind: elementKind, alignment: alignment.rawValue, offset: offset,
+        CompositionalBoundary(size: layoutSize.model, kind: elementKind, alignment: alignment.rawValue, offset: offset, insets: insetsModel,
                               extendsBoundary: extendsBoundary, pinToVisibleBounds: pinToVisibleBounds, zIndex: zIndex)
     }
 }
@@ -97,6 +97,11 @@ extension NSCollectionLayoutSection {
                                         CompositionalDecoration(kind: $0.elementKind, insets: $0.insetsModel, zIndex: $0.zIndex)
                                     },
                                     supplementariesFollowContentInsets: supplementariesFollowContentInsets)
+        // What a section is measured from is the layout's choice until it makes its own, and its boundary items go by the section's.
+        let reference = contentInsetsReference == .automatic ? environment.reference : contentInsetsReference
+        let boundaryReference = supplementaryContentInsetsReference == .automatic ? reference : supplementaryContentInsetsReference
+        made.margins = environment.margins(reference)
+        made.boundaryMargins = environment.margins(boundaryReference)
         if let list = listConfiguration, list.headers != .none {
             let appearance = ListSectionMetrics.Appearance(rawValue: list.listAppearance.rawValue) ?? .plain
             made.spaceBefore = list.topPadding >= 0 ? list.topPadding : ListSectionMetrics.headerTopPadding(appearance)
@@ -224,14 +229,56 @@ extension UICollectionViewCompositionalLayout {
     }
 }
 
+extension UICollectionView {
+    /// What a choice of insets leaves free at the sides across the scrolling direction: left and right, or top and bottom.
+    ///
+    /// QUIRK: in a view that runs from right to left the two sides are exchanged, while the sections still start at the left;
+    /// observed on Mac Catalyst 27.0, pinned by runContentInsetsReferenceTests.
+    @nonobjc func layoutMargins(for reference: UIContentInsetsReference, vertical: Bool) -> CompositionalMargins {
+        let insets: UIEdgeInsets
+        switch reference {
+        case .safeArea: insets = safeAreaInsets
+        case .layoutMargins: insets = layoutMargins
+        case .readableContent: insets = readableInsets
+        default: insets = .zero
+        }
+        guard vertical else { return CompositionalMargins(start: insets.top, end: insets.bottom) }
+        return runsRightToLeft ? CompositionalMargins(start: insets.right, end: insets.left) : CompositionalMargins(start: insets.left, end: insets.right)
+    }
+}
+
+extension UICollectionView {
+    /// What every choice of insets leaves free.
+    @nonobjc func referenceMargins(vertical: Bool) -> [CompositionalMargins] {
+        [UIContentInsetsReference.safeArea, .layoutMargins, .readableContent].map { layoutMargins(for: $0, vertical: vertical) }
+    }
+
+    /// Lays everything out again once the safe area or the margins that the layout measures its sections from are others.
+    @nonobjc func invalidateForMargins() {
+        switch collectionViewLayout {
+        case let layout as UICollectionViewCompositionalLayout:
+            let record = layout.compositional
+            if record.environment != nil, record.preparedMargins != referenceMargins(vertical: record.vertical) { layout.invalidateLayout() }
+        case let layout as UICollectionViewFlowLayout:
+            if layout.flow.sectionInsetReference != .fromContentInset, layout.flow.margins != layout.referenceMargins(in: self) { layout.invalidateLayout() }
+        default: break
+        }
+    }
+}
+
 /// The section provider's environment and container.
 final class CompositionalEnvironment: NSObject, NSCollectionLayoutEnvironment, NSCollectionLayoutContainer {
     let size: CGSize
     let insets: NSDirectionalEdgeInsets
     let traits: UITraitCollection
+    /// What the layout measures its sections from, and what that leaves free at the sides, for each choice.
+    var reference = UIContentInsetsReference.none
+    var margins: (UIContentInsetsReference) -> CompositionalMargins = { _ in CompositionalMargins() }
     /// The section a provider is asked for, and how many there are; list sections read them.
     var sectionIndex = 0
     var sectionCount = 1
+    /// How far an inset group is from the sides of a collection view, beside the safe area.
+    var groupInsets: (leading: CGFloat, trailing: CGFloat)?
 
     init(size: CGSize, insets: NSDirectionalEdgeInsets, traits: UITraitCollection) {
         self.size = size
@@ -302,6 +349,8 @@ final class CompositionalRecord {
     var solution = CompositionalLayoutSolution()
     var measured = CompositionalMeasurements()
     var preparedSize = CGSize.zero
+    /// What each choice of insets left free when the sections were laid out.
+    var preparedMargins: [CompositionalMargins] = []
     var hasPinnedElements = false
     var environment: CompositionalEnvironment?
     /// Whether elements ahead of the visible ones are asked for, which the sections' handlers are not told of.
@@ -323,7 +372,6 @@ final class CompositionalRecord {
             return
         }
         let bounds = collection.bounds
-        let inset = collection.adjustedContentInset
         if preparedSize.width != bounds.width {
             // Rows of another width are measured again.
             measured = CompositionalMeasurements()
@@ -332,12 +380,21 @@ final class CompositionalRecord {
         }
         preparedSize = bounds.size
         vertical = configuration.scrollDirection == .vertical
-        let container = vertical ? CGSize(width: bounds.width - inset.left - inset.right, height: bounds.height)
-                                 : CGSize(width: bounds.width, height: bounds.height - inset.top - inset.bottom)
-        let environment = CompositionalEnvironment(size: bounds.size, insets: NSDirectionalEdgeInsets(), traits: collection._stateTraits)
+        // QUIRK: sections are as wide as the view whatever its content inset is, and keep to the safe area by themselves; observed
+        // on Mac Catalyst 27.0 with insets of the program's and of the safe area's, pinned by runContentInsetsReferenceTests.
+        let down = vertical
+        let margins = { [unowned collection] (reference: UIContentInsetsReference) in collection.layoutMargins(for: reference, vertical: down) }
+        preparedMargins = collection.referenceMargins(vertical: vertical)
+        let kept = margins(configuration.contentInsetsReference)
+        let insets = vertical ? NSDirectionalEdgeInsets(top: 0, leading: kept.start, bottom: 0, trailing: kept.end)
+                              : NSDirectionalEdgeInsets(top: kept.start, leading: 0, bottom: kept.end, trailing: 0)
+        let environment = CompositionalEnvironment(size: bounds.size, insets: insets, traits: collection._stateTraits)
+        (environment.reference, environment.margins) = (configuration.contentInsetsReference, margins)
         self.environment = environment
         let counts = (0..<collection.numberOfSections).map { collection.numberOfItems(inSection: $0) }
         environment.sectionCount = counts.count
+        let sides = collection.widerListMargins
+        environment.groupInsets = collection.runsRightToLeft ? (sides.right, sides.left) : (sides.left, sides.right)
         descriptions = counts.indices.map { index in
             if let provider {
                 environment.sectionIndex = index
@@ -354,10 +411,10 @@ final class CompositionalRecord {
         let models: [CompositionalSection?] = descriptions.map { $0.map { $0.model(environment: environment) } }
         let traits = collection._stateTraits
         let scale = traits.displayScale > 0 ? traits.displayScale : (collection.window?.screen.scale ?? 2)
-        solution = CompositionalLayoutSolution(sections: models, counts: counts, container: container,
-                                               configuration: CompositionalConfiguration(vertical: vertical,
-                                                                                         interSectionSpacing: configuration.interSectionSpacing,
-                                                                                         boundaries: configuration.boundarySupplementaryItems.map(\.boundaryModel)),
+        var settings = CompositionalConfiguration(vertical: vertical, interSectionSpacing: configuration.interSectionSpacing,
+                                                  boundaries: configuration.boundarySupplementaryItems.map(\.boundaryModel))
+        settings.mirrorsBoundaries = collection.runsRightToLeft
+        solution = CompositionalLayoutSolution(sections: models, counts: counts, container: bounds.size, configuration: settings,
                                                measured: measured, scale: scale)
         hasPinnedElements = solution.globals.contains(where: \.pinned) || solution.sections.contains { $0.boundaries.contains(where: \.pinned) }
     }
@@ -388,8 +445,7 @@ final class CompositionalRecord {
     }
 
     func boundaryAttributes(_ element: CompositionalElement, section: Int?, layout: UICollectionViewLayout) -> UICollectionViewLayoutAttributes {
-        let sectionFrame = section.map { solution.sections[$0].frame }
-        let frame = solution.pinnedFrame(of: element, in: sectionFrame, visible: visible(layout), vertical: vertical)
+        let frame = solution.pinnedFrame(of: element, in: section, visible: visible(layout), vertical: vertical)
         let indexPath = section.map { IndexPath(indexes: [$0, element.index]) } ?? IndexPath(index: element.index)
         let made = makeAttributes(layout, indexPath: indexPath, category: .supplementaryView, kind: element.kind, frame: frame,
                                   zIndex: section.flatMap(list) == nil ? element.zIndex : Self.headerZIndex)
@@ -450,7 +506,8 @@ final class CompositionalRecord {
                                                    kind: element.kind, frame: element.frame, zIndex: element.zIndex))
             }
             sectionFound += listAttributes(in: rect, section: section, layout: layout)
-            if !looksAhead, section < descriptions.count, let handler = descriptions[section]?.visibleItemsInvalidationHandler, let environment,
+            // A section that scrolls by itself has its handler told where it is shown.
+            if !looksAhead, placed.scrollRoom == nil, section < descriptions.count, let handler = descriptions[section]?.visibleItemsInvalidationHandler, let environment,
                !sectionFound.isEmpty {
                 handler(sectionFound.map(CompositionalVisibleItem.init), layout.collectionView?.contentOffset ?? .zero, environment)
             }

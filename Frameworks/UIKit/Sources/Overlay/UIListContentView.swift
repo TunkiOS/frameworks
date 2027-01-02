@@ -63,12 +63,12 @@ extension UIListContentView {
         return atLeast(placement(in: CGRect(x: 0, y: 0, width: width, height: 0)).fittingSize)
     }
 
-    /// The size the content needs on one unbounded line.
+    /// The size the content needs in the width constraints gave the view, and on one unbounded line without one.
     @objc public override var intrinsicContentSize: CGSize {
         guard listContent.configured else {
             return CGSize(width: UIView.noIntrinsicMetric, height: ownMargins.top + ownMargins.bottom)
         }
-        return atLeast(placement(in: CGRect(x: 0, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize)
+        return atLeast(placement(in: CGRect(x: 0, y: 0, width: wrapWidth ?? CGFloat.greatestFiniteMagnitude, height: 0)).fittingSize)
     }
 
     /// Places the image and labels by the configuration.

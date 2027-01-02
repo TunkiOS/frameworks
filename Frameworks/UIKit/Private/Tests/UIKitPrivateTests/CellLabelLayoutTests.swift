@@ -98,3 +98,34 @@ struct CellLabelLayoutTests {
         #expect(CellLabelLayout.titleWidth(style: .default, width: 20, leadingMargin: 16, trailingMargin: 8, imageWidth: 5) == 0)
     }
 }
+
+@Suite struct CellTextPlaceTests {
+    func titles(_ style: CellLabelLayout.Style = .default, image: CGFloat? = nil, textStart: CGFloat?, indentation: CGFloat, leading: CGFloat = 16) -> CGFloat {
+        CellLabelLayout.frames(style: style, in: CGRect(x: 0, y: 0, width: 360, height: 44), leadingMargin: leading, trailingMargin: 16,
+                               imageSize: image.map { CGSize(width: $0, height: $0) }, titleSize: CGSize(width: 40, height: 20), detailSize: nil,
+                               textStart: textStart, indentation: indentation).title.minX
+    }
+
+    @Test func indentationCountsFromTheSeparator() {
+        #expect([0, 10, 40].map { titles(textStart: 16, indentation: $0) } == [16, 26, 56])
+        #expect([0, 10, 40].map { titles(textStart: 0, indentation: $0) } == [16, 16, 40])
+        #expect([0, 10, 40].map { titles(textStart: 5, indentation: $0, leading: 40) } == [40, 40, 45])
+        #expect([0, 20, 80].map { titles(image: 30, textStart: nil, indentation: $0) } == [61, 81, 141])
+        #expect([0, 20, 80].map { titles(image: 30, textStart: 30, indentation: $0) } == [61, 61, 110])
+        // The content of a row in editing begins 40 points in.
+        #expect([0, 20, 80].map { titles(textStart: 16 - 40, indentation: $0) } == [16, 16, 56])
+        #expect(CellLabelLayout.titleWidth(style: .default, width: 360, leadingMargin: 16, trailingMargin: 16, imageWidth: nil, textStart: 0, indentation: 40) == 304)
+    }
+
+    /// Helvetica's baseline is at 0.77 of its size.
+    @Test(arguments: [(17, 20, 11, 13, 41, 11, 16), (11, 13, 17, 20, 41, 16, 11), (24, 29, 17, 20, 48, 10, 15), (17, 20, 24, 29, 41, 11, 6),
+                      (11, 13, 30, 36, 41, 18, 3), (30, 36, 11, 13, 60, 12, 27)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)])
+    func twoTextsAreOnALine(_ title: CGFloat, _ titleHeight: CGFloat, _ detail: CGFloat, _ detailHeight: CGFloat, _ height: CGFloat, _ titleTop: CGFloat, _ detailTop: CGFloat) {
+        for style in [CellLabelLayout.Style.value1, .value2] {
+            let frames = CellLabelLayout.frames(style: style, in: CGRect(x: 0, y: 0, width: 400, height: height), leadingMargin: 16, trailingMargin: 16, imageSize: nil,
+                                                titleSize: CGSize(width: 40, height: titleHeight), detailSize: CGSize(width: 20, height: detailHeight),
+                                                baselines: (title * 0.77, detail * 0.77))
+            #expect(frames.title.minY == titleTop && frames.detail?.minY == detailTop)
+        }
+    }
+}

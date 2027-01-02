@@ -89,6 +89,15 @@ public struct PageIndicators: Equatable, Sendable {
         return clamped(current + (forward ? 1 : -1))
     }
 
+    /// The page whose dot is nearest to a point, which a finger dragged along the dots is on.
+    public func page(nearest point: CGPoint, in bounds: CGRect) -> Int {
+        func distance(_ page: Int) -> CGFloat {
+            let center = center(ofPage: page, in: bounds)
+            return direction.isVertical ? abs(center.y - point.y) : abs(center.x - point.x)
+        }
+        return (0..<max(1, pages)).min { distance($0) < distance($1) } ?? 0
+    }
+
     /// Whether a page number names one of the pages.
     public func contains(page: Int) -> Bool { page >= 0 && page < pages }
 

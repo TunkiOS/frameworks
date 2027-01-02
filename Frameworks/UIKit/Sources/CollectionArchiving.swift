@@ -180,7 +180,7 @@ extension UITableView {
         if sectionIndexMinimumDisplayRowCount != 0 {
             coder.encode(sectionIndexMinimumDisplayRowCount, forKey: "UISectionIndexMinimumDisplayRowCount")
         }
-        if !insetsEqual(separatorInset, UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 0)) { coder.encode(__NSStringFromUIEdgeInsets(separatorInset), forKey: "UISeparatorInset") }
+        if table.separatorInsetIsSet { coder.encode(__NSStringFromUIEdgeInsets(separatorInset), forKey: "UISeparatorInset") }
         coder.encode(separatorInsetReference.rawValue, forKey: "UISeparatorInsetReference")
     }
 }
@@ -267,7 +267,9 @@ extension UICollectionView {
         if let view = coder.decoded("UIBackgroundView", as: UIView.self) { backgroundView = view }
         allowsSelection = coder.decodedBool("UIAllowsSelection", default: true)
         allowsMultipleSelection = coder.decodeBool(forKey: "UIAllowsMultipleSelection")
-        allowsSelectionDuringEditing = coder.decodeBool(forKey: "UIAllowsSelectionDuringEditing")
+        // QUIRK: a collection view from an archive allows selecting while editing unless the archive says otherwise, and no archive
+        // the system writes does; observed on Mac Catalyst 27.0, pinned by runCellReadBackTests.
+        allowsSelectionDuringEditing = coder.decodedBool("UIAllowsSelectionDuringEditing", default: true)
         allowsMultipleSelectionDuringEditing = coder.decodeBool(forKey: "UIAllowsMultipleSelectionDuringEditing")
         isPrefetchingEnabled = coder.decodedBool("UICollectionViewPrefetchingEnabled", default: true)
         isSpringLoaded = coder.decodeBool(forKey: "UISpringLoaded")

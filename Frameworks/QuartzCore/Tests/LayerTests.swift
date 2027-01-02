@@ -220,6 +220,36 @@ private func runGeometryTests() {
     check(l.frame == CGRect(x: 25, y: 40, width: 60, height: 120), "scale widens the frame")
     l.frame = CGRect(x: 0, y: 0, width: 100, height: 100)
     check(l.bounds.size == CGSize(width: 50, height: 50) && l.position == .zero, "frame under a scale sets the unscaled size")
+    // The size and position a frame of (10, 10, 160, 130) gives under a transform; observed on Mac Catalyst 27.0.
+    for (transform, size, position) in [
+        (CGAffineTransform(rotationAngle: .pi / 6), CGSize(width: 203.564, height: 32.583), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(rotationAngle: -.pi / 6), CGSize(width: 73.564, height: 192.583), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(rotationAngle: .pi * 2 / 3), CGSize(width: 32.583, height: 203.564), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(rotationAngle: .pi / 2), CGSize(width: 130, height: 160), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(a: 1, b: 0.5, c: 0.25, d: 1, tx: 0, ty: 0), CGSize(width: 145.714, height: 57.143), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(a: 1, b: 1, c: 1, d: 1, tx: 5, ty: 3), CGSize(width: 290, height: 290), CGPoint(x: 85, y: 72)),
+        (CGAffineTransform(scaleX: 0, y: 1), CGSize(width: 0, height: 130), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(scaleX: 1e-7, y: 1e-7), CGSize(width: 1_600_000_000, height: 1_300_000_000), CGPoint(x: 90, y: 75)),
+        (CGAffineTransform(rotationAngle: .pi / 6).translatedBy(x: 20, y: 7), CGSize(width: 203.564, height: 32.583), CGPoint(x: 76.179, y: 58.938)),
+    ] {
+        let turned = CALayer()
+        turned.frame = CGRect(x: 5, y: 6, width: 100, height: 60)
+        turned.setAffineTransform(transform)
+        turned.frame = CGRect(x: 10, y: 10, width: 160, height: 130)
+        let found = turned.bounds.size
+        check(abs(found.width - size.width) < 0.001 && abs(found.height - size.height) < 0.001 && abs(turned.position.x - position.x) < 0.001
+              && abs(turned.position.y - position.y) < 0.001, "a frame under \(transform): \(found) at \(turned.position)")
+    }
+    #if os(macOS) || targetEnvironment(macCatalyst)
+    // A turned layer without an autoresizing mask stays as it is when its superlayer changes size; observed on macOS 27.0.
+    let outer = CALayer(), inner = CALayer()
+    outer.frame = CGRect(x: 0, y: 0, width: 200, height: 200)
+    inner.frame = CGRect(x: 50, y: 70, width: 100, height: 60)
+    inner.setAffineTransform(CGAffineTransform(rotationAngle: .pi / 6))
+    outer.addSublayer(inner)
+    outer.bounds.size = CGSize(width: 241, height: 217)
+    check(inner.bounds.size == CGSize(width: 100, height: 60) && inner.position == CGPoint(x: 100, y: 100), "a layer without a mask is not resized")
+    #endif
 
     let watched = Watching()
     watched.frame = CGRect(x: 1, y: 1, width: 5, height: 5)
