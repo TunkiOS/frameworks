@@ -5095,6 +5095,14 @@ int main(int argc, char **argv) {
             printf("HIViewGetSuperview and the like: the hierarchy is wrong\n");
             failures++;
         }
+        // The frame draws a window's grow box, so no view is a grow box view.
+        HIViewRef growBox = views[0];
+        if (HIViewFindByID(rootView, kHIViewWindowGrowBoxID, &growBox) != -30584 || growBox != NULL
+            || HIGrowBoxViewIsTransparent(views[0]) || HIGrowBoxViewIsTransparent(NULL)
+            || HIGrowBoxViewSetTransparent(views[0], true) != parameterError || HIGrowBoxViewSetTransparent(NULL, true) != -30599) {
+            printf("HIGrowBoxViewIsTransparent and the like: a view that is no grow box is taken for one\n");
+            failures++;
+        }
         HIViewID wantedID = { 'view', 7 }, readID = { 0, 0 };
         HIViewKind viewKindRead = { 0, 0 };
         UInt32 viewCommand = 0;
