@@ -43,8 +43,9 @@ extension UIPresentationController: TraitNode {
     /// The presenting controller's traits with the override collection laid
     /// over them; the main screen's before the presentation starts.
     @nonobjc var containerTraits: UITraitCollection {
+        guard let presented else { return UIScreen.main.traitCollection }
         let presenting = presentingViewController
-        let base = presenting === presentedViewController ? UIScreen.main.traitCollection : presenting.traitCollection
+        let base = presenting === presented ? UIScreen.main.traitCollection : presenting.traitCollection
         guard let override = overrideTraitCollection else { return base }
         return UITraitCollection(traitsFrom: [base, override])
     }
@@ -53,7 +54,7 @@ extension UIPresentationController: TraitNode {
     @nonobjc var startingTraits: UITraitCollection? { nil }
 
     /// The presented controller.
-    @nonobjc var traitChildren: [any TraitNode] { [presentedViewController] }
+    @nonobjc var traitChildren: [any TraitNode] { presented.map { [$0] } ?? [] }
 
     /// Tells the presentation.
     @nonobjc func traitsChanged(from previous: UITraitCollection) {
