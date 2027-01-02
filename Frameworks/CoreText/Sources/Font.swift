@@ -78,7 +78,7 @@ final class NativeFont: NSObject {
         if let textStyle, let role = font.systemRole {
             attributes.merge(textStyle.attributes(of: role)) { $1 }
         } else if let role = font.systemRole {
-            for (key, value) in NativeFontDescriptor.attributes(of: role, width: font.systemWidth) { attributes[key] = value }
+            for (key, value) in NativeFontDescriptor.attributes(of: role, width: font.systemWidth, isCore: font.isOfCoreFamily) { attributes[key] = value }
         } else {
             attributes[kCTFontNameAttribute as String] = font.name
         }
