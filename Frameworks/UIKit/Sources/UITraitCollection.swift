@@ -61,6 +61,7 @@ enum TraitClasses {
     /// Whether a change of the trait can change a color.
     static func affectsColor(_ identifier: String) -> Bool {
         if let builtIn = BuiltInTraits.definition(identifier) { return builtIn.affectsColorAppearance }
+        if identifier.hasPrefix(SwiftTraits.prefix) { return SwiftTraits.affectsColor(identifier) }
         guard let trait = trait(identifier), let meta = object_getClass(trait) else { return false }
         let selector = NSSelectorFromString("affectsColorAppearance")
         guard class_respondsToSelector(meta, selector) else { return false }
@@ -134,6 +135,12 @@ extension UITraitCollection {
 
     @nonobjc final var values: TraitValues { record.values }
 
+    /// The values, of which a program reads one; what it does then depends on that trait.
+    @nonobjc final func reading(_ id: String) -> TraitValues {
+        TraitReads.note(id)
+        return record.values
+    }
+
     @nonobjc private final func replacing(_ id: String, _ value: TraitValue) -> UITraitCollection {
         var values = record.values
         values[id] = value
@@ -153,71 +160,71 @@ extension UITraitCollection {
     // MARK: Built-in traits
 
     @objc(traitCollectionWithUserInterfaceIdiom:) class func traitCollection(userInterfaceIdiom idiom: UIUserInterfaceIdiom) -> UITraitCollection { UITraitCollection(userInterfaceIdiom: idiom) }
-    @objc var userInterfaceIdiom: UIUserInterfaceIdiom { UIUserInterfaceIdiom(rawValue: record.values.integer(TraitID.idiom)) ?? .unspecified }
+    @objc var userInterfaceIdiom: UIUserInterfaceIdiom { UIUserInterfaceIdiom(rawValue: reading(TraitID.idiom).integer(TraitID.idiom)) ?? .unspecified }
 
     @objc(traitCollectionWithUserInterfaceStyle:) class func traitCollection(userInterfaceStyle: UIUserInterfaceStyle) -> UITraitCollection { UITraitCollection(userInterfaceStyle: userInterfaceStyle) }
-    @objc var userInterfaceStyle: UIUserInterfaceStyle { UIUserInterfaceStyle(rawValue: record.values.integer(TraitID.style)) ?? .unspecified }
+    @objc var userInterfaceStyle: UIUserInterfaceStyle { UIUserInterfaceStyle(rawValue: reading(TraitID.style).integer(TraitID.style)) ?? .unspecified }
 
     @objc(traitCollectionWithLayoutDirection:) class func traitCollection(layoutDirection: UITraitEnvironmentLayoutDirection) -> UITraitCollection { UITraitCollection(layoutDirection: layoutDirection) }
-    @objc var layoutDirection: UITraitEnvironmentLayoutDirection { UITraitEnvironmentLayoutDirection(rawValue: record.values.integer(TraitID.direction)) ?? .unspecified }
+    @objc var layoutDirection: UITraitEnvironmentLayoutDirection { UITraitEnvironmentLayoutDirection(rawValue: reading(TraitID.direction).integer(TraitID.direction)) ?? .unspecified }
 
     @objc(traitCollectionWithDisplayScale:) class func traitCollection(displayScale scale: CGFloat) -> UITraitCollection { UITraitCollection(displayScale: scale) }
-    @objc var displayScale: CGFloat { CGFloat(record.values.float(TraitID.scale)) }
+    @objc var displayScale: CGFloat { CGFloat(reading(TraitID.scale).float(TraitID.scale)) }
 
     @objc(traitCollectionWithHorizontalSizeClass:) class func traitCollection(horizontalSizeClass: UIUserInterfaceSizeClass) -> UITraitCollection { UITraitCollection(horizontalSizeClass: horizontalSizeClass) }
-    @objc var horizontalSizeClass: UIUserInterfaceSizeClass { UIUserInterfaceSizeClass(rawValue: record.values.integer(TraitID.horizontal)) ?? .unspecified }
+    @objc var horizontalSizeClass: UIUserInterfaceSizeClass { UIUserInterfaceSizeClass(rawValue: reading(TraitID.horizontal).integer(TraitID.horizontal)) ?? .unspecified }
 
     @objc(traitCollectionWithVerticalSizeClass:) class func traitCollection(verticalSizeClass: UIUserInterfaceSizeClass) -> UITraitCollection { UITraitCollection(verticalSizeClass: verticalSizeClass) }
-    @objc var verticalSizeClass: UIUserInterfaceSizeClass { UIUserInterfaceSizeClass(rawValue: record.values.integer(TraitID.vertical)) ?? .unspecified }
+    @objc var verticalSizeClass: UIUserInterfaceSizeClass { UIUserInterfaceSizeClass(rawValue: reading(TraitID.vertical).integer(TraitID.vertical)) ?? .unspecified }
 
     @objc(traitCollectionWithForceTouchCapability:) class func traitCollection(forceTouchCapability capability: UIForceTouchCapability) -> UITraitCollection { UITraitCollection(forceTouchCapability: capability) }
-    @objc var forceTouchCapability: UIForceTouchCapability { UIForceTouchCapability(rawValue: record.values.integer(TraitID.forceTouch)) ?? .unknown }
+    @objc var forceTouchCapability: UIForceTouchCapability { UIForceTouchCapability(rawValue: reading(TraitID.forceTouch).integer(TraitID.forceTouch)) ?? .unknown }
 
     @objc(traitCollectionWithPreferredContentSizeCategory:) class func traitCollection(preferredContentSizeCategory: UIContentSizeCategory) -> UITraitCollection { UITraitCollection(preferredContentSizeCategory: preferredContentSizeCategory) }
     @objc var preferredContentSizeCategory: UIContentSizeCategory {
-        UIContentSizeCategory(rawValue: (record.values.object(TraitID.contentSize) as? String) ?? ContentSizeCategories.unspecified)
+        UIContentSizeCategory(rawValue: (reading(TraitID.contentSize).object(TraitID.contentSize) as? String) ?? ContentSizeCategories.unspecified)
     }
 
     @objc(traitCollectionWithDisplayGamut:) class func traitCollection(displayGamut: UIDisplayGamut) -> UITraitCollection { UITraitCollection(displayGamut: displayGamut) }
-    @objc var displayGamut: UIDisplayGamut { UIDisplayGamut(rawValue: record.values.integer(TraitID.gamut)) ?? .unspecified }
+    @objc var displayGamut: UIDisplayGamut { UIDisplayGamut(rawValue: reading(TraitID.gamut).integer(TraitID.gamut)) ?? .unspecified }
 
     @objc(traitCollectionWithAccessibilityContrast:) class func traitCollection(accessibilityContrast: UIAccessibilityContrast) -> UITraitCollection { UITraitCollection(accessibilityContrast: accessibilityContrast) }
-    @objc var accessibilityContrast: UIAccessibilityContrast { UIAccessibilityContrast(rawValue: record.values.integer(TraitID.contrast)) ?? .unspecified }
+    @objc var accessibilityContrast: UIAccessibilityContrast { UIAccessibilityContrast(rawValue: reading(TraitID.contrast).integer(TraitID.contrast)) ?? .unspecified }
 
     @objc(traitCollectionWithUserInterfaceLevel:) class func traitCollection(userInterfaceLevel: UIUserInterfaceLevel) -> UITraitCollection { UITraitCollection(userInterfaceLevel: userInterfaceLevel) }
-    @objc var userInterfaceLevel: UIUserInterfaceLevel { UIUserInterfaceLevel(rawValue: record.values.integer(TraitID.level)) ?? .unspecified }
+    @objc var userInterfaceLevel: UIUserInterfaceLevel { UIUserInterfaceLevel(rawValue: reading(TraitID.level).integer(TraitID.level)) ?? .unspecified }
 
     @objc(traitCollectionWithLegibilityWeight:) class func traitCollection(legibilityWeight: UILegibilityWeight) -> UITraitCollection { UITraitCollection(legibilityWeight: legibilityWeight) }
-    @objc var legibilityWeight: UILegibilityWeight { UILegibilityWeight(rawValue: record.values.integer(TraitID.legibility)) ?? .unspecified }
+    @objc var legibilityWeight: UILegibilityWeight { UILegibilityWeight(rawValue: reading(TraitID.legibility).integer(TraitID.legibility)) ?? .unspecified }
 
     @objc(traitCollectionWithActiveAppearance:) class func traitCollection(activeAppearance: UIUserInterfaceActiveAppearance) -> UITraitCollection { UITraitCollection(activeAppearance: activeAppearance) }
-    @objc var activeAppearance: UIUserInterfaceActiveAppearance { UIUserInterfaceActiveAppearance(rawValue: record.values.integer(TraitID.active)) ?? .unspecified }
+    @objc var activeAppearance: UIUserInterfaceActiveAppearance { UIUserInterfaceActiveAppearance(rawValue: reading(TraitID.active).integer(TraitID.active)) ?? .unspecified }
 
     @objc(traitCollectionWithToolbarItemPresentationSize:) class func traitCollection(toolbarItemPresentationSize: UINSToolbarItemPresentationSize) -> UITraitCollection { UITraitCollection(toolbarItemPresentationSize: toolbarItemPresentationSize) }
-    @objc var toolbarItemPresentationSize: UINSToolbarItemPresentationSize { UINSToolbarItemPresentationSize(rawValue: record.values.integer(TraitID.toolbar)) ?? .unspecified }
+    @objc var toolbarItemPresentationSize: UINSToolbarItemPresentationSize { UINSToolbarItemPresentationSize(rawValue: reading(TraitID.toolbar).integer(TraitID.toolbar)) ?? .unspecified }
 
     @objc(traitCollectionWithImageDynamicRange:) class func traitCollection(imageDynamicRange: UIImage.DynamicRange) -> UITraitCollection { UITraitCollection(imageDynamicRange: imageDynamicRange) }
-    @objc var imageDynamicRange: UIImage.DynamicRange { UIImage.DynamicRange(rawValue: record.values.integer(TraitID.dynamicRange)) ?? .unspecified }
+    @objc var imageDynamicRange: UIImage.DynamicRange { UIImage.DynamicRange(rawValue: reading(TraitID.dynamicRange).integer(TraitID.dynamicRange)) ?? .unspecified }
 
     @objc(traitCollectionWithTypesettingLanguage:) class func __traitCollection(typesettingLanguage language: String) -> UITraitCollection { UITraitCollection(__typesettingLanguage: language) }
     /// The language, or empty when none is given.
-    @objc(typesettingLanguage) var __typesettingLanguage: String { (record.values.object(TraitID.language) as? String) ?? "" }
+    @objc(typesettingLanguage) var __typesettingLanguage: String { (reading(TraitID.language).object(TraitID.language) as? String) ?? "" }
 
     @objc(traitCollectionWithSceneCaptureState:) class func traitCollection(sceneCaptureState: UISceneCaptureState) -> UITraitCollection { UITraitCollection(sceneCaptureState: sceneCaptureState) }
-    @objc var sceneCaptureState: UISceneCaptureState { UISceneCaptureState(rawValue: record.values.integer(TraitID.capture)) ?? .unspecified }
+    @objc var sceneCaptureState: UISceneCaptureState { UISceneCaptureState(rawValue: reading(TraitID.capture).integer(TraitID.capture)) ?? .unspecified }
 
     @objc(traitCollectionWithListEnvironment:) class func traitCollection(listEnvironment: UIListEnvironment) -> UITraitCollection { UITraitCollection(listEnvironment: listEnvironment) }
-    @objc var listEnvironment: UIListEnvironment { UIListEnvironment(rawValue: record.values.integer(TraitID.listEnvironment)) ?? .unspecified }
+    @objc var listEnvironment: UIListEnvironment { UIListEnvironment(rawValue: reading(TraitID.listEnvironment).integer(TraitID.listEnvironment)) ?? .unspecified }
 
-    @objc var hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit { UIHDRHeadroomUsageLimit(rawValue: record.values.integer(TraitID.headroom)) ?? .unspecified }
+    @objc var hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit { UIHDRHeadroomUsageLimit(rawValue: reading(TraitID.headroom).integer(TraitID.headroom)) ?? .unspecified }
     @objc(traitCollectionWithHDRHeadroomUsageLimit:) class func traitCollection(hdrHeadroomUsageLimit: UIHDRHeadroomUsageLimit) -> UITraitCollection { UITraitCollection(hdrHeadroomUsageLimit: hdrHeadroomUsageLimit) }
 
     @objc(traitCollectionWithResolvesNaturalAlignmentWithBaseWritingDirection:) class func __traitCollection(resolvesNaturalAlignmentWithBaseWritingDirection value: Bool) -> UITraitCollection { UITraitCollection(__resolvesNaturalAlignmentWithBaseWritingDirection: value) }
     /// Whether natural alignment follows the text's own direction; it does unless the collection says otherwise.
-    @objc(resolvesNaturalAlignmentWithBaseWritingDirection) var __resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (record.values.object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? true }
+    @objc(resolvesNaturalAlignmentWithBaseWritingDirection) var __resolvesNaturalAlignmentWithBaseWritingDirection: Bool { (reading(TraitID.naturalAlignment).object(TraitID.naturalAlignment) as? NSNumber)?.boolValue ?? true }
 
     @objc(traitCollectionWithSystemPrefersReducedResourceUsage:) class func __traitCollection(systemPrefersReducedResourceUsage value: Bool) -> UITraitCollection { UITraitCollection(__systemPrefersReducedResourceUsage: value) }
-    @objc(systemPrefersReducedResourceUsage) var __systemPrefersReducedResourceUsage: Bool { record.values.integer(TraitID.reducedResources) != 0 }
+    @objc(systemPrefersReducedResourceUsage) var __systemPrefersReducedResourceUsage: Bool { reading(TraitID.reducedResources).integer(TraitID.reducedResources) != 0 }
 
     // MARK: Any trait
 
@@ -238,7 +245,7 @@ extension UITraitCollection {
     @objc(valueForCGFloatTrait:)
     func __value(forCGFloatTrait trait: any __UICGFloatTraitDefinition.Type) -> CGFloat {
         let id = TraitClasses.note(trait)
-        if case .float(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .float(0)) { return CGFloat(value) }
+        if case .float(let value) = reading(id)[id] ?? TraitClasses.defaultValue(trait, kind: .float(0)) { return CGFloat(value) }
         return 0
     }
 
@@ -250,7 +257,7 @@ extension UITraitCollection {
     @objc(valueForNSIntegerTrait:)
     func __value(forNSIntegerTrait trait: any __UINSIntegerTraitDefinition.Type) -> Int {
         let id = TraitClasses.note(trait)
-        if case .integer(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .integer(0)) { return value }
+        if case .integer(let value) = reading(id)[id] ?? TraitClasses.defaultValue(trait, kind: .integer(0)) { return value }
         return 0
     }
 
@@ -262,7 +269,7 @@ extension UITraitCollection {
     @objc(objectForTrait:)
     func __object(forTrait trait: any __UIObjectTraitDefinition.Type) -> (any NSObjectProtocol)? {
         let id = TraitClasses.note(trait)
-        if case .object(let value) = record.values[id] ?? TraitClasses.defaultValue(trait, kind: .object(nil)) {
+        if case .object(let value) = reading(id)[id] ?? TraitClasses.defaultValue(trait, kind: .object(nil)) {
             return value?.base as? NSObject
         }
         return nil
