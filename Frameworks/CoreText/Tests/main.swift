@@ -18,6 +18,7 @@ checkCurvesSize()
 checkTraitsOfSystemFonts()
 checkFallbackLanguages()
 checkListedFontsInLines()
+checkFallbackSlants()
 if #available(macOS 27.0, *) { checkSystemFallback() }
 checkEmoji()
 checkColorGlyphs()
