@@ -21,7 +21,8 @@ static void put32(unsigned char *at, unsigned long value) { put16(at, value >> 1
 // and a dialog, 'DLOG' 129 with its items in 'DITL' 129, which 'ALRT'
 // 130 uses too, a scrolling text box's 'TEXT' 140
 // and a list box's 'ldes' 141, and a menu, 'MENU' 180 with its 'xmnu', in the
-// menu bar 'MBAR' 181. The 'TEXT' is named "Words".
+// menu bar 'MBAR' 181. The 'TEXT' is named "Words". For the Translation
+// Manager, an 'open' 128 and a 'kind' 128 of an application 'Ld32'.
 static int writeWindowResource(const char *program) {
     static const unsigned char window[] = {
         0, 50, 0, 40, 0, 250, 1, 84,   // bounds: 50, 40, 250, 340
@@ -90,6 +91,12 @@ static int writeWindowResource(const char *program) {
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0,  // indent, submenu, font and glyph
     };
     static const unsigned char menuBar[] = { 0, 2, 0, 180, 3, 0xE7 }; // menus 180 and 999, which there isn't
+    static const unsigned char opens[] = { 'L', 'd', '3', '2', 0, 0, 0, 2, 'L', 'd', 'D', 'c', 'T', 'E', 'X', 'T' };
+    static const unsigned char kinds[] = {
+        'L', 'd', '3', '2', 0, 0, 0, 0, 0, 2,         // region 0, two entries
+        'a', 'p', 'n', 'm', 4, 'L', 'o', 'a', 'd', 0, // the application's name, and a byte to an even length
+        'L', 'd', 'D', 'c', 3, 'd', 'o', 'c',
+    };
     static const struct { const char *type; const unsigned char *bytes; unsigned long length; short id; } resources[] = {
         { "WIND", window, sizeof window, 128 },
         { "CNTL", control, sizeof control, 128 },
@@ -101,9 +108,11 @@ static int writeWindowResource(const char *program) {
         { "MENU", menu, sizeof menu, 180 },
         { "xmnu", menuItems, sizeof menuItems, 180 },
         { "MBAR", menuBar, sizeof menuBar, 181 },
+        { "open", opens, sizeof opens, 128 },
+        { "kind", kinds, sizeof kinds, 128 },
     };
     enum { count = sizeof resources / sizeof resources[0] };
-    unsigned char file[2048];
+    unsigned char file[4096];
     memset(file, 0, sizeof file);
     unsigned long dataLength = 0, offsets[count];
     for (int index = 0; index < count; index++) {
@@ -760,6 +769,28 @@ static int testTranslation(void) {
         || GetTranslationExtensionName(NULL, extension) != -50) {
         printf("the Translation Manager: %d %d, %d %d, %d, %d, %d %d\n", extendedResult, extendedCount, dialog, method, translated, scrap,
                named, extension[0]);
+        failures++;
+    }
+    // An application's 'open' and 'kind' resources, which this program's own file has for 'Ld32'.
+    FileType ownTypes[64];
+    memset(ownTypes, 0xFF, sizeof ownTypes);
+    Str63 kind = "\004kind";
+    OSErr nativeResult = GetFileTypesThatAppCanNativelyOpen(0, 'Ld32', ownTypes);
+    OSErr listedKind = GetDocumentKindString(0, 'LdDc', 'Ld32', kind);
+    if (nativeResult != 0 || ownTypes[0] != 'LdDc' || ownTypes[1] != 'TEXT' || ownTypes[2] != 0 || ownTypes[3] != 0xFFFFFFFF
+        || listedKind != 0 || kind[0] != 3 || memcmp(kind + 1, "doc", 3) != 0
+        || GetDocumentKindString(0, 'Othr', 'Ld32', kind) != 0 || kind[0] != 13 || memcmp(kind + 1, "Load document", 13) != 0
+        || GetDocumentKindString(0, 'LdDc', 'None', kind) != -5012 || kind[0] != 0
+        || GetFileTypesThatAppCanNativelyOpen(0, 'None', ownTypes) != -5012 || ownTypes[0] != 0 || ownTypes[1] != 'TEXT'
+        || GetFileTypesThatAppCanNativelyOpen(0, 'Ld32', NULL) != -50 || GetDocumentKindString(0, 'LdDc', 'Ld32', NULL) != -50) {
+        printf("GetFileTypesThatAppCanNativelyOpen, GetDocumentKindString: %d, %d %d\n", nativeResult, listedKind, kind[0]);
+        failures++;
+    }
+    // With no list, CanDocBeOpened goes by the application's own: the file is a 'TEXT'.
+    method = 9;
+    OSErr ownList = CanDocBeOpened(&spec, 0, 'Ld32', NULL, false, &method, &how);
+    if (ownList != 0 || method != domNative || CanDocBeOpened(&spec, 0, 'None', NULL, false, &method, &how) != -5012 || method != domCannot) {
+        printf("CanDocBeOpened with the application's own types: %d, %d\n", ownList, method);
         failures++;
     }
     // The calls for translation extensions aren't supported, and nobody cancels.
