@@ -236,6 +236,79 @@ func checkTextStyleFonts() {
     check(CTFontCopyPostScriptName(font(styled("Bogus"))) as String == "Helvetica" && options(styled("Bogus")) == 0x14)
 }
 
+/// The styles made of a style of text: heavier, slanted, and with lines closer together or further apart. Observed on macOS 27.0.1.
+func checkTextStyleVariants() {
+    let measure: @convention(c) (CFString, CFString?, Int32, Outputs, Outputs) -> CGFloat = symbol("CTFontDescriptorGetTextStyleSize")
+    func measures(_ name: String, _ platform: Int32) -> [CGFloat] {
+        var weight: CGFloat = 9, height: CGFloat = 9
+        let size = measure("UICTFontTextStyle\(name)" as CFString, "UICTContentSizeCategoryL" as CFString, platform, &weight, &height)
+        return [size, (weight * 100).rounded() / 100, height]
+    }
+    // Their sizes are the style's, their lines two points closer or further, and how heavy the heavier one is goes by the platform.
+    let expected: [(String, Int32, [CGFloat])] = [
+        ("EmphasizedBody", 3, [13, 0.3, 16]), ("ShortBody", 3, [13, 0, 14]), ("TallEmphasizedItalicCallout", 3, [12, 0.3, 17]), ("EmphasizedHeadline", 3, [13, 0.56, 16]),
+        ("EmphasizedHeadline", 0, [17, 0.3, 22]), ("EmphasizedCaption1", 3, [10, 0.23, 13]), ("EmphasizedFootnote2", 3, [10, 0, 13]), ("EmphasizedCaption3", 3, [10.5, 0.4, 14]),
+        ("EmphasizedExtraLargeTitle", 3, [36, 0.62, 42]), ("EmphasizedCallout", 2, [22, 0.4, 26]), ("ShortEmphasizedSubhead", 4, [12, 0.4, 12]), ("TallTitle1", 0, [28, 0, 36]),
+        ("ShortItalicFootnote2", 0, [13, 0, 16])
+    ]
+    for (name, platform, numbers) in expected { check(measures(name, platform) == numbers, "\(name) on \(platform): \(measures(name, platform))") }
+    // Not every style has each.
+    for name in ["ItalicTitle0", "EmphasizedItalicSubhead", "EmphasizedItalicFootnote", "ItalicCaption3", "EmphasizedItalicFootnote2", "ShortExtraLargeTitle", "ShortCaption3",
+                 "TallSubhead", "TallFootnote", "TallItalicHeadline", "EmphasizedShortBody", "ItalicEmphasizedBody"] {
+        check(measure("UICTFontTextStyle\(name)" as CFString, nil, 0, nil, nil) == 0, name)
+    }
+    func usage(_ font: CTFont) -> String? { (CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) as NSDictionary)["NSCTFontUIUsageAttribute"] as? String }
+    func lines(_ font: CTFont) -> CGFloat { CTFontGetAscent(font) + CTFontGetDescent(font) + CTFontGetLeading(font) }
+    // Their fonts are of types of their own, and say by their traits which they are, whatever their faces.
+    let fonts: [(String, UInt32, UInt32)] = [("EmphasizedBody", 61, 2), ("ItalicBody", 64, 1), ("ShortEmphasizedItalicBody", 67, 0x8003), ("TallBody", 97, 0x1_0000),
+                                             ("EmphasizedItalicCaption2", 313, 3), ("TallEmphasizedHeadline", 240, 0x1_0002), ("ShortCallout", 114, 0x8000)]
+    for (name, type, traits) in fonts {
+        let made = font(styled(name))
+        check(usage(made) == "UICTFontTextStyle\(name)" && CTFontGetUIFontType(made).rawValue == type, "\(name): \(usage(made) ?? "none") \(CTFontGetUIFontType(made).rawValue)")
+        check(CTFontGetSymbolicTraits(made).rawValue == traits, "\(name) has \(CTFontGetSymbolicTraits(made).rawValue)")
+        check(isNear(lines(made), measures(name, -1)[2]), "\(name)'s lines are \(lines(made))")
+    }
+    // A style with bold or italic traits is its heavier or slanted one; one that has no slanted one keeps its name and is slanted.
+    func traits(_ bits: UInt32, _ design: String? = nil) -> [CFString: Any] {
+        var traits: [CFString: Any] = bits == 0 ? [:] : [kCTFontSymbolicTrait: bits]
+        if let design { traits["NSCTFontUIFontDesignTrait" as CFString] = "NSCTFontUIFontDesign" + design }
+        return [kCTFontTraitsAttribute: traits]
+    }
+    let heavy = font(styled("Body", traits(2))), slanted = font(styled("Title0", traits(1))), both = font(styled("Subhead", traits(3)))
+    check(usage(heavy) == "UICTFontTextStyleEmphasizedBody" && CTFontCopyPostScriptName(heavy) as String == ".SFNS-Semibold", "\(usage(heavy) ?? "none") \(CTFontCopyPostScriptName(heavy))")
+    check(usage(slanted) == "UICTFontTextStyleTitle0" && CTFontGetSymbolicTraits(slanted).rawValue == 1 && CTFontCopyPostScriptName(slanted) as String == ".SFNS-RegularItalic")
+    check(usage(both) == "UICTFontTextStyleEmphasizedSubhead" && CTFontGetSymbolicTraits(both).rawValue == 3, "\(usage(both) ?? "none")")
+    check(usage(font(styled("Callout", traits(3)))) == "UICTFontTextStyleEmphasizedItalicCallout")
+    // A copy with such traits is so too, and one without them is the plain one again.
+    func copy(_ font: CTFont, _ value: UInt32, _ mask: UInt32) -> CTFont? { CTFontCreateCopyWithSymbolicTraits(font, 0, nil, CTFontSymbolicTraits(rawValue: value), CTFontSymbolicTraits(rawValue: mask)) }
+    let body = font(styled("Body")), short = font(styled("ShortBody"))
+    check(copy(body, 2, 2).flatMap(usage) == "UICTFontTextStyleEmphasizedBody" && copy(body, 1, 1).flatMap(usage) == "UICTFontTextStyleItalicBody")
+    check(copy(body, 3, 3).flatMap(usage) == "UICTFontTextStyleEmphasizedItalicBody" && copy(heavy, 0, 2).flatMap(usage) == "UICTFontTextStyleBody")
+    check(copy(heavy, 1, 1).flatMap(usage) == "UICTFontTextStyleEmphasizedItalicBody" && copy(heavy, 0, 3).map { CTFontCopyPostScriptName($0) as String } == ".SFNS-Regular")
+    check(copy(short, 2, 2).flatMap(usage) == "UICTFontTextStyleShortEmphasizedBody" && copy(short, 2, 2).map { CTFontGetSymbolicTraits($0).rawValue } == 0x8002
+        && copy(short, 2, 2).map { isNear(lines($0), 14) } == true)
+    check(copy(slanted, 2, 2).flatMap(usage) == "UICTFontTextStyleEmphasizedTitle0" && copy(slanted, 2, 2).map { CTFontGetSymbolicTraits($0).rawValue } == 3)
+    // The designs with serifs and with rounded ends have the styles too. One that isn't known is the plain one, which its font still tells.
+    func design(_ font: CTFont) -> String? {
+        ((CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) as NSDictionary)[kCTFontTraitsAttribute] as? NSDictionary)?["NSCTFontUIFontDesignTrait"] as? String
+    }
+    let serif = font(styled("Body", traits(0, "Serif"))), round = font(styled("Headline", traits(0, "Rounded"))), small = font(styled("Body", traits(2, "CompactRounded")))
+    check(CTFontCopyPostScriptName(serif) as String == ".NewYork-Regular" && design(serif) == "NSCTFontUIFontDesignSerif" && usage(serif) == "UICTFontTextStyleBody")
+    check(copy(serif, 3, 3).map { CTFontCopyPostScriptName($0) as String } == ".NewYork-SemiboldItalic" && copy(serif, 3, 3).flatMap(design) == "NSCTFontUIFontDesignSerif")
+    check((CTFontCopyPostScriptName(round) as String).hasSuffix("Rounded-Bold") && design(round) == "NSCTFontUIFontDesignRounded", CTFontCopyPostScriptName(round) as String)
+    check((CTFontCopyPostScriptName(small) as String).hasSuffix("CompactRounded-Semibold") && design(small) == "NSCTFontUIFontDesignCompactRounded", CTFontCopyPostScriptName(small) as String)
+    check(usage(small) == "UICTFontTextStyleEmphasizedBody" && copy(round, 2, 2).map { (CTFontCopyPostScriptName($0) as String).hasSuffix("Rounded-Heavy") } == true)
+    let unknown = font(styled("Body", traits(0, "Bogus")))
+    check(CTFontCopyPostScriptName(unknown) as String == ".SFNS-Regular" && design(unknown) == "NSCTFontUIFontDesignBogus")
+    check(design(font(styled("Body", traits(0, "Default")))) == nil)
+    // The font of user interfaces takes a design and bold by its traits as well.
+    let system = CTFontCopyFontDescriptor(CTFontCreateUIFontForLanguage(.system, 13, nil)!)
+    let bold = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(system, traits(2, "Serif") as CFDictionary), 13, nil)
+    check(CTFontCopyPostScriptName(bold) as String == ".NewYork-Bold" && usage(bold) == "CTFontSystemUISerifBold", "\(CTFontCopyPostScriptName(bold)) \(usage(bold) ?? "none")")
+    // A style is of the platform that the attributes name.
+    check(CTFontGetSize(font(styled("Body", ["NSCTFontTextStylePlatformAttribute" as CFString: 0]))) == 17 && CTFontGetSize(font(styled("Body", ["NSCTFontTextStylePlatformAttribute" as CFString: 3]))) == 13)
+}
+
 /// What descriptors say of themselves.
 func checkDescriptorOptions() {
     let make: @convention(c) (UInt32, CGFloat, CFString?) -> Unmanaged<CTFontDescriptor>? = symbol("CTFontDescriptorCreateForUIType")

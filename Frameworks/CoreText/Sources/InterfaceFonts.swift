@@ -29,6 +29,8 @@ struct InterfaceOptions: OptionSet {
 /// A style of text at one of the sizes people choose.
 struct InterfaceStyle: Equatable {
     let style: TextStyle, category: Int
+    /// A design it was asked in that there isn't, which its fonts still tell.
+    var design: String?
 
     /// The platform whose styles a program has unless it asks for another's.
     #if targetEnvironment(macCatalyst) || !os(macOS)
@@ -60,8 +62,8 @@ struct InterfaceStyle: Equatable {
     func attributes(of role: SystemRole) -> [String: Any] {
         var attributes = attributes, traits: [String: Any] = [:]
         if role.weight != SystemRole(design: nil, weight: style.weight, isItalic: false).weight { traits[kCTFontWeightTrait as String] = role.weight.trait }
-        if role.isItalic { traits[kCTFontSymbolicTrait as String] = FontTraits.italic }
-        if let design = role.design { traits[NativeFontDescriptor.design] = design }
+        if role.isItalic, !style.isItalic { traits[kCTFontSymbolicTrait as String] = FontTraits.italic }
+        if let design = role.design ?? design { traits[NativeFontDescriptor.design] = design }
         if !traits.isEmpty { attributes[kCTFontTraitsAttribute as String] = traits }
         return attributes
     }
@@ -73,11 +75,17 @@ extension NativeFontDescriptor {
     private var ownTraits: [String: Any]? { self[kCTFontTraitsAttribute] as? [String: Any] }
     private var hasBoldText: Bool { (attributes["CTFontLegibilityWeightAttribute"] as? NSNumber)?.intValue == 1 }
 
-    /// The style of text its use names.
+    private var ownSymbolic: UInt32 { (ownTraits?[kCTFontSymbolicTrait as String] as? NSNumber)?.uint32Value ?? 0 }
+
+    /// The style of text its use names: the heavier or slanted one of it where its traits are bold or italic.
+    // QUIRK: observed on macOS 27.0.1 with CTFontDescriptorCreateWithTextStyleAndAttributes and the traits of 18 styles;
+    // checkTextStyleVariants pins it.
     var textStyle: InterfaceStyle? {
         let platform = (attributes["NSCTFontTextStylePlatformAttribute"] as? NSNumber)?.uint32Value ?? InterfaceStyle.platform
+        let bits = ownSymbolic, design = (ownTraits?[NativeFontDescriptor.design] as? String).flatMap { $0 == SystemRole.plainDesign ? nil : $0 }
         return (attributes[NativeFontDescriptor.usage] as? String).flatMap { TextStyle($0, platform: platform) }.map {
-            InterfaceStyle(style: $0, category: (attributes["NSCTFontSizeCategoryAttribute"] as? NSNumber)?.intValue ?? TextStyle.usualCategory)
+            let style = $0.with(isEmphasized: $0.isEmphasized || bits & FontTraits.bold != 0, isItalic: $0.isItalic || bits & FontTraits.italic != 0)
+            return InterfaceStyle(style: style, category: (attributes["NSCTFontSizeCategoryAttribute"] as? NSNumber)?.intValue ?? TextStyle.usualCategory, design: design)
         }
     }
 
@@ -86,9 +94,9 @@ extension NativeFontDescriptor {
         let style = textStyle, design = ownTraits?[NativeFontDescriptor.design] as? String, isNamed = attributes[kCTFontNameAttribute as String] != nil
         let used = style == nil ? usedRole : nil
         guard style != nil || used != nil && (design != nil || hasBoldText) || design != nil && !isNamed else { return nil }
-        let symbolic = (ownTraits?[kCTFontSymbolicTrait as String] as? NSNumber)?.uint32Value ?? 0
-        let given = weight ?? style?.style.weight ?? used?.weight.trait ?? 0, trait = hasBoldText ? SystemWeight.bolder(than: given) : given
-        return (SystemRole(design: design ?? used?.design, weight: trait, isItalic: symbolic & FontTraits.italic != 0 || used?.isItalic == true), trait)
+        let symbolic = ownSymbolic, isBold = style == nil && design != nil && symbolic & FontTraits.bold != 0
+        let given = weight ?? style?.style.weight ?? (isBold ? SystemWeight.bold.trait : nil) ?? used?.weight.trait ?? 0, trait = hasBoldText ? SystemWeight.bolder(than: given) : given
+        return (SystemRole(design: design ?? used?.design, weight: trait, isItalic: symbolic & FontTraits.italic != 0 || style?.style.isItalic == true || used?.isItalic == true), trait)
     }
 
     /// The font of those.
@@ -127,12 +135,15 @@ public func createDescriptor(_ attributes: OpaquePointer?, _ options: UInt32) ->
 /// font that stands in for others.
 @c(CTFontDescriptorCreateWithTextStyleAndAttributes)
 public func createDescriptor(style: OpaquePointer?, _ category: OpaquePointer?, _ attributes: OpaquePointer?) -> OpaquePointer? {
-    guard let style = string(style).flatMap({ TextStyle($0, platform: InterfaceStyle.platform) }) else { return createInterfaceDescriptor(0, 0, nil) }
+    let given = object(attributes, as: NSDictionary.self) as? [String: Any]
+    // The styles are those of the platform the attributes name, if they name one.
+    let platform = (given?["NSCTFontTextStylePlatformAttribute"] as? NSNumber)?.uint32Value ?? InterfaceStyle.platform
+    guard let style = string(style).flatMap({ TextStyle($0, platform: platform) }) else { return createInterfaceDescriptor(0, 0, nil) }
     let use = InterfaceStyle(style: style, category: InterfaceStyle.category(string(category)))
     var all = use.attributes
     all[kCTFontNameAttribute as String] = TextStyle.fontPrefix + style.name
     all[kCTFontSizeAttribute as String] = use.size
-    if let given = object(attributes, as: NSDictionary.self) as? [String: Any] {
+    if let given {
         all.merge(given) { $1 }
         all["NSCTFontTextStyleTraitsAttribute"] = given[kCTFontTraitsAttribute as String]
     }

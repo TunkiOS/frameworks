@@ -158,12 +158,14 @@ Fonts:
 - A font of user interfaces made by one of its second names
   (`.AppleSystemUIFontCore-Bold`) says its family is `.AppleSystemUIFont`, where
   the system's says `.AppleSystemUIFontCore`.
-- Fonts of styles of text have the plain, monospaced and compact designs. The
-  rounded, serif and soft ones are drawn in the plain one, the compact ones among
-  them in the compact one. A slanted or bold one keeps its style's name, where the
-  system's is of a style for that. One made for bold text says that it is bold,
-  and so do a Mac's second captions that they are medium, where the system's
-  say that they are regular.
+- Fonts of styles of text have the plain, monospaced, compact, serif and rounded
+  designs; the soft ones are drawn in the plain one. Those of a watch's styles
+  are in the plain design, where the system's are compact. A font says how heavy
+  its face is, where the system's says a weight that goes with its style: a Mac's
+  second captions say that they are medium and the system's that they are regular.
+  A rounded or monospaced font of a style has the name it has by itself, where
+  the system's has its face's (`.SFNSRounded-Regular`), and a rounded one asked
+  to be italic doesn't say that it is.
 - `CTFontGetLanguageAwareOutsets` never has outsets to tell. The system's come
   from no metrics a font has. The characters of
   `CTFontCopySystemUIFontExcessiveLineHeightCharacterSet` are the letters of the
