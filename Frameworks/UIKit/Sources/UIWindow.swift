@@ -195,7 +195,7 @@ extension UIWindow {
         guard let root = windowRecord.root, windowRecord.rootViewPending else { old.map { ChangeTurn.settle([$0]) }; return }
         if !root.isShown { root.beginAppearance(false) }
         _ = installPendingRootView()
-        root.announceWhenPlaced()
+        root.announceAsRoot()
         ChangeTurn.settle([old, root].compactMap { $0 })
     }
 }
