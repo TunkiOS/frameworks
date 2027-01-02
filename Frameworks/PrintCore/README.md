@@ -1,7 +1,8 @@
 # PrintCore
 
 The public C interface of PrintCore for 64-bit macOS: print sessions, page formats, papers, print settings, and the
-generic printer.
+generic printer. The same Swift sources are also built as a Linux library for 32-bit i386 and ppc, `libPrintCore.so`,
+for loaders that run 32-bit Mac programs there.
 
 ## What is here
 
@@ -17,6 +18,8 @@ generic printer.
   - `Status.swift`: the error numbers.
 - `Sources/Objects.swift`: the objects that references point to. `Sources/Settings.swift`,
   `Sources/PageFormats.swift`, `Sources/Sessions.swift` and `Sources/Printers.swift` have the C functions.
+- `Sources/DocumentFile.swift`: the PDF file a document is drawn into, through Core Graphics where there is a Swift
+  interface to it.
 
 ## Behavior
 
@@ -40,10 +43,26 @@ generic printer.
 - Settings of kinds a property list doesn't have, which are refused with `kPMInvalidType`.
 - Exports that no public header declares, and any Swift interface.
 
+## The 32-bit Linux library
+
+`Scripts/build-printcore-32.sh` builds `libPrintCore.so` from the same sources, after
+`Scripts/build-hitoolbox-32-swift.sh`, which also calls it. `Scripts/test-printcore-32.sh` runs `Tests/Load32.c`
+against it under qemu. References are objects of Foundation's there too, counted with `PMRetain` and `PMRelease`, and
+the strings, arrays, data and URLs that calls take and give are Core Foundation's. What differs:
+
+- It has the functions above, 86 of which the 32-bit `PMCore.h` of Mac OS X 10.3 declares. The other 76 of that
+  header aren't written yet: the calls that go without a session between `PMBegin` and `PMEnd`, the ones that take
+  handles and old print records, PostScript, and a few older names of calls that are here.
+- No document goes to a PDF file yet: one with a file as its destination fails with `kPMNotImplemented`, which the
+  session then holds.
+- Compressed data (`kPMDataFormatXMLCompressed`) is neither made nor read yet, and fails with `kPMGeneralError`.
+- A number with the encoding of a `char` counts as a Boolean among settings, as that is how Foundation keeps one there.
+
 ## Checking
 
 ```sh
 TEST_ON_MACOS=1 Scripts/test-implemented-framework.sh PrintCore .build/framework-tests
 swift test --filter PrintCorePrivateTests
 Scripts/check-scaffold.py PrintCore
+Scripts/build-printcore-32.sh i386 && Scripts/test-printcore-32.sh i386
 ```
