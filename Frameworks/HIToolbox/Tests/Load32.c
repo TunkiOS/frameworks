@@ -762,6 +762,13 @@ static int testTranslation(void) {
                named, extension[0]);
         failures++;
     }
+    // The calls for translation extensions aren't supported, and nobody cancels.
+    Boolean cancelled = true;
+    if (SetTranslationAdvertisement(1, NULL) != -4 || UpdateTranslationProgress(1, 50, &cancelled) != -4 || cancelled
+        || UpdateTranslationProgress(1, 50, NULL) != -4) {
+        printf("the translation extensions' calls are supported\n");
+        failures++;
+    }
     unlink(path);
     rmdir(folder);
     return failures;
@@ -6795,6 +6802,20 @@ int main(int argc, char **argv) {
             OSErr sentResult = AESend(&sent, &answer, 3, 0, 60, NULL, NULL);
             OSErr read = AEGetParamPtr(&answer, '----', 'long', &answerType, &answered, sizeof answered, &answerSize);
             OSErr nobody = AESend(&unhandled, &none, 3, 0, 60, NULL, NULL);
+            // A text service component's events are sent the same way.
+            AppleEvent componentAnswer = { 'null', NULL };
+            SInt32 componentAnswered = 0;
+            int handledBefore = eventsHandled;
+            OSErr componentSent = SendAEFromTSMComponent(&sent, &componentAnswer, 3, 0, 60, NULL, NULL);
+            AEGetParamPtr(&componentAnswer, '----', 'long', &answerType, &componentAnswered, sizeof componentAnswered, &answerSize);
+            if (componentSent != noError || eventsHandled == handledBefore || componentAnswered != 42
+                || SendAEFromTSMComponent(&unhandled, NULL, 3, 0, 60, NULL, NULL) != -1708
+                || SendAEFromTSMComponent(NULL, NULL, 3, 0, 60, NULL, NULL) != -50) {
+                printf("SendAEFromTSMComponent: %d, handled %d, %d\n", componentSent, eventsHandled - handledBefore, (int)componentAnswered);
+                failures++;
+            }
+            eventsHandled = handledBefore;
+            AEDisposeDesc(&componentAnswer);
             if (installed != noError || sentResult != noError || eventsHandled != 11 || read != noError || answered != 42 || nobody != -1708) {
                 printf("AESend: %d, %d, handled %d, read %d, %d; no handler %d\n", installed, sentResult, eventsHandled, read, (int)answered, nobody);
                 failures++;
