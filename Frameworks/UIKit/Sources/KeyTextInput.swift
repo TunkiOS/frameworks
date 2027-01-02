@@ -9,8 +9,19 @@ enum KeyTextInput {
     private static weak var anchored: UIResponder?
     private static var anchor = 0
 
+    /// Whether the edit that begins is a key's, which the delegate is asked about, and not the program's.
+    private static var typing = false
+
+    /// Says so once, so that what the delegate itself changes meanwhile counts as the program's.
+    static func takeTyping() -> Bool {
+        defer { typing = false }
+        return typing
+    }
+
     /// Does the edit.
     static func perform(_ edit: KeyStroke.Edit, in input: UIResponder & UITextInput) {
+        typing = true
+        defer { typing = false }
         switch edit {
         case let .insert(text): input.insertText(text)
         case .deleteBackward: input.deleteBackward()
