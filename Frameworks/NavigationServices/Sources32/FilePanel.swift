@@ -175,6 +175,8 @@ struct FilePanelRequest {
     var fileType = FourCharCode(0), fileCreator = FourCharCode(0)
     /// The program's filter function, which a save dialog has none of.
     var filter: NavigationFilter?
+    /// The program's preview function, which the dialogs that open files may have.
+    var previewProcedure: UnsafeMutableRawPointer?
     /// Whether the program is given items as FSSpecs, as the older calls give them, or as FSRefs.
     var givesSpecs = true
     /// Tells the program's event function a message, with the dialog's window and the message's own parameter,
@@ -184,8 +186,11 @@ struct FilePanelRequest {
     /// Asks the program's event function for its customization area, with kNavCBCustomize: it is given a
     /// rectangle and answers with what it made of it.
     var customize: ((GraphiteCore.Rect) -> GraphiteCore.Rect)?
-    /// Says what customization area the dialog and the program settled on, if any, before the dialog starts.
-    var settled: ((GraphiteCore.Rect?) -> Void)?
+    /// Says what customization area the dialog and the program settled on, and what preview area the dialog
+    /// has, if any, before the dialog starts.
+    var settled: ((_ custom: GraphiteCore.Rect?, _ preview: GraphiteCore.Rect?) -> Void)?
+    /// Calls the preview function for a file, a descriptor list, with the dialog's window; whether it drew.
+    var preview: ((UnsafeMutableRawPointer?, UnsafeMutableRawPointer) -> Bool)?
 }
 
 /// kNavCBCustomize is asked through the request's own closure, before there is a window.
@@ -248,7 +253,12 @@ final class FilePanel {
     private var result: FilePanelResult?
     private let tellProgram: ((Int32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, FilePanelResult?) -> FilePanelControl?)?
     private let customize: ((GraphiteCore.Rect) -> GraphiteCore.Rect)?
-    private let settled: ((GraphiteCore.Rect?) -> Void)?
+    private let settled: ((GraphiteCore.Rect?, GraphiteCore.Rect?) -> Void)?
+    private let preview: ((UnsafeMutableRawPointer?, UnsafeMutableRawPointer) -> Bool)?
+    /// Where the program's preview function draws, in a dialog that has a preview area.
+    private var previewArea: GraphiteCore.Rect?
+    /// The file the preview area was last drawn for; nil for none.
+    private var previewedPath: String?
     /// The area the program has for items of its own, and how many items the dialog has of its own before them.
     private var customArea: GraphiteCore.Rect?
     private var ownItems = 0
@@ -266,6 +276,7 @@ final class FilePanel {
         tellProgram = request.tell
         customize = request.customize
         settled = request.settled
+        preview = request.preview
         givesSpecs = request.givesSpecs
         var options = request.options
         if request.kind == .chooseFile { options.flags.remove(.allowMultipleFiles) }
@@ -417,6 +428,11 @@ final class FilePanel {
     /// Shows the dialog and runs it until a button ends it. A dialog that can't be made ends as canceled.
     func run() -> FilePanelResult {
         var layout = self.layout
+        // A dialog whose program draws previews, and whose options allow them, has a preview area by its list.
+        if NavDialogLayout.showsPreview(options.flags, hasPreviewFunction: preview != nil) {
+            layout = layout.withPreviewArea()
+            previewArea = layout.previewArea
+        }
         // kNavCBCustomize: the program asks for room for items of its own, until it leaves what it is offered.
         if let customize {
             var screen = [Int16](repeating: 0, count: 4)
@@ -425,7 +441,7 @@ final class FilePanel {
             customArea = layout.negotiateCustomization(onScreenOfWidth: size.width, height: size.height, ask: customize)
             if let customArea { layout = layout.customized(with: customArea) }
         }
-        settled?(customArea)
+        settled?(customArea, previewArea)
         ownItems = layout.items.count
         guard let made = makeDialog(layout, at: options.location) else {
             // With no window the program still hears a dialog start and end, as canceled unless it ends it.
@@ -650,9 +666,9 @@ final class FilePanel {
             self.browser = browser
             reload()
         case 17:
-            // kNavCtlIsPreviewShowing: there is no preview.
+            // kNavCtlIsPreviewShowing: whether the dialog has a preview area.
             guard let parameter else { return false }
-            parameter.storeBytes(of: 0, as: UInt8.self)
+            parameter.storeBytes(of: previewArea == nil ? 0 : 1, as: UInt8.self)
         case 23:
             // kNavCtlGetEditFileName: the name in the field, into the program's Str255.
             guard hasNameField, let parameter else { return false }
@@ -729,6 +745,27 @@ final class FilePanel {
         }
         showButtons()
         tellSelection()
+        if previewArea != nil, previewedFile != previewedPath { inPort { drawPreview() } }
+    }
+
+    /// The file to preview: the one selected row, if it is a file.
+    private var previewedFile: String? {
+        guard let entry = browser.selectedEntry, entry.kind == .file else { return nil }
+        return entry.path
+    }
+
+    /// Clears the preview area, in a frame, and has the program's preview function draw the selected file in it.
+    /// The dialog's port is current.
+    fileprivate func drawPreview() {
+        guard let previewArea, let preview, let dialog else { return }
+        let frame = GraphiteCore.Rect(top: previewArea.top - 1, left: previewArea.left - 1, bottom: previewArea.bottom + 1,
+                                      right: previewArea.right + 1)
+        withRect(frame, eraseRect)
+        withRect(frame, frameRect)
+        previewedPath = previewedFile
+        guard isStarted, let path = previewedPath else { return }
+        let shown = window(of: dialog)
+        withList(ofPaths: [path], asSpecs: givesSpecs) { _ = preview(shown, $0) }
     }
 
     /// Takes the rows selected in the list as the browser's selection; a row that can't be selected isn't.
@@ -768,6 +805,7 @@ final class FilePanel {
     fileprivate func drawFileList() {
         withRect(listBounds, frameRect)
         if let list { updateList(nil, list) }
+        drawPreview()
     }
 
     /// Draws the path pop-up: the name of the place being looked at, in a frame. The dialog's port is current.
@@ -808,13 +846,14 @@ final class FilePanel {
         let what = event.load(as: UInt16.self)
         let modifiers = event.loadUnaligned(fromByteOffset: 14, as: UInt16.self)
         // kNavCBEvent: the program has the idle events, the update and activate events of its own windows, and
-        // the presses of the mouse in its customization area.
+        // the presses of the mouse in its customization area and in the preview area.
         if what == nullEvent {
             tell(FilePanelMessage.event, event)
-        } else if what == mouseDown, let customArea {
+        } else if what == mouseDown, customArea != nil || previewArea != nil {
             var place = [event.loadUnaligned(fromByteOffset: 10, as: Int16.self), event.loadUnaligned(fromByteOffset: 12, as: Int16.self)]
             inPort { place.withUnsafeMutableBytes { globalToLocal($0.baseAddress!) } }
-            if customArea.contains(GraphiteCore.Point(v: place[0], h: place[1])) { tell(FilePanelMessage.event, event) }
+            let point = GraphiteCore.Point(v: place[0], h: place[1])
+            if customArea?.contains(point) == true || previewArea?.contains(point) == true { tell(FilePanelMessage.event, event) }
         } else if what == updateEvent || what == activateEvent, let dialog,
                   event.loadUnaligned(fromByteOffset: 2, as: UInt.self) != UInt(bitPattern: window(of: dialog)) {
             tell(FilePanelMessage.event, event)
