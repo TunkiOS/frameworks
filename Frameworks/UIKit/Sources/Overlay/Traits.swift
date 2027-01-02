@@ -977,7 +977,7 @@ extension UITraitCollection: _UITraitStorage {
   func _cgFloat(_ trait: any __UICGFloatTraitDefinition.Type) -> CoreFoundation.CGFloat { __value(forCGFloatTrait: trait) }
   func _integer(_ trait: any __UINSIntegerTraitDefinition.Type) -> Swift.Int { __value(forNSIntegerTrait: trait) }
   func _object(_ trait: any __UIObjectTraitDefinition.Type) -> Any? { __object(forTrait: trait) }
-  func _swift(_ key: Swift.String) -> TraitValue? { record.values[key] ?? SwiftTraits.archived(key, in: record.values) }
+  func _swift(_ key: Swift.String) -> TraitValue? { reading(key)[key] ?? SwiftTraits.archived(key, in: record.values) }
 }
 
 /// The Objective-C editable traits a block is given, seen as Swift's.
@@ -1012,7 +1012,7 @@ enum _UITraitClass {
     } else if let found = found as? any __UIObjectTraitDefinition.Type {
       self = .object(found)
     } else {
-      self = .swift(SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier))
+      self = .swift(SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier, affectsColor: T.affectsColorAppearance))
     }
   }
 
@@ -1212,7 +1212,7 @@ enum _UISystemTraits {
   /// The key a Swift trait's values are kept under.
   @available(iOS 17.0, tvOS 17.0, *)
   static func swiftKey<T: UITraitDefinition>(_ trait: T.Type) -> Swift.String {
-    SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier)
+    SwiftTraits.key(for: T.self, name: T.name, identifier: T.identifier, affectsColor: T.affectsColorAppearance)
   }
 
   /// The Swift trait types of Objective-C trait classes, leaving out any
