@@ -19,8 +19,10 @@ import CoreGraphics
 /// - `subtitle`: the title sits above the detail, which is where it would be if the two touched and
 ///   were centred as a pair down the cell; `subtitleGap` moves the title up from it. With no detail text
 ///   the title is centred alone.
-/// - The text starts where the separator does, where that is after the margin and the image, and the
-///   indentation moves it alone, not the image.
+/// - The text starts where the separator does and the indentation moves it to, where that is after the margin and the
+///   image. Beside an image and a separator that goes by it, it is always moved in. The image never is.
+/// - `value1` and `value2` have the texts of both labels on one line: the higher label is centred and the other one's
+///   baseline goes to the same place.
 ///
 /// A label's offset down the cell is rounded up to a whole point, an image's to half of one.
 public enum CellLabelLayout {
@@ -45,11 +47,12 @@ public enum CellLabelLayout {
     ///   - titleSize: the title's fitting size.
     ///   - detailSize: the detail's fitting size, or nil when the detail has no text.
     ///   - titlePointSize: the size of the title's font.
-    ///   - textStart: the least space before the text, which a separator's inset asks for.
+    ///   - baselines: how far the title's and the detail's baselines are under the tops of the labels.
+    ///   - textStart: where a separator has the text begin without an indentation, or nil where it goes by the image.
     ///   - indentation: how far the text is moved in.
     public static func frames(style: Style, in bounds: CGRect, leadingMargin: CGFloat, trailingMargin: CGFloat,
                               imageSize: CGSize?, titleSize: CGSize, detailSize: CGSize?, titlePointSize: CGFloat = 17,
-                              textStart: CGFloat = 0, indentation: CGFloat = 0)
+                              baselines: (title: CGFloat, detail: CGFloat) = (0, 0), textStart: CGFloat? = nil, indentation: CGFloat = 0)
         -> (image: CGRect?, title: CGRect, detail: CGRect?) {
         let trailing = bounds.maxX - trailingMargin
         var leading = bounds.minX + leadingMargin
@@ -61,25 +64,31 @@ public enum CellLabelLayout {
             image = frame
             leading = frame.maxX + imageSpacing
         }
-        leading = max(leading, bounds.minX + textStart) + indentation
+        leading = textOffset(after: leading, textStart: textStart.map { $0 + bounds.minX }, indentation: indentation)
         let room = max(0, trailing - leading)
+        var titleTop = centred(titleSize.height, in: bounds), detailTop = centred(detailSize?.height ?? 0, in: bounds)
+        if let detailSize, titleSize.height > detailSize.height {
+            detailTop = (titleTop + baselines.title - baselines.detail).rounded()
+        } else if let detailSize, titleSize.height < detailSize.height {
+            titleTop = (detailTop + baselines.detail - baselines.title).rounded()
+        }
         switch style {
         case .default:
             return (image, CGRect(x: leading, y: bounds.minY, width: room, height: bounds.height), nil)
         case .value1:
             let titleWidth = min(titleSize.width, room)
-            let title = CGRect(x: leading, y: centred(titleSize.height, in: bounds), width: titleWidth, height: titleSize.height)
+            let title = CGRect(x: leading, y: titleTop, width: titleWidth, height: titleSize.height)
             guard let detailSize else { return (image, title, nil) }
             let detailWidth = max(0, min(detailSize.width, trailing - title.maxX))
-            let detail = CGRect(x: trailing - detailWidth, y: centred(detailSize.height, in: bounds),
+            let detail = CGRect(x: trailing - detailWidth, y: detailTop,
                                 width: detailWidth, height: detailSize.height)
             return (image, title, detail)
         case .value2:
             let titleWidth = min(value2TitleWidth, room)
-            let title = CGRect(x: leading, y: centred(titleSize.height, in: bounds), width: titleWidth, height: titleSize.height)
+            let title = CGRect(x: leading, y: titleTop, width: titleWidth, height: titleSize.height)
             guard let detailSize else { return (image, title, nil) }
             let start = title.maxX + value2Spacing
-            let detail = CGRect(x: start, y: centred(detailSize.height, in: bounds),
+            let detail = CGRect(x: start, y: detailTop,
                                 width: max(0, min(detailSize.width, trailing - start)), height: detailSize.height)
             return (image, title, detail)
         case .subtitle:
@@ -134,23 +143,32 @@ public enum CellLabelLayout {
     ///   - detailHeight: the detail's, or nil when it has no text.
     ///   - lineSpacing: the distance between two lines of the title's font.
     public static func fittingHeight(style: Style, imageHeight: CGFloat?, titleLines: Int = 0, titleHeight: CGFloat, detailHeight: CGFloat?,
-                                     lineSpacing: CGFloat) -> CGFloat {
+                                     lineSpacing: CGFloat, separator: CGFloat = TableMetrics.separatorHeight) -> CGFloat {
         let content: CGFloat
         if style == .subtitle {
             let text = titleHeight + (detailHeight ?? 0)
             content = titleLines == 1 ? text : max(text, imageHeight ?? 0)
         } else {
-            content = titleLines == 1 ? lineSpacing - 1 : max(titleHeight, imageHeight ?? 0)
+            content = titleLines == 1 ? lineSpacing - separator : max(titleHeight, imageHeight ?? 0)
         }
-        return max(minimumHeight, (content + lineSpacing).rounded(.up))
+        return max(minimumHeight + TableMetrics.separatorHeight - separator, (content + lineSpacing).rounded(.up))
     }
 
     /// The width the title gets in a content view of a width, which a self-sized cell wraps it at.
     public static func titleWidth(style: Style, width: CGFloat, leadingMargin: CGFloat, trailingMargin: CGFloat,
-                                  imageWidth: CGFloat?, textStart: CGFloat = 0, indentation: CGFloat = 0) -> CGFloat {
+                                  imageWidth: CGFloat?, textStart: CGFloat? = nil, indentation: CGFloat = 0) -> CGFloat {
         let image = style == .value2 ? 0 : imageWidth.map { $0 + imageSpacing } ?? 0
-        let room = max(0, width - max(leadingMargin + image, textStart) - indentation - trailingMargin)
+        let room = max(0, width - textOffset(after: leadingMargin + image, textStart: textStart, indentation: indentation) - trailingMargin)
         return style == .value2 ? min(value2TitleWidth, room) : room
+    }
+
+    /// Where the text begins after the margin and the image.
+    ///
+    /// QUIRK: an indentation counts from where the separator begins, so that it does not move text that is further in already;
+    /// beside an image it counts from there unless the separator was given an inset. Observed with insets of 0 to 90 points,
+    /// margins of 0 to 40 and indentations of 0 to 80 on Mac Catalyst 27.0, pinned by `CellLabelLayoutTests` and runIndentedCellTests.
+    static func textOffset(after leading: CGFloat, textStart: CGFloat?, indentation: CGFloat) -> CGFloat {
+        textStart.map { max(leading, $0 + indentation) } ?? leading + indentation
     }
 
     /// The offset down the bounds that centres a height, rounded up to a whole point.
