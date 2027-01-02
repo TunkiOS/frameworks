@@ -80,6 +80,8 @@ private final class TransformLog: NSObject {
     let alert = controller.presentedViewController as? UIAlertController
     check(alert?.title == "Undo Typing" && alert?.actions.map(\.title) == ["Cancel", "Undo"], "else shaking asks to undo: \(String(describing: alert?.actions.map(\.title)))")
     controller.dismiss(animated: false)
+    finishChanges(0.7)
+    check(controller.presentedViewController == nil, "and it can be dismissed again")
 
     // Remote control events.
     view.log = []
