@@ -109,8 +109,9 @@ Layout:
 - Text in a font made for vertical text that isn't itself vertical has no
   kerning, and its accents follow their letters. The system puts them where they
   would be if the letters were turned.
-- An ideograph with an accent or a circle may be drawn in one font that has both,
-  where the system takes a font for each.
+- A kana mark for voiced sounds after a letter of another font is where its own
+  font puts it; the system moves it to the letter. After Hangul with an accent
+  of another font the system has a caret inside the character.
 - A line may end at another width than the system's where a joiner comes right
   after a space, a tab or a digit, and after a tab before a right stop that the
   text after it is too long for, or that is past the line's width.
