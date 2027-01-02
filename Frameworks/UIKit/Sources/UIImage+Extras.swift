@@ -219,8 +219,10 @@ extension UIImage {
         return variant { made in
             (made.cgImage, made.ciImage) = (drawn.cgImage, nil)
             guard longSide != nil else { return }
+            // QUIRK: a thumbnail's caps are half of the image's share, at every size; observed with images of scale 1, 2 and 3 at
+            // seven sizes on Mac Catalyst 27.0, pinned by runThumbnailCapTests.
             let caps = made.capInsets, across = pixels.width / width, down = pixels.height / height
-            made.capInsets = UIEdgeInsets(top: caps.top * down, left: caps.left * across, bottom: caps.bottom * down, right: caps.right * across)
+            made.capInsets = UIEdgeInsets(top: caps.top * down / 2, left: caps.left * across / 2, bottom: caps.bottom * down / 2, right: caps.right * across / 2)
             made.baseline = made.baseline.map { $0 * down }
         }
     }
