@@ -31,6 +31,7 @@ func checkFonts() {
     checkDesignNames()
     checkSerifAndRoundedNames()
     checkCoreNames()
+    checkCoreFamily()
     checkSystemWeights()
     checkSystemWidths()
     checkMonospacedSystemFonts()
@@ -330,6 +331,38 @@ private func checkCoreNames() {
     check(CTFontGetAdvancesForGlyphs(plain, .default, &glyph, nil, 1) == CTFontGetAdvancesForGlyphs(system, .default, &glyph, nil, 1), "it is the font of user interfaces")
     // Names it hasn't are of the font that stands in for a hidden one.
     for other in ["", "-Ultralight", "-RegularItalic", "-Demi", "-Emphasized"] { check(!name(other).hasPrefix(".SFNS"), "Core\(other) is \(name(other))") }
+}
+
+/// A font made by one of those second names is of a second family, and stays of it as its traits and size change, until it is of
+/// another design. Its descriptor has a use of that family's, and makes the same font again. Observed on macOS 27.0.1.
+private func checkCoreFamily() {
+    let core = ".AppleSystemUIFontCore"
+    func family(_ font: CTFont) -> String { CTFontCopyFamilyName(font) as String }
+    func told(_ font: CTFont) -> String { "\(fontName(font)) \(family(font)) \(CTFontCopyDisplayName(font))" }
+    func usage(_ font: CTFont) -> String? { (CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) as NSDictionary)["NSCTFontUIUsageAttribute"] as? String }
+    func changed(_ font: CTFont, _ value: UInt32, _ mask: UInt32) -> CTFont {
+        CTFontCreateCopyWithSymbolicTraits(font, 0, nil, CTFontSymbolicTraits(rawValue: value), CTFontSymbolicTraits(rawValue: mask))!
+    }
+    let bold = CTFontCreateWithName("\(core)-Bold" as CFString, 14, nil), italic = CTFontCreateWithName("\(core)-Italic" as CFString, 14, nil)
+    check(told(bold) == ".SFNS-Bold \(core) System Font Bold" && usage(bold) == "CTFontSystemUICoreBold", "\(told(bold)) \(usage(bold) ?? "none")")
+    check(told(italic) == ".SFNS-RegularItalic \(core) System Font Regular Italic Regular Italic" && usage(italic) == "CTFontSystemUICoreItalic", "\(told(italic)) \(usage(italic) ?? "none")")
+    check(told(changed(bold, 1, 1)) == ".SFNS-BoldItalic \(core) System Font Regular Italic Bold Italic", told(changed(bold, 1, 1)))
+    check(told(changed(bold, 0, 2)) == ".SFNS-Regular \(core) System Font Regular", told(changed(bold, 0, 2)))
+    let narrow = changed(bold, 0x40, 0x40)
+    check(told(narrow) == ".SFNS-SemiCondensedBold \(core) \(core)Condensed-Bold" && usage(narrow) == "CTFontSystemUICoreCondensedBold", "\(told(narrow)) \(usage(narrow) ?? "none")")
+    check(family(changed(bold, 0x400, 0x400)) == ".AppleSystemUIFontMonospaced", family(changed(bold, 0x400, 0x400)))
+    check(family(CTFontCreateCopyWithAttributes(bold, 20, nil, nil)) == core)
+    // Its descriptor, and one of its name or its family, make a font of the family.
+    check(told(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(bold), 18, nil)) == told(bold))
+    check(told(CTFontCreateWithFontDescriptor(CTFontCopyFontDescriptor(narrow), 18, nil)) == told(narrow))
+    check(told(CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithNameAndSize("\(core)-Bold" as CFString, 14), 14, nil)) == told(bold))
+    let byFamily = CTFontCreateWithFontDescriptor(CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: core] as CFDictionary), 14, nil)
+    check(told(byFamily) == ".SFNS-Regular \(core) System Font Regular", told(byFamily))
+    // The narrower fonts have second names too.
+    let named = CTFontCreateWithName("\(core)Condensed-Bold" as CFString, 14, nil)
+    check(told(named) == told(narrow), told(named))
+    // The font's first names are of its first family.
+    check(family(CTFontCreateWithName(".AppleSystemUIFontHeavy" as CFString, 14, nil)) == ".AppleSystemUIFont")
 }
 
 /// The narrower fonts of the system by their names: one for each weight, the lightest spelled with two capitals; the one of small
