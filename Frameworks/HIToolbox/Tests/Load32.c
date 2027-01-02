@@ -1434,9 +1434,9 @@ int main(int argc, char **argv) {
     int failures = 0;
     // A crash must not lose the failures before it.
     setvbuf(stdout, NULL, _IONBF, 0);
-    OSStatus status = HMSetDialogHelpFromBalloonRsrc(NULL, 0, 0);
+    OSStatus status = TXNPrint(NULL);
     if (status != -4) {
-        printf("HMSetDialogHelpFromBalloonRsrc: %d, expected unimpErr\n", (int)status);
+        printf("TXNPrint: %d, expected unimpErr\n", (int)status);
         failures++;
     }
     if (kHIViewWindowZoomBoxID.signature != 0) {
@@ -3528,6 +3528,11 @@ int main(int argc, char **argv) {
             || HMInstallControlContentCallback(helpButton, noHelp) != noError
             || HMGetControlContentCallback(helpButton, &installed) != noError || installed != noHelp) {
             printf("HMInstallControlContentCallback: the procedure was not kept\n");
+            failures++;
+        }
+        // Balloon help resources never became help tags.
+        if (HMSetMenuHelpFromBalloonRsrc(NULL, 128) != -4 || HMSetDialogHelpFromBalloonRsrc(NULL, 128, 1) != -4) {
+            printf("HMSetMenuHelpFromBalloonRsrc and the like: balloon resources are taken\n");
             failures++;
         }
         if (!HMAreHelpTagsDisplayed() || HMSetHelpTagsDisplayed(false) != noError || HMAreHelpTagsDisplayed()

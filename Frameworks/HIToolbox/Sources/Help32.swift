@@ -233,4 +233,17 @@ public func hmHideTagWithOptions(_ options: UInt32) -> Int32 {
     HelpTagSettings.shared.hide()
     return noError
 }
+// MARK: Balloon help resources
+
+// The two calls that would make help tags from the Help Manager's 'hmnu' and 'hdlg' balloon resources. Mac OS X
+// exported them without ever making them work, so they do nothing here either. Which result they gave isn't
+// documented; unimpErr is our choice.
+
+/// HMSetMenuHelpFromBalloonRsrc: does nothing, and says it isn't implemented.
+@c(HMSetMenuHelpFromBalloonRsrc)
+public func setMenuHelpFromBalloonResource(_ menu: OpaquePointer?, _ resourceID: Int16) -> Int32 { -4 }
+
+/// HMSetDialogHelpFromBalloonRsrc: does nothing, and says it isn't implemented.
+@c(HMSetDialogHelpFromBalloonRsrc)
+public func setDialogHelpFromBalloonResource(_ dialog: OpaquePointer?, _ resourceID: Int16, _ itemStart: Int16) -> Int32 { -4 }
 #endif
