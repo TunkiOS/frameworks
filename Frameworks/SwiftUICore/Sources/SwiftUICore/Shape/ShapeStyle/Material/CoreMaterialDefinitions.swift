@@ -89,7 +89,7 @@ private struct CoreMaterialCache {
     func load(material: Material.ResolvedMaterial) -> [AnyMaterialLayer] {
         let description = material.coreMaterialDescription
         guard let definitions = description["filters"] as? [[String: Any]] else {
-            return []
+            return [Self.standIn(for: material)]
         }
         let scale: Float
         if material.flags.contains(.filtersInPlace) {
@@ -203,6 +203,33 @@ private struct CoreMaterialCache {
         }
         #endif
         return [layer]
+    }
+
+    /// The material without its recipe: what is behind it, blurred and with
+    /// its colors deepened, under a tint.
+    ///
+    /// The system takes each material's blur, saturation and tint from its
+    /// CoreMaterial recipe. These are close to those by eye, a thinner
+    /// material letting more of what is behind it through.
+    private static func standIn(for material: Material.ResolvedMaterial) -> AnyMaterialLayer {
+        let dark = material.colorScheme == .dark
+        guard !material.flags.contains(.reduceTransparency), !material.flags.contains(.noBlur) else {
+            // Nothing shows through: the material's own color, opaque.
+            return AnyMaterialLayer(content: .color(Color.Resolved(white: dark ? 0.17 : 0.95, opacity: 1)))
+        }
+        let cover: Float = switch material.id {
+        case .ultraThin: dark ? 0.35 : 0.3
+        case .thin: dark ? 0.5 : 0.45
+        case .regular: dark ? 0.66 : 0.6
+        case .thick: dark ? 0.8 : 0.76
+        case .ultraThick: dark ? 0.9 : 0.88
+        default: dark ? 0.75 : 0.72
+        }
+        return AnyMaterialLayer(content: .backdrop(BackdropEffect(
+            scale: material.flags.contains(.filtersInPlace) ? 0 : 0.25,
+            color: Color.Resolved(white: dark ? 0.14 : 1, opacity: cover),
+            filters: [.blur(BlurStyle(radius: 30, isOpaque: true)), .saturation(1.8)]
+        )))
     }
 
     private static func parseCurve(_ value: Any?) -> GraphicsFilter.Curve {

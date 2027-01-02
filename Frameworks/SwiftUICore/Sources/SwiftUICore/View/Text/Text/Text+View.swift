@@ -307,6 +307,8 @@ package struct StyledTextContentView: UnaryView, PrimitiveView, ShapeStyledLeafV
                 outputs = .init()
             } else {
                 let group = _ShapeStyle_InterpolatorGroup()
+                // The interpolator moves the text to its position.
+                newInputs.containerPosition = inputs.animatedPosition()
                 outputs = makeLeafView(
                     view: view,
                     inputs: newInputs,
