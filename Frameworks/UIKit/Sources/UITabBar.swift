@@ -15,6 +15,8 @@ extension UITabBar {
     @nonobjc final var standard = UITabBarAppearance()
     /// Whether the standard look was set, so that an archive writes it.
     @nonobjc final var standardSet = false
+    /// Whether a program read the standard appearance, which the bar then describes.
+    @nonobjc final var standardAsked = false
     @nonobjc final var scrollEdge: UITabBarAppearance?
     @nonobjc final var tint: UIColor?
     /// The item on its own at the trailing end of a compact bar.
@@ -162,7 +164,7 @@ extension UITabBar {
 
     /// The bar's look; a copy is kept.
     @objc var standardAppearance: UITabBarAppearance {
-        get { standard }
+        get { standardAsked = true; return standard }
         set { standard = newValue.copy(); standardSet = true; setNeedsDisplay() }
     }
     /// The scroll edge look.
