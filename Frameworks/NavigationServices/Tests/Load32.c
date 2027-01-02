@@ -309,6 +309,11 @@ static void customEvents(int32_t message, NavCBRec *record, void *data) {
         void *dialog = dialogOf(record->window), **items = newHandle(sizeof list), *control = NULL;
         int16_t type = -1;
         if (dialog == NULL || items == NULL) return;
+        // A check box of the program's own, made in the window under the list's item.
+        void *(*newControl)(void *, const int16_t *, const uint8_t *, int, int, int, int, int, long) = find("NewControl");
+        uint8_t (*controlVisible)(void *) = find("IsControlVisible");
+        int16_t place[4] = { record->customRect[0] + 30, record->customRect[1], record->customRect[0] + 50, record->customRect[1] + 120 };
+        void *made = newControl != NULL ? newControl(record->window, place, (const uint8_t *)"\004More", 1, 0, 0, 1, 1, 0) : NULL;
         memcpy(*items, list, sizeof list);
         int steps[] = {
             customControl(record->context, 20, &customFirst) == 0,
@@ -317,7 +322,12 @@ static void customEvents(int32_t message, NavCBRec *record, void *data) {
             (customCountAfter = countItems(dialog)) > 0,
             customControl(record->context, 19, NULL) == messageFailed,
             customControl(record->context, 18, NULL) == messageFailed,
-            customControl(record->context, 18, &control) == (customWidth > 0 ? 0 : messageFailed),
+            // What isn't a control of the dialog's window is not taken; one the program made there is, and
+            // is shown.
+            customControl(record->context, 18, &control) == messageFailed,
+            made != NULL && customControl(record->context, 18, made) == (customWidth > 0 ? 0 : messageFailed),
+            made != NULL && customControl(record->context, 18, made) == (customWidth > 0 ? 0 : messageFailed),
+            made != NULL && controlVisible != NULL && controlVisible(made) == 1,
         };
         customRight = 1;
         for (unsigned step = 0; step < sizeof steps / sizeof steps[0]; step++) {
