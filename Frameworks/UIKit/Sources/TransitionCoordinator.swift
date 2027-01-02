@@ -109,9 +109,10 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
 
     func animate(alongsideTransition animation: ((any UIViewControllerTransitionCoordinatorContext) -> Void)?,
                  completion: ((any UIViewControllerTransitionCoordinatorContext) -> Void)? = nil) -> Bool {
-        // QUIRK: one that is given up takes no more; observed on Mac Catalyst 27.0, pinned by runTransitionCoordinatorTests.
-        guard !isCancelled else { return false }
         if let completion { completions.append(completion) }
+        // QUIRK: one that is given up runs no more, and says so, but for what is to follow; observed on Mac Catalyst 27.0,
+        // pinned by runInteractiveEndTests.
+        guard !isCancelled else { return false }
         guard let animation else { return true }
         if animating { run(animation) } else { alongside.append(animation) }
         return true
