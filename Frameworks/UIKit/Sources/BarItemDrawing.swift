@@ -47,8 +47,8 @@ extension UITabBarItem {
     /// The badge, if the item has one, in the item's own look over that of its state.
     @nonobjc final func badge(_ look: UITabBarItemStateAppearance, state: UIControl.State) -> BarBadge? {
         guard let text = badgeValue else { return nil }
-        let own = badgeAttributes[state.rawValue] ?? badgeAttributes[UIControl.State.normal.rawValue] ?? [:]
-        return BarBadge(text: text, background: badgeColor ?? look.badgeBackgroundColor ?? .systemRed,
+        let own = shownBadgeAttributes(for: state)
+        return BarBadge(text: text, background: shownBadgeColor ?? look.badgeBackgroundColor ?? .systemRed,
                         attributes: look.badgeTextAttributes.merging(own) { $1 })
     }
 
@@ -57,7 +57,7 @@ extension UITabBarItem {
         let kept: UIControl.State = !isEnabled ? .disabled : selected ? .selected : .normal
         let state = !isEnabled ? look.disabled : selected ? look.selected : look.normal
         let color = !isEnabled ? UIColor.tertiaryLabel : selected ? tint : unselected
-        let own = titleAttributes[kept.rawValue] ?? titleAttributes[UIControl.State.normal.rawValue] ?? [:]
+        let own = shownTitleAttributes(for: kept), ownOffset = shownTitleOffset
         let attributes = [.foregroundColor: color].merging(state.titleTextAttributes) { $1 }.merging(own) { $1 }
         let finished = selected ? finishedSelected : finishedUnselected
         let shown = finished ?? (selected ? selectedImage ?? image : image)
@@ -68,8 +68,8 @@ extension UITabBarItem {
             if finished != nil { shown.draw(in: inImage) } else { shown.drawInBar(inImage, color: state.iconColor ?? color) }
         }
         if let text, let place = places.title {
-            let moved = CGPoint(x: place.minX + state.titlePositionAdjustment.horizontal + titlePositionAdjustment.horizontal,
-                                y: place.minY + state.titlePositionAdjustment.vertical + titlePositionAdjustment.vertical)
+            let moved = CGPoint(x: place.minX + state.titlePositionAdjustment.horizontal + ownOffset.horizontal,
+                                y: place.minY + state.titlePositionAdjustment.vertical + ownOffset.vertical)
             text.draw(at: moved, withAttributes: attributes)
         }
         let content = inImage ?? places.title ?? CGRect(x: frame.midX, y: frame.midY, width: 0, height: 0)
@@ -113,10 +113,11 @@ extension UIBarButtonItem {
 
     /// The attributes of the item's title: its own, over the look's, over the color.
     @nonobjc final func titleAttributes(_ look: UIBarButtonItemAppearance, tint: UIColor) -> [NSAttributedString.Key: Any] {
-        let own = titleAttributes[(isEnabled ? UIControl.State.normal : .disabled).rawValue] ?? titleAttributes[UIControl.State.normal.rawValue] ?? [:]
+        let own = shownTitleAttributes(for: isEnabled ? .normal : .disabled)
         var attributes = [.foregroundColor: color(tint)].merging(stateLook(look).titleTextAttributes) { $1 }.merging(own) { $1 }
         // A look's color is for an item that can be used, unless it has one for this state.
-        if !isEnabled, stateLook(look).titleTextAttributes[.foregroundColor] == nil, titleAttributes[UIControl.State.disabled.rawValue]?[.foregroundColor] == nil {
+        if !isEnabled, stateLook(look).titleTextAttributes[.foregroundColor] == nil, titleAttributes[UIControl.State.disabled.rawValue]?[.foregroundColor] == nil,
+           proxied?.titleAttributes[UIControl.State.disabled.rawValue]?[.foregroundColor] == nil {
             attributes[.foregroundColor] = color(tint)
         }
         return attributes
@@ -125,7 +126,7 @@ extension UIBarButtonItem {
     /// The color of what the item shows.
     @nonobjc final func color(_ tint: UIColor) -> UIColor {
         guard isEnabled else { return .tertiaryLabel }
-        return isSelected ? .white : tintColor ?? tint
+        return isSelected ? .white : shownTintColor ?? tint
     }
 
     /// Draws the item in its frame, the bar's row high: a background, the image or the title, and the badge.
@@ -134,12 +135,12 @@ extension UIBarButtonItem {
         let kept = isEnabled ? UIControl.State.normal : .disabled
         let height = min(frame.height, BarItemPlacement.imageButton)
         let platter = CGRect(x: frame.minX, y: frame.midY - height / 2, width: frame.width, height: height)
-        if let background = backgroundImage(for: kept, barMetrics: .default) ?? backgroundImage(for: .normal, barMetrics: .default) {
-            background.draw(in: platter.offsetBy(dx: 0, dy: backgroundVerticalPositionAdjustment(for: .default)))
+        if let background = shownBackground(for: kept) {
+            background.draw(in: platter.offsetBy(dx: 0, dy: shownBackgroundOffset))
         } else if let background = state.backgroundImage {
             background.draw(in: platter.offsetBy(dx: state.backgroundImagePositionAdjustment.horizontal, dy: state.backgroundImagePositionAdjustment.vertical))
         } else if isSelected, isEnabled, let context = UIGraphicsGetCurrentContext() {
-            context.setFillColor((tintColor ?? tint).cgColor)
+            context.setFillColor((shownTintColor ?? tint).cgColor)
             context.addPath(CGPath(roundedRect: platter, cornerWidth: 6, cornerHeight: 6, transform: nil))
             context.fillPath()
         }
@@ -149,7 +150,7 @@ extension UIBarButtonItem {
             drawn = CGRect(x: frame.midX - size.width / 2, y: frame.midY - size.height / 2, width: size.width, height: size.height).inside(imageInsets)
             image.drawInBar(drawn, color: color(tint))
         } else {
-            let text = content.title as NSString, size = text.size(withAttributes: attributes), own = titlePositionAdjustment(for: .default)
+            let text = content.title as NSString, size = text.size(withAttributes: attributes), own = shownTitleOffset
             drawn = CGRect(x: frame.midX - size.width / 2 + own.horizontal + state.titlePositionAdjustment.horizontal,
                            y: frame.midY - size.height / 2 + own.vertical + state.titlePositionAdjustment.vertical, width: size.width, height: size.height)
             text.draw(at: drawn.origin, withAttributes: attributes)
