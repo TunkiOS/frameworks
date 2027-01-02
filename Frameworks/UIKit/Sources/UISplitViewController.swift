@@ -99,11 +99,8 @@ extension UISplitViewController {
         split.given[key] = vc
         let before = split.shown[key]
         let hadSheet = key == .inspector && takeDownSheet()
-        if let vc, key != .compact, !(vc is UINavigationController) {
-            split.shown[key] = UINavigationController(rootViewController: vc)
-        } else {
-            split.shown[key] = vc
-        }
+        split.shown[key] = vc
+        if split.attached { wrap(key) }
         if split.collapsed, key != .inspector { restack(key, in: before) }
         if hadSheet, vc != nil, let controller = split.shown[key] { presentSheet(controller) } else { atOnce { syncChildren() } }
         if hidesInspector, #available(iOS 26.0, macCatalyst 26.0, *) { delegate?.splitViewController?(self, didHide: column) }
@@ -185,12 +182,12 @@ extension UISplitViewController {
         return visibleColumns().contains(key)
     }
 
-    /// The children: the list given in the classic style, else the columns' controllers in order.
+    /// The list given in the classic style, else the controllers given for the columns, in order.
     @objc var viewControllers: [UIViewController] {
         get {
             if split.style == 0 { return split.classic }
-            if split.collapsed { return visibleColumns().filter { $0 != .inspector }.compactMap { split.shown[$0] } }
-            return (SplitViewColumns.order(tripleColumn: split.style == 2) + [.inspector]).compactMap { split.shown[$0] }
+            if split.collapsed { return visibleColumns().filter { $0 != .inspector }.compactMap { split.given[$0] } }
+            return (SplitViewColumns.order(tripleColumn: split.style == 2) + [.inspector]).compactMap { split.given[$0] }
         }
         set {
             var wanted: [UIViewController] = []
@@ -414,18 +411,19 @@ extension UISplitViewController {
         split.displayed
     }
 
-    /// As the controller is about to appear, the children join and the columns are laid out.
+    /// As the controller is about to appear, the first column's view is loaded. In the classic style the children join.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        split.attached = true
         if split.edgeSwipe == nil { split.edgeSwipe = SplitEdgeSwipe(self) }
-        syncChildren()
+        if split.style == 0 { split.attached = true }
+        guard split.attached else { split.given[.primary]?.loadViewIfNeeded(); return }
+        if split.style == 0 || children.count != controllers().count { syncChildren() }
     }
 
-    /// The columns follow the view's size.
+    /// The columns follow the view's size. At the first layout their controllers join.
     @objc(viewDidLayoutSubviews) public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        layoutColumns()
+        if split.attached { layoutColumns() } else { attach() }
     }
 }
 
@@ -601,14 +599,38 @@ extension UISplitViewController {
         }
     }
 
-    /// Makes the shown controllers this one's children once it is on screen; before that they wait,
-    /// as they do on the system.
+    /// Has the columns' controllers join, each on a navigation controller.
+    ///
+    /// QUIRK: until the split view is laid out for the first time they have no parent and no navigation controller, and then
+    /// all of them move in and hear that they will appear before any hears more; observed on Mac Catalyst 27.0, pinned by
+    /// runSplitStartTests.
+    @nonobjc fileprivate func attach() {
+        split.attached = true
+        for key in joining {
+            wrap(key)
+            if let made = split.shown[key], made !== split.given[key] { split.given[key]?.loadViewIfNeeded() }
+        }
+        syncChildren()
+    }
+
+    /// The columns in the order their controllers join.
+    @nonobjc private var joining: [SplitColumn] {
+        split.style == 2 ? [.supplementary, .primary, .secondary, .inspector] : [.primary, .secondary, .supplementary, .inspector]
+    }
+
+    /// Puts the controller given for a column on a navigation controller, if it is none.
+    @nonobjc fileprivate func wrap(_ key: SplitColumn) {
+        guard let given = split.given[key], key != .compact, !(given is UINavigationController), split.shown[key] === given else { return }
+        split.shown[key] = UINavigationController(rootViewController: given)
+    }
+
+    /// Makes the shown controllers this one's children once it was laid out.
     @nonobjc func syncChildren() {
         guard split.attached else { return }
         // Collapsed, the others are on the navigation controller of the one that shows.
         let showing = split.collapsed && split.style != 0 ? visibleColumns() : nil
         let wanted = controllers().filter { (showing?.contains($0.key) ?? ($0.key != .compact)) && $0.value !== split.sheet }
-            .sorted { $0.key.rawValue < $1.key.rawValue }.map(\.value)
+            .sorted { joining.firstIndex(of: $0.key) ?? .max < joining.firstIndex(of: $1.key) ?? .max }.map(\.value)
         for child in children where !wanted.contains(where: { $0 === child }) {
             child.willMove(toParent: nil)
             child.presentationRecord.containerSendsAppearance = true
@@ -696,7 +718,8 @@ extension UISplitViewController {
         var shown: [UIViewController] = []
         for controller in present.values { controller.presentationRecord.containerSendsAppearance = true }
         defer { for controller in present.values { controller.presentationRecord.containerSendsAppearance = false } }
-        for (column, controller) in present.sorted(by: { $0.key.rawValue < $1.key.rawValue }) {
+        for column in joining + [.compact] {
+            guard let controller = present[column] else { continue }
             if controller === split.sheet { continue }
             guard let frame = frames[column] else {
                 // One on another column's navigation controller is that one's to place.
@@ -720,7 +743,14 @@ extension UISplitViewController {
         guard isShown else { return }
         let comes = shown.filter { !$0.isShown }, goes = old.filter { one in one.isShown && !shown.contains { $0 === one } && one.parent === self }
         for controller in goes { controller.beginDisappearance(false) }
-        for controller in comes { controller.beginAppearance(false) }
+        let columns = [SplitColumn.primary, .supplementary, .secondary, .compact, .inspector].compactMap { present[$0] }
+        for controller in columns where comes.contains(where: { $0 === controller }) { controller.beginAppearance(false) }
+        // Those on navigation controllers made here are shown first.
+        let made = comes.compactMap { one in split.given.values.contains { $0 === one } ? nil : one as? UINavigationController }
+        let first = columns.filter { one in made.contains { $0 === one && $0.nav.displayed == nil } }
+            + columns.filter { one in comes.contains { $0 === one } && !made.contains { $0 === one } }
+        for controller in first { (controller as? UINavigationController)?.followStack() }
+        if !state.appeared { for controller in first { controller.viewIfLoaded?.layoutIfNeeded() } }
         for controller in comes { controller.announceWhenPlaced() }
         func moved(_ controller: UIViewController) -> Bool {
             guard let index = split.arriving.firstIndex(where: { $0 === controller }) else { return false }
