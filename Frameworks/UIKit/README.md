@@ -325,8 +325,10 @@ What the library must keep to:
 - Margins and safe area: `layoutMargins` and the directional form,
   preserving the superview's margins, `safeAreaInsets` inherited from
   superviews and a controller's `additionalSafeAreaInsets`, and the margins,
-  safe area and readable content guides. A window adds no insets of its own,
-  and the readable width is not narrowed.
+  safe area and readable content guides. A window adds no insets of its own.
+  The readable part of a view wider than 1008 points is 920 wide
+  (`runReadableGuideTests`), and both follow the size of the body font, which
+  they do not under Mac Catalyst, as an iPhone's or iPad's do.
 - `UIStackView`: every distribution and alignment, spacing (default, system
   and custom), hidden views, baseline and margins-relative arrangement.
 - View animation: the block forms (plain, spring, perceptual spring,
@@ -1052,8 +1054,7 @@ What the library must keep to:
   coordinator stays inactive, starts no text effects and shows no grammar
   suggestions, searches run at once on the main thread, the assistant item has none of the system's shortcut
   groups, `UITextFormattingViewController` shows an
-  empty view, `NSAdaptiveImageGlyph` accepts no content (its format is not
-  published), and RTF, RTFD, HTML and web archive documents end in an
+  empty view, and RTF, RTFD, HTML and web archive documents end in an
   error.
 
 ## Declared, not written
@@ -1942,13 +1943,12 @@ A timer progress does not run without a window.
   `accessibilityIgnoresInvertColors`; `segmentedControlStyle` always reads 5.
   `UIButtonConfiguration.symbolContentTransition` is kept and the symbol
   changes at once, without the transition.
-- Not written: a table's `insetsContentViewsToSafeArea` and
-  `cellLayoutMarginsFollowReadableWidth` are kept only, because cells here have
-  fixed margins and take no safe area; on the system both move the content view
-  and the margins of cells and headers. `fillerRowHeight`, a stepper's
-  `autorepeat`, a page control's `allowsContinuousInteraction` and
-  `defersCurrentPageDisplay`, and `UIButton.showsTouchWhenHighlighted` are kept
-  only too: how they look or what times they keep was not observed.
+- A held stepper steps again after half a second and then ten times a second.
+  Apple says that it repeats and not how often, and a program cannot hold the
+  system's, so the times are ours. A page control's page follows a finger that
+  goes along the dots by more than half the way between two, which is ours too.
+- Not written: `UIButton.showsTouchWhenHighlighted` is kept only; how it looks
+  was not observed.
 
 ## Graphics: colors, images, renderers and effects
 
@@ -2641,9 +2641,6 @@ not. Such a view is still drawn by
 `layer.render(in:)`, which asks the layer's delegate, but what image views and
 views that draw themselves show comes out upside down there.
 
-A view that autoresizes shares a change in exact parts, where the system moves its
-edges to whole pixels: 40 points of 70 that grow by 10 become 45.714 here and 45.5
-there. Ten masks over five sizes fit neither rounding the edges nor the lengths.
 A pattern color drawn in a bitmap context UIKit did not make has its tiles the
 other way up than the system's.
 
@@ -2820,12 +2817,14 @@ way its views are built, or to the moment it was asked:
 
 Not done:
 
-- `insertAdaptiveImageGlyph:replacementRange:` and `insertInputSuggestion:` of
-  text fields and views: the glyph's picture and the suggestions come from the
-  system's keyboard, and what they do to the text was not observed.
+- `insertInputSuggestion:` tells the delegate of a suggestion, as documented for
+  iOS 18.4, and no more; the suggestions come from the system's keyboard, and
+  under Mac Catalyst the system's method tells nobody.
 - Where a text set by the program is too short to have the place a change is
   taken back from, or a placeholder was taken out before typed text, the system's
-  undo raises an exception. Here what is there is replaced.
+  undo raises `NSRangeException`, while it does not where the text is as long or
+  longer. Here what is there is replaced, on purpose: an exception at a shake of
+  the phone is not something a program can count on.
 
 ## Constraints, stacks, updates and pickers compared step by step
 
@@ -2871,18 +2870,88 @@ showed is pinned in `Tests/UpdateAndStackTests.swift`, in
 
 Left as it is, with what was tried:
 
-- Where nothing says which of a stack's views takes the room left over, the first
-  does, as on the system when the stack is new. In the stacks whose axis was
-  changed after a layout, the system gave it to the view that hugged least along
-  the old axis, which also had it before; which of the two decides was not
-  settled, and here it is the first view again. The last share of a proportional
-  fill moves in the same way.
-- The place of a pinned boundary item that does not make its section longer is 10
-  points off the system's at the trailing side, where it has an offset.
 - The days a picker with wheels shows follow its limits when those cross; the
   system's wheels keep the last day they had.
 - Under Mac Catalyst the system shows an iPad's rows at 0.77 of their height, so
   that an empty list cell is 40 points high. Here they have a phone's.
+
+## Lists, sections and resized views where the system puts them
+
+What changed since the lists above, each compared with the system's UIKit on Mac
+Catalyst 27.0 by the tests named, which hold the system's places line by line:
+
+- Tables place cells, accessories, editing controls, separators, section titles
+  and the section index by the table's margins, the safe area
+  (`insetsContentViewsToSafeArea`) and the readable width
+  (`cellLayoutMarginsFollowReadableWidth`), in both directions, also as these
+  change (`runTableSafeAreaTests`, `runTableReadableWidthTests`,
+  `runHeaderSafeAreaTests`).
+- The heights of headers and footers that have no view, title, height or estimate,
+  and the space at the ends of a table, which header and footer views take away
+  (`runTableEndTests`). Empty rows of a plain table, in both directions
+  (`runFillerRowTests`).
+- Rows and items stay where they are as others come, go and are measured
+  (`runTableUpdatePlaceTests`, `runCollectionUpdatePlaceTests`); scrolling to one
+  leaves room for floating headers and footers (`runTableScrollPlaceTests`,
+  `runCollectionScrollPlaceTests`). The content and its offset have changed when an
+  update returns, so an offset set next is the one the content keeps.
+- Sections of a compositional layout that scroll by themselves: each kind of
+  paging, scrolling to an item, the handler of the items on show, and where they
+  are after an update (`runSectionScrollingTests`, `runSectionDragTests`), after an
+  animated scroll from far away (`runSectionScrollToTests`) and after a change of
+  layout (`runSectionLayoutChangeTests`).
+- What sections are measured from, and the margins of list cells
+  (`runContentInsetsReferenceTests`, `runListMarginTests`).
+- The text of a cell for its indentation, separator inset, margins and image, in
+  editing and out of a table too, two texts of two sizes on one line, and space
+  above the headers of grouped tables (`runIndentedCellTests`,
+  `runHeaderPaddingTests`); cells read back from an archive
+  (`runCellReadBackTests`).
+- Views that preserve their superview's margins hear of them as they change above,
+  and what is placed by their margin guides follows (`runGuideTests`).
+- What can be selected and stays selected: allowing several rows allows selecting,
+  in editing too, and beginning or ending editing clears the selection unless
+  several rows can be selected before and in it (`runListSelectionTests`).
+- Autoresized views have their edges on whole pixels (`runAutoresizedPixelTests`),
+  and a view with a transform is resized by its frame (`runTurnedResizeTests`).
+  A stack gives the room left over to the first of the views that hug least along
+  its axis, also after the axis changed (`runStackRoomTests`).
+- Labels, text views and buttons are as high as their text is in the width they
+  are given by constraints (`runWrappedTextLayoutTests`).
+- Text a program inserts into a field or text view, or deletes, is not asked about,
+  whether it is edited or not; what the keys type is. A line feed of the program's
+  ends a field's editing, and other line breaks become spaces. The delegate hears
+  of a selection that moved, then of the change, also at rest, and of a selection
+  that setting the text moved (`runInsertedTextTests`).
+
+Different on purpose:
+
+- A wide table that is made with a safe area or readable width and shown at once
+  keeps some margins of before it on the system until they change again; here they
+  are right from the start.
+- Under Mac Catalyst the system makes the rows of a table higher than about 917
+  points at least 49 points high, and their top and bottom margins larger, as on
+  the largest iPad. Here they are a phone's 44 in every table.
+- A label that wrapped keeps the narrow width on the system when its superview
+  becomes wider without a change of its constraints; here it wraps afresh.
+- Cells of an inset grouped table are in a view of the section on the system, so
+  that their frames begin at 0 there. Here they are in the table, as documented.
+
+Not done:
+
+- Selecting a range of a field that is not edited tells its delegate here, and not
+  on the system.
+- A list's disclosure mark takes 14 points on the system and 10.5 here, so the
+  content beside it is 3.5 points wider.
+- A paged section asked to center an item that is not in the middle of a page went
+  to the page after the one the item's middle is nearest to in one of five tries;
+  no rule was found, and here it is the nearest.
+- The handler of a section that scrolls is told the section's own top as the
+  vertical offset while it scrolls on the system; here it is the view's offset.
+- The system asks a layout for `targetContentOffset(forProposedContentOffset:)` as a
+  batch of changes ends, and does not follow the answer; here it is not asked.
+- With a positive `estimatedSectionHeaderHeight` the system keeps the estimate for
+  a header that has no constraints; here such a header has 28 points.
 
 ## Header fidelity: what still differs from the SDK
 
