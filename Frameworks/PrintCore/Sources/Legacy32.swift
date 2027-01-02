@@ -604,6 +604,42 @@ public func createPlainPaper(
     }
 }
 
+// MARK: For the Print library
+
+// Print, the library with the dialogs, is given references by programs and has to tell what they are. These
+// four exports are ours, for it alone.
+
+/// What a reference is: 1 for a session, 2 for print settings, 3 for a page format, and 0 for anything else.
+@_cdecl("PrintCoreObjectKind") public func objectKind(_ object: AnyObject?) -> Int32 {
+    switch object {
+    case is PrintSession: 1
+    case is PrintSettings: 2
+    case is PageFormat: 3
+    default: 0
+    }
+}
+
+/// The session of PMBegin, which stays PrintCore's, or nothing outside PMBegin and PMEnd.
+@_cdecl("PrintCoreCurrentSession") public func currentSession() -> Unmanaged<AnyObject>? {
+    implicit.map { Unmanaged.passUnretained($0) }
+}
+
+/// Keeps the window a session's dialogs come down from as sheets, and the procedure to call when one is
+/// dismissed. With no window the dialogs are no longer sheets.
+@_cdecl("PrintCoreSessionSetSheet")
+public func setSheet(_ object: AnyObject?, _ window: UnsafeMutableRawPointer?, _ done: UnsafeMutableRawPointer?) -> Int32 {
+    status { () throws(PrintStatus) in try session(object).sheet = window == nil ? nil : (window, done) }
+}
+
+/// Whether a session's dialogs are sheets, with their window and procedure.
+@_cdecl("PrintCoreSessionGetSheet")
+public func getSheet(_ object: AnyObject?, _ window: Out<UnsafeMutableRawPointer?>, _ done: Out<UnsafeMutableRawPointer?>) -> UInt8 {
+    let sheet = (object as? PrintSession)?.sheet
+    window?.pointee = sheet?.window
+    done?.pointee = sheet?.done
+    return sheet == nil ? 0 : 1
+}
+
 // MARK: Handles
 
 @_silgen_name("NewHandle") private func makeHandle(_ size: Int) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>?
