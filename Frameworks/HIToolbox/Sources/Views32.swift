@@ -115,6 +115,22 @@ public func changeViewAttributes(_ view: OpaquePointer?, _ set: UInt32, _ clear:
     with(view) { $0.changeViewAttributes(set: set, clear: clear) ? noError : parameterError }
 }
 
+// MARK: Grow boxes
+
+/// kControlKindHIGrowBoxView, 'grow'.
+private let growBoxKind: UInt32 = 0x6772_6F77
+
+/// HIGrowBoxViewIsTransparent: whether a grow box view draws its lines over what is under it. A window's frame
+/// draws its grow box here and no view is one, so no view is transparent.
+@c(HIGrowBoxViewIsTransparent)
+public func growBoxViewIsTransparent(_ view: OpaquePointer?) -> UInt8 { 0 }
+
+/// HIGrowBoxViewSetTransparent: a view that isn't a grow box view is a parameter error, and none is one here.
+@c(HIGrowBoxViewSetTransparent)
+public func setGrowBoxViewTransparent(_ view: OpaquePointer?, _ transparent: UInt8) -> Int32 {
+    with(view) { $0.kindCodes.kind == growBoxKind ? noError : parameterError }
+}
+
 // MARK: State
 
 @c(HIViewSetVisible)
