@@ -180,21 +180,25 @@ private func runTextFieldEditingTests() {
         if note.name.rawValue.hasPrefix("UITextField") { delegate.log.append(note.name.rawValue) }
     }
     defer { NotificationCenter.default.removeObserver(observer) }
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    window.addSubview(field)
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
     guard field.becomeFirstResponder() else { return }
     check(field.isEditing && delegate.log == ["shouldBegin", "didBegin true", "UITextFieldTextDidBeginEditingNotification", "event begin"],
           "editing begins after the delegate agrees: \(delegate.log)")
     delegate.log = []
-    field.insertText("!")
+    typeKeys("!")
     check(field.text == "cab" && delegate.log == ["change 1,0 '!'"], "the delegate can refuse a change")
     delegate.log = []
-    field.insertText("d")
-    check(field.text == "cdab" && delegate.log == ["change 1,0 'd'", "event changed", "UITextFieldTextDidChangeNotification", "selection"],
+    typeKeys("d")
+    check(field.text == "cdab" && delegate.log == ["change 1,0 'd'", "selection", "event changed", "UITextFieldTextDidChangeNotification"],
           "a change while editing is asked for, then sent: \(delegate.log)")
     delegate.log = []
-    field.deleteBackward()
+    typeKeys("<")
     check(field.text == "cab" && delegate.log.first == "change 1,1 ''", "deleting asks for the character's range")
     delegate.log = []
-    field.insertText("\n")
+    typeKeys("\n")
     check(field.text == "cab" && delegate.log == ["return", "event exit"], "Return asks the delegate and sends the exit event: \(delegate.log)")
     delegate.log = []
     delegate.allowEnd = false
@@ -260,11 +264,15 @@ private func runTextViewTests() {
     let delegate = ViewDelegate()
     edited.delegate = delegate
     edited.text = "ab"
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+    window.addSubview(edited)
+    window.makeKeyAndVisible()
+    defer { window.isHidden = true }
     guard edited.becomeFirstResponder() else { return }
     check(delegate.log == ["shouldBegin", "didBegin"], "editing begins after the delegate agrees")
     delegate.log = []
-    edited.insertText("!")
-    edited.insertText("\n")
+    typeKeys("!")
+    typeKeys("\n")
     check(edited.text == "ab\n" && delegate.log == ["change 2,0 '!'", "change 2,0 '\n'", "didChange"], "line breaks enter a text view: \(delegate.log)")
     check(edited.caretRect(for: edited.endOfDocument).minY > edited.caretRect(for: edited.beginningOfDocument).minY, "the caret after a line break is on the next line")
     delegate.log = []
