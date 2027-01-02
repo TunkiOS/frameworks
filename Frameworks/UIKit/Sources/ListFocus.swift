@@ -307,7 +307,7 @@ extension UICollectionView: ListFocusing {
 extension UICollectionViewCell: KeyEventHandling {
     /// Return and Space choose the focused item.
     @nonobjc func handleKey(_ stroke: KeyStroke) -> Bool {
-        guard let collection = superview as? UICollectionView, let choice = ListChoice(stroke, at: self), let path = collection.focusPath(of: self) else { return false }
+        guard let collection = collectionView, let choice = ListChoice(stroke, at: self), let path = collection.focusPath(of: self) else { return false }
         collection.choose(path, by: choice)
         return true
     }
