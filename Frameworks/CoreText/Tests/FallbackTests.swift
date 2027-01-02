@@ -143,6 +143,9 @@ func checkAccentFonts() {
     // The system's font keeps its accents.
     let system = glyphs("\u{9AA8}\u{301}\u{323}", CTFontCreateUIFontForLanguage(.system, 20, nil)!)
     check(system.map { $0.split(separator: " ")[0] } == [".PingFangUIDisplaySC-Regular", ".SFNS-Regular", ".SFNS-Regular"], "\(system)")
+    // A kana mark for voiced sounds starts at the lower right corner of the letter's box.
+    let voiced = glyphs("\u{9AA8}\u{3099}", CTFontCreateUIFontForLanguage(.system, 20, nil)!)
+    check(voiced == [".PingFangUIDisplaySC-Regular 0 0", ".CJKSymbolsFallbackSC-Regular 1711 -190"], "\(voiced)")
     // No caret is inside such a character: at the line's end it is at the start.
     let last = line("a\u{9AA8}\u{323}", [kCTFontAttributeName: font("Helvetica", 20)])
     check(CTLineGetOffsetForStringIndex(last, 2, nil) == 0 && isNear(CTLineGetOffsetForStringIndex(last, 3, nil), 31.123), "\(CTLineGetOffsetForStringIndex(last, 2, nil))")
