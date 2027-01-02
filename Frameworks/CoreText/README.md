@@ -120,9 +120,9 @@ Layout:
   system makes it narrower.
 - In text of two directions, carets beside characters that show nothing, such as
   those that set directions, may be at another of the places there.
-- An accent after a soft hyphen or a space of no width is a glyph of its own
-  beside the letter before that, as the system has it, but in Helvetica and the
-  system's font it isn't where the system puts it.
+- An accent after a soft hyphen or a space of no width is a glyph of its own on
+  the letter before that, as the system has it. In Menlo the system has one
+  glyph for the two, and in its own font its line is a little wider.
 - A letter with an accent before a variation selector for pictures is one
   glyph, where the system has two in some fonts, and a letter that keeps its
   font there isn't a run of its own.
