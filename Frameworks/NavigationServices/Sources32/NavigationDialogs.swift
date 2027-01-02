@@ -69,6 +69,8 @@ private final class NavigationDialog {
     /// The customization area the program and a running file dialog last agreed on, in the window's
     /// coordinates; empty for none. Every record the event procedure is given has it.
     var customRect = GraphiteCore.Rect.zero
+    /// A running file dialog's preview area, in the window's coordinates; empty for none.
+    var previewRect = GraphiteCore.Rect.zero
 
     init(kind: Kind, eventProcedure: UnsafeMutableRawPointer?, clientData: UnsafeMutableRawPointer?) {
         self.kind = kind
@@ -104,8 +106,25 @@ private final class NavigationDialog {
     /// parameter: an event, a place or a selection.
     func send(_ message: Int32, _ parameter: UnsafeMutableRawPointer? = nil) {
         guard let eventProcedure, !isDisposed else { return }
-        // A NavCBRec: its version, 1, then the dialog at 2, its window at 6, the customization rectangle at 10,
-        // an empty preview rectangle, the message's parameter at 26, and the user's action at 32.
+        withRecord(parameter) { record in
+            unsafeBitCast(eventProcedure, to: EventProcedure.self)(message, record, clientData)
+            // kNavCBCustomize: what the program made of the rectangle is its answer.
+            if message == customizeMessage {
+                let sides = (0..<4).map { record.loadUnaligned(fromByteOffset: 10 + $0 * 2, as: Int16.self) }
+                customRect = GraphiteCore.Rect(top: sides[0], left: sides[1], bottom: sides[2], right: sides[3])
+            }
+        }
+    }
+
+    /// Calls a preview procedure with the file to preview, a descriptor list, in the record; whether it drew.
+    func drawPreview(_ procedure: UnsafeMutableRawPointer, _ file: UnsafeMutableRawPointer) -> Bool {
+        guard !isDisposed else { return false }
+        return withRecord(file) { unsafeBitCast(procedure, to: PreviewProcedure.self)($0, clientData) != 0 }
+    }
+
+    /// Runs with a NavCBRec: its version, 1, then the dialog at 2, its window at 6, the customization rectangle
+    /// at 10, the preview rectangle at 18, a message's parameter at 26, and the user's action at 32.
+    private func withRecord<T>(_ parameter: UnsafeMutableRawPointer?, _ body: (UnsafeMutableRawPointer) -> T) -> T {
         let record = UnsafeMutableRawPointer.allocate(byteCount: 254, alignment: 4)
         defer { record.deallocate() }
         record.initializeMemory(as: UInt8.self, repeating: 0, count: 254)
@@ -114,15 +133,10 @@ private final class NavigationDialog {
         record.storeBytes(of: UInt(bitPattern: window), toByteOffset: 6, as: UInt.self)
         record.storeBytes(of: UInt(bitPattern: parameter), toByteOffset: 26, as: UInt.self)
         record.storeBytes(of: userAction, toByteOffset: 32, as: UInt32.self)
-        for (index, side) in [customRect.top, customRect.left, customRect.bottom, customRect.right].enumerated() {
-            record.storeBytes(of: side, toByteOffset: 10 + index * 2, as: Int16.self)
-        }
-        unsafeBitCast(eventProcedure, to: EventProcedure.self)(message, record, clientData)
-        // kNavCBCustomize: what the program made of the rectangle is its answer.
-        if message == customizeMessage {
-            let sides = (0..<4).map { record.loadUnaligned(fromByteOffset: 10 + $0 * 2, as: Int16.self) }
-            customRect = GraphiteCore.Rect(top: sides[0], left: sides[1], bottom: sides[2], right: sides[3])
-        }
+        let sides = [customRect.top, customRect.left, customRect.bottom, customRect.right,
+                     previewRect.top, previewRect.left, previewRect.bottom, previewRect.right]
+        for (index, side) in sides.enumerated() { record.storeBytes(of: side, toByteOffset: 10 + index * 2, as: Int16.self) }
+        return body(record)
     }
 }
 
@@ -179,14 +193,15 @@ private func makeDialog(_ kind: NavigationDialog.Kind, _ options: UnsafeRawPoint
 
 /// NavCreateGetFileDialog: an Open dialog, which lists the files of the type list's types. paramErr with nowhere
 /// to put it. The filter procedure is asked about each file of those types and each folder, which it is given as
-/// an FSRef, and what it refuses is dimmed; the preview procedure isn't called.
+/// an FSRef, and what it refuses is dimmed. With a preview procedure, and previews allowed, the dialog has a
+/// preview area the procedure draws in.
 @c(NavCreateGetFileDialog)
 public func navCreateGetFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeList: UnsafeMutableRawPointer?, _ inEventProc: UnsafeMutableRawPointer?,
                                    _ inPreviewProc: UnsafeMutableRawPointer?, _ inFilterProc: UnsafeMutableRawPointer?,
                                    _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.getFile, inOptions, inEventProc, inClientData, outDialog,
                request: FilePanelRequest(kind: .open, options: dialogOptions(inOptions), types: types(ofList: inTypeList),
-                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false), previewProcedure: inPreviewProc))
 }
 
 /// NavCreatePutFileDialog: a Save dialog, whose file name starts as the options' save file name.
@@ -236,7 +251,7 @@ public func navCreateChooseFileDialog(_ inOptions: UnsafeRawPointer?, _ inTypeLi
                                       _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.chooseFile, inOptions, inEventProc, inClientData, outDialog,
                request: FilePanelRequest(kind: .chooseFile, options: dialogOptions(inOptions), types: types(ofList: inTypeList),
-                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false), previewProcedure: inPreviewProc))
 }
 
 /// NavCreateChooseFolderDialog: a dialog that picks a folder.
@@ -265,7 +280,7 @@ public func navCreateChooseObjectDialog(_ inOptions: UnsafeRawPointer?, _ inEven
                                         _ inClientData: UnsafeMutableRawPointer?, _ outDialog: UnsafeMutableRawPointer?) -> Int32 {
     makeDialog(.chooseObject, inOptions, inEventProc, inClientData, outDialog,
                request: FilePanelRequest(kind: .chooseObject, options: dialogOptions(inOptions),
-                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false)))
+                                         filter: NavigationFilter(inFilterProc, clientData: inClientData, givesSpecs: false), previewProcedure: inPreviewProc))
 }
 
 /// NavCreateNewFolderDialog: a dialog that makes a folder, named at first as the options' save file name.
@@ -335,10 +350,21 @@ private func runPanel(_ running: NavigationDialog, _ request: FilePanelRequest) 
         }
     }
     running.customRect = .zero
-    request.settled = { running.customRect = $0 ?? .zero }
+    running.previewRect = .zero
+    request.settled = { custom, preview in
+        running.customRect = custom ?? .zero
+        running.previewRect = preview ?? .zero
+    }
+    if let procedure = request.previewProcedure {
+        request.preview = { window, file in
+            running.window = window
+            return running.drawPreview(procedure, file)
+        }
+    }
     _ = FilePanel(request).run()
     running.window = nil
     running.customRect = .zero
+    running.previewRect = .zero
 }
 
 /// Shows a file dialog for one of Navigation's older calls and answers how it ended. The call's event procedure
