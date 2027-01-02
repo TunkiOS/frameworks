@@ -65,6 +65,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
 @MainActor private func tap(_ window: UIWindow, _ point: CGPoint) {
     clock += 10
     Finger(window, point.x, point.y, at: clock).up(at: clock + 0.05)
+    finishChanges(0.5)
 }
 
 /// Drags slowly, and lets go at rest.
@@ -74,6 +75,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     for step in 1...10 { finger.move(start.x, start.y + distance * CGFloat(step) / 10, at: clock + Double(step) * 0.2) }
     finger.move(start.x, start.y + distance, at: clock + 3)
     finger.up(at: clock + 3.1)
+    finishChanges(0.5)
 }
 
 @MainActor func runSheetTests() {
@@ -81,6 +83,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     root.additionalSafeAreaInsets = .zero
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     let top = window.safeAreaInsets.top
     @MainActor func sheet(_ set: (UIViewController) -> Void = { _ in }) -> UIViewController {
@@ -88,10 +91,11 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
         shown.view.backgroundColor = .red
         set(shown)
         root.present(shown, animated: false)
+        finishChanges()
         window.layoutIfNeeded()
         return shown
     }
-    func close() { root.dismiss(animated: false) }
+    func close() { root.dismiss(animated: false); finishChanges() }
 
     var shown = sheet()
     let container = shown.presentationController?.containerView
@@ -186,11 +190,11 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
         $0.sheetPresentationController?.largestUndimmedDetentIdentifier = .medium
     }
     tap(window, CGPoint(x: 100, y: 325))
-    check(taps == 1 && root.presentedViewController === shown, "behind an undimmed sheet things are touched")
+    check(taps == 1 && root.presentedViewController === shown, "behind an undimmed sheet things are touched: \(taps) \(root.presentedViewController === shown) \(place(shown.view))")
     shown.sheetPresentationController?.selectedDetentIdentifier = .large
     window.layoutIfNeeded()
     tap(window, CGPoint(x: 100, y: 325))
-    check(taps == 1 && root.presentedViewController == nil, "behind a dimmed one they are not")
+    check(taps == 1 && root.presentedViewController == nil, "behind a dimmed one they are not: \(taps) \(String(describing: root.presentedViewController))")
 
     // The looks.
     let blur = UIBlurEffect(style: .light), other = UIBlurEffect(style: .dark), detent = UISheetPresentationController.Detent.large()
@@ -228,6 +232,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     drawer.modalPresentationStyle = .custom
     drawer.transitioningDelegate = drawers
     root.present(drawer, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     let presentation = drawer.presentationController as? DrawerPresentation
     check(presentation?.log.first == "begin true" && presentation?.log.suffix(2) == ["willLayout", "didLayout"], "it begins with a container and hears of its layout (system): \(presentation?.log ?? [])")
@@ -236,6 +241,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     drawer.preferredContentSize = CGSize(width: 5, height: 5)
     check(presentation?.log.last == "size", "and it hears of a preferred size (system)")
     root.dismiss(animated: false)
+    finishChanges()
     check(presentation?.containerView == nil && window.hitTest(CGPoint(x: 350, y: 700), with: nil) === root.view, "the container goes")
     window.isHidden = true
 }
@@ -244,6 +250,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 800, height: 900)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     for waits in [false, true] {
         let shown = UIViewController(), animator = SheetAnimator(), sheet = shown.sheetPresentationController!
@@ -254,6 +261,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
         sheet.prefersGrabberVisible = true
         sheet.preferredCornerRadius = 31
         root.present(shown, animated: true)
+        finishChanges()
         window.layoutIfNeeded()
         let medium = sheet.frameOfPresentedViewInContainerView, container = sheet.containerView!
         check(place(shown.view) == medium, "an animator puts the view where the sheet is: \(place(shown.view))")
@@ -268,6 +276,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
         let large = sheet.frameOfPresentedViewInContainerView
         check(large.height > medium.height && place(shown.view) == large, "and it follows the detent (system): \(place(shown.view)) \(large)")
         root.dismiss(animated: false)
+        finishChanges()
     }
 
     // One that is cancelled leaves the view as the animator has it.
@@ -276,9 +285,11 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     shown.transitioningDelegate = animator
     shown.modalPresentationStyle = .pageSheet
     root.present(shown, animated: true)
+    finishChanges()
     animator.context?.completeTransition(false)
     check(shown.view.superview === shown.presentationController?.containerView, "a cancelled animator keeps it")
     root.dismiss(animated: false)
+    finishChanges()
     window.isHidden = true
 }
 
@@ -307,6 +318,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 800, height: 900)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     let bar = UIToolbar(frame: CGRect(x: 0, y: 800, width: 800, height: 44)), mark = UIView(frame: CGRect(x: 600, y: 100, width: 40, height: 40))
     bar.items = [item]
     root.view.addSubview(bar)
@@ -317,6 +329,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     popover.sourceRect = CGRect(x: 380, y: 300, width: 40, height: 30)
     popover.barButtonItem = item
     root.present(content, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(popover.arrowDirection == .down && place(content.view).maxY > 770, "a popover points at the bar's item, not the view: \(place(content.view))")
     popover.sourceItem = mark
@@ -326,16 +339,21 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     window.layoutIfNeeded()
     check(place(content.view) == CGRect(x: 300, y: 343, width: 200, height: 100), "at the rectangle with neither: \(place(content.view))")
     root.dismiss(animated: false)
+    finishChanges()
 
     // The old popover controller points at what it was last given.
     let old = UIPopoverController(contentViewController: UIViewController())
     old.contentSize = CGSize(width: 100, height: 100)
     old.present(from: item, permittedArrowDirections: .any, animated: false)
+    finishChanges()
     old.dismiss(animated: false)
+    finishChanges()
     old.present(from: CGRect(x: 380, y: 300, width: 40, height: 30), in: root.view, permittedArrowDirections: .left, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(place(old.contentViewController.view).minX == 433, "a rectangle after a bar's item: \(place(old.contentViewController.view))")
     old.dismiss(animated: false)
+    finishChanges()
     window.isHidden = true
 }
 
@@ -343,6 +361,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 800, height: 900)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     let listener = SheetListener(), shown = UIViewController(), popover: UIPopoverPresentationController
     shown.modalPresentationStyle = .popover
@@ -352,6 +371,7 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     popover.sourceView = root.view
     popover.sourceRect = CGRect(x: 380, y: 300, width: 40, height: 30)
     root.present(shown, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(listener.heard == ["prepare"], "the delegate prepares it")
     check(popover.arrowDirection == .up && place(shown.view) == CGRect(x: 300, y: 343, width: 200, height: 150), "it is below what it points at: \(place(shown.view))")
@@ -386,9 +406,11 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     let plain = UIViewController()
     plain.modalPresentationStyle = .popover
     root.present(plain, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(place(plain.view).size == CGSize(width: 320, height: 480) && plain.popoverPresentationController?.arrowDirection == .unknown, "the standard size (system), with no arrow: \(place(plain.view))")
     root.dismiss(animated: false)
+    finishChanges()
 
     // From an item of a toolbar.
     let bar = UIToolbar(frame: CGRect(x: 0, y: 800, width: 800, height: 44)), item = UIBarButtonItem(title: "More", style: .plain, target: nil, action: nil)
@@ -399,15 +421,18 @@ private final class SheetAnimator: NSObject, UIViewControllerTransitioningDelega
     from.preferredContentSize = CGSize(width: 200, height: 100)
     from.popoverPresentationController?.sourceItem = item
     root.present(from, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(from.popoverPresentationController?.arrowDirection == .down && place(from.view).maxY <= 800 && place(from.view).maxY > 770, "a popover points at a bar's item: \(place(from.view))")
     root.dismiss(animated: false)
+    finishChanges()
 
     // The old popover controller.
     let content = UIViewController(), old = UIPopoverController(contentViewController: content), hears = PopoverListener()
     old.delegate = hears
     old.contentSize = CGSize(width: 100, height: 100)
     old.present(from: CGRect(x: 380, y: 300, width: 40, height: 30), in: root.view, permittedArrowDirections: .left, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     check(old.arrowDirection == .left && place(content.view).minX == 433, "it points as permitted: \(place(content.view))")
     tap(window, CGPoint(x: 50, y: 50))
