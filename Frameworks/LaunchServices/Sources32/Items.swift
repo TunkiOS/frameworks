@@ -1,5 +1,5 @@
 // What Launch Services tells of an item in the 32-bit LaunchServices on
-// Linux: the name to show for it, and the record of LSCopyItemInfo. Graphite's
+// Linux: the name to show for it, its kind, and the record of LSCopyItemInfo. Graphite's
 // LaunchItem has the rules, which go by the item's name and whether it is a
 // file, a folder or a symbolic link. No file type or creator is read, no
 // display name is localized, and no preference hides an extension.
@@ -97,6 +97,33 @@ private func information(_ path: () throws(Failure) -> String, _ which: UInt32, 
     }
 }
 
+private func kindString(_ path: () throws(Failure) -> String, _ kind: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    guard let kind else { return parameterError }
+    do throws(Failure) {
+        let item = try item(at: try path())
+        // The root is a volume, as it is on macOS 27.0.1.
+        kind.pointee = string(item.name == "/" ? "Volume" : item.kindString)
+        return 0
+    } catch {
+        // QUIRK: a failure leaves the caller's string as it was. Seen for an
+        // item that isn't there on macOS 27.0.1; Tests/Load32.c (kinds)
+        // holds us to it.
+        guard case .status(let status) = error else { return parameterError }
+        return status
+    }
+}
+
+/// The text of a CFStringRef, or nil for NULL or another type.
+private func text(_ pointer: UnsafeRawPointer?) -> String? {
+    guard let pointer else { return nil }
+    let object = Unmanaged<AnyObject>.fromOpaque(pointer).takeUnretainedValue()
+    guard CFGetTypeID(object) == CFStringGetTypeID() else { return nil }
+    let string = unsafeBitCast(object, to: CFString.self), count = CFStringGetLength(string)
+    var characters = [UInt16](repeating: 0, count: count)
+    if count > 0 { CFStringGetCharacters(string, CFRange(location: 0, length: count), &characters) }
+    return String(decoding: characters, as: UTF16.self)
+}
+
 private func urlPath(_ url: UnsafeRawPointer?) -> () throws(Failure) -> String {
     { () throws(Failure) -> String in
         guard let path = path(ofURL: url) else { throw .status(parameterError) }
@@ -129,5 +156,40 @@ public func lsCopyItemInfoForURL(_ url: UnsafeRawPointer?, _ which: UInt32, _ re
 @c(LSCopyItemInfoForRef)
 public func lsCopyItemInfoForRef(_ reference: UnsafeRawPointer?, _ which: UInt32, _ record: UnsafeMutableRawPointer?) -> Int32 {
     information({ () throws(Failure) -> String in try path(ofReference: reference) }, which, record)
+}
+
+/// LSCopyKindStringForURL: the kind of thing the item of a file URL is, as
+/// a string the caller releases. With no application to name a kind of
+/// document, it is one of the general kinds, in English.
+@c(LSCopyKindStringForURL)
+public func lsCopyKindStringForURL(_ url: UnsafeRawPointer?, _ kind: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    kindString(urlPath(url), kind)
+}
+
+/// LSCopyKindStringForRef: the same for the item of an FSRef.
+@c(LSCopyKindStringForRef)
+public func lsCopyKindStringForRef(_ reference: UnsafeRawPointer?, _ kind: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    kindString({ () throws(Failure) -> String in try path(ofReference: reference) }, kind)
+}
+
+/// LSCopyKindStringForTypeInfo: the kind of an item that has a file type, a
+/// creator or an extension, one of which has to be given: an application
+/// for the extension "app", a document for anything else.
+@c(LSCopyKindStringForTypeInfo)
+public func lsCopyKindStringForTypeInfo(_ type: UInt32, _ creator: UInt32, _ pathExtension: UnsafeRawPointer?,
+                                        _ kind: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    guard let kind, type != 0 || creator != 0 || pathExtension != nil else { return parameterError }
+    let name = text(pathExtension).map { "item." + $0 } ?? "item"
+    kind.pointee = string(LaunchItem(name: name, kind: .file).kindString)
+    return 0
+}
+
+/// LSCopyKindStringForMIMEType: the kind of an item of a MIME type, for
+/// which no application is known: a document.
+@c(LSCopyKindStringForMIMEType)
+public func lsCopyKindStringForMIMEType(_ mimeType: UnsafeRawPointer?, _ kind: UnsafeMutablePointer<UnsafeRawPointer?>?) -> Int32 {
+    guard let kind, mimeType != nil else { return parameterError }
+    kind.pointee = string(LaunchItem(name: "item", kind: .file).kindString)
+    return 0
 }
 #endif
