@@ -244,6 +244,11 @@ private func runStoryboardTests(_ bundle: Bundle) {
 
     // A segue: the destination is made, the source prepares, then it is
     // performed; -shouldPerformSegueWithIdentifier:sender: is not asked.
+    let stage = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+    stage.rootViewController = first
+    stage.makeKeyAndVisible()
+    finishChanges()
+    defer { stage.isHidden = true }
     nibTestLog = []
     first.performSegue(withIdentifier: "modal", sender: "me")
     check(nibTestLog == ["helper init", "initWithCoder second", "setTagName two storyboard=false", "awake nil partner=false", "awake two storyboard=true",

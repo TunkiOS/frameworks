@@ -33,12 +33,14 @@ private final class Chooser: NSObject, UISplitViewControllerDelegate {
     defer { UIView.setAnimationsEnabled(animates) }
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1000, height: 700)), chooser = Chooser()
     window.makeKeyAndVisible()
+    finishChanges()
     defer { window.isHidden = true }
     func split(_ columns: [(UISplitViewController.Column, UIViewController)], triple: Bool = false) -> UISplitViewController {
         let split = UISplitViewController(style: triple ? .tripleColumn : .doubleColumn)
         for (column, page) in columns { split.setViewController(page, for: column) }
         split.delegate = chooser
         window.rootViewController = split
+        finishChanges()
         window.layoutIfNeeded()
         _ = chooser.take()
         return split
@@ -52,6 +54,7 @@ private final class Chooser: NSObject, UISplitViewControllerDelegate {
     var primary = collapsible("P"), secondary = collapsible("S")
     let nav = UINavigationController(rootViewController: secondary)
     nav.pushViewController(collapsible("T"), animated: false)
+    finishChanges()
     let two = split([(.primary, primary), (.secondary, nav)])
     set(two, .compact)
     var log = chooser.take()
@@ -65,12 +68,17 @@ private final class Chooser: NSObject, UISplitViewControllerDelegate {
     window.layoutIfNeeded()
     check(outer.visibleViewController === nav.topViewController, "what is visible is in the column (system)")
     check(nav.topViewController?.view.window != nil && nav.topViewController?.view.safeAreaInsets.top == outer.navigationBar.frame.maxY, "the content starts under it (system)")
+    finishChanges()
     check(outer.navigationBar._compatTapBackButton() && nav.viewControllers.count == 1 && stack(two) == "PS", "its back button goes back in the column")
+    finishChanges(0.7)
     check(outer.navigationBar._compatTapBackButton() && stack(two) == "P" && two.isShowing(.primary), "and then to the column before")
+    finishChanges(0.7)
     two.show(.secondary)
     check(stack(two) == "PS", "showing a column puts it back (system)")
+    finishChanges(0.7)
     two.hide(.secondary)
     check(stack(two) == "P", "and hiding one goes back from it (system)")
+    finishChanges(0.7)
     _ = chooser.take()
     set(two, .regular)
     log = chooser.take()
@@ -89,10 +97,13 @@ private final class Chooser: NSObject, UISplitViewControllerDelegate {
     set(three, .compact)
     check(stack(three) == "PU" && three.isShowing(.supplementary) && three.viewController(for: .secondary) === secondary, "with the top column it chooses (system): \(stack(three))")
     three.showDetailViewController(collapsible("D"), sender: nil)
+    finishChanges()
     check(stack(three) == "PUD" && three.viewController(for: .secondary)?.title == "D", "a detail is the secondary column, and shows (system): \(stack(three))")
     three.setViewController(collapsible("E"), for: .secondary)
+    finishChanges()
     check(stack(three) == "PUE", "another one takes its place (system): \(stack(three))")
     three.show(.primary)
+    finishChanges()
     check(stack(three) == "P", "the first column alone")
     chooser.top = nil
     set(three, .regular)
@@ -139,6 +150,7 @@ private final class Chooser: NSObject, UISplitViewControllerDelegate {
     classic.viewControllers = [left, right]
     classic.delegate = chooser
     window.rootViewController = classic
+    finishChanges()
     window.layoutIfNeeded()
     _ = chooser.take()
     set(classic, .compact)

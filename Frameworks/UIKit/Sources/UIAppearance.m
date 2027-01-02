@@ -301,6 +301,12 @@ static NSArray<UIBarItem *> *UIKitAppearanceBarItems(UIView *bar) {
 
 static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *traits);
 
+// The values of its proxies that a bar item keeps (BarItemProxyLooks.swift).
+@interface UIBarItem (UIKitProxyLooks)
+- (UIBarItem *)_compatProxyLook;
+- (void)_compatProxyLookChanged;
+@end
+
 // The items a bar had when it was styled last.
 static const char UIKitAppearanceStyledItemsKey;
 
@@ -322,9 +328,7 @@ static void UIKitAppearanceStyleItems(UIView *bar, UITraitCollection *traits, BO
     if (UIKitAppearanceProxies().count == 0) return;
     UITraitCollection *traits = [self respondsToSelector:@selector(traitCollection)] ? [(id)self traitCollection] : nil;
     UIKitAppearanceApply(self, nil, traits);
-    // Styling a bar's items with the bar, into the items' own properties, is this implementation's choice. The
-    // documentation only marks their setters as appearance selectors, and the system's UIKit on Mac Catalyst 27.0
-    // leaves the items untouched; see runAppearanceBarItemDesignTests in Tests/AppearanceOrderTests.swift.
+    // A bar's items are styled with the bar, apart from their own properties: see BarItemProxyLooks.swift.
     if ([self isKindOfClass:[UIView class]]) UIKitAppearanceStyleItems((UIView *)self, traits, YES);
 }
 
@@ -372,13 +376,17 @@ static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *t
         return NSOrderedSame;
     }];
     NSSet *explicit = objc_getAssociatedObject(object, UIKitAppearanceExplicitKey);
+    UIBarItem *look = [object isKindOfClass:[UIBarItem class]] ? [object _compatProxyLook] : nil;
     BOOL wasApplying = UIKitAppearanceApplying;
     UIKitAppearanceApplying = YES;
     for (NSArray *match in matches) {
         UIKitAppearanceProxy *proxy = match.lastObject;
         for (NSInvocation *setting in proxy->_settings) {
             NSString *key = UIKitAppearanceSettingKey(setting, NSStringFromSelector(setting.selector), 3);
-            if ([explicit containsObject:key] || ![object respondsToSelector:setting.selector]) continue;
+            if (![object respondsToSelector:setting.selector]) continue;
+            // The attributes of a bar item's title and badge are drawn key by key, its own first.
+            BOOL merges = look && strstr(sel_getName(setting.selector), "TextAttributes:forState:");
+            if (!merges && [explicit containsObject:key]) continue;
             NSMethodSignature *signature = setting.methodSignature;
             NSInvocation *copy = [NSInvocation invocationWithMethodSignature:signature];
             copy.selector = setting.selector;
@@ -390,8 +398,9 @@ static void UIKitAppearanceApply(id object, UIView *within, UITraitCollection *t
                 [copy setArgument:buffer atIndex:index];
                 free(buffer);
             }
-            [copy invokeWithTarget:object];
+            [copy invokeWithTarget:[look respondsToSelector:setting.selector] ? look : object];
         }
     }
     UIKitAppearanceApplying = wasApplying;
+    if (look) [object _compatProxyLookChanged];
 }

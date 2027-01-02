@@ -15,6 +15,7 @@ enum ControllerArchiveKey {
     static let navigationItem = "UINavigationItem"
     static let parent = "UIParentViewController"
     static let nibName = "UINibName"
+    static let viewObjects = "UIExternalObjectsTableForViewLoading"
     static let autoresizesView = "UIAutoresizesArchivedViewToFullSize"
     static let toolbarItems = "UIToolbarItems"
     static let children = "UIChildViewControllers"
@@ -45,6 +46,9 @@ extension UIViewController {
         // pinned by runContainerArchivingTests.
         if let parent = coder.decodeObject(forKey: Key.parent) as? UIViewController, parent !== self { state.parent = parent }
         state.nibName = coder.decodeObject(forKey: Key.nibName) as? String
+        if let objects = coder.decodeObject(forKey: Key.viewObjects) as? [String: AnyObject], !objects.isEmpty {
+            StoryboardLinks.of(self).viewObjects = objects
+        }
         if let items = coder.decodeObject(forKey: Key.toolbarItems) as? [UIBarButtonItem] { barItems.toolbarItems = items }
         if let children = coder.decodeObject(forKey: Key.children) as? [UIViewController] {
             for child in children where child !== self && !state.children.contains(where: { $0 === child }) {

@@ -21,8 +21,8 @@ protocol HostedPresentation: UIPresentationController {
 /// The view a presentation happens in, over the window: a presentation controller hears of its layout, for the views it
 /// puts there itself.
 ///
-/// QUIRK: a presentation controller of the program's own gets a container of its own too, as large as the window, that
-/// takes the touches beside the presented view; observed on Mac Catalyst 27.0, pinned by runSheetTests.
+/// QUIRK: every presentation has a container of its own, as large as the window, that takes the touches beside the presented
+/// view; observed on Mac Catalyst 27.0, pinned by runSheetTests and runDeferredPresentationTests.
 class PresentationContainer: UIView {
     fileprivate weak var hearing: UIPresentationController?
 
@@ -208,19 +208,28 @@ extension UIPresentationController {
         if UIView.inheritedAnimationDuration > 0 { host.layoutIfNeeded() }
     }
 
-    /// Makes the view the presentation happens in, in a window: a sheet's or popover's, one for a controller of the
-    /// program's own or for one that covers only its presenter, or the window itself.
-    @nonobjc func makeContainer(in window: UIView, always: Bool = false) -> UIView {
-        let made: UIView
-        if let hosted = self as? any HostedPresentation {
-            made = PresentationHost(hosting: hosted, over: window)
-        } else if type(of: self) != UIPresentationController.self || origin != nil || always {
-            made = PresentationContainer(for: self, over: window)
-        } else {
-            return window
-        }
+    /// Makes the view the presentation happens in, in a window or in the view of the presenter that it covers alone.
+    @nonobjc func makeContainer(in window: UIView) -> UIView {
+        let made = (self as? any HostedPresentation).map { PresentationHost(hosting: $0, over: window) } ?? PresentationContainer(for: self, over: window)
         window.addSubview(made)
         return made
+    }
+
+    /// Shows the presented view coming, which is in its place already.
+    @nonobjc func slideContentIn() {
+        if let host = container as? PresentationHost { return host.enter() }
+        guard let container else { return }
+        presentedView?.slideIn(from: CGPoint(x: 0, y: container.bounds.height), duration: PresentationChange.duration)
+    }
+
+    /// Shows the presented view going, which stays where it is until it is gone, unseen.
+    @nonobjc func slideContentOut() {
+        if let host = container as? PresentationHost {
+            host.leave()
+        } else if let container {
+            presentedView?.slideOutPicture(by: CGPoint(x: 0, y: container.bounds.height), duration: PresentationChange.duration)
+        }
+        UIView.performWithoutAnimation { ((container as? PresentationHost)?.panel ?? presentedView)?.layer.opacity = 0 }
     }
 
     /// Puts the presented view in the container.

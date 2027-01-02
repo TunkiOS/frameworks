@@ -216,7 +216,7 @@ extension UITabBar {
     /// Draws the background, the shadow and the items, the selected one in the tint.
     @objc(drawRect:) public override func draw(_ rect: CGRect) {
         let selected = selectedItem
-        let set = BarAppearanceSet(standard: selected?.standardAppearance ?? standard, scrollEdge: selected?.scrollEdgeAppearance ?? scrollEdge)
+        let set = BarAppearanceSet(standard: selected?.shownStandardAppearance ?? standard, scrollEdge: selected?.shownScrollEdgeAppearance ?? scrollEdge)
         let look = BarAppearanceResolution.choose(bar: set, compact: false, atScrollEdge: false)
         let appearance = look.appearance ?? standard
         if !isMinimized {

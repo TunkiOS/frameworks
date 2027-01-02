@@ -12,7 +12,7 @@ private func onScreen(_ controller: UIViewController, _ size: CGSize = CGSize(wi
     let window = UIWindow(frame: CGRect(origin: .zero, size: size))
     window.rootViewController = controller
     window.makeKeyAndVisible()
-    window.layoutIfNeeded()
+    finishChanges()
     return window
 }
 
@@ -177,13 +177,19 @@ func runNavigationDefaultTests() {
     check(!UIViewController().definesPresentationContext && UIViewController().shouldAutomaticallyForwardAppearanceMethods, "a plain controller is not (system)")
 
     let root = UIViewController(), second = UIViewController()
-    let nav = UINavigationController(rootViewController: root)
-    check(nav.navigationController == nil && root.navigationController === nav, "a navigation controller is not its own (system)")
+    let own = UIViewController(), made = UINavigationController(rootViewController: own)
+    check(made.navigationController == nil && own.navigationController === made, "a navigation controller is not its own (system)")
     let outer = UINavigationController()
-    outer.addChild(nav)
-    check(nav.navigationController === outer, "but has the one above it (system)")
-    nav.removeFromParent()
-
+    outer.addChild(made)
+    check(made.navigationController === outer, "but has the one above it (system)")
+    made.removeFromParent()
+    // Corrected to what was observed: made with a root, or given one by a push, it has its view at once (Mac Catalyst 27.0).
+    let pushed = UINavigationController(), set = UINavigationController()
+    pushed.pushViewController(UIViewController(), animated: false)
+    set.viewControllers = [UIViewController()]
+    check(made.isViewLoaded && made.interactivePopGestureRecognizer != nil && pushed.isViewLoaded && !set.isViewLoaded && !own.isViewLoaded,
+          "a root at the start, or a push, loads the view, and a stack that is set does not (system)")
+    let nav = UINavigationController()
     check(nav.interactivePopGestureRecognizer == nil && nav.value(forKey: "interactiveContentPopGestureRecognizer") == nil && nav.keyCommands == nil && !nav.isViewLoaded,
           "no pop gestures and no command before the view is loaded (system)")
     check(nav.preferredFocusEnvironments.count == 1 && nav.preferredFocusEnvironments[0] === nav.navigationBar && !nav.isViewLoaded, "the bar alone takes the focus (system)")
@@ -191,6 +197,7 @@ func runNavigationDefaultTests() {
     nav.addKeyCommand(added)
     check(nav.keyCommands?.count == 1, "a command added is there before the view is")
     nav.loadViewIfNeeded()
+    nav.viewControllers = [root]
     let pops = [nav.interactivePopGestureRecognizer, nav.value(forKey: "interactiveContentPopGestureRecognizer") as? UIGestureRecognizer]
     check(pops.allSatisfy { pop in pop?.isEnabled == true && pop?.view === nav.view && nav.view.gestureRecognizers?.contains { $0 === pop } == true },
           "with the view both gestures are in it (system)")
@@ -212,6 +219,7 @@ func runNavigationDefaultTests() {
     if let action = back?.action {
         check(!nav.canPerformAction(action, withSender: back), "at the root there is nothing to go back to (system)")
         nav.pushViewController(second, animated: false)
+        finishChanges()
         check(nav.canPerformAction(action, withSender: back), "over it there is")
         _ = nav.perform(action, with: back)
         check(nav.topViewController === root, "and the command pops")
@@ -237,6 +245,7 @@ func runNavigationDefaultTests() {
     inner.view.frame = holder.view.bounds
     holder.view.addSubview(inner.view)
     inner.didMove(toParent: holder)
+    finishChanges()
     check(page.heard == ["will", "did"], "a navigation controller added on screen appears, with what it shows, once (system)")
     window.isHidden = true
 }
@@ -377,7 +386,9 @@ private func runPageTurnTests() {
         let window = onScreen(controller)
         check(first.allSatisfy { name in log.lines.filter { $0.hasPrefix(name + ".will") || $0.hasPrefix(name + ".did") }.count == 2 }, "the first pages appear once: \(log.lines)")
         log.lines = []
-        controller.setViewControllers(named(then), direction: .forward, animated: animated)
+        controller.setViewControllers(named(then), direction: .forward, animated: animated) { _ in log.lines.append("done") }
+        log.lines.append("|")
+        finishChanges(animated ? 1 : 0.06)
         let heard = log.lines
         check(controller.viewControllers == named(then) && controller.children.count == then.count
               && then.allSatisfy { pages[$0]!.isViewAppeared && pages[$0]!.view.window === window }
@@ -385,20 +396,21 @@ private func runPageTurnTests() {
               "the new pages are shown and the old ones are not")
         log.lines = []
         window.rootViewController = UIViewController()
+        finishChanges()
         check(then.allSatisfy { name in log.lines.filter { $0.hasPrefix(name + ".lea") || $0.hasPrefix(name + ".left") }.count == 2 }
               && !log.lines.contains { line in first.contains { !then.contains($0) && line.hasPrefix($0 + ".") } }, "only the pages shown then disappear with their controller: \(log.lines)")
         window.isHidden = true
         return heard
     }
     let scrolled = turned(.scroll, nil, ["a"], ["b"])
-    check(scrolled == ["b.in", "b.isIn", "b.will", "a.out", "a.leaves+", "a.left", "a.isOut", "b.did+"], "a page scrolled in and one out (system: the old page also hears that it will move before the new one is added): \(scrolled)")
+    check(scrolled == ["a.out", "b.in", "b.isIn", "b.will", "a.leaves+", "a.left", "a.out", "a.isOut", "b.did+", "done", "|"], "a page scrolled in and one out (system): \(scrolled)")
     let curled = turned(.pageCurl, nil, ["a"], ["b"])
-    check(curled == ["a.out", "a.leaves+", "a.left", "a.isOut", "b.in", "b.will", "b.did+", "b.isIn"], "a page curled (system): \(curled)")
+    check(curled == ["a.out", "a.leaves+", "a.left", "a.isOut", "b.in", "b.will", "b.did+", "b.isIn", "done", "|"], "a page curled (system): \(curled)")
     let kept = turned(.pageCurl, .mid, ["a", "b"], ["b", "c"])
-    check(kept == ["a.out", "a.leaves+", "a.left", "a.isOut", "c.in", "c.will", "c.did+", "c.isIn"], "a page that stays hears nothing (system): \(kept)")
-    check(turned(.pageCurl, nil, ["a"], ["a"]).isEmpty, "nor does one set again (system)")
+    check(kept == ["a.out", "a.leaves+", "a.left", "a.isOut", "c.in", "c.will", "c.did+", "c.isIn", "done", "|"], "a page that stays hears nothing (system): \(kept)")
+    check(turned(.pageCurl, nil, ["a"], ["a"]) == ["done", "|"], "nor does one set again (system)")
     let animated = turned(.scroll, nil, ["a"], ["b"], animated: true)
-    check(animated.contains("b.willa") && animated.contains("a.leavesa+") && animated.contains("b.dida+") && animated.contains("a.lefta"), "an animated turn says so (system): \(animated)")
+    check(animated == ["a.out", "b.in", "b.isIn", "|", "b.willa", "a.leavesa+", "b.dida+", "a.lefta+", "done", "a.out", "a.isOut"], "an animated turn says so, as the run loop goes on (system): \(animated)")
 
     // The first page set on screen, and a page turned through the data source.
     let log = LoggingPage.Log(), first = LoggingPage("a", log), next = LoggingPage("b", log)
@@ -409,6 +421,7 @@ private func runPageTurnTests() {
     let source = NextPage(next)
     controller.dataSource = source
     _ = controller.perform(NSSelectorFromString("turnPage:"), with: nil)
+    finishChanges(1)
     check(controller.viewControllers == [next] && log.lines.filter { $0.hasPrefix("a.le") }.count == 2 && log.lines.filter { $0.hasPrefix("b.will") || $0.hasPrefix("b.did") }.count == 2,
           "a page turned by hand hears the same: \(log.lines)")
     window.isHidden = true

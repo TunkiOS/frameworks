@@ -47,7 +47,8 @@ extension UIPresentationController {
         (adaptedStyle, adaptedIn, adapted) = (style, traits, nil)
         guard style != .none else {
             delegate?.presentationController?(self, willPresentWithAdaptiveStyle: .none, transitionCoordinator: coordinator)
-            (self as? UIPopoverPresentationController)?.aboutToShow()
+            // One that is to come says so as it does.
+            if coordinator == nil { (self as? UIPopoverPresentationController)?.aboutToShow() }
             return (self, presentedViewController)
         }
         let made = standIn(style)
@@ -75,14 +76,19 @@ extension UIPresentationController {
     /// Whether the presenter's view is not to be seen behind the presented one.
     @nonobjc var covers: Bool { [.fullScreen, .currentContext].contains(presentationStyle) || shouldRemovePresentersView }
 
-    /// Starts the presentation in a window, with the view of the controller that is shown.
-    @nonobjc func begin(showing controller: UIViewController, from presenter: UIViewController, in window: UIView) {
+    /// Makes this the presentation of the controller it shows, which has no container yet.
+    @nonobjc func activate(showing controller: UIViewController, from presenter: UIViewController) {
         if let origin, origin.presentedViewController !== controller { origin.presentedViewController.presentationRecord.active = false }
         // One that was around the controller for another style is done with it.
         if origin == nil { controller.leaveWrapper() }
         controller.presentationRecord.active = true
+        attach(presenting: presenter, container: nil)
+    }
+
+    /// Starts the presentation in a window, with the view of the controller that is shown.
+    @nonobjc func begin(showing controller: UIViewController, from presenter: UIViewController, in window: UIView) {
         let inContext = [.currentContext, .overCurrentContext].contains(presentationStyle) && presenter.state.parent != nil
-        attach(presenting: presenter, container: makeContainer(in: inContext ? presenter.view : window, always: inContext))
+        attach(presenting: presenter, container: makeContainer(in: inContext ? presenter.view : window))
         presentationTransitionWillBegin()
         showContent(presentedView ?? controller.view!)
     }
@@ -128,6 +134,7 @@ extension UIPresentationController {
             controller.state.presenting = presenter
         }
         let previous = old.container
+        presentation.activate(showing: controller, from: presenter)
         presentation.begin(showing: controller, from: presenter, in: window)
         // What the controller itself presents, or anything else above it, stays above.
         if let previous, previous.superview === window, let made = presentation.container as? PresentationContainer {
@@ -137,8 +144,14 @@ extension UIPresentationController {
         if appeared, !same { controller._compatAppear(animated: false) }
         let covers = presentation.covers && (presenter.state.appeared || covered)
         controller.state.coversPresenter = covers
-        if covers, !covered { presenter._compatDisappear(animated: false) }
-        if covered, !covers { presenter._compatAppear(animated: false) }
+        if covers, !covered {
+            presenter._compatDisappear(animated: false)
+            if presentation.container?.isDescendant(of: presenter.view) != true { presenter.leaveWindow() }
+        }
+        if covered, !covers {
+            presenter.returnToWindow()
+            presenter._compatAppear(animated: false)
+        }
         presentation.presentationTransitionDidEnd(true)
         presentation.container?.layoutIfNeeded()
     }
@@ -152,6 +165,7 @@ extension UIViewController {
         guard let parent = state.parent, parent === wrapper else { return }
         if let navigation = parent as? UINavigationController {
             navigation.setViewControllers(navigation.viewControllers.filter { $0 !== self }, animated: false)
+            navigation.settleStack()
         }
         if state.parent === parent {
             willMove(toParent: nil)

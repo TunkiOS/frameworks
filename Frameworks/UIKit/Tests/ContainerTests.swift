@@ -104,10 +104,17 @@ func runNavigationStateTests() {
 
     // The visible controller is what the top presented.
     nav.viewControllers = [a, b]
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+    window.rootViewController = nav
+    window.makeKeyAndVisible()
+    finishChanges()
+    defer { window.isHidden = true }
     let sheet = page("sheet")
     b.present(sheet, animated: false, completion: nil)
     check(nav.topViewController === b && nav.visibleViewController === sheet, "visible follows a presentation")
+    finishChanges()
     sheet.dismiss(animated: false, completion: nil)
+    finishChanges()
     check(nav.visibleViewController === b, "and comes back")
 }
 
@@ -119,7 +126,9 @@ func runNavigationScreenTests() {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
     window.rootViewController = nav
     window.makeKeyAndVisible()
-    check(a.take() == ["willMove", "load", "willAppear", "didAppear", "didMove"], "on screen the root loads, appears and is done moving (system)")
+    check(a.take() == ["willMove"], "its root waits for the layout (system)")
+    finishChanges()
+    check(a.take() == ["load", "willAppear", "didAppear", "didMove"], "on screen the root loads, appears and is done moving (system)")
     check(watcher.take() == ["willShow a false", "didShow a false"], "the delegate hears the root shown")
     check(a.view.superview === nav.view && a.view.frame == nav.view.bounds, "its view fills the navigation controller's")
 
@@ -133,22 +142,27 @@ func runNavigationScreenTests() {
     check(nav.children.count == 2 && !a.isViewAppeared && b.isViewAppeared, "the controller below is not appeared")
 
     nav.pushViewController(c, animated: false)
+    finishChanges()
     _ = b.take(); _ = c.take(); _ = a.take(); watcher.log = []
     check(nav.popViewController(animated: false) === c, "pop")
+    finishChanges()
     check(c.take() == ["willMoveOut", "willDisappear", "didDisappear", "didMoveOut"], "the popped one is told it will leave, disappears, then has left")
     check(b.take() == ["willAppear", "didAppear"] && watcher.take() == ["willShow b false", "didShow b false"], "the one below appears again, with no second didMove")
     check(c.view.superview == nil && b.view.superview === nav.view, "the popped view is out")
 
     _ = nav.popToRootViewController(animated: false)
+    finishChanges()
     check(a.view.superview === nav.view && b.view.superview == nil && nav.topViewController === a, "pop to root shows the root")
     check(b.parent == nil, "the popped controller is not a child")
 
     // Setting the top to what is shown changes nothing.
     _ = a.take(); watcher.log = []
     nav.setViewControllers([a], animated: false)
+    finishChanges()
     check(a.take().isEmpty && watcher.take().isEmpty, "the same top is not shown again")
     // Replacing the whole stack.
     nav.setViewControllers([c, b], animated: false)
+    finishChanges()
     check(b.view.superview === nav.view && a.view.superview == nil && nav.topViewController === b, "a new top replaces the shown one")
     check(watcher.take() == ["willShow b false", "didShow b false"], "the delegate hears it")
 
@@ -228,10 +242,12 @@ func runTabScreenTests() {
     _ = a.take(); _ = b.take(); _ = c.take()
     window.rootViewController = tabs
     window.makeKeyAndVisible()
+    finishChanges()
     check(a.take() == ["willAppear", "didAppear"] && b.take().isEmpty && c.take().isEmpty, "only the selected tab appears")
     check(a.view.superview === tabs.view && a.view.frame == tabs.view.bounds && !b.isViewLoaded, "only its view is in place")
 
     tabs.selectedIndex = 1
+    finishChanges()
     check(a.take() == ["willDisappear", "didDisappear"] && b.take() == ["load", "willAppear", "didAppear"], "selecting swaps the tabs on screen")
     check(a.view.superview == nil && b.view.superview === tabs.view, "the views swap")
     tabs.selectedViewController = b
@@ -239,7 +255,9 @@ func runTabScreenTests() {
 
     // Replacing the tabs with the selected one gone shows that in its place.
     tabs.viewControllers = [c, a]
-    check(b.take() == ["willMoveOut", "willDisappear", "didDisappear", "didMoveOut"], "the selected tab removed disappears and leaves")
+    finishChanges()
+    let heard = b.take()
+    check(heard == ["willDisappear", "didDisappear"], "the selected tab removed disappears (system): \(heard)")
     check(a.view.superview === tabs.view && a.isViewAppeared && !b.isViewAppeared, "the tab in the same place is shown instead (system)")
 
     _ = a.take()

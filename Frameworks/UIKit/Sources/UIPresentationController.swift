@@ -84,7 +84,7 @@ extension UIPresentationController {
 
 extension UIPresentationController {
     /// Records the presenting controller once a presentation starts.
-    @nonobjc func attach(presenting controller: UIViewController, container view: UIView) {
+    @nonobjc func attach(presenting controller: UIViewController, container view: UIView?) {
         presenting = controller
         container = view
     }
@@ -317,10 +317,13 @@ extension UIViewController {
 
     /// The presentation controller of a presentation that starts: the transitioning delegate's for a custom
     /// style, else this controller's own.
+    ///
+    /// QUIRK: the delegate is not told who presents it, which Apple's description allows for; observed on Mac Catalyst
+    /// 27.0, pinned by runDeferredPresentationTests.
     @nonobjc func choosePresentation(from presenter: UIViewController) -> UIPresentationController {
         var presentation = presentationRecord.presentationController
         if modalPresentationStyle == .custom,
-           let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: presenter, source: presenter) {
+           let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: nil, source: presenter) {
             presentation = custom
         }
         let chosen = presentation ?? makePresentationController(presenting: presenter)
@@ -328,28 +331,29 @@ extension UIViewController {
         return chosen
     }
 
-    /// Runs the transitioning delegate's animator for a presentation, if it gives one, alone or as an interaction controller
+    /// Runs the animator the transitioning delegate gave for a presentation, if it gave one, alone or as an interaction controller
     /// of the delegate drives it. `started` is called once the animation goes, and `ended` hears whether the view came, once
-    /// the animator says so, and at once without one.
+    /// the animator says so, or else as the change goes on.
     @nonobjc func runPresentationTransition(_ presentation: UIPresentationController, presenting presenter: UIViewController, animated: Bool,
+                                            _ animator: (any UIViewControllerAnimatedTransitioning)?,
+                                            _ interaction: (any UIViewControllerInteractiveTransitioning)?, _ change: PresentationChange,
                                             started: () -> Void, ended: @escaping (Bool) -> Void) {
-        guard animated, let delegate = transitioningDelegate,
-              let animator = delegate.animationController?(forPresented: self, presenting: presenter, source: presenter),
-              let container = presentation.containerView else {
+        guard let animator, let container = presentation.containerView else {
             started()
-            if animated { (presentation.container as? PresentationHost)?.enter() }
-            return ended(true)
+            let animates = animated && UIView.areAnimationsEnabled
+            if animates { presentation.slideContentIn() }
+            return change.end(after: animates ? PresentationChange.duration : 0) { ended(true) }
         }
         let host = container as? PresentationHost
         host?.giveToAnimator()
-        let interaction = delegate.interactionControllerForPresentation?(using: animator)
         let context = TransitionContext(from: presenter, to: self, container: container, animated: animated,
                                         style: presentation.presentationStyle, presenting: true)
         context.animator = animator
         context.movesPresenter = state.coversPresenter
         context.presentedFrame = presentation.frameOfPresentedViewInContainerView
-        TransitionCoordinator.current(for: self)?.context = context
+        TransitionCoordinator.current(for: self)?.take(context, duration: animator.transitionDuration(using: context))
         presentationRecord.running = context
+        change.run(context)
         context.whenCompleted = { [weak host, weak self] completed in
             self?.presentationRecord.running = nil
             if completed { host?.takeFromAnimator() }
@@ -360,24 +364,26 @@ extension UIViewController {
         if !context.completed { started() }
     }
 
-    /// Runs the transitioning delegate's animator for a dismissal, if it gives one, alone or as an interaction controller
+    /// Runs the animator the transitioning delegate gave for a dismissal, if it gave one, alone or as an interaction controller
     /// of the delegate drives it. `started` is called once the animation goes, and `ended` hears whether the view went, once the
-    /// animator says so, and at once without one.
+    /// animator says so, or else as the change goes on.
     ///
     /// QUIRK: the delegate is asked only when the dismissal is animated; observed on Mac Catalyst 27.0, pinned by
     /// runDismissalAnimatorTests.
-    @nonobjc func runDismissalTransition(to presenter: UIViewController, animated: Bool, started: () -> Void, ended: @escaping (Bool) -> Void) {
-        guard animated, let delegate = transitioningDelegate, let presentation = ownActivePresentation, let container = presentation.containerView,
-              let view = viewIfLoaded, view.window != nil, let animator = delegate.animationController?(forDismissed: self) else {
+    @nonobjc func runDismissalTransition(to presenter: UIViewController, animated: Bool, _ animator: (any UIViewControllerAnimatedTransitioning)?,
+                                         _ interaction: (any UIViewControllerInteractiveTransitioning)?, _ change: PresentationChange, started: () -> Void, ended: @escaping (Bool) -> Void) {
+        guard let animator, let presentation = ownActivePresentation, let container = presentation.containerView else {
             started()
-            return ended(true)
+            let animates = animated && UIView.areAnimationsEnabled
+            if animates { ownActivePresentation?.slideContentOut() }
+            return change.end(after: animates ? PresentationChange.duration : 0) { ended(true) }
         }
-        let interaction = delegate.interactionControllerForDismissal?(using: animator)
         let context = TransitionContext(from: self, to: presenter, container: container, animated: true, style: presentation.presentationStyle, presenting: false)
         context.animator = animator
         context.movesPresenter = state.coversPresenter
         context.presentedFrame = presentation.frameOfPresentedViewInContainerView
-        TransitionCoordinator.current(for: self)?.context = context
+        TransitionCoordinator.current(for: self)?.take(context, duration: animator.transitionDuration(using: context))
+        change.run(context)
         let host = container as? PresentationHost, place = state.coversPresenter ? presenter.viewIfLoaded.map(ViewPlace.init) : nil
         host?.giveToAnimator()
         context.whenCompleted = { completed in
@@ -414,29 +420,48 @@ extension UIViewController {
         }
     }
 
-    /// Ends a presentation as its controller is dismissed, or, when it was cancelled, as it does not come.
-    @nonobjc func endPresentation(cancelled: Bool = false) {
+    /// Ends a presentation that does not come after all.
+    @nonobjc func endPresentation(cancelled: Bool) {
+        guard let presentation = ownActivePresentation else { return }
+        leavePresentation()
+        if cancelled { presentation.presentationTransitionDidEnd(false) }
+    }
+
+    /// Lets go of the presentation that showed this controller, with its container.
+    @nonobjc func leavePresentation() {
         guard let presentation = ownActivePresentation else { return }
         presentationRecord.active = false
         presentationRecord.presentationController?.adapted = nil
         presentation.origin?.adapted = nil
         presentation.leaveContainer()
-        if cancelled { presentation.presentationTransitionDidEnd(false) } else { presentation.dismissalTransitionDidEnd(true) }
     }
 }
 
-/// A child controller whose view joins or leaves a window after its parent appeared gets its appearance
+/// A child controller whose view joins or leaves a window after its parent was told that it will appear gets its appearance
 /// callbacks then.
 @MainActor
 func childAppearanceFollowsWindow(_ view: UIView) {
     guard let controller = view._compatOwningResponder() as? UIViewController else { return }
+    controller.askOrientations()
     guard let parent = controller.parent else { return looseAppearanceFollowsWindow(view, controller) }
-    guard parent.shouldAutomaticallyForwardAppearanceMethods, parent.isViewAppeared,
+    guard parent.shouldAutomaticallyForwardAppearanceMethods, parent.isShown,
           !controller.presentationRecord.containerSendsAppearance else { return }
-    if view.window != nil, !controller.isViewAppeared {
-        controller._compatAppear(animated: false)
-    } else if view.window == nil, controller.isViewAppeared {
-        controller._compatDisappear(animated: false)
+    if view.window != nil { controller.appearLater() } else { controller.disappearLater() }
+}
+
+extension UIViewController {
+    /// Asks a controller that is shown at once for its orientations, as its view comes into a window.
+    ///
+    /// QUIRK: one that comes with an animation, or comes back as what covered it goes, is not asked then; observed on Mac
+    /// Catalyst 27.0, pinned by runDeferredChangeTests. Nothing turns for the answer here.
+    @nonobjc fileprivate func askOrientations() {
+        guard viewIfLoaded?.window != nil, state.begun, !state.animatesChange else { return }
+        var above: UIViewController? = self
+        while let one = above {
+            if one.state.returns { return }
+            above = one.parent
+        }
+        _ = supportedInterfaceOrientations
     }
 }
 
@@ -446,9 +471,9 @@ func childAppearanceFollowsWindow(_ view: UIView) {
 @MainActor
 private func looseAppearanceFollowsWindow(_ view: UIView, _ controller: UIViewController) {
     guard controller.state.presenting == nil, !controller.presentationRecord.containerSendsAppearance else { return }
-    guard let window = view.window else { return controller._compatDisappear(animated: false) }
+    guard let window = view.window else { return controller.disappearLater() }
     // A window sees to its root controller itself.
-    if window.rootViewController !== controller, !window.isHidden { controller._compatAppear(animated: false) }
+    if window.rootViewController !== controller, !window.isHidden { controller.appearLater() }
 }
 
 /// The context an animator of a presentation is given.
@@ -478,6 +503,8 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     /// The animations the finger moves while it drives the transition, and how fast they run once it lifts.
     private var held: HeldTransition?
     var restSpeed: CGFloat = 1
+    /// The curve they do that on, if it is a named one.
+    var restCurve: TimingCurve?
     /// Hears that the user let go of an interactive transition, for the blocks a program gave the coordinator.
     var interactionChanged: (() -> Void)?
 
@@ -485,10 +512,16 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
         (fromController, toController, containerView, isAnimated, presentationStyle, self.presenting) = (from, to, container, animated, style, presenting)
     }
 
+    /// Takes note of an interaction controller that will drive the transition.
+    func expect(_ interaction: (any UIViewControllerInteractiveTransitioning)?) {
+        guard let interaction, interaction.wantsInteractiveStart ?? true else { return }
+        (drivenInteractively, startedInteractively) = (true, true)
+    }
+
     /// Starts the animator, or the interaction controller that drives it.
     func run(_ animator: any UIViewControllerAnimatedTransitioning, _ interaction: (any UIViewControllerInteractiveTransitioning)?) {
-        guard let interaction, interaction.wantsInteractiveStart ?? true else { return animator.animateTransition(using: self) }
-        (drivenInteractively, startedInteractively) = (true, true)
+        expect(interaction)
+        guard let interaction, drivenInteractively else { return animator.animateTransition(using: self) }
         interaction.startInteractiveTransition(self)
     }
 
@@ -501,7 +534,7 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     }
 
     private func letGo(finishing: Bool) {
-        held?.letGo(finishing: finishing, speed: restSpeed)
+        held?.letGo(finishing: finishing, speed: restSpeed, curve: restCurve)
         interactionChanged?()
     }
 
@@ -553,7 +586,7 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
 @MainActor
 struct ViewPlace {
     let view: UIView
-    private let holder: UIView?
+    private weak var holder: UIView?
     private let index: Int
     private let frame: CGRect
 

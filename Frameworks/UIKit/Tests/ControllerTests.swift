@@ -56,12 +56,16 @@ func runControllerTests() {
     let root = Logged()
     window.rootViewController = root
     check(window.rootViewController === root, "the root controller reads back")
+    // Corrected to what was observed: a hidden window does not load its root's view (Mac Catalyst 27.0).
+    check(root.log.isEmpty && !root.isViewLoaded, "a hidden window does not load the controller's view or make it appear (system)")
+    window.makeKeyAndVisible()
     check(root.view.superview === window && root.view.frame == window.bounds, "its view fills the window")
-    check(root.log == ["loadView", "didLoad"], "a hidden window does not make the controller appear")
+    check(root.log == ["loadView", "didLoad", "willAppear false"] && !root.isViewAppeared, "it is about to appear (system)")
     check(root.view.autoresizingMask == [.flexibleWidth, .flexibleHeight], "the view follows the window's size")
     root.log = []
-    window.makeKeyAndVisible()
-    check(root.log == ["willAppear false", "didAppear"] && root.isViewAppeared, "showing the window appears the root controller")
+    finishChanges()
+    root.log.removeAll { $0.hasSuffix("Layout") }
+    check(root.log == ["didAppear"] && root.isViewAppeared, "showing the window appears the root controller")
     check(root.next === window && window.next === UIApplication.shared, "the chain goes controller, window, application")
     check(root.view.next === root, "view, then controller")
     let inner = UIView(frame: CGRect(x: 10, y: 10, width: 50, height: 50))
@@ -83,15 +87,20 @@ func runControllerTests() {
     let second = Logged()
     root.log = []
     window.rootViewController = second
+    check(root.log == ["willDisappear"] && second.log == ["loadView", "didLoad", "willAppear false"], "both hear what begins (system)")
+    finishChanges()
+    second.log.removeAll { $0.hasSuffix("Layout") }
     check(root.log == ["willDisappear", "didDisappear"] && !root.isViewAppeared, "the old root disappears")
     check(root.view.superview == nil && second.view.superview === window, "its view is replaced")
     check(second.log == ["loadView", "didLoad", "willAppear false", "didAppear"], "the new root appears in a shown window")
     window.rootViewController = nil
+    finishChanges()
     check(window.rootViewController == nil && second.view.superview == nil && second.log.last == "didDisappear", "clearing the root")
 
     // Containment.
     let parent = Logged(), childA = Logged(), childB = Logged()
     window.rootViewController = parent
+    finishChanges()
     parent.log = []
     parent.addChild(childA)
     check(childA.parent === parent && parent.children.count == 1 && childA.log == ["willMove parent"], "addChild makes a child and calls willMove")
@@ -134,12 +143,17 @@ func runControllerTests() {
     window.rootViewController = nil
     let host = Logged()
     window.rootViewController = host
+    finishChanges()
     host.log = []
     let modal = Logged()
     var completed = false
     host.present(modal, animated: true) { completed = true }
     check(host.presentedViewController === modal && modal.presentingViewController === host, "the presented and presenting controllers")
-    check(completed, "the completion runs right away")
+    check(!completed && modal.isBeingPresented && modal.log == ["loadView", "didLoad"], "it goes on in the run loop (system)")
+    finishChanges(0.6)
+    check(completed, "the completion runs once it is there")
+    modal.log.removeAll { $0.hasSuffix("Layout") }
+    host.log.removeAll { $0.hasSuffix("Layout") }
     check(modal.view.window === window && modal.presentationController?.containerView?.superview === window && modal.view.superview !== window,
           "the presented view is in the presentation's container, over the window (system)")
     check(modal.log == ["loadView", "didLoad", "willAppear true", "didAppear"], "the presented controller appears")
@@ -147,6 +161,8 @@ func runControllerTests() {
     check(!modal.isBeingPresented, "the presentation is over")
     modal.log = []
     host.dismiss(animated: false, completion: nil)
+    check(host.presentedViewController === modal && modal.isBeingDismissed && modal.log.isEmpty, "so does a dismissal (system)")
+    finishChanges()
     check(host.presentedViewController == nil && modal.presentingViewController == nil && modal.view.superview == nil, "dismissing")
     check(modal.log == ["willDisappear", "didDisappear"], "the dismissed controller disappears")
 
@@ -154,16 +170,22 @@ func runControllerTests() {
     full.modalPresentationStyle = .fullScreen
     host.log = []
     host.present(full, animated: false, completion: nil)
+    finishChanges()
     check(host.log == ["willDisappear", "didDisappear"] && !host.isViewAppeared, "a full-screen presentation covers the presenter")
     let third = Logged()
     full.present(third, animated: false, completion: nil)
+    finishChanges()
     check(full.presentedViewController === third && full.isViewAppeared, "a presented controller can present")
     host.present(Logged(), animated: false, completion: nil)
+    finishChanges()
     check(host.presentedViewController === full, "a controller already presenting refuses another")
     host.log = []
     full.dismiss(animated: false, completion: nil)
+    finishChanges()
     check(third.presentingViewController == nil && full.presentedViewController == nil && host.presentedViewController === full, "dismissing from the presented controller dismisses what it presented")
     full.dismiss(animated: false, completion: nil)
+    finishChanges()
+    host.log.removeAll { $0.hasSuffix("Layout") }
     check(host.presentedViewController == nil && host.log == ["willAppear false", "didAppear"] && host.isViewAppeared, "a presented controller dismisses itself, and the presenter appears again")
     var dismissed = false
     host.dismiss(animated: false) { dismissed = true }
@@ -174,6 +196,7 @@ func runControllerTests() {
     host.present(a, animated: false, completion: nil)
     a.present(b, animated: false, completion: nil)
     host.dismiss(animated: false, completion: nil)
+    finishChanges()
     check(host.presentedViewController == nil && a.presentedViewController == nil && host.isViewAppeared && !a.isViewAppeared && !b.isViewAppeared, "dismissing the first dismisses the whole chain")
     check(a.view.superview == nil && b.view.superview == nil, "the views leave the window")
     window.rootViewController = nil

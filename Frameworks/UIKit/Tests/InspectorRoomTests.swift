@@ -22,6 +22,7 @@ private final class RoomLog: NSObject, UISplitViewControllerDelegate {
     defer { UIView.setAnimationsEnabled(animates) }
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1000, height: 700)), log = RoomLog()
     window.makeKeyAndVisible()
+    finishChanges()
     defer { window.isHidden = true }
     var pages: [UISplitViewController.Column: UIViewController] = [:]
     func make(_ width: CGFloat, triple: Bool = false, _ set: (UISplitViewController) -> Void = { _ in }) -> UISplitViewController {
@@ -33,6 +34,7 @@ private final class RoomLog: NSObject, UISplitViewControllerDelegate {
         split.delegate = log
         window.frame.size.width = width
         window.rootViewController = split
+        finishChanges()
         window.layoutIfNeeded()
         log.log = []
         return split
@@ -116,7 +118,8 @@ private final class RoomLog: NSObject, UISplitViewControllerDelegate {
     split = make(1400, triple: true) { $0.preferredSplitBehavior = .overlay }
     split.show(.inspector)
     split.show(.primary)
-    check(split.displayMode == .twoOverSecondary && places() == [[0, 286], [0, 626], [0, 1400], nil] && pages[.supplementary]!.view.safeAreaInsets.left == 286, "two over it: \(places())")
+    finishChanges()
+    check(split.displayMode == .twoOverSecondary && places() == [[0, 286], [0, 626], [0, 1400], nil] && pages[.supplementary]!.view.safeAreaInsets.left == 286, "two over it: \(places()) \(pages[.supplementary]!.view.safeAreaInsets)")
     check(log.take().filter { !$0.hasSuffix("0") } == ["mode 5", "willShow 1", "willHide 4", "didShow 1", "didHide 4"], "QUIRK: the supplementary one is told of first")
     split.show(.inspector)
     check(log.take() == ["mode 1", "willHide 1", "willHide 0", "didHide 1", "didHide 0"], "and the primary one last")

@@ -60,6 +60,7 @@ private final class UpdatedController: UIViewController {
     let controller = UIViewController(), key = "contentUnavailableConfiguration"
     window.rootViewController = controller
     window.makeKeyAndVisible()
+    finishChanges()
     controller.setValue(ObjectiveCConfiguration(number: 1), forKey: key)
     window.layoutIfNeeded()
     let shown = objectiveCContents(controller.view).first
@@ -85,6 +86,7 @@ private final class UpdatedController: UIViewController {
     check(controller.isViewLoaded && contents(controller.view).count == 1, "a configuration loads the view and is in it at once")
     window.rootViewController = controller
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     let shown = contents(controller.view).first
     check(shown?.convert(shown?.bounds ?? .zero, to: nil) == window.bounds, "as large as the view: \(String(describing: shown?.frame))")
@@ -103,6 +105,7 @@ private final class UpdatedController: UIViewController {
     let table = UITableViewController()
     table.contentUnavailableConfiguration = LoggedConfiguration()
     window.rootViewController = table
+    finishChanges()
     window.layoutIfNeeded()
     table.tableView.contentOffset.y = 100
     table.view.setNeedsLayout()
@@ -116,6 +119,7 @@ private final class UpdatedController: UIViewController {
     updated.navigationItem.searchController = search
     check(updated.contentUnavailableConfigurationState.searchText == "", "an empty one with it")
     window.rootViewController = updated
+    finishChanges()
     window.layoutIfNeeded()
     check(updated.log == ["will", "update ", "did"], "a controller updates once as it appears: \(updated.log)")
     updated.log = []

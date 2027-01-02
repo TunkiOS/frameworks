@@ -134,8 +134,8 @@ func runSplitViewControllerTests() {
     let list = UIViewController()
     columns.setViewController(list, for: .primary)
     check(columns.style == .doubleColumn && columns.viewController(for: .primary) === list, "the column keeps the controller given")
-    check(columns.viewControllers.first is UINavigationController && columns.viewControllers.count == 1,
-          "a controller in a column goes in a navigation controller")
+    check(columns.viewControllers == [list] && list.parent == nil && list.navigationController == nil,
+          "and lists it, in no navigation controller before it is laid out (system)")
     check(columns.preferredSplitBehavior == .automatic && columns.splitBehavior == .tile && columns.displayModeButtonVisibility == .automatic,
           "column-style behaviors")
     if #available(iOS 26.0, macCatalyst 26.0, *) {
@@ -173,7 +173,8 @@ func runTabTests() {
     tabA.isHidden = true
     check(controller.tabBar.items?.count == 1 && controller.selectedTab === tabB, "a hidden tab leaves the bar")
     controller.selectedTab = tabA
-    check(controller.selectedTab === tabB, "a hidden tab cannot be selected")
+    // Corrected to what was observed on Mac Catalyst 27.0 (runHiddenTabTests).
+    check(controller.selectedTab === tabA, "a hidden tab can be selected in code (system)")
 
     let plain = UITabBarController()
     plain.viewControllers = [UIViewController()]

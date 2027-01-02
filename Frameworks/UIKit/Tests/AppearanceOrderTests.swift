@@ -9,15 +9,12 @@ import UIKit
 // runAppearanceBarItemTests, were recorded from the system's UIKit on Mac
 // Catalyst 27.0 and hold there.
 //
-// The expectations of runAppearanceBarItemDesignTests are not observed and
-// not documented: they pin a choice of this implementation. The documentation
-// marks a bar item's setters as appearance selectors and says no more. On Mac
-// Catalyst 27.0 the system leaves a bar item's own properties (and the views
-// that draw it) untouched by its proxies, so nothing there shows when, or
-// through which getter, a proxy's value reaches an item. Here an item takes
-// its proxies' values into its own properties when the bar that shows it
-// enters a window, as a view does, or when it is given to a bar already in one.
-// Whether iOS does the same is unconfirmed.
+// The expectations of runAppearanceBarItemDrawingTests are those of a
+// navigation bar there, whose labels were read: an item's properties stay as
+// the program set them, and its title is drawn with its own attributes over
+// those of its proxies, key by key. A toolbar and a tab bar draw nothing of
+// it there; the documentation marks their items' setters as appearance
+// selectors too, and here they follow them.
 
 private class TintedView: UIView {}
 private class TintedSubview: TintedView {}
@@ -54,7 +51,7 @@ func runAppearanceOrderTests() {
     runAppearanceContainmentOrderTests(window)
     runAppearanceTraitOrderTests(window)
     runAppearanceBarItemTests(window)
-    runAppearanceBarItemDesignTests(window)
+    MainActor.assumeIsolated { runAppearanceBarItemDrawingTests(window) }
 }
 
 private func runAppearanceTintTests(_ window: UIWindow) {
@@ -222,80 +219,96 @@ private func runAppearanceBarItemTests(_ window: UIWindow) {
     check(lone.titleTextAttributes(for: .normal) == nil, "an item in no bar is never styled")
 }
 
-// Our own design, not iOS behaviour that was observed or is documented: see
-// the head of this file. These checks fail on the system's UIKit on Mac
-// Catalyst 27.0, which leaves the items as they were. They use the proxies
-// runAppearanceBarItemTests set.
-private func runAppearanceBarItemDesignTests(_ window: UIWindow) {
-    let item = titledItem("A")
-    let bar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    bar.items = [item]
+/// How many pixels of a bar have a color as it is drawn.
+@MainActor private func count(_ color: UIColor, _ bar: UIView) -> Int {
+    bar.layoutIfNeeded()
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: bar.bounds.size, format: format).image { context in
+        UIColor.white.setFill()
+        context.fill(bar.bounds)
+        bar.draw(bar.bounds)
+    }
+    var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+    color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+    let parts = [red, green, blue, alpha]
+    var found = 0
+    for y in 0..<Int(bar.bounds.height) {
+        for x in 0..<Int(bar.bounds.width) where zip(pixel(image, x, y), parts).allSatisfy({ abs($0 - Int($1 * 255)) < 16 }) { found += 1 }
+    }
+    return found
+}
+
+// They use the proxies runAppearanceBarItemTests set.
+@MainActor private func runAppearanceBarItemDrawingTests(_ window: UIWindow) {
+    func toolbar(_ items: [UIBarButtonItem], _ bar: UIToolbar = UIToolbar()) -> UIToolbar {
+        bar.frame = CGRect(x: 0, y: 0, width: 300, height: 44)
+        bar.items = items
+        return bar
+    }
+    let item = titledItem("WWWW"), bar = toolbar([item])
+    check(count(.red, bar) == 0, "a bar outside a window draws nothing of a proxy")
     window.addSubview(bar)
-    check(foreground(item.titleTextAttributes(for: .normal)) == .red, "an item takes its attributes when its bar enters a window")
-    check(foreground(item.titleTextAttributes(for: .highlighted)) == .green, "each state takes its own attributes")
+    check(count(.red, bar) > 30, "an item is drawn in its proxy's attributes once its bar is in a window")
+    check(item.titleTextAttributes(for: .normal) == nil && item.titleTextAttributes(for: .highlighted) == nil && item.tintColor == nil,
+          "and has none of them itself (system)")
 
-    let direct = titledItem("B")
-    direct.setTitleTextAttributes([.foregroundColor: UIColor.blue], for: .normal)
-    let directBar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    directBar.items = [direct]
-    window.addSubview(directBar)
-    check(foreground(direct.titleTextAttributes(for: .highlighted)) == .green, "the states the program did not set still take the proxy's")
-
-    TitledItem.appearance(whenContainedInInstancesOf: [TitledToolbar.self]).setTitleTextAttributes([.foregroundColor: UIColor.purple], for: .normal)
-    let contained = titledItem("C")
-    let styledBar = TitledToolbar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    styledBar.items = [contained]
-    window.addSubview(styledBar)
-    check(foreground(contained.titleTextAttributes(for: .normal)) == .purple, "an item is contained in the bar that shows it")
-    check(foreground(contained.titleTextAttributes(for: .highlighted)) == .green, "a contained proxy leaves the states it did not record")
-
-    TitledItem.appearance(whenContainedInInstancesOf: [TintBox.self]).setTitleTextAttributes([.foregroundColor: UIColor.yellow], for: .normal)
-    let box = TintBox(), boxBar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    let boxed = titledItem("D")
-    boxBar.items = [boxed]
-    box.addSubview(boxBar)
-    window.addSubview(box)
-    check(foreground(boxed.titleTextAttributes(for: .normal)) == .yellow, "an item is contained in what contains its bar")
-
-    TitledItem.appearance(whenContainedInInstancesOf: [TitledNavigationBar.self]).setTitleTextAttributes([.foregroundColor: UIColor.cyan], for: .normal)
-    let navigationBar = TitledNavigationBar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    let navigationItem = UINavigationItem(title: "T")
-    let shown = titledItem("E")
+    // A navigation bar, as on the system.
+    TitledItem.appearance(whenContainedInInstancesOf: [TitledNavigationBar.self]).setTitleTextAttributes([.foregroundColor: UIColor.cyan, .font: UIFont.boldSystemFont(ofSize: 23)], for: .normal)
+    let navigationBar = TitledNavigationBar(frame: CGRect(x: 0, y: 0, width: 300, height: 44)), navigationItem = UINavigationItem(title: "")
+    let shown = titledItem("WWWW"), own = titledItem("WWWW")
+    own.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 11)], for: .normal)
     navigationItem.rightBarButtonItem = shown
     navigationBar.items = [navigationItem]
     window.addSubview(navigationBar)
-    check(foreground(shown.titleTextAttributes(for: .normal)) == .cyan, "a navigation bar's items are styled with it")
+    let large = count(.cyan, navigationBar)
+    check(large > 30 && shown.titleTextAttributes(for: .normal) == nil, "a navigation bar's items are drawn so (system)")
+    navigationItem.rightBarButtonItem = own
+    let small = count(.cyan, navigationBar)
+    check(small > 0 && small < large / 2, "an item's own font leaves it the proxy's color (system): \(small) \(large)")
+    check(own.titleTextAttributes(for: .normal)?.count == 1, "and its attributes are its own (system)")
+    own.setTitleTextAttributes([.foregroundColor: UIColor.blue], for: .normal)
+    check(count(.cyan, navigationBar) == 0 && count(.blue, navigationBar) > 30, "its own color is drawn")
+    own.isEnabled = false
+    TitledItem.appearance(whenContainedInInstancesOf: [TitledNavigationBar.self]).setTitleTextAttributes([.foregroundColor: UIColor.magenta], for: .disabled)
+    let off = titledItem("WWWW")
+    off.isEnabled = false
+    navigationItem.rightBarButtonItem = off
+    check(count(.magenta, navigationBar) > 30, "an item that is off is drawn in the attributes of that state (system)")
+
+    // Backgrounds.
+    let blank = UIGraphicsImageRenderer(size: CGSize(width: 4, height: 4)).image { context in
+        UIColor.brown.setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 4, height: 4))
+    }
+    TitledItem.appearance(whenContainedInInstancesOf: [TitledToolbar.self]).setBackgroundImage(blank, for: .normal, barMetrics: .default)
+    TitledItem.appearance(whenContainedInInstancesOf: [TitledToolbar.self]).setTitleTextAttributes([.foregroundColor: UIColor.purple], for: .normal)
+    let contained = titledItem("WWWW"), styledBar = toolbar([contained], TitledToolbar())
+    window.addSubview(styledBar)
+    check(count(.brown, styledBar) > 200 && contained.backgroundImage(for: .normal, barMetrics: .default) == nil, "a proxy's background is drawn behind the item (system)")
+    check(count(.purple, styledBar) > 30 && count(.red, styledBar) == 0, "an item is contained in the bar that shows it")
+
+    TitledItem.appearance(whenContainedInInstancesOf: [TintBox.self]).setTitleTextAttributes([.foregroundColor: UIColor.yellow], for: .normal)
+    let box = TintBox(), boxBar = toolbar([titledItem("WWWW")])
+    box.addSubview(boxBar)
+    window.addSubview(box)
+    check(count(.yellow, boxBar) > 30, "an item is contained in what contains its bar")
 
     TitledTabItem.appearance().setTitleTextAttributes([.foregroundColor: UIColor.orange], for: .normal)
-    let tabBar = UITabBar(frame: CGRect(x: 0, y: 0, width: 300, height: 49))
-    let tab = titledTabItem("F")
+    let tabBar = UITabBar(frame: CGRect(x: 0, y: 0, width: 300, height: 49)), tab = titledTabItem("WWWW")
     tabBar.items = [tab]
     window.addSubview(tabBar)
-    check(foreground(tab.titleTextAttributes(for: .normal)) == .orange, "a tab bar's items are styled with it")
-
-    let tinted = titledItem("H")
-    let tintBar = UIToolbar(frame: CGRect(x: 0, y: 0, width: 300, height: 44))
-    tintBar.items = [tinted]
-    window.addSubview(tintBar)
-    check(tinted.tintColor == .red, "a bar item takes its proxy's tint")
+    let one = count(.orange, tabBar)
+    check(one > 10 && tab.titleTextAttributes(for: .normal) == nil, "a tab bar's items are styled with it")
 
     // Items a bar in a window is given later.
-    let late = titledItem("I")
-    contained.setTitleTextAttributes([.foregroundColor: UIColor.brown], for: .normal)
-    styledBar.items = [contained, late]
-    check(foreground(late.titleTextAttributes(for: .normal)) == .purple, "an item added to a bar in a window is styled as it is added")
-    check(foreground(contained.titleTextAttributes(for: .normal)) == .brown, "the items the bar had are left alone")
-    let lateLeft = titledItem("J"), latePushed = titledItem("K")
-    navigationItem.leftBarButtonItem = lateLeft
-    check(foreground(lateLeft.titleTextAttributes(for: .normal)) == .cyan, "so is one added to a navigation item")
-    let next = UINavigationItem(title: "U")
-    next.rightBarButtonItem = latePushed
+    let tintItem = titledItem("WWWW")
+    bar.items = [item, tintItem]
+    check(count(.red, bar) > 60, "an item added to a bar in a window is styled as it is added")
+    let next = UINavigationItem(title: "")
+    next.rightBarButtonItem = titledItem("WWWW")
     navigationBar.pushItem(next, animated: false)
-    check(foreground(latePushed.titleTextAttributes(for: .normal)) == .cyan, "and those of an item pushed on a navigation bar")
-    let lateTab = titledTabItem("L")
-    tabBar.setItems([tab, lateTab], animated: false)
-    check(foreground(lateTab.titleTextAttributes(for: .normal)) == .orange, "and one added to a tab bar")
-    let outside = UIToolbar(frame: .zero), untouched = titledItem("M")
-    outside.items = [untouched]
-    check(untouched.titleTextAttributes(for: .normal) == nil, "a bar outside a window styles nothing")
+    check(count(.cyan, navigationBar) > 30, "so are those of an item pushed on a navigation bar")
+    tabBar.setItems([tab, titledTabItem("WWWW")], animated: false)
+    check(count(.orange, tabBar) > one * 3 / 2, "and one added to a tab bar")
 }

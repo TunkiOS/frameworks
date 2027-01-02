@@ -490,7 +490,13 @@ extension UIView {
             record.needsLayout = false
             record.laying = true
             let controller = record.owner as? UIViewController
+            // QUIRK: a controller whose view is put in a window hears that it is appearing just before the view's first layout
+            // there, and a navigation controller shows what its stack has become in its own; observed on Mac Catalyst 27.0,
+            // pinned by runDeferredChangeTests.
+            if window != nil { controller?.announceAppearance(controller?.state.animatesChange ?? false) }
+            controller?.state.awaitsLayout = false
             controller?.viewWillLayoutSubviews()
+            (controller as? UINavigationController)?.followStack()
             layoutSubviews()
             controller?.viewDidLayoutSubviews()
             controller?.placeUnavailableContent()

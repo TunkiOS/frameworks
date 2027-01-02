@@ -22,6 +22,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     defer { UIView.setAnimationsEnabled(animates) }
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1000, height: 700)), log = SplitLog()
     window.makeKeyAndVisible()
+    finishChanges()
     defer { window.isHidden = true }
     var columns: [UIViewController] = []
     func make(_ width: CGFloat, triple: Bool = false, _ set: (UISplitViewController) -> Void = { _ in }) -> UISplitViewController {
@@ -34,6 +35,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
         split.delegate = log
         window.frame.size.width = width
         window.rootViewController = split
+        finishChanges()
         window.layoutIfNeeded()
         log.log = []
         return split
@@ -143,6 +145,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     check(split.displayMode == .oneBesideSecondary, "and away")
     split = make(720, triple: true)
     split.show(.primary)
+    finishChanges()
     check(split.displayMode == .twoOverSecondary && across(0) == [0, 286] && across(1) == [0, 626] && columns[1].view.safeAreaInsets.left == 286 && across(2) == [0, 720], "both over the secondary (system): \(String(describing: across(1)))")
     split.hide(.primary)
     check(split.displayMode == .oneOverSecondary && across(1) == [0, 340], "the supplementary stays (system): \(split.displayMode.rawValue) \(String(describing: across(1)))")

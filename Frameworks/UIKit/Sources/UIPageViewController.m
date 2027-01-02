@@ -1,8 +1,8 @@
 #import <UIKit/UIKit.h>
 
 // A page view controller keeps the shown pages as its children, their views laid side by side in its view, and
-// turns pages by asking its data source for the neighbours. Pages change at once; there is no curl or scroll
-// animation, and the appearance callbacks of both pages come around the change. Curling pages are turned by a pan or a tap; scrolling ones by the app.
+// turns pages by asking its data source for the neighbours. Pages change at once, or slide over when the change is
+// animated, curling ones too. Curling pages are turned by a pan or a tap; scrolling ones by the app.
 
 @implementation UIPageViewController {
     UIPageViewControllerTransitionStyle _style;
@@ -11,6 +11,9 @@
     NSArray<UIViewController *> *_pages;
     NSArray<UIGestureRecognizer *> *_recognizers;
     CGFloat _spacing;
+    /// Ends the animated change that goes on, saying whether it came to its end, and what waits for that.
+    void (^_turning)(BOOL finished);
+    NSMutableArray<dispatch_block_t> *_waiting;
 }
 
 @synthesize delegate = _delegate, dataSource = _dataSource, doubleSided = _doubleSided;
@@ -121,8 +124,123 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
         }
         return;
     }
-    [self showPages:pages animated:animated];
-    if (completion && self.isViewLoaded) completion(YES);
+    [self turnToPages:pages direction:direction animated:animated completion:completion];
+}
+
+// How long a curl and a scroll take.
+static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
+
+// Shows other pages, sliding them in when the change is animated and seen. A change that comes meanwhile ends the one that
+// goes on, whose completion hears that it did not finish.
+//
+// QUIRK: an animated change of curling pages waits for the one that goes on instead; observed on Mac Catalyst 27.0, pinned
+// by runPageTurnTests.
+- (void)turnToPages:(NSArray<UIViewController *> *)pages direction:(UIPageViewControllerNavigationDirection)direction animated:(BOOL)animated completion:(void (^)(BOOL))completion {
+    BOOL curls = _style == UIPageViewControllerTransitionStylePageCurl;
+    if (_turning && curls && animated) {
+        if (!_waiting) _waiting = [NSMutableArray array];
+        __weak UIPageViewController *weakSelf = self;
+        [_waiting addObject:^{ [weakSelf turnToPages:pages direction:direction animated:animated completion:completion]; }];
+        return;
+    }
+    if (_turning) _turning(NO);
+    if (!animated || !self.isViewAppeared || _pages.count == 0 || [_pages isEqualToArray:pages]) {
+        [self showPages:pages animated:animated];
+        if (completion && self.isViewLoaded) completion(YES);
+        return;
+    }
+    [self slideToPages:pages direction:direction completion:completion];
+}
+
+// Slides other pages in beside the ones that show, which go along and leave.
+//
+// QUIRK: the list of pages changes in the call. Curling, both hear then that they will appear and disappear, and that they
+// move once it is over. Scrolling, the one that leaves hears that it will move, and the other that it did, in the call, and
+// of their appearance as the run loop goes on. The completion is called after the appearance, and before a scrolling page
+// has moved out. Observed on Mac Catalyst 27.0, pinned by runPageTurnTests.
+- (void)slideToPages:(NSArray<UIViewController *> *)pages direction:(UIPageViewControllerNavigationDirection)direction completion:(void (^)(BOOL))completion {
+    BOOL curls = _style == UIPageViewControllerTransitionStylePageCurl;
+    NSArray<UIViewController *> *old = _pages;
+    NSPredicate *isNew = [NSPredicate predicateWithBlock:^BOOL(id page, NSDictionary *bindings) { return ![old containsObject:page]; }];
+    NSPredicate *isGone = [NSPredicate predicateWithBlock:^BOOL(id page, NSDictionary *bindings) { return ![pages containsObject:page]; }];
+    NSArray<UIViewController *> *arriving = [pages filteredArrayUsingPredicate:isNew], *leaving = [old filteredArrayUsingPredicate:isGone];
+    _pages = [pages copy];
+    if (!curls) for (UIViewController *page in leaving) [page willMoveToParentViewController:nil];
+    for (UIViewController *page in arriving) {
+        if (curls) [page beginAppearanceTransition:YES animated:YES];
+        [self addChildViewController:page];
+        [page didMoveToParentViewController:self];
+        [page loadViewIfNeeded];
+    }
+    if (curls) for (UIViewController *page in leaving) [page beginAppearanceTransition:NO animated:YES];
+    BOOL vertical = _orientation == UIPageViewControllerNavigationOrientationVertical;
+    BOOL rightToLeft = self.view.effectiveUserInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft;
+    CGFloat way = (direction == UIPageViewControllerNavigationDirectionForward) != (rightToLeft && !vertical) ? 1 : -1;
+    CGSize size = self.view.bounds.size;
+    CGAffineTransform away = vertical ? CGAffineTransformMakeTranslation(0, way * (size.height + _spacing)) : CGAffineTransformMakeTranslation(way * (size.width + _spacing), 0);
+    __weak UIPageViewController *weakSelf = self;
+    __block BOOL began = NO;
+    dispatch_block_t begin = ^{
+        if (began) return;
+        began = YES;
+        if (!curls) {
+            for (UIViewController *page in arriving) [page beginAppearanceTransition:YES animated:YES];
+            for (UIViewController *page in leaving) [page beginAppearanceTransition:NO animated:YES];
+        }
+        [UIView performWithoutAnimation:^{
+            for (UIViewController *page in arriving) {
+                [weakSelf placePage:page];
+                page.view.transform = away;
+            }
+        }];
+        [UIView animateWithDuration:curls ? curlDuration : scrollDuration animations:^{
+            for (UIViewController *page in arriving) page.view.transform = CGAffineTransformIdentity;
+            for (UIViewController *page in leaving) page.view.transform = CGAffineTransformInvert(away);
+        }];
+    };
+    __block BOOL ended = NO;
+    void (^end)(BOOL) = ^(BOOL finished) {
+        if (ended) return;
+        ended = YES;
+        UIPageViewController *me = weakSelf;
+        if (!me) return;
+        begin();
+        me->_turning = nil;
+        dispatch_block_t clear = ^{
+            for (UIViewController *page in leaving) {
+                [page.viewIfLoaded removeFromSuperview];
+                page.viewIfLoaded.transform = CGAffineTransformIdentity;
+            }
+        };
+        if (curls) {
+            clear();
+            for (UIViewController *page in leaving) {
+                [page willMoveToParentViewController:nil];
+                [page endAppearanceTransition];
+                [page removeFromParentViewController];
+            }
+            for (UIViewController *page in arriving) [page endAppearanceTransition];
+            if (completion) completion(finished);
+        } else {
+            for (UIViewController *page in arriving) [page endAppearanceTransition];
+            for (UIViewController *page in leaving) [page endAppearanceTransition];
+            clear();
+            if (completion) completion(finished);
+            // QUIRK: one that leaves hears once more that it will; observed on Mac Catalyst 27.0, pinned by runPageTurnTests.
+            for (UIViewController *page in leaving) {
+                [page willMoveToParentViewController:nil];
+                [page removeFromParentViewController];
+            }
+        }
+        if (me->_waiting.count > 0 && !me->_turning) {
+            dispatch_block_t next = me->_waiting.firstObject;
+            [me->_waiting removeObjectAtIndex:0];
+            next();
+        }
+    };
+    _turning = end;
+    if (curls) begin(); else CFRunLoopPerformBlock(CFRunLoopGetMain(), kCFRunLoopCommonModes, begin);
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((curls ? curlDuration : scrollDuration) * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{ end(YES); });
 }
 
 // Shows the pages given in place of those shown, telling each page that comes or goes, and no other, that it appears or
@@ -134,7 +252,8 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
 //
 // QUIRK: curling, a page is gone before the next comes, which appears between its move to this controller's being
 // announced and made; scrolling, the next one is a child already and has been told it will appear before the last one
-// goes; observed on Mac Catalyst 27.0, pinned by runPageControllerDefaultTests.
+// goes, which hears before all that it will move, and then once more; observed on Mac Catalyst 27.0, pinned by
+// runPageControllerDefaultTests.
 - (void)showPages:(NSArray<UIViewController *> *)pages animated:(BOOL)animated {
     NSArray<UIViewController *> *previous = _pages;
     BOOL scrolls = _style == UIPageViewControllerTransitionStyleScroll, shown = !scrolls || self.isViewAppeared;
@@ -144,9 +263,13 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
     }
     _pages = [pages copy];
     if (scrolls) {
+        for (UIViewController *old in previous) {
+            if (shown && ![pages containsObject:old]) [old willMoveToParentViewController:nil];
+        }
         for (UIViewController *page in arriving) {
             [self addChildViewController:page];
             [page didMoveToParentViewController:self];
+            [page loadViewIfNeeded];
             if (shown) [page beginAppearanceTransition:YES animated:animated];
         }
     }
@@ -168,11 +291,12 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
 
 // Takes a page out, with its disappearance around its view's leaving when it had appeared.
 - (void)removePage:(UIViewController *)page animated:(BOOL)animated {
-    BOOL appeared = page.isViewAppeared;
-    [page willMoveToParentViewController:nil];
+    BOOL appeared = page.isViewAppeared, goesFirst = appeared && _style == UIPageViewControllerTransitionStyleScroll;
+    if (!goesFirst) [page willMoveToParentViewController:nil];
     if (appeared) [page beginAppearanceTransition:NO animated:animated];
     if (page.isViewLoaded) [page.view removeFromSuperview];
     if (appeared) [page endAppearanceTransition];
+    if (goesFirst) [page willMoveToParentViewController:nil];
     [page removeFromParentViewController];
 }
 
@@ -229,10 +353,13 @@ static NSString *SpineName(UIPageViewControllerSpineLocation spine) {
         [delegate pageViewController:self willTransitionToViewControllers:next];
     }
     NSArray<UIViewController *> *previous = _pages;
-    [self showPages:next animated:YES];
-    if ([delegate respondsToSelector:@selector(pageViewController:didFinishAnimating:previousViewControllers:transitionCompleted:)]) {
-        [delegate pageViewController:self didFinishAnimating:YES previousViewControllers:previous transitionCompleted:YES];
-    }
+    __weak UIPageViewController *weakSelf = self;
+    [self turnToPages:next direction:direction animated:YES completion:^(BOOL finished) {
+        UIPageViewController *me = weakSelf;
+        if (me && [delegate respondsToSelector:@selector(pageViewController:didFinishAnimating:previousViewControllers:transitionCompleted:)]) {
+            [delegate pageViewController:me didFinishAnimating:finished previousViewControllers:previous transitionCompleted:YES];
+        }
+    }];
     return YES;
 }
 

@@ -92,8 +92,9 @@ extension UIViewController: TraitNode {
         return children
     }
 
-    /// Tells the controller.
+    /// Tells the controller. A split view controller collapses and expands by the size class, in the next layout.
     @nonobjc func traitsChanged(from previous: UITraitCollection) {
+        if self is UISplitViewController, previous.horizontalSizeClass != traitCollection.horizontalSizeClass { viewIfLoaded?.setNeedsLayout() }
         traitCollectionDidChange(previous)
     }
 

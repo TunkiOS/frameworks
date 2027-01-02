@@ -50,6 +50,7 @@ private final class Fader: NSObject, UIViewControllerAnimatedTransitioning, UINa
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 500))
     window.rootViewController = nav
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     check(nav.transitionCoordinator == nil && a.transitionCoordinator == nil, "none while nothing changes (system)")
@@ -65,15 +66,18 @@ private final class Fader: NSObject, UIViewControllerAnimatedTransitioning, UINa
           "what is to follow comes last (system): \(seen)")
     check(nav.transitionCoordinator == nil, "and then there is none (system)")
     nav.popViewController(animated: false)
+    finishChanges()
     check(take() == ["B.willDisappear none", "A.willAppear none", "A.didAppear none"], "a pop at once has none (system)")
 
     c.modalPresentationStyle = .fullScreen
     a.present(c, animated: false)
+    finishChanges()
     check(nav.presentedViewController === c, "presented")
     seen = take()
     check(seen.first == "A.willDisappear N>C 0" && seen.contains("C.willAppear N>C 0") && seen.contains("C.along") && seen.contains("C.done false"),
           "a presentation at once has one, which is not animated (system): \(seen)")
     c.dismiss(animated: false)
+    finishChanges()
     seen = take()
     check(seen.first == "C.willDisappear C>N 0" && seen.contains("A.willAppear C>N 0"), "as its dismissal does (system): \(seen)")
 
@@ -148,6 +152,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
 @MainActor private func holdTests(_ nav: UINavigationController, _ root: UIViewController, _ window: UIWindow) {
     let mover = Mover(), inBar = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
     nav.popToRootViewController(animated: false)
+    finishChanges()
     nav.navigationBar.addSubview(inBar)
     nav.delegate = mover
     defer { nav.delegate = nil; inBar.removeFromSuperview() }
@@ -157,6 +162,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         inBar.center = CGPoint(x: 5, y: 5)
         nav.pushViewController(UIViewController(), animated: true)
         _ = nav.transitionCoordinator?.animate(alongsideTransition: { _ in inBar.center = CGPoint(x: 105, y: 5) }, completion: { _ in notes.append("along at \(Int(inBar.center.x))") })
+        finishChanges()
         drive.update(0.25)
         run(0.6)
         let (mark, bar) = (seen(mover.mark), seen(inBar))
@@ -177,12 +183,14 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         check(seen(inBar) == CGFloat(wanted) && inBar.layer.animationKeys()?.isEmpty ?? true, "and nothing is left of it")
         check(mover.mark.backgroundColor == (finishes ? .systemBlue : .systemRed), "a color as it was set")
         nav.popToRootViewController(animated: false)
+        finishChanges()
     }
     // An animation with a delay goes by the share of its own duration, and a property animator by itself.
     for (kind, quarter) in [(1, 30), (2, 105)] as [(Int, CGFloat)] {
         let drive = UIPercentDrivenInteractiveTransition()
         (mover.interaction, mover.kind) = (drive, kind)
         nav.pushViewController(UIViewController(), animated: true)
+        finishChanges()
         drive.update(0.25)
         run(kind == 1 ? 0.5 : 0.25)
         let mark = seen(mover.mark)
@@ -190,6 +198,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         drive.finish()
         run(0.5)
         nav.popToRootViewController(animated: false)
+        finishChanges()
     }
     // A change that comes before the finger lifts ends the one it drives.
     let drive = UIPercentDrivenInteractiveTransition()
@@ -197,6 +206,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
     inBar.center = CGPoint(x: 5, y: 5)
     nav.pushViewController(UIViewController(), animated: true)
     _ = nav.transitionCoordinator?.animate(alongsideTransition: { _ in inBar.center = CGPoint(x: 105, y: 5) }, completion: nil)
+    finishChanges()
     drive.update(0.25)
     nav.popToRootViewController(animated: false)
     run(0.1)
@@ -208,6 +218,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
 @MainActor private func presentationTests(_ window: UIWindow) {
     let a = Asking("A"), mover = Mover(), other = UIView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
     window.rootViewController = a
+    finishChanges()
     window.addSubview(other)
     defer { other.removeFromSuperview() }
     for style in [UIModalPresentationStyle.fullScreen, .overFullScreen] {
@@ -226,8 +237,8 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         check(a.transitionCoordinator != nil && b.isBeingPresented && !notes.contains("completion"), "\(name): while the animator goes on (system)")
         run()
         var heard = take()
-        let order = (covers ? ["A.willDisappear A>B 1"] : []) + ["B.willAppear A>B 1", "start"] + (covers ? ["A.along"] : [])
-            + ["B.along", "late along", "over 105", "B.didAppear A>B 1", "completion"] + (covers ? ["A.done false"] : []) + ["B.done false", "late done false", "ended true"]
+        let order = (covers ? ["A.willDisappear A>B 1"] : []) + ["B.willAppear A>B 1", "start", "late along"] + (covers ? ["A.along"] : [])
+            + ["B.along", "over 105", "B.didAppear A>B 1", "completion"] + ["late done false"] + (covers ? ["A.done false"] : []) + ["B.done false", "ended true"]
         check(heard == order, "\(name): the rest follows the animator (system): \(heard)")
         check(a.transitionCoordinator == nil && !b.isBeingPresented && a.presentedViewController === b, "\(name): then it is over (system)")
 
@@ -235,6 +246,7 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         let drive = UIPercentDrivenInteractiveTransition()
         mover.interaction = drive
         a.dismiss(animated: true)
+        finishChanges()
         drive.update(0.25)
         other.center = CGPoint(x: 5, y: 5)
         UIView.animate(withDuration: 0.2, delay: 0, options: .curveLinear, animations: { other.center = CGPoint(x: 105, y: 5) }, completion: { _ in notes.append("other over") })
@@ -249,11 +261,13 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         check(a.presentedViewController === b && b.view.window === window && !b.isBeingDismissed && !b.isBeingPresented && window.layer.speed == 1, "\(name): it stays (system)")
         mover.interaction = nil
         a.dismiss(animated: false)
+        finishChanges()
 
         // A presentation that is given up.
         let second = UIPercentDrivenInteractiveTransition()
         prepare(second)
         a.present(b, animated: true) { notes.append("completion") }
+        finishChanges()
         second.update(0.25)
         run(0.4)
         check(a.transitionCoordinator?.isInteractive == true && b.isBeingPresented && !notes.contains("completion"), "\(name): a finger drives a presentation (system)")
@@ -270,9 +284,10 @@ private final class Mover: NSObject, UIViewControllerAnimatedTransitioning, UIVi
         prepare(nil)
         a.present(b, animated: true)
         a.dismiss(animated: false)
-        check(a.presentedViewController == nil && b.view.window == nil && !b.isBeingPresented, "\(name): one dismissed as it comes is gone")
+        finishChanges()
+        check(a.presentedViewController === b && b.isBeingPresented && mover.mark.superview != nil, "\(name): a dismissal waits for the animator (system)")
         run()
-        check(a.presentedViewController == nil && a.view.window === window, "\(name): and stays so")
+        check(a.presentedViewController == nil && a.view.window === window, "\(name): and comes then (system)")
     }
     _ = take()
 }

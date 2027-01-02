@@ -23,11 +23,13 @@ private func names(_ list: [UIViewController]?) -> String { (list ?? []).map { $
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 700))
     window.rootViewController = tabs
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     let more = tabs.moreNavigationController
     check(tabs.tabBar.items?.count == 5 && tabs.tabBar.items?.last === more.tabBarItem, "four tabs and More (system)")
 
     tabs.selectedIndex = 6
+    finishChanges()
     check(names(more.viewControllers) == "More6" && pages[6].parent === more, "a tab with no room is on the More list's stack (system): \(names(more.viewControllers))")
     check(tabs.selectedIndex == 6 && tabs.selectedViewController === pages[6] && pages[6].tabBarController === tabs, "it is the selected tab (system)")
     check(more.parent === tabs && more.view.superview === tabs.view && pages[6].log.contains("didAppear"), "and on screen")
@@ -41,6 +43,7 @@ private func names(_ list: [UIViewController]?) -> String { (list ?? []).map { $
     tabs.tabBar(tabs.tabBar, didSelect: more.tabBarItem)
     check(log.take() == ["should More", "did More"] && tabs.selectedIndex == 5, "the More item shows it again: \(tabs.selectedIndex)")
     more.popToRootViewController(animated: false)
+    finishChanges()
     check(tabs.selectedIndex == UInt(Int.max) && tabs.selectedViewController === more && pages[5].parent === tabs, "the list itself is no tab (system)")
 
     guard let list = more.viewControllers.first as? UITableViewController else { check(false, "the list is a table"); return }
@@ -54,6 +57,7 @@ private func names(_ list: [UIViewController]?) -> String { (list ?? []).map { $
     RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
     check(tabs.selectedIndex == 5 && log.take() == ["didShow 5"], "a row shows its tab, and the list's delegate hears it (system)")
     more.popToRootViewController(animated: false)
+    finishChanges()
     _ = log.take()
 
     // Editing.
@@ -78,7 +82,7 @@ private func names(_ list: [UIViewController]?) -> String { (list ?? []).map { $
     // Room for all.
     tabs.selectedIndex = 6
     window.frame.size.width = 1000
-    window.layoutIfNeeded()
+    finishChanges()
     check(tabs.tabBar.items?.count == 7 && pages[5].parent === tabs && pages[5].view.superview === tabs.view && names(more.viewControllers) == "More",
           "a wider window has the tab in the bar")
     check(pages[5].view.safeAreaInsets.bottom == tabs.tabBar.frame.height, "over which its safe area ends")

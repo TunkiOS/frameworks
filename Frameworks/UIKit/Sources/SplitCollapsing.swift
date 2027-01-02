@@ -53,29 +53,41 @@ extension UISplitViewController {
         ask { tell(tells ? leaving + arriving : [], before: true) }
         split.collapsed = true
         split.showsCompact = top == .compact
-        syncChildren()
-        pile(upTo: top, animated: false)
+        keepShown(present[top]) {
+            atOnce { syncChildren() }
+            pile(upTo: top, animated: false)
+            stack?.nav.settleStack()
+        }
         tell(tells ? leaving + arriving : [], before: false)
         delegate?.splitViewControllerDidCollapse?(self)
     }
 
     /// Goes back to several columns, in the display mode the delegate chooses.
+    ///
+    /// QUIRK: the delegate is asked before any column appears; observed on Mac Catalyst 27.0, pinned by
+    /// runContainerProgramTests.
     @nonobjc func expand() {
         guard split.style != 0 else { return expandClassic() }
         let tells = split.onScreen, top = stackedColumn
-        let others = order.compactMap { split.shown[$0] }
-        if let nav = stack?.nav { nav.setViewControllers(nav.viewControllers.filter { one in !others.contains { $0 === one } }, animated: false) }
+        var others = order.compactMap { split.shown[$0] }
+        let staying = top.flatMap { split.shown[$0] }, nav = stack?.nav
         split.collapsed = false
         let proposed = modeInUse
         let chosen = ask {
             if tells, proposed != .oneBesideSecondary { delegate?.splitViewController?(self, willChangeTo: proposed) }
             return delegate?.splitViewController?(self, displayModeForExpandingToProposedDisplayMode: proposed) ?? proposed
         }
+        others += order.compactMap { split.shown[$0] }
+        keepShown(staying) {
+            guard let nav else { return }
+            nav.setViewControllers(nav.viewControllers.filter { one in !others.contains { $0 === one } }, animated: false)
+            nav.settleStack()
+        }
         let now = Set(visibleColumns())
         var changes: [(Column, Bool)] = top == .compact ? [(.compact, false)] : []
         changes += [Column.supplementary, .primary, .secondary].filter { column in SplitColumn(rawValue: column.rawValue).map { $0 != top && now.contains($0) } == true }.map { ($0, true) }
         ask { tell(tells ? changes : [], before: true) }
-        syncChildren()
+        keepShown(staying) { atOnce { syncChildren() } }
         tell(tells ? changes : [], before: false)
         if chosen != proposed, chosen != .automatic {
             change { _ in
@@ -86,6 +98,16 @@ extension UISplitViewController {
             }
         }
         delegate?.splitViewControllerDidExpand?(self)
+    }
+
+    /// Makes a change in which one column's controller stays in sight, in another container.
+    ///
+    /// QUIRK: it hears nothing of it in its appearance callbacks; observed on Mac Catalyst 27.0, pinned by
+    /// runSplitCollapseTests.
+    @nonobjc private func keepShown(_ controller: UIViewController?, _ change: () -> Void) {
+        controller?.state.stays = true
+        change()
+        controller?.state.stays = false
     }
 
     /// Tells the delegate of columns that show or hide.
@@ -132,11 +154,13 @@ extension UISplitViewController {
     @nonobjc func restack(_ key: SplitColumn, in old: UIViewController?) {
         guard split.style != 0, let old, old !== split.shown[key] else { return }
         if let nav = stack?.nav, nav.viewControllers.contains(where: { $0 === old }) {
-            return nav.setViewControllers(nav.viewControllers.compactMap { $0 === old ? split.shown[key] : $0 }, animated: false)
+            nav.setViewControllers(nav.viewControllers.compactMap { $0 === old ? split.shown[key] : $0 }, animated: false)
+            return nav.settleStack()
         }
         guard let base = old as? UINavigationController, stack?.column == key else { return }
         let others = order.compactMap { split.shown[$0] }, moving = base.viewControllers.filter { one in others.contains { $0 === one } }
         base.setViewControllers(base.viewControllers.filter { one in !moving.contains { $0 === one } }, animated: false)
+        base.settleStack()
         for controller in moving { stack?.nav.push(controller, animated: false) }
     }
 

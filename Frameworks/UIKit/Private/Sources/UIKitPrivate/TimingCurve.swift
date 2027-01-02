@@ -57,4 +57,16 @@ public struct TimingCurve: Equatable, Sendable {
         }
         return TimingCurve.bezier(t, y1, y2)
     }
+
+    /// The time's progress when the value's progress is `value`, for a curve that never goes back.
+    public func time(at value: Double) -> Double {
+        var low = 0.0, high = 1.0
+        guard value > 0 else { return 0 }
+        guard value < 1 else { return 1 }
+        for _ in 0..<50 {
+            let middle = (low + high) / 2
+            if self.value(at: middle) < value { low = middle } else { high = middle }
+        }
+        return (low + high) / 2
+    }
 }

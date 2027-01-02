@@ -1,6 +1,7 @@
 import Foundation
 import CoreGraphics
 import QuartzCore
+import UIKitPrivate
 
 /// The animations of a change that a finger, and not the clock, moves. Each stands still, goes to where the finger is, and
 /// runs on or back from there when it lifts; all else in the window goes on. What is to be called when they are over waits
@@ -18,6 +19,8 @@ final class HeldTransition {
         let layer: CALayer
         let key: String
         let animation: CAAnimation
+        /// The curve the animation runs on, when it is one from a value to another.
+        let curve: TimingCurve?
         let restore: () -> Void
         /// Whether the layer still has it, and not another one under its key.
         var isThere: Bool { layer.animation(forKey: key)?.speed == 0 }
@@ -25,7 +28,7 @@ final class HeldTransition {
 
     private var held: [Held] = []
     private var fraction = 0.0
-    private var completions: [(after: TimeInterval, call: () -> Void)] = []
+    private var completions: [(after: TimeInterval, curve: TimingCurve?, call: () -> Void)] = []
     private var released = false, over = false
 
     /// Runs what makes animations, and holds them where the finger is.
@@ -37,17 +40,17 @@ final class HeldTransition {
     }
 
     /// Gives a layer an animation that stands still.
-    func add(_ animation: CAAnimation, to layer: CALayer, forKey key: String, restoring restore: @escaping () -> Void) {
+    func add(_ animation: CAAnimation, to layer: CALayer, forKey key: String, on curve: TimingCurve? = nil, restoring restore: @escaping () -> Void) {
         guard !released, !over else { return layer.add(animation, forKey: key) }
         // Where one takes the place of another, the value from before both is the one to go back to.
         let first = held.first { $0.layer === layer && $0.key == key }
         held.removeAll { $0.layer === layer && $0.key == key }
-        held.append(Held(layer: layer, key: key, animation: animation, restore: first?.restore ?? restore))
+        held.append(Held(layer: layer, key: key, animation: animation, curve: curve, restore: first?.restore ?? restore))
         put(held[held.count - 1], speed: 0)
     }
 
     /// Keeps what an animation calls once it is over.
-    func wait(_ seconds: TimeInterval, _ completion: @escaping () -> Void) { completions.append((seconds, completion)) }
+    func wait(_ seconds: TimeInterval, _ curve: TimingCurve?, _ completion: @escaping () -> Void) { completions.append((seconds, curve, completion)) }
 
     /// Shows the animations as far as they are at a share of their duration.
     func move(to fraction: Double) {
@@ -56,21 +59,43 @@ final class HeldTransition {
         for one in held where one.isThere { put(one, speed: 0) }
     }
 
+    /// Where on a curve that takes over a change is that has run to the finger's share of its time on its own curve. One that
+    /// has no single curve, as a spring, keeps its time.
+    private func place(_ own: TimingCurve?, on rest: TimingCurve?) -> Double {
+        guard let own, let rest else { return fraction }
+        return rest.time(at: own.value(at: fraction))
+    }
+
     /// Lets the animations run on to their end, or back to their start, and calls what waited for it.
-    func letGo(finishing: Bool, speed: Double) {
+    ///
+    /// QUIRK: on a named curve each goes on from where that has the value shown, for the rest of that curve's time. On none,
+    /// which is the default, it goes as a critically damped spring that has come to a thousandth of its way in the share of
+    /// the time that is left. A speed of 0 is that of 1. Observed with the layers' animations on Mac Catalyst 27.0, pinned
+    /// by runInteractiveEndTests.
+    func letGo(finishing: Bool, speed: Double, curve: TimingCurve?) {
         guard !released, !over else { return }
         released = true
-        let speed = speed > 0 ? speed : 1, share = (finishing ? 1 - fraction : fraction) / speed
+        let speed = speed > 0 ? speed : 1
+        func share(_ place: Double) -> Double { (finishing ? 1 - place : place) / speed }
         held.removeAll { !$0.isThere }
-        for one in held { put(one, speed: finishing ? speed : -speed) }
+        var longest = 0.0
+        for one in held {
+            let own = one.curve, place = place(own, on: curve)
+            longest = max(longest, one.animation.duration * share(place))
+            if own != nil, curve == nil {
+                settle(one, finishing: finishing, for: one.animation.duration * share(fraction))
+            } else {
+                put(one, speed: finishing ? speed : -speed, at: place, on: own == nil ? nil : curve)
+            }
+        }
         if finishing {
             let calls = completions
             completions = []
             held = []
-            for (after, call) in calls { DispatchQueue.main.asyncAfter(deadline: .now() + after * share) { call() } }
+            for (after, own, call) in calls { DispatchQueue.main.asyncAfter(deadline: .now() + after * share(place(own, on: curve))) { call() } }
         } else {
-            let longest = max(held.map(\.animation.duration).max() ?? 0, completions.map(\.after).max() ?? 0)
-            DispatchQueue.main.asyncAfter(deadline: .now() + longest * share) { self.end(restoring: true) }
+            for (after, own, _) in completions { longest = max(longest, after * share(place(own, on: curve))) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + longest) { self.end(restoring: true) }
         }
     }
 
@@ -84,19 +109,55 @@ final class HeldTransition {
         (held, completions) = ([], [])
         for one in ended { one.layer.removeAnimation(forKey: one.key) }
         if restoring { UIView.performWithoutAnimation { for one in ended.reversed() { one.restore() } } }
-        for (_, call) in calls { call() }
+        for (_, _, call) in calls { call() }
     }
 
-    /// Gives the layer the animation from where it is, at a speed.
-    private func put(_ one: Held, speed: Double) {
+    /// Gives the layer the animation from where it is, at a speed, and on another curve if there is one.
+    private func put(_ one: Held, speed: Double, at place: Double? = nil, on curve: TimingCurve? = nil) {
         guard let copy = one.animation.copy() as? CAAnimation else { return }
         copy.speed = Float(speed)
         copy.beginTime = 0
-        copy.timeOffset = fraction * copy.duration
+        copy.timeOffset = (place ?? fraction) * copy.duration
+        if let curve { copy.timingFunction = ViewAnimation.timingFunction(curve) }
         if speed <= 0 {
             copy.fillMode = .both
             copy.isRemovedOnCompletion = false
         }
         one.layer.add(copy, forKey: one.key)
+    }
+
+    /// Gives the layer a spring from the value it shows to the one it had or is to have.
+    private func settle(_ one: Held, finishing: Bool, for seconds: TimeInterval) {
+        guard seconds > 0, let old = one.animation as? CABasicAnimation, let path = old.keyPath, let own = one.curve else {
+            return put(one, speed: finishing ? 1 : -1)
+        }
+        // A critically damped spring is within a thousandth after 9.2334 of its own units of time.
+        let spring = CASpringAnimation(keyPath: path), rate = 9.2334 / seconds, end = old.toValue ?? one.layer.value(forKeyPath: path)
+        (spring.mass, spring.stiffness, spring.damping) = (1, rate * rate, 2 * rate)
+        spring.fromValue = Self.between(old.fromValue, end, own.value(at: fraction)) ?? one.layer.presentation()?.value(forKeyPath: path) ?? old.fromValue
+        spring.toValue = finishing ? old.toValue : old.fromValue
+        (spring.duration, spring.fillMode, spring.isRemovedOnCompletion) = (seconds, .both, finishing)
+        one.layer.add(spring, forKey: one.key)
+    }
+
+    /// The value at a share of the way between two numbers, points, sizes or rectangles.
+    private static func between(_ old: Any?, _ new: Any?, _ share: Double) -> Any? {
+        func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * share }
+        guard let old = old as? NSValue, let new = new as? NSValue else { return nil }
+        if let old = old as? NSNumber, let new = new as? NSNumber { return NSNumber(value: old.doubleValue + (new.doubleValue - old.doubleValue) * share) }
+        guard String(cString: old.objCType) == String(cString: new.objCType) else { return nil }
+        switch String(cString: old.objCType) {
+        case let type where type.hasPrefix("{CGPoint="):
+            let (a, b) = (old.cgPointValue, new.cgPointValue)
+            return NSValue(cgPoint: CGPoint(x: mix(a.x, b.x), y: mix(a.y, b.y)))
+        case let type where type.hasPrefix("{CGSize="):
+            let (a, b) = (old.cgSizeValue, new.cgSizeValue)
+            return NSValue(cgSize: CGSize(width: mix(a.width, b.width), height: mix(a.height, b.height)))
+        case let type where type.hasPrefix("{CGRect="):
+            let (a, b) = (old.cgRectValue, new.cgRectValue)
+            return NSValue(cgRect: CGRect(x: mix(a.minX, b.minX), y: mix(a.minY, b.minY), width: mix(a.width, b.width), height: mix(a.height, b.height)))
+        default:
+            return nil
+        }
     }
 }

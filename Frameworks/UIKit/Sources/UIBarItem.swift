@@ -8,6 +8,9 @@ import Foundation
 extension UIBarItem {
     @nonobjc final var titleAttributes: [UInt: [NSAttributedString.Key: Any]] = [:]
 
+    /// What the item's appearance proxies gave it (BarItemProxyLooks.swift).
+    @nonobjc final var proxied: UIBarItem?
+
     /// An enabled item with nothing in it.
     @objc override init() { super.init() }
 

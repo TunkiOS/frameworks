@@ -140,12 +140,19 @@ enum ViewAnimation {
         guard let completion else { return }
         let finished = context.touched.allSatisfy { $0.window != nil } && !context.suppressed
         let wait = context.made > 0 && finished ? context.delay + context.totalDuration : 0
-        if wait > 0, let held = HeldTransition.making { return held.wait(context.totalDuration) { completion(finished) } }
+        if wait > 0, let held = HeldTransition.making { return held.wait(context.totalDuration, context.curve) { completion(finished) } }
         DispatchQueue.main.asyncAfter(deadline: .now() + wait) { completion(finished) }
     }
 }
 
 extension AnimationContext {
+    /// The curve the context's animations run on once, each from a value to another.
+    var curve: TimingCurve? {
+        guard case .curve(let curve) = timing, keyframeAnimations.isEmpty, keyframe == nil, repeatCount == 0, !autoreverses,
+              options & (UIView.AnimationOptions.repeat.rawValue | UIView.AnimationOptions.autoreverse.rawValue) == 0 else { return nil }
+        return curve
+    }
+
     /// How long the context's animations run, springs to their settling time.
     var totalDuration: Double {
         var length = duration
@@ -223,7 +230,7 @@ final class ViewAnimationAction: NSObject, CAAction {
         // Core Animation runs the actions of a view's layer where the view is changed, on the main thread.
         let isHeld = restore != nil && !context.ownClock && MainActor.assumeIsolated {
             guard let restore, let held = HeldTransition.making else { return false }
-            held.add(animation, to: layer, forKey: event, restoring: restore)
+            held.add(animation, to: layer, forKey: event, on: context.curve, restoring: restore)
             return true
         }
         if !isHeld { layer.add(animation, forKey: event) }
@@ -318,17 +325,23 @@ extension UIView {
         ViewAnimation.complete(context, completion)
     }
 
+    /// Runs a transition of a view, and changes in it with their own animations at the same time.
+    ///
+    /// QUIRK: what the block changes is animated whether the options allow animated content or not; observed with the layers'
+    /// animations on Mac Catalyst 27.0, pinned by runInteractiveEndTests.
     @objc(transitionWithView:duration:options:animations:completion:)
     class func transition(with view: UIView, duration: TimeInterval, options: UIView.AnimationOptions, animations: (() -> Void)?,
                           completion: ((Bool) -> Void)?) {
         let context = AnimationContext(duration: duration, delay: 0, timing: .curve(ViewAnimation.curve(options: options.rawValue)),
                                        options: options.rawValue)
         context.touched = [view]
+        if let animations { ViewAnimation.run(context, animations) }
         if ViewAnimation.enabled, duration > 0 {
-            ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: view.layer)
-            context.made = 1
+            // QUIRK: with no kind of transition named there is none; observed with the layers' animations on Mac Catalyst 27.0,
+            // pinned by runInteractiveEndTests.
+            if (options.rawValue >> 20) & 0x7 != 0 { ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: view.layer) }
+            context.made += 1
         }
-        if let animations { performWithoutAnimation(animations) }
         ViewAnimation.complete(context, completion)
     }
 
