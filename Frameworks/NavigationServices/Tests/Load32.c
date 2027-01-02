@@ -333,6 +333,26 @@ static void customEvents(int32_t message, NavCBRec *record, void *data) {
     (void)data;
 }
 
+// A program that draws previews: it is called with the file selected, in a list, and the preview area.
+static int previewCalls, previewRight;
+static int16_t previewArea[4];
+static uint8_t previewShowing;
+
+static uint8_t drawsPreview(NavCBRec *record, void *data) {
+    long count = 0, size = 0;
+    uint32_t keyword = 0, type = 0;
+    uint8_t spec[70] = { 0 };
+    previewCalls++;
+    memcpy(previewArea, record->previewRect, sizeof previewArea);
+    previewShowing = 0;
+    previewRight = record->version == 1 && record->window != NULL && data == (void *)&previewCalls && record->eventDataParms != NULL
+        && countListItems(record->eventDataParms, &count) == 0 && count == 1
+        && getNthPtr(record->eventDataParms, 1, 'fss ', &keyword, &type, spec, sizeof spec, &size) == 0
+        && memcmp(spec + 6, "\005alpha", 6) == 0
+        && customControl(record->context, 17, &previewShowing) == 0;
+    return 1;
+}
+
 static void events(int32_t message, NavCBRec *record, void *data) {
     if (message == 1) {
         // kNavCBCustomize: this program has no items of its own, and leaves the rectangle as it is.
@@ -925,6 +945,30 @@ int main(int argc, char **argv) {
     customized = getFile(&place, &reply, &options, customEvents, NULL, NULL, NULL, NULL);
     check(customized == userCanceled && customizeCalls == 1 && customRight && customCountAfter == customCountBefore
           && customAtStart[2] == 0 && customAtStart[3] == 0, "a dialog with no customization area takes no items");
+
+    // A preview procedure is called when a file is selected, with the file and the preview area, which is no
+    // smaller than 145 by 118; kNavCtlIsPreviewShowing then says there is one.
+    previewCalls = 0;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'a');
+    postEvent(keyDown, escapeKey);
+    OSErr previewed = getFile(&place, &reply, &options, NULL, drawsPreview, NULL, NULL, &previewCalls);
+    if (previewed != userCanceled || previewCalls < 1 || !previewRight) {
+        printf("the dialog with a preview answered %d after %d calls, right %d, showing %d, in %d %d %d %d\n", previewed, previewCalls,
+               previewRight, previewShowing, previewArea[0], previewArea[1], previewArea[2], previewArea[3]);
+    }
+    check(previewed == userCanceled && previewCalls >= 1 && previewRight && previewShowing == 1 && previewArea[0] > 0
+          && previewArea[1] > 0 && previewArea[2] - previewArea[0] >= 118 && previewArea[3] - previewArea[1] >= 145,
+          "a preview procedure draws the selected file");
+    // Options that don't allow previews leave the dialog with no preview area, and the procedure uncalled.
+    NavDialogOptions noPreviews = options;
+    noPreviews.dialogOptionFlags &= ~0x40u;
+    previewCalls = 0;
+    flushEvents(everyEvent, 0);
+    postEvent(keyDown, 'a');
+    postEvent(keyDown, escapeKey);
+    check(getFile(&place, &reply, &noPreviews, NULL, drawsPreview, NULL, NULL, &previewCalls) == userCanceled && previewCalls == 0,
+          "no preview procedure is called when previews aren't allowed");
     if (makeString != NULL && release != NULL && stringBytes != NULL) {
         void *first = makeString(NULL, "delta.txt", 0x08000100), *second = makeString(NULL, "epsilon", 0x08000100), *saving = NULL;
         char name[64] = "";
