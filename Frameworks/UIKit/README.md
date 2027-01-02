@@ -308,8 +308,11 @@ What the library must keep to:
   named fonts from a small table or else installed, families, and metrics from
   the Core Text font. It and `UIFontDescriptor` are toll-free bridged with this
   repository's Core Text (`Tests/FontBridgingTests.swift`), over which these tests
-  pass too (`Scripts/test-uikit-coretext.sh`). Swift's `UIFont(name:size:)` is spelled
-  `UIFont.font(withName:size:)` here.
+  pass too (`Scripts/test-uikit-coretext.sh`), but for some of `NamedFontTests`: a font
+  with digits of one width is another one once described or archived, some bold,
+  slanted and condensed forms of the system font and its default design have another
+  name or use, and so has the body's font in a design. Swift's `UIFont(name:size:)` is
+  spelled `UIFont.font(withName:size:)` here.
 - Auto Layout: `NSLayoutConstraint` (activation, priorities, the item and
   anchor forms, the visual format language), `NSLayoutAnchor` and its axis and
   dimension kinds, `UILayoutGuide`, and `UIView`'s constraints, hugging and
@@ -335,12 +338,13 @@ What the library must keep to:
   keyframes, transitions and system deletion), the forms from before blocks,
   `performWithoutAnimation:` and `inheritedAnimationDuration`, made of Core
   Animation animations on the views' layers. Completions run on the main queue
-  when the animations' time is up, finished only for views in a window.
-  Transitions are cross-fades whatever the transition option.
+  once the animations have stopped.
+  Transitions are cross-fades whatever the transition option, and what their
+  block changes is animated beside them.
 - `UIViewPropertyAnimator` with `UICubicTimingParameters` and
   `UISpringTimingParameters`: start, pause, scrub, reverse, stop and finish,
-  completions and added animations. Scrubbing sets interpolated model values
-  of numbers, points, sizes, rectangles, transforms and colors.
+  completions and added animations. Scrubbing holds the layers' animations at
+  the place asked for; the views have their final values meanwhile.
 - `UIView`'s `contentMode` (as the layer's contents gravity), `tintColor`
   inherited and dimmed, `tintAdjustmentMode`, `multipleTouchEnabled`,
   `exclusiveTouch` (both decide which touches of an event reach a view, as
@@ -463,7 +467,14 @@ What the library must keep to:
   at their expiration date), and pattern detection: whether text is a
   number, a probable web address or search, and, through the data detector,
   whether it holds a link, phone number, mail address, postal address, date
-  or flight. Nothing reaches the system's pasteboard, so other apps do not
+  or flight. An image is written as an image, HEIC, PNG and JPEG; a string
+  that is an address is a URL too; `string`, `url`, `image`, `color`, `types`
+  and the data and value of a type are the first item's, and `hasStrings` and
+  its like look at the types of all, kinds of them included
+  (`runPasteboardKindTests`). Two things are as iOS documents them and not as
+  the Mac does them: `addItems` adds to the items, where the Mac replaces
+  them, and a change's notification names the types added and removed. Nothing
+  reaches the system's pasteboard, so other apps do not
   see what is copied; local-only and concealed items are kept like any
   other; shipment tracking numbers and money amounts are never detected,
   and the patterns found inside text give no values, as their DataDetection
@@ -845,7 +856,7 @@ What the library must keep to:
   by a pan or a tap through the data source and delegate. An animated change
   slides the pages in either style; the curl itself is not drawn. A page turned on screen hears that it
   appears, and the one it replaces that it disappears, each once.
-- `UIDocument`: reading and writing its file on the main queue (data, or a
+- `UIDocument`: reading and writing its file in a queue of its own (data, or a
   file wrapper for a package), the file type from the extension, the
   document's state and its notification, change counting from the app and
   the undo manager, saving unsaved changes on close, reverting, and file
@@ -1531,13 +1542,18 @@ What is not written, and what each waits on:
   follow their proxies there, and do here, as documented for iOS, which was not
   compared on a device or simulator.
 - **Text.** TextKit 2 lays a vertical container's lines out as the system does
-  (see "Known differences in drawing" for what is left), but for a container
-  with a height: the system lays the last paragraph out past it, and here an
-  empty fragment follows instead.
+  (see "Known differences in drawing" for what is left), and ends the text
+  where a container's height or number of lines does (`runLimitedContainerTests`).
   `NSTypesetter` is no part of UIKit. The magnifier while the insertion point is
   carried is not drawn: its look was not observed, and no public document
-  gives it. Dates, flights, shipments, money and measurements are
-  not detected: no public document gives an address that opens them. A
+  gives it. Dates, flights, addresses, telephone numbers and links are detected,
+  with the links the system gives a delegate (`runDetectedDataTests`); the system
+  writes them into the text's attributes some time after it was shown, and here
+  the text stays as it was. Shipments are not: Foundation's detector has no kind
+  for them. Neither detects money or measurements in a text view. The commands
+  of a text view for bold, italic and underlined text are not done: on Mac
+  Catalyst the font manager decides what a mixed selection becomes, and for the
+  font styles no rule was found that gives each observed answer. A
   search bar does not turn its cancel button off by itself while the field is
   not edited (its archive's `UIAutoDisableCancelButton` is kept): the system
   shows no cancel button on Mac Catalyst, where it could be observed.
@@ -1680,12 +1696,8 @@ What still differs in laid out text:
 - The system stores rare sequences in other fonts than here: a Han character or a
   Devanagari letter with a Latin accent, a joiner alone, a text-style sun in
   Menlo, a letter in an enclosing circle.
-- After a last line break TextKit 2 has an extra line 14 points high in one kind
-  of paragraph and 24 where a large font is held to a maximum line height of 30;
-  here they follow the paragraph's font.
 - Vertical lines of PingFang, Songti and Menlo can be half a point lower or
-  higher than the system's, and a layout fragment's `renderingSurfaceBounds` is
-  its frame here, which the system's reaches past.
+  higher than the system's.
 - Of two text views that show one text over two containers, the system's second
   has no position at any point, in a window or without one, and its first gives
   the selection rectangles of both. Here each answers for its own part
@@ -2162,7 +2174,13 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   let go of the old ones silently (`runHiddenTabTests`, `runContainerTransitionTests`).
 - Once a finger lifts, a percent-driven change goes on with a spring, or with the curve
   it was given. A change that is cancelled gives back what a `UIView.transition(with:)`
-  block changed (`runInteractiveEndTests`).
+  block changed, and a block that also changes a view in no window waits for the finger
+  (`runInteractiveEndTests`).
+- A push or pop that is laid out inside an animation block of the program slides for its
+  own time, and an animator of the delegate for the block's (`runSlideInBlockTests`).
+- A change that its animator gives up because its container left the window is undone
+  without telling the page that stays that it appears, until the container is back
+  (`runInterruptedChangeTests`).
 - A controller is asked for its orientations as its view comes into a window without an
   animation, a navigation controller answering with its delegate's
   (`runOrientationAskingTests`).
@@ -2219,6 +2237,16 @@ What still differs there:
   another tab, or that no controller takes, follows the documentation.
 - A keyframe animation that a percent-driven change holds has no curve over its whole,
   as the system's has.
+- A program that moves a view again while a finger holds an animation of the same value
+  keeps what it set when the change goes on; the system then gives the view the value of
+  the held animation. When the change is cancelled both give back the value from before.
+- After a pop that is cancelled out of sight, or any change that is as another root
+  controller comes, the system says that the page that stays appeared; here it hears that
+  only as it is seen again.
+- The navigation bar grows and shrinks along with a push or pop (`runBarResizeTests`); on
+  Mac Catalyst 27.0 it has its new height at once.
+- The view of a tab chosen inside an animation block, or of a page that is loaded in one,
+  takes its size with the block's animation; the system's has it at once.
 - A navigation controller on screen does not defer the system's gestures at the
   leading edge.
 - `viewWillTransition(to:with:)` is not sent: nothing here resizes a window by
@@ -2592,9 +2620,9 @@ answering both. `Tests/GetterNameTests.swift` checks this.
 Still different:
 
 - A navigation bar's, toolbar's and tab bar's description lists the appearances
-  that were set (`runBarDescriptionTests`), but not one a program only asked the
-  bar for, which the system then lists too; and a system tab item's `systemItem`
-  and a group's `movable` and `optional` are left out. A text field's leaves out
+  that were set (`runBarDescriptionTests`) or asked for, a system tab item's its
+  `systemItem`, and a group's whether it can be moved or left out
+  (`runGroupCustomizationTests`). A text field's leaves out
   the private object that draws its background. A scene configuration's gives its
   name, where the system's gives the address of the name, which tells a reader
   nothing (`runObjectDescriptionTests`). A symbol's gives no
@@ -2659,8 +2687,9 @@ otherwise on purpose.
   The system's ends so there as well.
 
 Still different: `UIWindowScene.sizeRestrictions` is nil, where a scene made
-with `init` on Mac Catalyst has one; and describing a `UIKey` with no text gives
-`(null)`, where the system raises an exception.
+with `init` on Mac Catalyst has one; and a `UIKey` with no text can be copied,
+which raises an exception in the system. Describing one raises here too
+(`runEmptyKeyTests`).
 
 Values behave as the system's where that is unexpected, too (`ValueOddityTests`):
 a shape inset twice is one inside the other, and keeps the radius and the frame it
@@ -2670,26 +2699,46 @@ or made fainter; and a view that draws itself stays blank once a program takes i
 layer's contents away, until it is marked; a label is drawn again for a new size,
 as the other controls that draw themselves here are, and a program's own view is
 not. Such a view is still drawn by
-`layer.render(in:)`, which asks the layer's delegate, but what image views and
-views that draw themselves show comes out upside down there.
+`layer.render(in:)`, which asks the layer's delegate, the right way up
+(`runRenderedLayerTests`).
 
-A pattern color drawn in a bitmap context UIKit did not make has its tiles the
-other way up than the system's.
+What a view does for itself (laying out, drawing, making its constraints, hearing
+of a new tint) runs with the view's own traits as the current ones, and is done
+again when a trait it read changes, and not for others (`runTraitReadTests`). On
+Mac Catalyst a window's own new style lays out every view in it, which is not
+done here. In a context UIKit made, shadows fall downward and are measured in
+points, and a pattern's tiles start where the drawing did
+(`runContextShadowTests`): Core Graphics' base space is set for it, by a function
+it exports and declares in no header. UIKit takes two such functions by name,
+`CGContextSetBaseCTM` and `CGContextGetBaseCTM`. This repository's Core Graphics
+has neither yet; over it a pattern gets a matrix made from where the drawing
+started (`PatternTilesTests`), and a shadow is measured in the bitmap's pixels
+with y growing upward. A layer that is no view's and has a pattern
+color for its background shows the tiles the right way up here; the system's
+`layer.render(in:)` turns each over.
 
-Animations that differ from the system's: the additive ones of a view's bounds
-have other keys (`bounds.size`, `bounds.origin`), a spring inside a linear
-animation has no timing function here, and an animation of no time none of its
-own, where the system gives it a thousandth of a second. While a property
-animator is paused the views hold the values they pass through, and not their
-last ones.
+A view that draws itself starts on its background color, and on black where it
+says that it is opaque and has none (`runOpaqueDrawingTests`).
 
-A rectangle with round corners has the system's path where each side has room
-for the curves of its round corners, a bit more than one and a half times the
-radius for each; in a smaller one the corners are quarters of ellipses, where
-the system squeezes the curves that have no room (`runRoundedPathTests`).
 
-A thumbnail's cap insets are in the same proportion to it as the image's are to
-the image; the system's were half of that for images of scale 1, 2 and 3 alike.
+Animations have the system's keys, and a completion is called as the animations
+stop, with false when they were taken off (`runAnimatedChangeTests`,
+`runAnimationEndTests`). What still differs: completions that are due at one
+moment come in the order they were made, and in the system in another; the
+animations' begin times are filled in at once; and a transition's page curl or
+flip is a fade with a direction.
+
+A property animator holds and moves what blocks, keyframes and transitions inside
+its own change as it does the rest, runs to its end when nobody keeps it, and
+keeps none of its views (`runAnimatorBlockTests`). What still differs: letting go
+of one that is paused or stopped raises in the system and not here; the fraction
+of one with a spring follows the spring here, past 1 where that does, and an
+ease in and out there; and a repeating block that is paused stands where its pass
+is here, and at an end there.
+
+A rectangle with round corners has the system's path, also where a side has no
+room for the curves of its corners (`runRoundedPathTests`, `runSqueezedPathTests`).
+
 A resizable image drawn in a context of another scale than its own has its parts
 where they belong here; the system cuts some of them off.
 
