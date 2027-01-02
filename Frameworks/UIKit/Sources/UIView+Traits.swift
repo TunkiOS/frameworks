@@ -71,6 +71,7 @@ extension UIView: TraitNode {
     /// Tells the view, and redraws it when colors could look different.
     @nonobjc func traitsChanged(from previous: UITraitCollection) {
         traitCollectionDidChange(previous)
+        TraitReads.changed(from: previous, in: self)
         (self as? UIVisualEffectView)?.effectTraitsChanged()
         if traitCollection.preferredContentSizeCategory != previous.preferredContentSizeCategory { imageSizeMayHaveChanged() }
         if traitCollection.hasDifferentColorAppearance(comparedTo: previous) {
@@ -82,10 +83,15 @@ extension UIView: TraitNode {
     }
 
     /// Gives the layer the background color, as the view's own style shows it.
+    /// QUIRK: the layer of a view that draws itself is opaque with an opaque color, which its drawing starts on, whatever the
+    /// view says, and not with another one or a pattern; that of a view that draws nothing is not with any. Observed on Mac
+    /// Catalyst 27.0, pinned by runOpaqueDrawingTests.
     @nonobjc func showBackgroundColor(_ color: UIColor?) {
         let shown = color.map { ($0.parts.provider == nil ? $0 : $0.resolvedColor(with: traitCollection)).cgColor }
         record.shownBackground = shown
         layer.backgroundColor = shown
+        let isOpaque = shown.map { drawsItself && $0.pattern == nil && $0.alpha == 1 } ?? record.opaque
+        if layer.isOpaque != isOpaque { layer.isOpaque = isOpaque }
     }
 
     /// Shows a dynamic background color in the view's new style.
@@ -98,10 +104,8 @@ extension UIView: TraitNode {
         showBackgroundColor(record.background)
     }
 
-    /// A view in a window is updated in its next layout pass.
-    @nonobjc func traitsNeedUpdate() {
-        if window != nil { setNeedsLayout() }
-    }
+    /// A view in a window is updated by the window's next layout pass, which asks every view; nothing is laid out for it alone.
+    @nonobjc func traitsNeedUpdate() {}
 
     /// Brings the traits up to date after the view moved into a window.
     @nonobjc func traitsMovedToWindow() {
