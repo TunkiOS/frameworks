@@ -75,7 +75,8 @@ extension UICollectionViewListCell {
     @nonobjc func separatorStart(content: CGRect) -> CGFloat {
         guard showsContentConfiguration else { return 0 }
         let start = directed(content, in: bounds).minX
-        guard let list = contentView as? UIListContentView else { return start + ListSeparators.trailingInset }
+        let margins = collectionCell.place.margins
+        guard let list = contentView as? UIListContentView else { return start + (runsRightToLeft ? margins.right : margins.left) }
         list.layoutIfNeeded()
         return start + (list.textLayoutGuide.map { list.directed($0.layoutFrame, in: list.bounds).minX } ?? list.directionalLayoutMargins.leading)
     }
@@ -99,10 +100,17 @@ extension UICollectionViewListCell {
         func measured(_ shown: ListAccessoryView) -> ListCellLayout.Accessory {
             ListCellLayout.Accessory(size: Self.size(of: shown), slot: shown.accessory.slot)
         }
+        let place = collectionCell.place, mirrored = runsRightToLeft, inList = place.appearance != nil
+        // The view's margins count where they reach into the row.
+        let margins = inList ? ListSides(left: max(place.margins.left, layoutMargins.left - place.safe.left),
+                                         right: max(place.margins.right, layoutMargins.right - place.safe.right)) : ListSides(left: 16, right: 16)
         let layout = ListCellLayout(size: size, leading: leading.map(measured), trailing: trailing.map(measured),
                                     dividesLast: (trailing.last?.accessory as? __UICellAccessoryReorder)?.separator ?? false,
-                                    margin: collectionCell.listMargin, indent: CGFloat(listCell.indentationLevel) * listCell.indentationWidth,
-                                    indentsAccessories: listCell.indentsAccessories)
+                                    margin: mirrored ? margins.right : margins.left,
+                                    trailingMargin: mirrored ? margins.left : margins.right,
+                                    indent: CGFloat(listCell.indentationLevel) * listCell.indentationWidth,
+                                    indentsAccessories: listCell.indentsAccessories,
+                                    safe: mirrored ? (place.safe.right, place.safe.left) : (place.safe.left, place.safe.right))
         return (layout, leading, trailing)
     }
 
@@ -239,14 +247,14 @@ extension UICollectionViewListCell {
 
     /// Whether the item's children show in the data source's section snapshot.
     @nonobjc var isExpanded: Bool {
-        guard let list = superview as? UICollectionView, let path = list.indexPath(for: self) else { return false }
+        guard let list = collectionView, let path = list.indexPath(for: self) else { return false }
         return list.collection.outline?.isExpanded(at: path) ?? false
     }
 
     /// Runs an accessory's handler, or what it does without one: a delete control uncovers the row's trailing swipe
     /// actions, and an outline's opens or closes the item.
     @nonobjc func tapped(_ accessory: __UICellAccessory) {
-        guard let list = superview as? UICollectionView else { return }
+        guard let list = collectionView else { return }
         switch accessory {
         case let detail as __UICellAccessoryDetail: detail.handler?()
         case let insert as __UICellAccessoryInsert: insert.handler?()
@@ -276,7 +284,7 @@ final class ListReorderHandler: NSObject {
     }
 
     @objc private func pan(_ recognizer: UIPanGestureRecognizer) {
-        guard let cell, let list = cell.superview as? UICollectionView else { return }
+        guard let cell, let list = cell.collectionView else { return }
         switch recognizer.state {
         case .began:
             guard let path = list.indexPath(for: cell), list.beginInteractiveMovementForItem(at: path) else { return }
