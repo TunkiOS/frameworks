@@ -48,9 +48,16 @@ extension UIViewController {
 
     @objc var shouldAutorotate: Bool { true }
 
-    /// Every orientation, as on an iPad (Mac Catalyst answers so); an iPhone leaves out upside down.
-    @objc var supportedInterfaceOrientations: UIInterfaceOrientationMask { .all }
-    @objc var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation { .portrait }
+    /// Every orientation, as on an iPad (Mac Catalyst answers so); an iPhone leaves out upside down. A navigation
+    /// controller's delegate may have another answer for it.
+    @objc var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        let nav = self as? UINavigationController
+        return nav.flatMap { $0.delegate?.navigationControllerSupportedInterfaceOrientations?($0) } ?? .all
+    }
+    @objc var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
+        let nav = self as? UINavigationController
+        return nav.flatMap { $0.delegate?.navigationControllerPreferredInterfaceOrientation?(forPresentation: $0) } ?? .portrait
+    }
     @objc func setNeedsUpdateOfSupportedInterfaceOrientations() {}
     @objc func rotatingHeaderView() -> UIView? { nil }
     @objc func rotatingFooterView() -> UIView? { nil }
@@ -313,6 +320,9 @@ extension UIViewController {
     @objc(allowedChildViewControllersForUnwindingFromSource:)
     func allowedChildrenForUnwinding(from source: UIStoryboardUnwindSegueSource) -> [UIViewController] {
         let containing = childContaining(source)
+        // QUIRK: a navigation controller's are asked from the top down; observed on Mac Catalyst 27.0, pinned by
+        // runContainerProgramTests.
+        let children = self is UINavigationController ? children.reversed() : children
         return children.filter { $0 !== containing }
     }
 
@@ -321,7 +331,7 @@ extension UIViewController {
         var current: UIViewController? = source.sourceViewController
         while let each = current {
             if each.parent === self { return each }
-            current = each.parent ?? each.presentingViewController
+            current = each.parent ?? each.state.presentedFrom ?? each.presentingViewController
         }
         return nil
     }
@@ -333,7 +343,13 @@ extension UIViewController {
     }
 
     @objc(unwindForSegue:towardsViewController:)
-    func unwind(for unwindSegue: UIStoryboardSegue, towards subsequentVC: UIViewController) {}
+    func unwind(for unwindSegue: UIStoryboardSegue, towards subsequentVC: UIViewController) {
+        if let nav = self as? UINavigationController, nav.viewControllers.contains(subsequentVC) {
+            _ = nav.popToViewController(subsequentVC, animated: true)
+        } else if let tabs = self as? UITabBarController, tabs.viewControllers?.contains(subsequentVC) == true {
+            tabs.selectedViewController = subsequentVC
+        }
+    }
 
     /// A plain segue from the controller the unwind starts at to this one, whose performing dismisses what this
     /// controller presented.
@@ -372,7 +388,7 @@ extension UIViewController {
         let name = nibName
         if let name, let storyboard = StoryboardLinks.existing(self)?.storyboard,
            let archive = NibFiles.load(named: name, in: storyboard.record.directory) {
-            found = (archive, storyboard.record.directory, storyboard.record.bundle, [NibPlaceholder.storyboard: storyboard])
+            found = (archive, storyboard.record.directory, storyboard.record.bundle, StoryboardLinks.of(self).viewObjects.merging([NibPlaceholder.storyboard: storyboard]) { $1 })
         } else if let name {
             if let nib = NibLoader.find(name, bundle: nibBundle) { found = (nib.archive, nib.directory, nibBundle, [:]) }
         } else if type(of: self) != UIViewController.self {
