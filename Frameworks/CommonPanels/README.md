@@ -48,8 +48,28 @@ error code:
 - The array of a collection's descriptors has the descriptors that were
   added, not copies.
 
-Not written: the display calibrator, and
-the Network Services Location dialog of the old `NSL.h`. The color
+`Calibrator.swift` has `CMCalibrator.h`: `CMCalibrateDisplay` and the
+procedure pointers of a calibrator. There is no calibrator to show, so
+calibrating answers `userCanceledErr`, with `isGood` cleared in a record
+that says it is long enough to hold it, and no profile location given.
+
+`NetworkServices.swift` has the old `NSL.h`, which only the 32-bit library
+held: the dialog that picks a service found on the network.
+
+- `NSLStandardGetURL` answers `userCanceledErr` with no URL, calling
+  neither procedure: there is no dialog, and nothing looks for services.
+- `NSLGetDefaultDialogOptions` clears the options: the default flags, and
+  an empty string where the header says an empty string asks for the
+  default. The version is left zero, the header naming none.
+- `NSLFreeURL` gives NULL, as the header says, and frees nothing, since no
+  URL is ever given.
+- `NSLSaveURLAliasToFolder` answers `kNSLNotImplementedYet`: the file it
+  would make has no documented form.
+- A call with no place for its answer, or no URL or name to save, answers
+  `kNSLErrNullPtrError`.
+
+Apart from NULL from `NSLFreeURL` and `kNSLErrNullPtrError` for the alias,
+which the header gives, these answers are our own choice. The color
 conversions of `ColorPicker.h` (`RGB2HSV` and the rest) are in the shared
 Graphite library.
 
