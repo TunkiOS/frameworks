@@ -121,6 +121,8 @@ public enum SystemRole: Hashable, Sendable {
 
     /// What the names that fonts are asked for by begin with, and that of the monospaced ones.
     static let prefix = ".AppleSystemUIFont", monospacedPrefix = ".AppleSystemUIFontMonospaced"
+    /// The second family of the font of user interfaces, which its second names begin with.
+    public static let coreFamily = ".AppleSystemUIFontCore"
     /// The weights the monospaced font has.
     static let monospacedWeights: [SystemWeight] = [.light, .regular, .medium, .semibold, .bold, .heavy]
     /// The weights the font with serifs has.
@@ -142,7 +144,7 @@ public enum SystemRole: Hashable, Sendable {
         // QUIRK: the narrower fonts are named by their weights, the lightest with two capitals, and the one for small screens by
         // "Italic" alone where it is slanted and of no other weight. Observed on macOS 27.0.1 with CTFontCreateWithName and 104
         // names; checkDesignNames pins it.
-        for (design, isCompact) in [("Compact-", true), ("Condensed-", false)] where upright.hasPrefix(SystemRole.prefix + design) {
+        for (design, isCompact) in [("Compact-", true), ("Condensed-", false), ("CoreCondensed-", false)] where upright.hasPrefix(SystemRole.prefix + design) {
             let end = String(upright.dropFirst(SystemRole.prefix.count + design.count))
             let weight = end.isEmpty && isItalic ? .regular : end == "UltraLight" ? .ultralight : end == "Ultralight" ? nil : SystemWeight(rawValue: end)
             guard let weight, isCompact || !isItalic, !(end == "Regular" && isItalic) else { return nil }
@@ -183,12 +185,26 @@ public enum SystemRole: Hashable, Sendable {
         }
     }
 
+    /// What comes after the second family in the name of its font there, but for the hyphen; nil for a font of another design.
+    public var coreEnd: String? {
+        let spelled = weight == .ultralight ? "UltraLight" : weight.rawValue
+        if isCondensed { return "Condensed" + spelled }
+        guard isAdjustable else { return nil }
+        return isItalic ? (weight == .regular ? "" : spelled) + "Italic" : spelled
+    }
+
+    /// The role of the font of the second family whose name ends so; nil if it has none.
+    public init?(coreEnd end: String) {
+        let name = end.hasPrefix("Condensed") ? SystemRole.coreFamily + "Condensed-" + end.dropFirst("Condensed".count) : SystemRole.coreFamily + "-" + end
+        self.init(named: name)
+    }
+
     /// The role of the font that a family of the system's has where nothing else is asked for; nil for any other family.
     /// QUIRK: that of the monospaced one is its lightest. Observed on macOS 27.0.1 with CTFontCreateWithFontDescriptor; checkSystemWeights and
     /// checkMonospacedSystemFonts pin it.
     public init?(family: String) {
         switch family {
-        case SystemRole.prefix: self = .regular
+        case SystemRole.prefix, SystemRole.coreFamily: self = .regular
         case SystemRole.monospacedPrefix: self = .monospaced(.light, isItalic: false)
         default: return nil
         }

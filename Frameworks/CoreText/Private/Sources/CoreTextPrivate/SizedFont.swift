@@ -16,6 +16,11 @@ public struct SizedFont: Hashable, Sendable {
     public var cascade: [Typeface] = []
     /// Which of the system's fonts it is.
     public var systemRole: SystemRole?
+    /// Whether it is of the second family of the font of user interfaces, whose fonts are the same ones under other names.
+    /// QUIRK: a font made by one of that family's names, or from the family, says that family and keeps it as its traits and size are
+    /// changed, until it is of another design. The name it shows is its family with its style. Observed on macOS 27.0.1 with
+    /// CTFontCreateWithName, CTFontCreateCopyWithSymbolicTraits and CTFontCreateWithFontDescriptor; checkCoreFamily pins it.
+    public var isCore = false
     /// How wide it was asked to be as one of the system's, as a trait.
     public var systemWidth = 0.0
     /// How far every glyph moves the pen, in a font made to be monospaced.
@@ -41,6 +46,7 @@ public struct SizedFont: Hashable, Sendable {
     public init?(named name: String, size: Double, matrix: FontMatrix = .identity, in catalog: FontCatalog = .shared) {
         if let role = SystemRole(named: name), let system = SizedFont(system: role, size: size, in: catalog) {
             self = system
+            isCore = name.hasPrefix(SystemRole.coreFamily + "-") || name.hasPrefix(SystemRole.coreFamily + "Condensed-")
             self.matrix = matrix
             return
         }
@@ -56,6 +62,7 @@ public struct SizedFont: Hashable, Sendable {
             if changed.role == systemRole, changed.width == systemWidth { return self }
             var font = SizedFont(system: changed.role, size: size, width: changed.width, in: catalog)
             font?.matrix = matrix
+            font?.isCore = isCore
             return font
         }
         // QUIRK: a font isn't made monospaced, or anything else, and stays as it is where only that is asked for. Observed on macOS 27.0.1 with
@@ -142,13 +149,18 @@ public struct SizedFont: Hashable, Sendable {
     private var placeStyle: String { typeface.traits.symbolic & FontTraits.italic != 0 ? "Regular Italic" : "Regular" }
 
     /// Its family's name.
-    public var family: String { systemRole?.family ?? (isAtUnnamedPlace ? ".SF NS" : typeface.family) }
+    public var family: String { isOfCoreFamily ? SystemRole.coreFamily : systemRole?.family ?? (isAtUnnamedPlace ? ".SF NS" : typeface.family) }
+    /// Whether it says the second family: one of another design says its own.
+    public var isOfCoreFamily: Bool { isCore && systemRole.map { $0.isAdjustable || $0.isCondensed } == true }
     /// Its style's name.
     public var style: String { systemRole?.style ?? (isAtUnnamedPlace ? placeStyle : namedTables?.style ?? typeface.style) }
     /// Its family's name with its style's.
     public var fullName: String { systemFullName ?? (isAtUnnamedPlace ? ".SF NS " + placeStyle : namedTables?.fullName ?? typeface.fullName) }
     /// The name people are shown.
-    public var displayName: String { systemRole?.displayName ?? typeface.displayName }
+    public var displayName: String {
+        guard isOfCoreFamily, let systemRole else { return self.systemRole?.displayName ?? typeface.displayName }
+        return systemRole.isCondensed ? SystemRole.coreFamily + systemRole.displayName.dropFirst(SystemRole.prefix.count) : systemRole.fullName
+    }
 
     /// How it differs from others of its family.
     public var traits: FontTraits { systemTraits ?? systemFaceTraits ?? placeTraits ?? typeface.traits }
