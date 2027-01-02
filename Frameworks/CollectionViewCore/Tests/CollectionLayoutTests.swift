@@ -197,6 +197,9 @@ private func runSectionTests() {
     section.orthogonalScrollingBehavior = 3
     section.supplementariesFollowContentInsets = false
     check(section.supplementaryContentInsetsReference == 0, "turning off following the content insets leaves the reference")
+    section.supplementariesFollowContentInsets = true
+    section.supplementaryContentInsetsReference = 0
+    check(!section.supplementariesFollowContentInsets, "setting the reference, to what it was too, stops following the content insets")
     section.supplementaryContentInsetsReference = 2
     section.contentInsetsReference = 3
     check(!section.supplementariesFollowContentInsets, "setting the reference leaves whether the content insets are followed")
