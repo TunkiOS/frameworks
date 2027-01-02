@@ -12,6 +12,7 @@
     NSInteger _editingDisabled;
     NSUndoManager *_undo;
     NSOperationQueue *_queue;
+    NSProgress *_progress;
     NSDate *_modified;
     NSUserActivity *_activity;
 }
@@ -64,7 +65,7 @@
 - (NSDate *)fileModificationDate { @synchronized (self) { return _modified; } }
 - (void)setFileModificationDate:(NSDate *)date { @synchronized (self) { _modified = [date copy]; } }
 - (UIDocumentState)documentState { return _state; }
-- (NSProgress *)progress { return nil; }
+- (NSProgress *)progress { return _progress; }
 
 - (void)setState:(UIDocumentState)state {
     if (state == _state) return;
@@ -72,14 +73,30 @@
     [[NSNotificationCenter defaultCenter] postNotificationName:UIDocumentStateChangedNotification object:self];
 }
 
+// Shows or hides the progress of the file's reading or writing, in the state too.
+- (void)setShowsProgress:(BOOL)shows {
+    _progress = shows ? [NSProgress discreteProgressWithTotalUnitCount:1] : nil;
+    [self setState:shows ? _state | UIDocumentStateProgressAvailable : _state & ~UIDocumentStateProgressAvailable];
+}
+
 // MARK: Opening and closing
 
+// Reads from a file in the document's queue, then goes on in the main queue.
+- (void)read:(NSURL *)url then:(void (^)(BOOL read, NSError *error))finish {
+    [_queue addOperationWithBlock:^{
+        NSError *error = nil;
+        BOOL read = [self readFromURL:url error:&error];
+        dispatch_async(dispatch_get_main_queue(), ^{ finish(read, error); });
+    }];
+}
+
+// QUIRK: a file is read and written in the document's own queue, its contents are made before the call to save returns and loaded in
+// the main queue, and the state shows a progress meanwhile. A document that reverts shows disabled editing until it has. Observed on
+// Mac Catalyst 27.0, pinned by testDocumentFileAccess.
 // QUIRK: a document whose file cannot be read stays closed and shows a saving error, which a later save does
 // not clear; observed on Mac Catalyst 27.0, pinned by testDocument.
 - (void)openWithCompletionHandler:(void (^)(BOOL))completionHandler {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        NSError *error = nil;
-        BOOL read = [self readFromURL:self->_url error:&error];
+    [self read:_url then:^(BOOL read, NSError *error) {
         if (read) {
             self->_name = self->_url.URLByDeletingPathExtension.lastPathComponent;
             self->_changes = 0;
@@ -90,7 +107,7 @@
             if (error) [self handleError:error userInteractionPermitted:YES];
         }
         if (completionHandler) completionHandler(read);
-    });
+    }];
 }
 
 - (void)closeWithCompletionHandler:(void (^)(BOOL))completionHandler {
@@ -101,9 +118,8 @@
 }
 
 - (void)revertToContentsOfURL:(NSURL *)url completionHandler:(void (^)(BOOL))completionHandler {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        NSError *error = nil;
-        BOOL read = [self readFromURL:url error:&error];
+    [self setState:_state | UIDocumentStateEditingDisabled];
+    [self read:url then:^(BOOL read, NSError *error) {
         if (read) {
             self->_url = [url copy];
             [self updateChangeCount:UIDocumentChangeCleared];
@@ -112,8 +128,9 @@
         } else if (error) {
             [self handleError:error userInteractionPermitted:YES];
         }
+        [self setState:self->_state & ~UIDocumentStateEditingDisabled];
         if (completionHandler) completionHandler(read);
-    });
+    }];
 }
 
 - (void)readModificationDate {
@@ -144,19 +161,26 @@
         contents = [NSData dataWithContentsOfURL:url options:0 error:outError];
     }
     if (!contents) return NO;
-    return [self loadFromContents:contents ofType:self.fileType error:outError];
+    if (NSThread.isMainThread) return [self loadFromContents:contents ofType:self.fileType error:outError];
+    __block BOOL loaded = NO;
+    __block NSError *error = nil;
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        NSError *failure = nil;
+        [self setShowsProgress:YES];
+        loaded = [self loadFromContents:contents ofType:self.fileType error:&failure];
+        error = failure;
+        [self setShowsProgress:NO];
+    });
+    if (outError) *outError = error;
+    return loaded;
 }
 
 - (void)saveToURL:(NSURL *)url forSaveOperation:(UIDocumentSaveOperation)saveOperation completionHandler:(void (^)(BOOL))completionHandler {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        id token = [self changeCountTokenForSaveOperation:saveOperation];
-        NSError *error = nil;
-        BOOL saved = NO;
-        id contents = [self contentsForType:self.savingFileType ?: @"public.data" error:&error];
-        if (contents) {
-            NSDictionary *attributes = [self fileAttributesToWriteToURL:url forSaveOperation:saveOperation error:&error];
-            saved = [self writeContents:contents andAttributes:attributes safelyToURL:url forSaveOperation:saveOperation error:&error];
-        }
+    id token = [self changeCountTokenForSaveOperation:saveOperation];
+    NSError *failure = nil;
+    id contents = [self contentsForType:self.savingFileType ?: @"public.data" error:&failure];
+    NSDictionary *attributes = contents ? [self fileAttributesToWriteToURL:url forSaveOperation:saveOperation error:&failure] : nil;
+    void (^finish)(BOOL, NSError *) = ^(BOOL saved, NSError *error) {
         if (saved) {
             self->_url = [url copy];
             self->_name = url.URLByDeletingPathExtension.lastPathComponent;
@@ -168,7 +192,20 @@
             if (error) [self handleError:error userInteractionPermitted:YES];
         }
         if (completionHandler) completionHandler(saved);
-    });
+    };
+    if (!contents) {
+        dispatch_async(dispatch_get_main_queue(), ^{ finish(NO, failure); });
+        return;
+    }
+    [_queue addOperationWithBlock:^{
+        dispatch_sync(dispatch_get_main_queue(), ^{ [self setShowsProgress:YES]; });
+        NSError *error = nil;
+        BOOL saved = [self writeContents:contents andAttributes:attributes safelyToURL:url forSaveOperation:saveOperation error:&error];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self setShowsProgress:NO];
+            finish(saved, error);
+        });
+    }];
 }
 
 - (void)autosaveWithCompletionHandler:(void (^)(BOOL))completionHandler {
@@ -250,7 +287,7 @@
 }
 
 - (void)updateChangeCountWithToken:(id)changeCountToken forSaveOperation:(UIDocumentSaveOperation)saveOperation {
-    if ([changeCountToken isEqual:@(_changes)]) [self updateChangeCount:UIDocumentChangeCleared];
+    if ([changeCountToken isEqual:@(_changes)]) _changes = 0;
 }
 
 // MARK: Access and errors
