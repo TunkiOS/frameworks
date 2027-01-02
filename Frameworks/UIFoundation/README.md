@@ -25,7 +25,7 @@ through that public API.
 | `NSParagraphStyle`, `NSMutableParagraphStyle` | every property, the twelve default tab stops, copying, equality, description, archiving |
 | `NSTextTab` | alignment, location, options, the older stop types, column terminators, description, archiving |
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
-| `NSStringDrawingContext` | the smallest scale allowed, and the scale and bounds of the last measuring or drawing |
+| `NSStringDrawingContext` | the smallest scale allowed, the scale and bounds of the last measuring or drawing, and the sixteen properties private to the system that SwiftUICore sets and reads (kept, not acted on) |
 | `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
 | `NSAdaptiveImageGlyphAttributeName` | the one constant kept here, since SwiftUICore links it (see below) |
 | `NSTextGraphicsContextProvider` | private to the system; the class that answers for colors and contexts, named once in a process, and making a context the current one |
@@ -105,6 +105,11 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
   the rest) stay in AppKit and UIKit too, but for
   `NSAdaptiveImageGlyphAttributeName`, which SwiftUICore links and which is
   here for it. Both kits re-export it.
+- No measuring reads what a drawing context is asked for below its public
+  interface (baselines, a line count, a line limit, a kept layout) or writes
+  those results: the properties hold what they are set to. On the system a
+  measuring fills them in, so text SwiftUICore measures here has no
+  baselines and no line count.
 - String drawing in this repository's kits does not ask
   `NSTextGraphicsContextProvider` for its contexts. The color class it falls
   back to was observed on macOS and Mac Catalyst (`NSColor` in both), not on
