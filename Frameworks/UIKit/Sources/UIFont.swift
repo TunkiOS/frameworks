@@ -15,48 +15,58 @@ extension UIFont {
 
     /// The regular system font.
     @objc(systemFontOfSize:) class func systemFont(ofSize fontSize: CGFloat) -> UIFont {
-        make(name: FontTable.systemName(weight: 0), size: fontSize)
+        bridged(SystemFonts.font(.system, size: fontSize))
     }
 
     /// The bold system font.
     @objc(boldSystemFontOfSize:) class func boldSystemFont(ofSize fontSize: CGFloat) -> UIFont {
-        make(name: FontTable.systemName(weight: 0.4), size: fontSize)
+        bridged(SystemFonts.font(.emphasizedSystem, size: fontSize))
     }
 
     /// The italic system font.
     @objc(italicSystemFontOfSize:) class func italicSystemFont(ofSize fontSize: CGFloat) -> UIFont {
-        make(name: FontTable.systemName(weight: 0, italic: true), size: fontSize)
+        bridged(CTFontCreateWithName(".AppleSystemUIFontItalic" as CFString, fontSize, nil))
     }
 
-    /// The system font at the weight nearest to the one asked for.
+    /// The system font at a weight.
     @objc(systemFontOfSize:weight:) class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont {
-        make(name: FontTable.systemName(weight: weight.rawValue), size: fontSize)
+        bridged(SystemFonts.font(size: fontSize, weight: weight.rawValue))
     }
 
-    /// The fixed-width system font at the weight nearest to the one asked for.
+    /// The fixed-width system font at a weight; it has those from light to heavy.
     @objc(monospacedSystemFontOfSize:weight:) class func monospacedSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont {
-        make(name: FontTable.monospacedName(weight: weight.rawValue), size: fontSize)
+        bridged(SystemFonts.monospaced(size: fontSize, weight: weight.rawValue))
     }
 
-    /// A known font, or an installed one, by its exact name; nil for a name nobody knows.
+    /// The font Core Text finds for a name; nil where it finds none.
+    ///
+    /// QUIRK: besides a font's own name, the name of a family gives the family's regular font and a full name such as
+    /// `Arial Bold` its font, in large letters or small. A name that begins with a dot is nobody's: it gives Times New
+    /// Roman, the system fonts' own names too (`.SFNS-Regular`, `.SFUI-Bold`), but for those that begin with
+    /// `.AppleSystemUIFont`, which give the system font they name or nil. Observed with 90 names on Mac Catalyst 27.0,
+    /// pinned by runNamedFontTests.
     @objc(_compatFontWithName:size:) private class func compatFont(name fontName: String, size fontSize: CGFloat) -> UIFont? {
-        if FontTable.knows(fontName) { return make(name: fontName, size: fontSize) }
-        guard !fontName.isEmpty, !fontName.hasPrefix(".") || fontName.hasPrefix(".SFNS-") else { return nil }
-        let font = CTFontCreateWithName(fontName as CFString, fontSize, nil)
-        return CTFontCopyPostScriptName(font) as String == fontName ? bridged(font) : nil
+        guard !fontName.isEmpty else { return nil }
+        let named = CTFontDescriptorCreateWithNameAndSize(fontName as CFString, fontSize)
+        // Core Text makes a font for any name; only a match that has to have the name tells whether there is one.
+        if CTFontDescriptorCreateMatchingFontDescriptor(named, [kCTFontNameAttribute] as NSSet) != nil {
+            return bridged(CTFontCreateWithName(fontName as CFString, fontSize, nil))
+        }
+        // A design of the system font, which Core Text knows as a family.
+        let faces = ["Monospaced": "Regular", "Rounded": "Regular", "Serif": "Regular", "Compact": "Light"]
+        return faces.first { ".AppleSystemUIFont" + $0.key == fontName }.map { _, face in
+            bridged(CTFontCreateWithName("\(fontName)-\(face)" as CFString, fontSize, nil))
+        }
     }
 
-
-    /// The system font at the weight nearest to the one asked for, narrowed or widened.
+    /// The system font at a weight, narrowed or widened.
     @objc(systemFontOfSize:weight:width:) class func systemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight, width: UIFont.Width) -> UIFont {
-        let font = make(name: FontTable.systemName(weight: weight.rawValue), size: fontSize)
-        font.record.width = width.rawValue
-        return font
+        bridged(SystemFonts.font(size: fontSize, weight: weight.rawValue, width: width.rawValue))
     }
 
-    /// The system font at a weight; its digits are all as wide as each other, as the system font's already are here.
+    /// The system font at a weight, with digits that are all as wide as each other.
     @objc(monospacedDigitSystemFontOfSize:weight:) class func monospacedDigitSystemFont(ofSize fontSize: CGFloat, weight: UIFont.Weight) -> UIFont {
-        make(name: FontTable.systemName(weight: weight.rawValue), size: fontSize)
+        bridged(SystemFonts.withEvenDigits(SystemFonts.font(size: fontSize, weight: weight.rawValue)))
     }
 
     /// The font of a text style at the default text size.
@@ -69,59 +79,57 @@ extension UIFont {
     class func preferredFont(forTextStyle style: UIFont.TextStyle, compatibleWith traitCollection: UITraitCollection?) -> UIFont {
         let textStyle = DynamicTextStyle(rawValue: style.rawValue) ?? .body
         let category = ContentSizes.category(of: traitCollection)
-        let font = make(name: FontTable.systemName(weight: CGFloat(textStyle.weight)), size: CGFloat(textStyle.pointSize(in: category)))
-        font.record.textStyle = textStyle
-        font.record.category = category
-        return font
+        return make(StyledFont(form: TextStyleForm(textStyle), category: category), size: CGFloat(textStyle.pointSize(in: category)))
     }
 
-    /// The font a descriptor describes: a text style's, the system font's in a weight and slant, or a named font
-    /// (Helvetica when the name is unknown), at the size given, else the descriptor's, else 12 points.
+    /// The font a descriptor describes, at the size given, else the descriptor's, else 12 points; Helvetica where its
+    /// attributes find none.
     /// QUIRK: a descriptor with no size makes a 12-point font, and one naming no known font makes Helvetica; observed on
     /// Mac Catalyst 27.0, pinned by TextTests.
     @objc(_compatFontWithDescriptor:size:) private class func compatFont(descriptor: UIFontDescriptor, size pointSize: CGFloat) -> UIFont {
-        if let own = descriptor.values.coreText { return bridged(CTFontCreateWithFontDescriptor(own, pointSize, nil)) }
-        let attributes = descriptor.fontAttributes
-        let described = (attributes[UIFontDescriptor.AttributeName(rawValue: "NSFontSizeAttribute")] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
-        let size = pointSize > 0 ? pointSize : described > 0 ? described : 12
-        let resolved = FontDescriptions.resolve(attributes)
-        let font = make(name: resolved.name, size: size)
-        font.record.textStyle = resolved.textStyle
-        return font
+        if let styled = descriptor.styledFont {
+            let described = descriptor.pointSize
+            return make(styled, size: pointSize > 0 ? pointSize : described > 0 ? described : CGFloat(styled.form.style.pointSize(in: styled.category)))
+        }
+        return bridged(descriptor.coreTextFont(size: pointSize))
     }
 
     /// The descriptor of the font: its name or the system usage it stands for, and its size.
     @objc var fontDescriptor: UIFontDescriptor {
-        if record.isCoreTexts { return .bridged(CTFontCopyFontDescriptor(coreTextFont)) }
-        return UIFontDescriptor(fontAttributes: FontDescriptions.attributes(name: record.name, size: record.size, textStyle: record.textStyle,
-                                                                     category: record.category))
+        guard !record.isCoreTexts, let style = record.style else { return .bridged(CTFontCopyFontDescriptor(coreTextFont)) }
+        return UIFontDescriptor(fontAttributes: FontDescriptions.attributes(of: style, size: record.size))
     }
 
-    /// Reads a font from its name and size; the system font when the name is the system's or missing.
+    /// Reads a font from its descriptor, or from its name and size where there is none; the system font when the name
+    /// is the system's, missing or unknown.
     @objc(initWithCoder:) public required init?(coder: NSCoder) {
         super.init()
-        let size = coder.decodeDouble(forKey: "UIFontPointSize")
-        record.size = size > 0 ? CGFloat(size) : 17
+        let size = coder.decodeDouble(forKey: "UIFontPointSize"), wanted = size > 0 ? CGFloat(size) : 17
         let name = coder.decodeObject(of: NSString.self, forKey: "UIFontName") as String?
-        if let name, FontTable.knows(name) {
-            record.name = name
-        } else if let name, let font = UIFont(name: name, size: record.size) {
-            record.name = name
-            record.hold(font.coreTextFont)
+        let descriptor = coder.decodeObject(of: UIFontDescriptor.self, forKey: "UIFontDescriptor")
+        if let descriptor, descriptor.namesFont {
+            become(UIFont(descriptor: descriptor, size: wanted))
+        } else if let name, let face = FontTable.systemFace(of: name) {
+            become(.bridged(FontTable.coreTextFont(name: face, size: wanted)))
+        } else if let name, !name.hasPrefix("."), let font = UIFont(name: name, size: wanted) {
+            become(font)
         } else {
             let bold = coder.decodeInteger(forKey: "UIFontTraits") & 2 != 0 || name?.contains("Bold") == true
-            record.name = FontTable.systemName(weight: bold ? 0.4 : 0)
+            become(bold ? .boldSystemFont(ofSize: wanted) : .systemFont(ofSize: wanted))
         }
-        if let style = coder.decodeObject(of: NSString.self, forKey: "UIIBTextStyle") as String? { record.textStyle = DynamicTextStyle(rawValue: style) }
+        if record.style == nil, let style = coder.decodeObject(of: NSString.self, forKey: "UIIBTextStyle") as String? {
+            record.style = TextStyleForm(named: style).map { StyledFont(form: $0) }
+        }
     }
 
     /// Fonts archive securely.
     @objc class var supportsSecureCoding: Bool { true }
 
-    /// Writes the name, size and text style.
+    /// Writes the descriptor, and the name, size and text style.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         coder.encode(record.name as NSString, forKey: "UIFontName")
         coder.encode(Double(record.size), forKey: "UIFontPointSize")
+        coder.encode(fontDescriptor, forKey: "UIFontDescriptor")
         if record.name.hasPrefix(".") { coder.encode(true, forKey: "UISystemFont") }
         if let style = record.textStyle { coder.encode(style.rawValue as NSString, forKey: "UIIBTextStyle") }
     }
@@ -129,18 +137,16 @@ extension UIFont {
     /// The same font at another size.
     @objc(fontWithSize:) func withSize(_ fontSize: CGFloat) -> UIFont {
         if record.isCoreTexts {
+            let descriptor = fontDescriptor
+            if let font = descriptor.systemFontWithTraits(size: fontSize) { return .bridged(font) }
             // The matrix goes with the font, so what it adds to the size is taken off first.
             let height = abs(CTFontGetMatrix(coreTextFont).d)
             return .bridged(CTFontCreateCopyWithAttributes(coreTextFont, height > 0 ? fontSize / height : fontSize, nil, nil))
         }
-        let font = UIFont.make(name: record.name, size: fontSize)
-        font.record.width = record.width
         // QUIRK: a text style's font at another size is still that style's: it reports the style's leading in
         // proportion and an unrounded line height; observed with `withSize(_:)` on the fonts of 13 text styles on Mac
         // Catalyst 27.0, pinned by FontMetricsTests.
-        font.record.textStyle = record.textStyle
-        font.record.category = record.category
-        return font
+        return record.style.map { UIFont.make($0, size: fontSize) } ?? .systemFont(ofSize: fontSize)
     }
 
     // MARK: Standard sizes
@@ -148,12 +154,16 @@ extension UIFont {
 
     // MARK: Families
 
-    /// The known families, in alphabetical order.
-    @objc class var familyNames: [String] { FontTable.families.keys.sorted() }
+    /// The families of the installed fonts, but for the system's own, whose names begin with a dot.
+    @objc class var familyNames: [String] {
+        (CTFontManagerCopyAvailableFontFamilyNames() as? [String] ?? []).filter { !$0.hasPrefix(".") }
+    }
 
-    /// The names of the fonts in a family; none for a family nobody knows.
+    /// The names of the fonts in a family, in large letters or small; none for a family nobody knows.
     @objc(fontNamesForFamilyName:) class func fontNames(forFamilyName familyName: String) -> [String] {
-        FontTable.families[familyName] ?? []
+        let family = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: familyName] as CFDictionary)
+        let found = CTFontDescriptorCreateMatchingFontDescriptors(family, [kCTFontFamilyNameAttribute] as NSSet) as? [CTFontDescriptor] ?? []
+        return found.compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }
     }
 
     // MARK: Description
@@ -161,7 +171,7 @@ extension UIFont {
     /// The font's name.
     @objc var fontName: String { record.name }
     /// The family the name belongs to.
-    @objc var familyName: String { record.isCoreTexts ? CTFontCopyFamilyName(coreTextFont) as String : FontTable.family(of: record.name) }
+    @objc var familyName: String { CTFontCopyFamilyName(coreTextFont) as String }
     /// The size in points.
     @objc var pointSize: CGFloat { record.size }
     /// How far the tallest letters rise above the baseline, from the typeface's own metrics.
@@ -173,11 +183,12 @@ extension UIFont {
     /// The height of a small letter such as x.
     @objc var xHeight: CGFloat { record.metrics.xHeight }
     /// The space the typeface asks between lines; for a text style's font, what the style's distance between baselines
-    /// leaves beyond the rise and the fall (see `DynamicTextStyle.leading(ascent:descent:size:)`).
+    /// leaves beyond the rise and the fall (see `TextStyleForm.leading(ascent:descent:size:)`). A style's font that
+    /// Core Text made has the leading already.
     @objc var leading: CGFloat {
         let metrics = record.metrics
-        guard let style = record.textStyle else { return metrics.leading }
-        return CGFloat(style.leading(ascent: Double(metrics.ascent), descent: Double(metrics.descent), size: Double(record.size)))
+        guard let style = record.style, !record.isCoreTexts else { return metrics.leading }
+        return CGFloat(style.form.leading(ascent: Double(metrics.ascent), descent: Double(metrics.descent), size: Double(record.size)))
     }
     /// The height of a line of the font: the rise and the fall, each rounded to a whole point, or as they are for a
     /// text style's font; the leading is left out (see `LineMetrics.fontLineHeight(ascent:descent:isTextStyle:)`).
@@ -185,12 +196,17 @@ extension UIFont {
         CGFloat(LineMetrics.fontLineHeight(ascent: Double(ascender), descent: Double(-descender), isTextStyle: record.textStyle != nil))
     }
 
-    /// Fonts are the same when name and size are; one of Core Text's equals a font whose Core Text font equals it.
+    /// Fonts are the same when Core Text's are, and made for the same text style.
     @objc(isEqual:) public override func isEqual(_ other: Any?) -> Bool {
         guard let other = other as? UIFont else { return false }
         if other === self { return true }
-        if record.isCoreTexts || other.record.isCoreTexts { return CFEqual(coreTextFont, other.coreTextFont) }
-        return (other.record.name == record.name && other.record.size == record.size)
+        if record.isCoreTexts && other.record.isCoreTexts {
+            // Core Text tells a system font made by its name from one made by its use, though both are described alike.
+            func described(_ font: CTFont) -> CFDictionary { CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(font)) }
+            return CFEqual(coreTextFont, other.coreTextFont) || CFEqual(described(coreTextFont), described(other.coreTextFont))
+        }
+        guard let style = record.style, let others = other.record.style, !record.isCoreTexts, !other.record.isCoreTexts else { return false }
+        return other.record.size == record.size && style.form == others.form && CFEqual(coreTextFont, other.coreTextFont)
     }
 
     /// Agrees with equality: equal fonts may have different names, as the system font has here and in Core Text.
@@ -274,10 +290,28 @@ extension UIFont {
         return line
     }
 
+    /// Takes another font's values, while this one is being read.
+    @nonobjc private func become(_ other: UIFont) {
+        record.name = other.record.name
+        record.size = other.record.size
+        record.style = other.record.style
+        if other.record.isCoreTexts { record.hold(other.coreTextFont) }
+    }
+
+    /// A font that is called by a name, and has the size.
     @nonobjc class func make(name: String, size: CGFloat) -> UIFont {
         let font = UIFont()
         font.record.name = name
         font.record.size = size
+        return font
+    }
+
+    /// A text style's font, which is named as the font of its file is on a phone.
+    @nonobjc class func make(_ style: StyledFont, size: CGFloat) -> UIFont {
+        let name = style.isPlain ? FontTable.systemName(weight: CGFloat(style.form.weight)) + (style.form.isItalic ? "Italic" : "")
+            : FontTable.phoneFileName(of: CTFontCopyPostScriptName(style.coreTextFont(size: size)) as String)
+        let font = make(name: name, size: size)
+        font.record.style = style
         return font
     }
 }
@@ -290,12 +324,9 @@ extension UIFont {
 final class FontRecord: @unchecked Sendable {
     var name = ""
     var size: CGFloat = 0
-    /// The width of a system font, 0 for standard.
-    var width: CGFloat = 0
-    /// The text style the font was made for, if any.
-    var textStyle: DynamicTextStyle?
-    /// The text size it was made for.
-    var category = ContentSizeCategory.large
+    /// The text style's font it is, if it is one.
+    var style: StyledFont?
+    var textStyle: DynamicTextStyle? { style?.form.style }
 
     /// The vertical measures of a font, in points.
     struct Metrics {
@@ -326,7 +357,8 @@ final class FontRecord: @unchecked Sendable {
     /// The Core Text font of the name and size.
     var coreText: CTFont {
         if let known = CoreTextBridge.lock.withLock({ madeFont }) { return known }
-        let made = CoreTextBridge.font(CoreTextBridge.held(FontTable.coreTextFont(name: name, size: size), by: "_coreTextFont"))
+        let found = style?.coreTextFont(size: size) ?? FontTable.coreTextFont(name: name, size: size)
+        let made = CoreTextBridge.font(CoreTextBridge.held(found, by: "_coreTextFont"))
         return CoreTextBridge.lock.withLock {
             if let known = madeFont { return known }
             madeFont = made
@@ -342,7 +374,41 @@ final class FontRecord: @unchecked Sendable {
     #endif
 }
 
-/// The fonts that can be named: the system's, in each weight, and a few classic families.
+/// A text style's font: its form, the text size it was made for, and what a descriptor adds to it.
+struct StyledFont: @unchecked Sendable {
+    var form: TextStyleForm
+    var category = ContentSizeCategory.large
+    /// Traits beside the form's: a design, a weight.
+    var traits: [String: Any] = [:]
+    /// Other attributes, such as settings of the typeface's features.
+    var others: [UIFontDescriptor.AttributeName: Any] = [:]
+
+    /// Whether nothing is added to the form, and it has the usual width.
+    var isPlain: Bool { traits.isEmpty && others.isEmpty && !form.isNarrow }
+
+    /// The Core Text font: the system's in the form's weight, width and slant.
+    func coreTextFont(size: CGFloat) -> CTFont {
+        let weight = (traits[kCTFontWeightTrait as String] as? NSNumber)?.doubleValue ?? form.weight
+        let design = (traits["NSCTFontUIFontDesignTrait"] as? String).map(SystemFontForm.Design.init(trait:))
+        var font: CTFont
+        if form.isItalic, design != .rounded {
+            font = SystemFonts.italic(size: size, weight: CGFloat(weight), design: design ?? .text)
+        } else if form.isNarrow {
+            font = CTFontCreateWithName(SystemFontForm(.narrow, weight: .init(value: weight)).faceName as CFString, size, nil)
+        } else {
+            font = SystemFonts.font(size: size, weight: CGFloat(form.weight))
+            if !traits.isEmpty {
+                var wanted = traits
+                wanted[kCTFontWeightTrait as String] = weight
+                font = CTFontCreateCopyWithAttributes(font, size, nil, CTFontDescriptorCreateWithAttributes([kCTFontTraitsAttribute: wanted] as CFDictionary))
+            }
+        }
+        guard !others.isEmpty else { return font }
+        return CTFontCreateCopyWithAttributes(font, size, nil, CTFontDescriptorCreateWithAttributes(UIFontDescriptor.plain(others) as CFDictionary))
+    }
+}
+
+/// The names of the system font's weights and slants: `.SFUI-Regular`, `.SFUI-BoldItalic` and so on.
 enum FontTable {
     static let weights: [(limit: CGFloat, word: String)] = [
         (-0.7, "Ultralight"), (-0.5, "Thin"), (-0.2, "Light"), (0.115, "Regular"),
@@ -353,61 +419,82 @@ enum FontTable {
         weights.first { weight < $0.limit }?.word ?? "Black"
     }
 
-    static func systemName(weight: CGFloat, italic: Bool = false) -> String {
-        ".SFUI-" + word(for: weight) + (italic ? "Italic" : "")
+    /// The name a phone gives the system font's file where a Mac says `.SFNS`.
+    static func phoneName(of name: String) -> String { name.hasPrefix(".SFNS-") ? ".SFUI-" + name.dropFirst(6) : name }
+
+    /// The name of the file's font for a text style's one in a design, where Core Text answers the system font's face.
+    static func phoneFileName(of name: String) -> String {
+        for (face, file) in [(".AppleSystemUIFontRounded-", ".SFUIRounded-"), (".AppleSystemUIFontMonospaced-", ".SFUIMono-")] where name.hasPrefix(face) {
+            return file + name.dropFirst(face.count)
+        }
+        return phoneName(of: name)
     }
 
-    static func monospacedName(weight: CGFloat) -> String { ".SFNSMono-" + word(for: weight) }
+    static func systemName(weight: CGFloat) -> String { ".SFUI-" + word(for: weight) }
 
-    static let system = ".AppleSystemUIFont"
-    static let monospaced = ".AppleSystemUIFontMonospaced"
+    /// What Core Text calls a weight, as its weight trait.
+    private static let values: [String: CGFloat] = ["Ultralight": -0.8, "Thin": -0.6, "Light": -0.4, "Regular": 0, "Medium": 0.23,
+                                                    "Semibold": 0.3, "Bold": 0.4, "Heavy": 0.56, "Black": 0.62]
 
-    static let families: [String: [String]] = {
-        var table: [String: [String]] = [
-            "Helvetica": ["Helvetica", "Helvetica-Bold", "Helvetica-BoldOblique", "Helvetica-Light", "Helvetica-Oblique"],
-            "Courier": ["Courier", "Courier-Bold", "Courier-BoldOblique", "Courier-Oblique"],
-            "Times New Roman": ["TimesNewRomanPS-BoldItalicMT", "TimesNewRomanPS-BoldMT", "TimesNewRomanPS-ItalicMT", "TimesNewRomanPSMT"],
-        ]
-        table[system] = weights.map { systemName(weight: $0.limit - 0.01) } + [systemName(weight: 1), systemName(weight: 0, italic: true)]
-        table[monospaced] = (weights.map { $0.limit - 0.01 } + [1]).map { monospacedName(weight: $0) }
-        return table
-    }()
+    /// The weight each name's word stands for.
+    static func weight(of word: String) -> CGFloat { values[word] ?? 0 }
 
-    #if canImport(CoreText)
-    /// The weight each name's word stands for, as Core Text's weight trait.
-    static func weight(of word: String) -> CGFloat {
-        let values: [String: CGFloat] = ["Ultralight": -0.8, "Thin": -0.6, "Light": -0.4, "Regular": 0, "Medium": 0.23,
-                                         "Semibold": 0.3, "Bold": 0.4, "Heavy": 0.56, "Black": 0.62]
-        return values[word] ?? 0
+    /// The name of the system font that an archive names, in the forms the system has used: `.SFUI-Bold`,
+    /// `.SFNS-Bold`, `.SFNSMono-Bold` and `.AppleSystemUIFont`; nil for any other name.
+    static func systemFace(of name: String) -> String? {
+        if name.hasPrefix(".SFUI-") || name.hasPrefix(".SFNS-") {
+            let word = String(name.dropFirst(6)), upright = word.hasSuffix("Italic") ? String(word.dropLast(6)) : word
+            return values[upright] == nil ? nil : ".SFUI-" + word
+        }
+        if name.hasPrefix(".SFNSMono-") { return SystemFonts.monospacedPrefix + name.dropFirst(10) }
+        return name.hasPrefix(".AppleSystemUIFont") ? name : nil
     }
 
-    /// A Core Text font for a name: the system font in a weight, the monospaced one, or a named font.
+    /// The Core Text font of a system font's name, or of any other.
     static func coreTextFont(name: String, size: CGFloat) -> CTFont {
-        if name.hasPrefix(".SFUI-") {
-            var word = String(name.dropFirst(6))
-            let italic = word.hasSuffix("Italic")
-            if italic { word = String(word.dropLast(6)) }
-            var font = CTFontCreateUIFontForLanguage(.system, size, nil) ?? CTFontCreateWithName("Helvetica" as CFString, size, nil)
-            let weight = weight(of: word)
-            if weight != 0 {
-                let traits: [CFString: Any] = [kCTFontWeightTrait: weight]
-                let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontTraitsAttribute: traits] as CFDictionary)
-                font = CTFontCreateCopyWithAttributes(font, size, nil, descriptor)
-            }
-            if italic, let slanted = CTFontCreateCopyWithSymbolicTraits(font, size, nil, .italicTrait, .italicTrait) { font = slanted }
-            return font
-        }
-        if name.hasPrefix(".SFNSMono-") {
-            return CTFontCreateWithName((monospaced + "-" + String(name.dropFirst(10))) as CFString, size, nil)
-        }
-        return CTFontCreateWithName(name as CFString, size, nil)
+        guard name.hasPrefix(".SFUI-") else { return CTFontCreateWithName(name as CFString, size, nil) }
+        var word = String(name.dropFirst(6))
+        let italic = word.hasSuffix("Italic")
+        if italic { word = String(word.dropLast(6)) }
+        let weight = weight(of: word)
+        return italic ? SystemFonts.italic(size: size, weight: weight) : SystemFonts.font(size: size, weight: weight)
     }
-    #endif
+}
 
-    static func knows(_ name: String) -> Bool { families.values.contains { $0.contains(name) } }
+/// Core Text's fonts for the system font's weights, widths and kinds.
+enum SystemFonts {
+    static let monospacedPrefix = ".AppleSystemUIFontMonospaced-"
 
-    static func family(of name: String) -> String {
-        families.first { $0.value.contains(name) }?.key ?? name
+    static func font(_ type: CTFontUIFontType, size: CGFloat) -> CTFont {
+        CTFontCreateUIFontForLanguage(type, size, nil) ?? CTFontCreateWithName("Helvetica" as CFString, size, nil)
+    }
+
+    /// The system font in a weight and a width, both on Core Text's scale of -1 to 1 where 0 is the usual.
+    static func font(size: CGFloat, weight: CGFloat, width: CGFloat = 0) -> CTFont {
+        let font = self.font(.system, size: size)
+        var traits: [CFString: Any] = [:]
+        if weight != 0 { traits[kCTFontWeightTrait] = weight }
+        if width != 0 { traits[kCTFontWidthTrait] = width }
+        guard !traits.isEmpty else { return font }
+        return CTFontCreateCopyWithAttributes(font, size, nil, CTFontDescriptorCreateWithAttributes([kCTFontTraitsAttribute: traits] as CFDictionary))
+    }
+
+    /// The slanted system font in a weight and a design that has one.
+    static func italic(size: CGFloat, weight: CGFloat, design: SystemFontForm.Design = .text) -> CTFont {
+        CTFontCreateWithName(SystemFontForm(design, weight: .init(value: Double(weight)), isItalic: true).faceName as CFString, size, nil)
+    }
+
+    /// The fixed-width system font, which has the weights from light to heavy.
+    static func monospaced(size: CGFloat, weight: CGFloat) -> CTFont {
+        let word = FontTable.word(for: min(max(weight, -0.4), 0.56))
+        return CTFontCreateWithName((monospacedPrefix + word) as CFString, size, nil)
+    }
+
+    /// A font with digits that are all as wide as each other: the first choice of Apple's feature 6, number spacing.
+    static func withEvenDigits(_ font: CTFont) -> CTFont {
+        let setting: [CFString: Any] = [kCTFontFeatureTypeIdentifierKey: 6, kCTFontFeatureSelectorIdentifierKey: 0]
+        let descriptor = CTFontDescriptorCreateWithAttributes([kCTFontFeatureSettingsAttribute: [setting]] as CFDictionary)
+        return CTFontCreateCopyWithAttributes(font, CTFontGetSize(font), nil, descriptor)
     }
 }
 
