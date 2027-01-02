@@ -93,7 +93,8 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     `kNavCtlBrowserSelectAll`), the name field
     (`kNavCtlGetEditFileName`, `kNavCtlSetEditFileName`,
     `kNavCtlSelectEditFileName`), `kNavCtlNewFolder`,
-    `kNavCtlIsPreviewShowing`, which is always false, and
+    `kNavCtlIsPreviewShowing`, which says whether the dialog has a
+    preview area, and
     `kNavCtlSetActionState`, which keeps the default button from ending
     the dialog.
   - A program's own items. Before a file dialog's window is made its
@@ -108,6 +109,13 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     `kNavCtlGetFirstControlID` gives the number of the first of them;
     `kNavCtlAddControl` takes a control the program made in the window
     itself. A press of the mouse in the area is passed on as
+    `kNavCBEvent`.
+  - A program's previews. A dialog that opens files, given a preview
+    procedure and options that allow previews, has a preview area beside
+    its list, 145 wide and as high as the list. When one file is
+    selected the procedure is called with the file, as a list of one, in
+    the record's event data, and the area in `previewRect`, and draws in
+    the window. A press of the mouse in the area is passed on as
     `kNavCBEvent`.
   - `NavDialogGetReply` gives a file dialog's selection as FSRefs. For a
     Save dialog that is the folder to save in, with the name as a CFString
@@ -150,9 +158,13 @@ These aren't confirmed against a Mac:
   readable, writeable unless locked, and neither shared nor mounted, and
   that no fork is said to be open. A size over 4 GB is given as the most
   the field holds.
-- That the event and preview procedures of the file dialogs aren't called
-  while the window is up, and that the dialogs show no preview, no
-  Favorites or Recent menus and no Show pop-up.
+- That the dialogs draw no preview of their own, so that one with no
+  preview procedure has no preview area, and that the user can't hide
+  the area: `kNavCBAdjustPreview` is never sent. Where the area is, that
+  it is cleared and framed before the procedure is called, whatever the
+  procedure answers, and that the procedure is called again when the
+  window is redrawn. That the dialogs have no Favorites or Recent menus
+  and no Show pop-up.
 - Where a dialog starts with no default location: the folder the last file
   dialog of this program was looking at, and the working folder before
   there was one. A default location that is no folder shows the desktop, as
@@ -199,7 +211,8 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-Calling a program's preview procedure. A control added with
+Previews of the dialogs' own, and the previews `NavCreatePreview` would
+store. A control added with
 `kNavCtlAddControl` is the program's to draw and track: the dialog does
 neither for it. `NavCustomControl`'s messages that sort or scroll the
 list, eject a volume or pick a pop-up menu item answer
