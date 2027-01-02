@@ -438,7 +438,7 @@ targets.append(.target(name: "ImageCapture32", path: "Frameworks/ImageCapture/So
 // 32-bit processors (Scripts/build-securityhi-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "SecurityHI32", type: .dynamic, targets: ["SecurityHI32"]))
 targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
-// LaunchServices on Linux has where a file name's extension starts and an OSType's string, over Graphite's rules, and the searches
+// LaunchServices on Linux has where a file name's extension starts, an OSType's string and what an item is shown as, over Graphite's rules, and the searches
 // for an application, with no database of them, for the 32-bit processors (Scripts/build-launchservices-32.sh). On Apple platforms it is the framework's
 // placeholders.
 products.append(.library(name: "LaunchServices32", type: .dynamic, targets: ["LaunchServices32"]))
@@ -657,7 +657,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.16", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.78", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.79", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
