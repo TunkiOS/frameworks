@@ -30,6 +30,7 @@ func checkFonts() {
     checkSystemNames()
     checkDesignNames()
     checkSerifAndRoundedNames()
+    checkCoreNames()
     checkSystemWeights()
     checkSystemWidths()
     checkMonospacedSystemFonts()
@@ -313,6 +314,23 @@ private func checkSystemNames() {
 }
 
 private func fontName(_ font: CTFont) -> String { CTFontCopyPostScriptName(font) as String }
+
+/// The second names of the font of user interfaces: one for each weight, upright and slanted, spelled as the narrower fonts' are.
+/// Observed on macOS 27.0.1.
+private func checkCoreNames() {
+    func name(_ asked: String) -> String { CTFontCopyPostScriptName(CTFontCreateWithName(".AppleSystemUIFontCore\(asked)" as CFString, 14, nil)) as String }
+    for weight in ["Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"] {
+        check(name("-\(weight)") == ".SFNS-\(weight)", "Core-\(weight) is \(name("-\(weight)"))")
+        if weight != "Regular" { check(name("-\(weight)Italic") == ".SFNS-\(weight)Italic", "Core-\(weight)Italic is \(name("-\(weight)Italic"))") }
+    }
+    check(name("-UltraLight") == ".SFNS-Ultralight" && name("-UltraLightItalic") == ".SFNS-UltralightItalic" && name("-Italic") == ".SFNS-RegularItalic")
+    let plain = CTFontCreateWithName(".AppleSystemUIFontCore-Regular" as CFString, 14, nil), system = CTFontCreateUIFontForLanguage(.system, 14, nil)!
+    var character: UniChar = 0x6E, glyph = CGGlyph(0)
+    CTFontGetGlyphsForCharacters(plain, &character, &glyph, 1)
+    check(CTFontGetAdvancesForGlyphs(plain, .default, &glyph, nil, 1) == CTFontGetAdvancesForGlyphs(system, .default, &glyph, nil, 1), "it is the font of user interfaces")
+    // Names it hasn't are of the font that stands in for a hidden one.
+    for other in ["", "-Ultralight", "-RegularItalic", "-Demi", "-Emphasized"] { check(!name(other).hasPrefix(".SFNS"), "Core\(other) is \(name(other))") }
+}
 
 /// The narrower fonts of the system by their names: one for each weight, the lightest spelled with two capitals; the one of small
 /// screens slanted too, and named by "Italic" alone where it is of the regular weight. Observed on macOS 27.0.1.

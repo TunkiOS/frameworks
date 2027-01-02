@@ -136,6 +136,15 @@ public enum SystemRole: Hashable, Sendable {
             self = isCompact ? .compact(weight, isItalic: isItalic) : .condensed(weight)
             return
         }
+        // QUIRK: the font of user interfaces has a second set of names, spelled as the narrower fonts' are, for every weight and slanted
+        // too. Observed on macOS 27.0.1 with CTFontCreateWithName and 26 names; checkCoreNames pins it.
+        if upright.hasPrefix(SystemRole.prefix + "Core-") {
+            let end = String(upright.dropFirst(SystemRole.prefix.count + 5))
+            let weight = end.isEmpty && isItalic ? .regular : end == "UltraLight" ? .ultralight : end == "Ultralight" ? nil : SystemWeight(rawValue: end)
+            guard let weight, !(end == "Regular" && isItalic) else { return nil }
+            self = SystemRole(weight, isItalic: isItalic)
+            return
+        }
         // QUIRK: the font with serifs has six weights, and is named by "Italic" alone where it is slanted and regular. Those with
         // rounded ends have every weight and none that is slanted. Observed on macOS 27.0.1 with CTFontCreateWithName and 104
         // names; checkSerifAndRoundedNames pins it.

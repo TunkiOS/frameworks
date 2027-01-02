@@ -151,6 +151,9 @@ Fonts:
 - A descriptor's `kCTFontOpticalSizeAttribute` doesn't put a font on its axis of
   sizes, and a font of the system that a program put there keeps its name.
 - No font is downloaded or activated, and assets of a bundle have no fonts.
+- A font of user interfaces made by one of its second names
+  (`.AppleSystemUIFontCore-Bold`) says its family is `.AppleSystemUIFont`, where
+  the system's says `.AppleSystemUIFontCore`.
 - Fonts of styles of text have the plain, monospaced and compact designs. The
   rounded, serif and soft ones are drawn in the plain one, the compact ones among
   them in the compact one. A slanted or bold one keeps its style's name, where the
