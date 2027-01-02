@@ -1,6 +1,7 @@
 import CoreGraphics
 internal import CoreTextPrivate
 import Foundation
+import os
 
 /// An attributed string, shaped, with the attributes that its runs give back.
 final class ShapedString {
@@ -10,9 +11,9 @@ final class ShapedString {
     /// Its characters, in UTF-16.
     private let characters: [UInt16]
     /// The attributes of each of the text's parts.
-    private let dictionaries: [NSDictionary]
+    private let dictionaries: Parts<NSDictionary>
     /// The font of each.
-    private let fonts: [NativeFont]
+    private let fonts: Parts<NativeFont>
     /// The ruby beside each, as lines of strings of their own.
     private let rubies: [Int: [Ruby.Place: NativeLine]]
 
@@ -23,11 +24,9 @@ final class ShapedString {
     ///   - isLine: Whether it is for one line of all of it.
     ///   - isKept: Whether the caller keeps the line for the next string like this one.
     init?(_ string: NSAttributedString, level: UInt8? = nil, isLine: Bool = false, isKept: Bool = false) {
-        var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
+        var dictionaries = Parts<NSDictionary>(), fonts = Parts<NativeFont>(), rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
         let whole = string.string as NSString
         // Most strings are of one part.
-        dictionaries.reserveCapacity(1)
-        fonts.reserveCapacity(1)
         pieces.reserveCapacity(1)
         var index = 0
         while index < string.length {
@@ -39,7 +38,8 @@ final class ShapedString {
             guard let font = own.object(kCTFontAttributeName).flatMap(NativeFont.of(object:)) ?? NativeFont.standard else { return nil }
             let part = NSRange(location: index, length: end - index)
             var attributes = AttributedText.Attributes(own, font: font.font, text: { whole.substring(with: part) })
-            if let ruby = own[kCTRubyAnnotationAttributeName] as? NativeRubyAnnotation {
+            // Asked for as the font is: most parts have only that, and nothing is made of what the dictionary gives.
+            if own.count > 1, let ruby = own.object(kCTRubyAnnotationAttributeName) as? NativeRubyAnnotation {
                 let lines = ruby.lines(own, font: font)
                 rubies[pieces.count] = lines
                 attributes.ruby = Ruby(alignment: ruby.alignment, overhang: ruby.overhang, texts: lines.mapValues(\.line))
@@ -51,10 +51,26 @@ final class ShapedString {
         }
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
-        let sized = fonts.map { $0.font }
+        // Only the fonts with lists of their own say anything about what the text is shaped with, and few have one.
+        var sized: [SizedFont] = []
+        for index in 0 ..< fonts.count where !fonts[index].font.cascade.isEmpty { sized.append(fonts[index].font) }
         line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: sized, isKept: isKept) : nil
         text = line?.text ?? AttributedText(units, pieces: pieces, fonts: sized, level: level)
         (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
+    }
+
+    /// What each part of a string has. Most strings are of one part, which is kept in no array.
+    private struct Parts<Element> {
+        private var first: Element?
+        private var others: [Element] = []
+
+        var count: Int { first == nil ? 0 : 1 + others.count }
+
+        subscript(index: Int) -> Element { index == 0 ? first! : others[index - 1] }
+
+        mutating func append(_ element: Element) {
+            if first == nil { first = element } else { others.append(element) }
+        }
     }
 
     /// A short string of one font, and a color at most, with what it was shaped to.
@@ -66,7 +82,7 @@ final class ShapedString {
     }
 
     /// The short strings made into lines of late, each where its text's hash puts it: a program draws the same labels again and again.
-    private static let kept = Guarded([Kept?](repeating: nil, count: 256))
+    private static let kept = OSAllocatedUnfairLock(uncheckedState: (lines: [Kept?](repeating: nil, count: 256), seen: [Int](repeating: 0, count: 256)))
     private static let longestKept = 32
 
     /// A string shaped for one line of all of it, which is the one made before for the same text in the same font.
@@ -79,18 +95,23 @@ final class ShapedString {
         let attributes = found as NSDictionary, font = attributes.object(kCTFontAttributeName)
         let color = attributes.object(kCTForegroundColorAttributeName)
         guard attributes.count == (font == nil ? 0 : 1) + (color == nil ? 0 : 1) else { return ShapedString(string, isLine: true) }
-        let text = string.string as NSString, slot = text.hash & 255
+        let text = string.string as NSString, hash = text.hash, slot = hash & 255
         func isSame(_ kept: Kept) -> Bool {
             // The font is the same object, so that a run gives back the one that its text was given.
             kept.font === font && kept.text.isEqual(text) && (kept.color === color || kept.color.map { color?.isEqual($0) == true } == true)
         }
-        if let known = kept({ $0[slot] }), isSame(known) { return known.shaped }
+        // A text is kept when it comes a second time: most of what a program measures once never comes again.
+        let (known, isAgain) = kept.withLockUnchecked { state -> (Kept?, Bool) in
+            defer { state.seen[slot] = hash }
+            return (state.lines[slot], state.seen[slot] == hash)
+        }
+        if let known, isSame(known) { return known.shaped }
         guard let shaped = ShapedString(string, isLine: true, isKept: true) else { return nil }
         // A font that is added later may have what this one lacks.
-        if let line = shaped.line, ShortTexts.lasts(line) {
+        if isAgain, let line = shaped.line, ShortTexts.lasts(line) {
             let own = shaped.dictionaries[0]
             let new = Kept(text: text.copy() as! NSString, font: own.object(kCTFontAttributeName), color: own.object(kCTForegroundColorAttributeName), shaped: shaped)
-            kept { $0[slot] = new }
+            kept.withLockUnchecked { $0.lines[slot] = new }
         }
         return shaped
     }

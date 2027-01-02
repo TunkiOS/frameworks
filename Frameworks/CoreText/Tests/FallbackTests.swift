@@ -6,6 +6,20 @@ private func fallback(_ text: String, _ font: CTFont, _ language: String? = nil)
     CTFontCreateForStringWithLanguage(font, text as CFString, CFRange(location: 0, length: text.utf16.count), language as CFString?)
 }
 
+/// A part of a line in a font with a list of its own has what that lists for a character it lacks.
+func checkListedFontsInLines() {
+    let plain = font("Helvetica", 12)
+    let own = CTFontDescriptorCreateWithAttributes([kCTFontCascadeListAttribute: [CTFontDescriptorCreateWithNameAndSize("HiraMinProN-W3" as CFString, 0)]] as CFDictionary)
+    let listed = CTFontCreateCopyWithAttributes(plain, 12, nil, own)
+    let string = NSMutableAttributedString(string: "a日", attributes: [NSAttributedString.Key(kCTFontAttributeName as String): listed])
+    string.append(NSAttributedString(string: "b日", attributes: [NSAttributedString.Key(kCTFontAttributeName as String): plain]))
+    let names = runs(CTLineCreateWithAttributedString(string)).map { run -> String in
+        (CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName].flatMap { name($0 as! CTFont) } ?? ""
+    }
+    // The part in the font without a list has what stands in for any font on the system, and here what the other's list has: the README says so.
+    check(names.count == 4 && names.prefix(3) == ["Helvetica", "HiraMinProN-W3", "Helvetica"] && !["Helvetica", ""].contains(names[3]), "\(names)")
+}
+
 /// Which fonts stand in for others, by the text, the font and the language.
 func checkFallbackLanguages() {
     let plain = font("Helvetica", 13), serif = font("Times-Roman", 13)
