@@ -20,6 +20,9 @@ runConstantTests()
 runPrivateNameTests()
 
 runRenderTests()
+runContentOrientationTests()
+runContentCenterTests()
+runLowTextTests()
 runRenderEffectTests()
 runCornerCurveTests()
 runBackdropTests()
@@ -66,6 +69,7 @@ check(CATransaction.animationDuration() == 0.25, "settings are gone after commit
 CATransaction.commit()
 
 runAnimationTests()
+runStackedAnimationTests()
 runTransactionHandlerTests()
 
 let finished = DispatchSemaphore(value: 0)
