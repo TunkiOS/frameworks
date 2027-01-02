@@ -14,6 +14,15 @@ extension UIView {
         return class_getMethodImplementation(type(of: self), selector) != class_getMethodImplementation(UIView.self, selector)
     }
 
+    /// Whether the layer's class has a drawing of its own, or a subclass overrides `drawLayer:inContext:`.
+    @nonobjc func layerDraws(_ layer: CALayer) -> Bool {
+        func overrides(_ name: String, _ type: AnyClass, _ base: AnyClass) -> Bool {
+            let selector = NSSelectorFromString(name)
+            return class_getMethodImplementation(type, selector) != class_getMethodImplementation(base, selector)
+        }
+        return overrides("drawInContext:", type(of: layer), CALayer.self) || overrides("drawLayer:inContext:", type(of: self), UIView.self)
+    }
+
     /// Whether a new size has the view drawn again: it is one of this framework's that draw themselves, or a subclass of one.
     /// QUIRK: a label's own drawing is out of date as soon as its frame or bounds have another size, while a program's view that draws
     /// itself keeps what it has; observed with `needsDisplay` on Mac Catalyst 27.0, pinned by runResizedControlTests. The system's
@@ -64,14 +73,6 @@ extension UIView {
         record.scaleWhileDrawn = raised
         layer.display()
         record.scaleWhileDrawn = nil
-    }
-
-    /// Calls `drawRect:` for a part of the view with `ctx` current and turned to UIKit's top-left orientation.
-    /// `ctx` is in layer coordinates with y up, `rect` in the view's with y down.
-    @nonobjc func drawContents(in ctx: CGContext, bounds: CGRect, rect: CGRect) {
-        ctx.translateBy(x: 0, y: bounds.minY + bounds.maxY)
-        ctx.scaleBy(x: 1, y: -1)
-        GraphicsContexts.drawing(in: ctx) { draw(rect) }
     }
 
     /// Draws the view and what is in it into `ctx`, in UIKit's orientation, with the view's bounds origin at the
@@ -151,7 +152,8 @@ enum LayerCompositing {
                     let far: CGFloat = 100_000
                     let m = ctx.ctm
                     ctx.saveGState()
-                    ctx.setShadow(offset: CGSize(width: shadow.offset.width + m.a * far, height: shadow.offset.height + m.b * far),
+                    let back = ContextBase.shadow(offset: CGSize(width: m.a * far, height: m.b * far), blur: 0, in: ctx).offset
+                    ctx.setShadow(offset: CGSize(width: shadow.offset.width + back.width, height: shadow.offset.height + back.height),
                                   blur: shadow.blur, color: shadow.color)
                     ctx.translateBy(x: -far, y: 0)
                     ctx.setFillColor(gray: 0, alpha: 1)
@@ -307,7 +309,8 @@ enum LayerCompositing {
         let scale = sqrt(abs(m.a * m.d - m.b * m.c))
         let color = base.copy(alpha: base.alpha * CGFloat(layer.shadowOpacity)) ?? base
         // Core Animation's renderer found this factor matches the system's blur.
-        return (offset, 1.95 * layer.shadowRadius * scale, color)
+        let given = ContextBase.shadow(offset: offset, blur: 1.95 * layer.shadowRadius * scale, in: ctx)
+        return (given.offset, given.blur, color)
     }
 
     /// The mask layer drawn into a gray image covering the bounds at the
