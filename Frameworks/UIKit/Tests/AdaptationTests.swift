@@ -52,6 +52,7 @@ private final class Content: UIViewController {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 900, height: 700)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     func width(_ compact: Bool) {
@@ -67,10 +68,11 @@ private final class Content: UIViewController {
         content.presentationController?.delegate = delegate
         calls = []
         root.present(content, animated: false)
+        finishChanges()
         window.layoutIfNeeded()
         return content
     }
-    func close() { root.dismiss(animated: false) }
+    func close() { root.dismiss(animated: false); finishChanges() }
 
     // By itself.
     width(true)
@@ -103,6 +105,7 @@ private final class Content: UIViewController {
         above.modalPresentationStyle = .formSheet
         above.preferredContentSize = CGSize(width: 300, height: 300)
         shown.present(above, animated: false)
+        finishChanges()
         window.layoutIfNeeded()
         for compact in [true, false, true] {
             width(compact)
@@ -169,6 +172,7 @@ private final class Content: UIViewController {
     check(shown.parent is UINavigationController && shown.parent !== wrapper, "and another one the next time")
     calls = []
     shown.dismiss(animated: false)
+    finishChanges()
     check(take() == ["will-", "did-"] && root.presentedViewController == nil && shown.view.window == nil, "both are dismissed (system)")
     adapter.wraps = false
 
@@ -204,6 +208,7 @@ private final class Content: UIViewController {
     let outside = UIView.areAnimationsEnabled
     UIView.setAnimationsEnabled(false)
     Finger(window, 20, 120, at: 40_000).up(at: 40_000.05)
+    finishChanges()
     UIView.setAnimationsEnabled(outside)
     heard = take()
     check(heard == ["will-", "did-", "gone true"] && root.presentedViewController == nil, "the delegate hears of the popover's going, as what it was made for (system): \(heard)")
