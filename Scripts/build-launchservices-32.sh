@@ -2,7 +2,8 @@
 # Builds LaunchServices as a Linux library for 32-bit i386 or ppc, with what
 # Frameworks/LaunchServices/Sources32 has: where a file name's extension
 # starts, an OSType's string, what an item is shown as, and the searches for an
-# application, for a machine with no database of them, into
+# application, for a machine with no database of them, opening items, and
+# uniform type identifiers, into
 # libLaunchServices.so. It links libGraphiteToolbox.so, which has the rules,
 # and libCarbonCore.so, which has the path of an FSRef.
 #
@@ -38,10 +39,17 @@ set -- --package-path "$root" --scratch-path "$out/package" --build-system nativ
 swift build "$@" --product LaunchServices32
 products=$(swift build "$@" --show-bin-path)
 swiftc=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}swiftc
+clang=${SWIFT_TOOLCHAIN:+$SWIFT_TOOLCHAIN/bin/}clang
+# The strings the library exports, which are C.
+for source in "$root"/Frameworks/LaunchServices/Sources32/*.c; do
+    # shellcheck disable=SC2086
+    "$clang" -target "$triple" --sysroot="$sysroot" -std=gnu11 -O2 -fPIC $flags \
+        -c "$source" -o "$out/LaunchServices32-$(basename "$source" .c).o"
+done
 objects=$(find "$products/LaunchServices32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
-    -emit-library -module-name LaunchServices32 -o "$out/libLaunchServices.so" $objects \
+    -emit-library -module-name LaunchServices32 -o "$out/libLaunchServices.so" $objects "$out"/LaunchServices32-*.o \
     -L "$out" -lGraphiteToolbox -lCarbonCore -lFoundation -latomic \
     -Xlinker -soname -Xlinker libLaunchServices.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libLaunchServices.so"

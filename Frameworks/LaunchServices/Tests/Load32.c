@@ -5,6 +5,7 @@
 // Then the display names, information records and kinds of items it makes in
 // a folder of its own under /tmp. Then opening them, with an opener of its
 // own in place of the desktop's.
+// Then uniform type identifiers: tags, conformance and declarations.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -43,6 +44,8 @@ static const char *const exports[] = {
     "LSCopyKindStringForURL", "LSCopyKindStringForRef", "LSCopyKindStringForTypeInfo", "LSCopyKindStringForMIMEType",
     "LSSetExtensionHiddenForURL", "LSSetExtensionHiddenForRef", "LSRegisterURL", "LSRegisterFSRef",
     "LSOpenFSRef", "LSOpenCFURLRef", "LSOpenFromRefSpec", "LSOpenFromURLSpec",
+    "UTTypeCreatePreferredIdentifierForTag", "UTTypeCreateAllIdentifiersForTag", "UTTypeCopyPreferredTagWithClass", "UTTypeEqual",
+    "UTTypeConformsTo", "UTTypeCopyDescription", "UTTypeCopyDeclaration", "UTTypeCopyDeclaringBundleURL",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -483,6 +486,137 @@ static void opening(void) {
     rmdir(tools);
 }
 
+// Uniform type identifiers. The answers are those of macOS 27.0.1, except
+// where the test says otherwise.
+static void *constant(const char *name) {
+    void **address = find(name);
+    return address ? *address : NULL;
+}
+
+static void uniformTypes(void) {
+    void *(*preferred)(void *, void *, void *) = find("UTTypeCreatePreferredIdentifierForTag");
+    void *(*all)(void *, void *, void *) = find("UTTypeCreateAllIdentifiersForTag");
+    void *(*tagOf)(void *, void *) = find("UTTypeCopyPreferredTagWithClass");
+    Boolean (*equal)(void *, void *) = find("UTTypeEqual"), (*conforms)(void *, void *) = find("UTTypeConformsTo");
+    void *(*description)(void *) = find("UTTypeCopyDescription"), *(*declaration)(void *) = find("UTTypeCopyDeclaration");
+    void *(*bundle)(void *) = find("UTTypeCopyDeclaringBundleURL");
+    // Core Foundation's, which the library brings with it.
+    long (*arrayCount)(void *) = find("CFArrayGetCount"), (*dictionaryCount)(void *) = find("CFDictionaryGetCount");
+    void *(*arrayValue)(void *, long) = find("CFArrayGetValueAtIndex"), *(*dictionaryValue)(void *, void *) = find("CFDictionaryGetValue");
+    if (failures) return;
+    void *extension = constant("kUTTagClassFilenameExtension"), *mime = constant("kUTTagClassMIMEType");
+    void *osType = constant("kUTTagClassOSType"), *pasteboard = constant("kUTTagClassNSPboardType");
+    check(same(extension, "public.filename-extension") && same(mime, "public.mime-type") && same(osType, "com.apple.ostype")
+          && same(pasteboard, "com.apple.nspboard-type"), "the tag classes");
+    void *identifierKey = constant("kUTTypeIdentifierKey"), *tagsKey = constant("kUTTypeTagSpecificationKey");
+    void *conformsKey = constant("kUTTypeConformsToKey"), *descriptionKey = constant("kUTTypeDescriptionKey");
+    check(same(constant("kUTExportedTypeDeclarationsKey"), "UTExportedTypeDeclarations")
+          && same(constant("kUTImportedTypeDeclarationsKey"), "UTImportedTypeDeclarations") && same(identifierKey, "UTTypeIdentifier")
+          && same(tagsKey, "UTTypeTagSpecification") && same(conformsKey, "UTTypeConformsTo") && same(descriptionKey, "UTTypeDescription")
+          && same(constant("kUTTypeIconFileKey"), "UTTypeIconFile") && same(constant("kUTTypeReferenceURLKey"), "UTTypeReferenceURL")
+          && same(constant("kUTTypeVersionKey"), "UTTypeVersion"), "the declaration keys");
+
+#define TEXT(name, value) void *name = makeCString(NULL, value, 0x0600)
+    TEXT(txt, "txt"); TEXT(upperTxt, "TXT"); TEXT(unknown, "qqzz"); TEXT(plist, "plist"); TEXT(empty, ""); TEXT(plainMime, "text/plain");
+    TEXT(textType, "TEXT"); TEXT(lowerType, "text"); TEXT(ownClass, "my.class"); TEXT(abc, "abc");
+    TEXT(data, "public.data"); TEXT(directory, "public.directory"); TEXT(text, "public.text"); TEXT(upperText, "PUBLIC.TEXT");
+    TEXT(plain, "public.plain-text"); TEXT(mixedPlain, "Public.Plain-Text"); TEXT(item, "public.item"); TEXT(content, "public.content");
+    TEXT(none, "com.example.none"); TEXT(upperNone, "COM.example.none");
+
+    // A tag to its types.
+    void *made = preferred(extension, txt, NULL);
+    check(same(made, "public.plain-text"), "UTTypeCreatePreferredIdentifierForTag: an extension");
+    releaseObject(made);
+    made = preferred(extension, upperTxt, NULL);
+    check(same(made, "public.plain-text"), "UTTypeCreatePreferredIdentifierForTag: an extension in capitals");
+    releaseObject(made);
+    made = preferred(mime, plainMime, NULL);
+    check(same(made, "public.plain-text"), "UTTypeCreatePreferredIdentifierForTag: a MIME type");
+    releaseObject(made);
+    made = preferred(osType, textType, NULL);
+    check(same(made, "com.apple.traditional-mac-plain-text"), "UTTypeCreatePreferredIdentifierForTag: an OSType");
+    releaseObject(made);
+    made = preferred(osType, lowerType, NULL);
+    check(same(made, "dyn.agk81k3p2su"), "UTTypeCreatePreferredIdentifierForTag: an OSType in small letters");
+    releaseObject(made);
+    made = preferred(ownClass, abc, NULL);
+    check(same(made, "dyn.arz6w625qqf31gtpbqmvu"), "UTTypeCreatePreferredIdentifierForTag: a class of the program's own");
+    releaseObject(made);
+    made = preferred(extension, txt, directory);
+    check(same(made, "dyn.ah62d4vm4ge81k8dy"), "UTTypeCreatePreferredIdentifierForTag: no type that conforms");
+    releaseObject(made);
+    void *dynamic = preferred(extension, unknown, NULL), *dynamicData = preferred(extension, unknown, data);
+    check(same(dynamic, "dyn.age81c6p4tk") && same(dynamicData, "dyn.ah62d4rv4ge81c6p4tk"), "UTTypeCreatePreferredIdentifierForTag: dynamic types");
+    check(preferred(NULL, txt, NULL) == NULL && preferred(extension, NULL, NULL) == NULL,
+          "UTTypeCreatePreferredIdentifierForTag: missing arguments");
+    // Our own: an empty tag has no type. macOS answers with whatever type an installed program declares with no extension.
+    check(preferred(extension, empty, NULL) == NULL && all(extension, empty, NULL) == NULL, "an empty tag");
+
+    void *list = all(extension, plist, NULL);
+    check(list != NULL && arrayCount(list) == 4 && same(arrayValue(list, 0), "com.apple.property-list")
+          && same(arrayValue(list, 1), "com.apple.xml-property-list") && same(arrayValue(list, 2), "com.apple.binary-property-list")
+          && same(arrayValue(list, 3), "com.apple.ascii-property-list"), "UTTypeCreateAllIdentifiersForTag");
+    if (list) releaseObject(list);
+    list = all(extension, unknown, NULL);
+    check(list != NULL && arrayCount(list) == 1 && same(arrayValue(list, 0), "dyn.age81c6p4tk"), "UTTypeCreateAllIdentifiersForTag: a dynamic type");
+    if (list) releaseObject(list);
+    check(all(extension, NULL, NULL) == NULL && all(NULL, txt, NULL) == NULL, "UTTypeCreateAllIdentifiersForTag: missing arguments");
+
+    // A type to its tags.
+    made = tagOf(plain, extension);
+    check(same(made, "txt"), "UTTypeCopyPreferredTagWithClass: an extension");
+    if (made) releaseObject(made);
+    made = tagOf(mixedPlain, mime);
+    check(same(made, "text/plain"), "UTTypeCopyPreferredTagWithClass: a MIME type, for an identifier in mixed case");
+    if (made) releaseObject(made);
+    made = tagOf(dynamic, extension);
+    check(same(made, "qqzz"), "UTTypeCopyPreferredTagWithClass: a dynamic type");
+    if (made) releaseObject(made);
+    check(tagOf(plain, osType) == NULL && tagOf(data, extension) == NULL && tagOf(none, extension) == NULL && tagOf(dynamic, mime) == NULL
+          && tagOf(NULL, extension) == NULL && tagOf(plain, NULL) == NULL, "UTTypeCopyPreferredTagWithClass: no tag");
+
+    check(equal(text, text) == 1 && equal(text, upperText) == 1 && equal(text, data) == 0 && equal(none, upperNone) == 1
+          && equal(dynamic, dynamic) == 1 && equal(dynamic, dynamicData) == 0, "UTTypeEqual");
+    check(equal(NULL, text) == 0 && equal(text, NULL) == 0 && equal(NULL, NULL) == 0, "UTTypeEqual with no identifier");
+    check(conforms(plain, text) == 1 && conforms(text, plain) == 0 && conforms(text, text) == 1 && conforms(mixedPlain, upperText) == 1
+          && conforms(plain, item) == 1 && conforms(plain, content) == 1, "UTTypeConformsTo");
+    check(conforms(none, none) == 1 && conforms(none, data) == 0 && conforms(dynamicData, data) == 1 && conforms(dynamic, data) == 0
+          && conforms(dynamic, dynamic) == 1, "UTTypeConformsTo: types nothing declares");
+    check(conforms(NULL, text) == 0 && conforms(text, NULL) == 0 && conforms(NULL, NULL) == 0, "UTTypeConformsTo with no identifier");
+
+    made = description(plain);
+    check(same(made, "text"), "UTTypeCopyDescription");
+    if (made) releaseObject(made);
+    check(description(none) == NULL && description(dynamic) == NULL && description(NULL) == NULL, "UTTypeCopyDescription: no description");
+
+    void *declared = declaration(plain);
+    check(declared != NULL && dictionaryCount(declared) == 4 && same(dictionaryValue(declared, identifierKey), "public.plain-text")
+          && same(dictionaryValue(declared, descriptionKey), "text"), "UTTypeCopyDeclaration");
+    if (declared) {
+        void *parents = dictionaryValue(declared, conformsKey), *tags = dictionaryValue(declared, tagsKey);
+        check(parents != NULL && arrayCount(parents) == 1 && same(arrayValue(parents, 0), "public.text"), "UTTypeCopyDeclaration: what it conforms to");
+        void *extensions = tags ? dictionaryValue(tags, extension) : NULL, *mimes = tags ? dictionaryValue(tags, mime) : NULL;
+        check(tags != NULL && dictionaryCount(tags) == 2 && extensions != NULL && arrayCount(extensions) == 2 && same(arrayValue(extensions, 0), "txt")
+              && same(arrayValue(extensions, 1), "text") && mimes != NULL && arrayCount(mimes) == 1 && same(arrayValue(mimes, 0), "text/plain"),
+              "UTTypeCopyDeclaration: the tags");
+        releaseObject(declared);
+    }
+    // A type that conforms to nothing has no such key, and its tags are an empty dictionary.
+    declared = declaration(item);
+    check(declared != NULL && dictionaryValue(declared, conformsKey) == NULL && dictionaryValue(declared, tagsKey) != NULL
+          && dictionaryCount(dictionaryValue(declared, tagsKey)) == 0 && same(dictionaryValue(declared, descriptionKey), "item"),
+          "UTTypeCopyDeclaration: a type with no tags");
+    if (declared) releaseObject(declared);
+    check(declaration(none) == NULL && declaration(dynamicData) == NULL && declaration(NULL) == NULL, "UTTypeCopyDeclaration: not declared");
+    // Our own for a declared type: no bundle declares the system's types here.
+    check(bundle(plain) == NULL && bundle(none) == NULL && bundle(dynamic) == NULL && bundle(NULL) == NULL, "UTTypeCopyDeclaringBundleURL");
+
+    void *texts[] = { txt, upperTxt, unknown, plist, empty, plainMime, textType, lowerType, ownClass, abc, data, directory, text, upperText, plain,
+        mixedPlain, item, content, none, upperNone, dynamic, dynamicData };
+    for (size_t i = 0; i < sizeof texts / sizeof *texts; i++) if (texts[i]) releaseObject(texts[i]);
+#undef TEXT
+}
+
 static void items(void) {
     nameForURL = find("LSCopyDisplayNameForURL");
     nameForRef = find("LSCopyDisplayNameForRef");
@@ -549,6 +683,7 @@ static void items(void) {
     kinds();
     hidingAndRegistering();
     opening();
+    uniformTypes();
 
     static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
         "link-to-file", "link.txt", ".dotlink" };
@@ -575,6 +710,6 @@ int main(int argc, char **argv) {
     typeStrings();
     items();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items, their kinds and hidden extensions, and opening passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items, their kinds and hidden extensions, opening, and the uniform types passed\n");
     return 0;
 }

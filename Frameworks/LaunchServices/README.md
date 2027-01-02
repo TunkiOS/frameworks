@@ -23,7 +23,7 @@ Objective-C runtime lists on macOS 27.0.
 ## 32-bit Linux
 
 `Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with twenty-three of the calls `LSInfo.h` had in
-Mac OS X 10.3, the four of `LSOpen.h` and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
+Mac OS X 10.3, the four of `LSOpen.h` and the ten of `UTType.h` (`Scripts/build-launchservices-32.sh`):
 
 - `LSGetExtensionInfo`, over `FileNameExtension` of Graphite's GraphiteFiles. The extension follows the name's last period. What
   comes before the period can't be empty, `.` or `..`, and what comes after can't be empty or hold a space or a slash. The reference
@@ -69,7 +69,23 @@ Mac OS X 10.3, the four of `LSOpen.h` and two of `UTType.h`'s (`Scripts/build-la
   string, or for an object that isn't a string, is our own choice.
 
 That a missing item, URL or MIME type is `paramErr`, that the outputs are cleared, and that nothing accepts an item, are our own
-choice. The rest of `UTType.h` isn't written for this library.
+choice.
+
+`UniformTypes.swift` has the other eight calls of `UTType.h`, over `UniformTypeDatabase` in Graphite's GraphiteFiles, and `TypeKeys.c`
+the thirteen strings the header exports. The types are the ones macOS 27 declares, read through its public interface; no bundle
+declares any here, and a program's own aren't read.
+
+- `UTTypeCreatePreferredIdentifierForTag` and `UTTypeCreateAllIdentifiersForTag` find the types with a tag, the preferred one first,
+  among those that conform to the type given. When none is declared, the answer is a dynamic identifier, in the system's own form.
+- `UTTypeCopyPreferredTagWithClass` gives a type's first tag of a class, and reads one back out of a dynamic identifier.
+- `UTTypeEqual` compares identifiers in any case. `UTTypeConformsTo` follows conformance all the way; an identifier nothing
+  declares conforms to itself alone.
+- `UTTypeCopyDescription` and `UTTypeCopyDeclaration` answer for declared types only. A declaration has the identifier, the
+  description, the types conformed to (left out when there are none) and the tags by class.
+
+These answers are those of macOS 27.0.1, and `Tests/Load32.c` records them. Our own choice: NULL for an empty tag, where macOS
+answers with a type some installed program declares; NULL from `UTTypeCopyDeclaringBundleURL` for every type, there being no bundle;
+and a declaration without `UTTypeIsWildcard`, which macOS adds to `public.item`.
 
 `Scripts/test-launchservices-32.sh` runs `Tests/Load32.c` against it under qemu.
 
