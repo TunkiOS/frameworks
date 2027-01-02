@@ -121,7 +121,7 @@ extension UINavigationController {
         var result = NavigationBarExpansion(prompt: item.prompt == nil ? 0 : BarSizes.prompt)
         let modes = itemsInStack.map { LargeTitleMode(rawValue: $0.largeTitleDisplayMode.rawValue) ?? .automatic }
         if navigationBar.prefersLargeTitles, LargeTitleMode.showsLargeTitle(modes: modes) {
-            let attributes = navigationBar.largeAttributes(item.standardAppearance ?? navigationBar.standardAppearance)
+            let attributes = navigationBar.largeAttributes(item.standardAppearance ?? navigationBar.standard)
             result.title = NavigationBarExpansion.titleHeight(fontSize: (attributes[.font] as? UIFont)?.pointSize ?? 34,
                                                               hasSubtitle: UINavigationBar.hasLargeSubtitle(item))
         }
@@ -232,6 +232,9 @@ extension UINavigationController {
         guard let outer = parent as? UINavigationController, outer.nav.stack.contains(where: { $0 === self }) else { return nil }
         return outer
     }
+
+    /// The bar that has the items, if it was made: this one's, or that of the one around it.
+    @nonobjc var shownBar: UINavigationBar? { enclosing?.shownBar ?? nav.bar }
 
     /// The items of the controllers in the stack, those of navigation controllers in it among them.
     @nonobjc var itemsInStack: [UINavigationItem] {
