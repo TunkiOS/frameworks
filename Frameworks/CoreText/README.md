@@ -160,8 +160,6 @@ Fonts:
   0 is drawn for its smallest, where the system draws it for its largest. New
   York made from its file says its size where the system's says "auto".
 - No font is downloaded or activated, and assets of a bundle have no fonts.
-- A font's own list of fonts for characters it lacks also counts for the other
-  parts of a text that are in the same face without one.
 - A font of user interfaces made by one of its second names
   (`.AppleSystemUIFontCore-Bold`) says its family is `.AppleSystemUIFont`, where
   the system's says `.AppleSystemUIFontCore`.
