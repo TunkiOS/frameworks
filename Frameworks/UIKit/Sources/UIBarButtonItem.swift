@@ -375,10 +375,15 @@ extension UIBarButtonItem {
     }
 }
 
+/// What a user may do with a group of bar button items: nothing, move it, or move it and take it away, from a bar that has it at
+/// first or not. The numbers are those of an archive.
+enum BarGroupCustomization: Int { case fixed, movable, optional, leftOut }
+
 @objc @implementation
 extension UIBarButtonItemGroup {
     @nonobjc final var items: [UIBarButtonItem] = []
     @nonobjc final var customizationIdentifier: String?
+    @nonobjc final var customization = BarGroupCustomization.fixed
     /// The navigation bar that shows the group, which may have no item yet.
     @nonobjc final weak var holder: UINavigationBar?
 
@@ -412,12 +417,15 @@ extension UIBarButtonItemGroup {
     @objc(movableGroupWithCustomizationIdentifier:representativeItem:items:) class func movableGroup(withCustomizationIdentifier customizationIdentifier: String, representativeItem: UIBarButtonItem?, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
         let group = UIBarButtonItemGroup(barButtonItems: items, representativeItem: representativeItem)
         group.customizationIdentifier = customizationIdentifier
+        group.customization = .movable
         return group
     }
 
     /// A group the user may add or take away.
     @objc(optionalGroupWithCustomizationIdentifier:inDefaultCustomization:representativeItem:items:) class func optionalGroup(withCustomizationIdentifier customizationIdentifier: String, inDefaultCustomization isInDefaultCustomization: Bool, representativeItem: UIBarButtonItem?, items: [UIBarButtonItem]) -> UIBarButtonItemGroup {
-        movableGroup(withCustomizationIdentifier: customizationIdentifier, representativeItem: representativeItem, items: items)
+        let group = movableGroup(withCustomizationIdentifier: customizationIdentifier, representativeItem: representativeItem, items: items)
+        group.customization = isInDefaultCustomization ? .optional : .leftOut
+        return group
     }
 
     /// A group of one fixed space.
