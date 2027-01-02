@@ -38,7 +38,7 @@ extension UITabBarItem {
         return kept(look).merging(kept(self)) { $1 }
     }
     @nonobjc final var shownBadgeColor: UIColor? { badgeColor ?? look?.badgeColor }
-    @nonobjc final var shownTitleOffset: UIOffset { titlePositionAdjustment == .zero ? look?.titlePositionAdjustment ?? .zero : titlePositionAdjustment }
+    @nonobjc final var shownTitleOffset: UIOffset { titlePositionAdjustment.moves ? titlePositionAdjustment : look?.titlePositionAdjustment ?? .zero }
     /// The looks of the bar while the item is selected.
     @nonobjc final var shownStandardAppearance: UITabBarAppearance? { standardAppearance ?? look?.standardAppearance }
     @nonobjc final var shownScrollEdgeAppearance: UITabBarAppearance? { scrollEdgeAppearance ?? look?.scrollEdgeAppearance }
@@ -60,6 +60,11 @@ extension UIBarButtonItem {
     }
     @nonobjc final var shownTitleOffset: UIOffset {
         let own = titlePositionAdjustment(for: .default)
-        return own == .zero ? look?.titlePositionAdjustment(for: .default) ?? .zero : own
+        return own.moves ? own : look?.titlePositionAdjustment(for: .default) ?? .zero
     }
+}
+
+private extension UIOffset {
+    /// Whether it is another offset than none.
+    var moves: Bool { horizontal != 0 || vertical != 0 }
 }
