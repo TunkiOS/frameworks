@@ -477,7 +477,9 @@ API_AVAILABLE(macos(10.5), ios(2.0), macCatalyst(13.1))
 /// transaction has ended, or the main queue has turned, since. A layer that
 /// has not been committed starts no implicit animations.
 - (BOOL)hasBeenCommitted;
-/// Whether the layer's contents are drawn upside down; no.
+/// Whether the first row of the layer's contents is at its least y: on iOS and
+/// Mac Catalyst, and not on macOS, turned round by each flipped geometry from
+/// this layer up.
 - (BOOL)contentsAreFlipped;
 
 /// Marks the contents as out of date.

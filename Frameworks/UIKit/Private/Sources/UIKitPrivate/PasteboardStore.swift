@@ -10,10 +10,38 @@ public enum PasteboardTypes {
     public static let strings = ["public.utf8-plain-text", "public.text"]
     /// A URL.
     public static let urls = ["public.url"]
-    /// Images, in the order an image is looked for.
-    public static let images = ["public.png", "public.jpeg", "com.compuserve.gif", "com.apple.uikit.image"]
+    /// A file's URL, beside `urls`.
+    public static let fileURL = "public.file-url"
+    /// The types an image is written as, the first one the image itself.
+    public static let images = ["com.apple.uikit.image", "public.heic", "public.png", "public.jpeg"]
     /// A color.
     public static let colors = ["com.apple.uikit.color"]
+
+    /// Whether a type is another or a kind of it, as far as is known without a list of types.
+    public static func matches(_ type: String, _ other: String) -> Bool {
+        type == other || (type == strings[0] && other == "public.text")
+    }
+}
+
+/// One item: its values by type, and the order of the types.
+public struct PasteboardItem {
+    public let values: [String: Any]
+    public let types: [String]
+
+    /// Types that are not in the order given come after it, known ones first.
+    public init(_ values: [String: Any], order: [String] = []) {
+        self.values = values
+        var seen = Set<String>()
+        let first = order.filter { values[$0] != nil && seen.insert($0).inserted }
+        let known = PasteboardTypes.strings + PasteboardTypes.images
+        func place(_ type: String) -> (Int, String) { (known.firstIndex(of: type) ?? known.count, type) }
+        types = first + values.keys.filter { !seen.contains($0) }.sorted { place($0) < place($1) }
+    }
+
+    /// The first type that is the one asked for or a kind of it.
+    public func type(for wanted: String, matches: (String, String) -> Bool = PasteboardTypes.matches) -> String? {
+        values[wanted] != nil ? wanted : types.first { matches($0, wanted) }
+    }
 }
 
 /// One pasteboard: its items, and a count that changes with every write.
@@ -25,13 +53,13 @@ public enum PasteboardTypes {
 public final class PasteboardBoard: @unchecked Sendable {
     public let name: String
     private let lock = NSLock()
-    private var storedItems: [[String: Any]] = []
+    private var storedItems: [PasteboardItem] = []
     private var count = 0
 
     init(name: String) { self.name = name }
 
-    /// The items, each a dictionary from type to value.
-    public var items: [[String: Any]] {
+    /// The items, in order.
+    public var items: [PasteboardItem] {
         lock.lock(); defer { lock.unlock() }
         return storedItems
     }
@@ -45,7 +73,7 @@ public final class PasteboardBoard: @unchecked Sendable {
     /// Replaces the items; the change count goes up. Returns the types
     /// added and removed by the write.
     @discardableResult
-    public func replace(with items: [[String: Any]]) -> (added: [String], removed: [String]) {
+    public func replace(with items: [PasteboardItem]) -> (added: [String], removed: [String]) {
         lock.lock()
         let before = Self.types(of: storedItems)
         storedItems = items
@@ -57,60 +85,29 @@ public final class PasteboardBoard: @unchecked Sendable {
 
     /// Adds items after the ones there.
     @discardableResult
-    public func append(_ items: [[String: Any]]) -> (added: [String], removed: [String]) {
+    public func append(_ items: [PasteboardItem]) -> (added: [String], removed: [String]) {
         replace(with: self.items + items)
     }
 
-    /// Every type on the board, in the order first seen.
-    public var types: [String] { Self.types(of: items) }
+    /// The types of the first item.
+    public var types: [String] { items.first?.types ?? [] }
 
-    static func types(of items: [[String: Any]]) -> [String] {
-        var seen: [String] = []
-        for item in items {
-            for type in item.keys.sorted(by: { order(of: $0) < order(of: $1) }) where !seen.contains(type) {
-                seen.append(type)
-            }
-        }
-        return seen
+    /// Every type of the items, in the order first seen.
+    static func types(of items: [PasteboardItem]) -> [String] {
+        var seen = Set<String>()
+        return items.flatMap(\.types).filter { seen.insert($0).inserted }
     }
 
-    /// Known text types first, so a string's own type leads.
-    static func order(of type: String) -> (Int, String) {
-        (PasteboardTypes.strings.firstIndex(of: type) ?? PasteboardTypes.strings.count, type)
-    }
-
-    /// The types of the items at some indexes, or of every item. Indexes
-    /// past the last item are skipped.
-    public func types(at indexes: [Int]?) -> [[String]] {
+    /// The items at some indexes, or every item. Indexes past the last item are skipped.
+    public func items(at indexes: [Int]?) -> [PasteboardItem] {
         let all = items
-        let chosen = (indexes ?? Array(all.indices)).filter(all.indices.contains)
-        return chosen.map { Self.types(of: [all[$0]]) }
+        return indexes?.filter(all.indices.contains).map { all[$0] } ?? all
     }
 
-    /// The indexes of the items that have any of the types.
-    public func indexes(withAnyOf types: [String]) -> [Int] {
-        items.indices.filter { index in types.contains { items[index][$0] != nil } }
-    }
-
-    /// The values of a type in the items at some indexes, or in every item
-    /// that has it.
-    public func values(for type: String, at indexes: [Int]?) -> [Any] {
+    /// The indexes of the items that have any of the types, or a kind of one.
+    public func indexes(withAnyOf types: [String], matches: (String, String) -> Bool = PasteboardTypes.matches) -> [Int] {
         let all = items
-        let chosen = indexes ?? Array(all.indices)
-        return chosen.filter(all.indices.contains).compactMap { Self.value(in: all[$0], for: type) }
-    }
-
-    /// The first value of a type on the board.
-    public func firstValue(for type: String) -> Any? {
-        items.lazy.compactMap { Self.value(in: $0, for: type) }.first
-    }
-
-    /// A value of a type in one item. Plain text answers for `public.text`,
-    /// the type it conforms to.
-    static func value(in item: [String: Any], for type: String) -> Any? {
-        if let value = item[type] { return value }
-        if type == "public.text" { return item["public.utf8-plain-text"] }
-        return nil
+        return all.indices.filter { index in types.contains { all[index].type(for: $0, matches: matches) != nil } }
     }
 }
 

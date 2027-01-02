@@ -203,7 +203,8 @@ private func runPointerInFieldTests() {
     check(picked(secure) == "0-11", "QUIRK: a double click in a secure field selects all of it: \(picked(secure))")
     let third = secure.caretRect(for: secure.position(from: secure.beginningOfDocument, offset: 3)!).minX
     secure.text = "WWW"
-    check(secure.caretRect(for: secure.endOfDocument).minX == third, "QUIRK: a secure field's edges lie between its discs, whatever the letters")
+    check(secure.caretRect(for: secure.endOfDocument).minX == third,
+          "QUIRK: a secure field's edges lie between its discs, whatever the letters: \(secure.caretRect(for: secure.endOfDocument).minX) and \(third)")
 }
 
 private func runClearButtonTests() {

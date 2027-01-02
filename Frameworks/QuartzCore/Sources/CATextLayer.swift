@@ -117,13 +117,27 @@ extension CATextLayer {
         let b = bounds
         guard b.width > 0, b.height > 0 else { return }
         let setter = CTFramesetterCreateWithAttributedString(attributed)
-        let path = CGPath(rect: b, transform: nil)
-        let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), path, nil)
+        // QUIRK: a layer that is too low for its text shows the first line all the same, cut at the bounds, and the others too unless
+        // they are wrapped, where those without room for the whole line are left out; observed for 30 heights with renderInContext: on
+        // macOS and Mac Catalyst 27.0, pinned by runLowTextTests.
+        let room = CGRect(x: b.minX, y: b.maxY - max(b.height, 100_000), width: b.width, height: max(b.height, 100_000))
+        let frame = CTFramesetterCreateFrame(setter, CFRange(location: 0, length: 0), CGPath(rect: room, transform: nil), nil)
+        let lines = CTFrameGetLines(frame) as? [CTLine] ?? []
+        var origins = [CGPoint](repeating: .zero, count: lines.count)
+        CTFrameGetLineOrigins(frame, CFRange(location: 0, length: 0), &origins)
         ctx.saveGState()
         defer { ctx.restoreGState() }
         ctx.clip(to: b)
+        standContentsUpright(in: ctx, over: b)
         ctx.textMatrix = .identity
-        CTFrameDraw(frame, ctx)
+        for (index, line) in lines.enumerated() {
+            let baseline = room.minY + origins[index].y
+            var ascent: CGFloat = 0, descent: CGFloat = 0
+            CTLineGetTypographicBounds(line, &ascent, &descent, nil)
+            if index > 0, (text.wrapped ? baseline - descent : baseline + ascent) < b.minY { break }
+            ctx.textPosition = CGPoint(x: room.minX + origins[index].x, y: baseline)
+            CTLineDraw(line, ctx)
+        }
     }
 
     /// The size used with a font given by name.

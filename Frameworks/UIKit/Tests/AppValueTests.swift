@@ -332,3 +332,9 @@ func testSceneArchives() {
           "conditions come back with their predicates")
     check(UISceneActivationConditions().isEqual(UISceneActivationConditions()), "new conditions are equal")
 }
+
+/// A key that was made with no text cannot be described, as on Mac Catalyst 27.0.
+@MainActor func runEmptyKeyTests() {
+    check(raisesInChild { _ = UIKey().description }, "describing an empty key raises")
+    check(UIKey().isEqual(UIKey()) && UIKey().hash == UIKey().hash, "empty keys are equal")
+}

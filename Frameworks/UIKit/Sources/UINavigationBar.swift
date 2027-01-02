@@ -22,6 +22,8 @@ extension UINavigationBar {
     @nonobjc final var standard = UINavigationBarAppearance()
     /// Whether the standard look was set, so that an archive writes it.
     @nonobjc final var standardSet = false
+    /// Whether a program read the standard appearance, which the bar then describes.
+    @nonobjc final var standardAsked = false
     @nonobjc final var compact: UINavigationBarAppearance?
     @nonobjc final var scrollEdge: UINavigationBarAppearance?
     @nonobjc final var compactScrollEdge: UINavigationBarAppearance?
@@ -129,7 +131,8 @@ extension UINavigationBar {
         for item in kept { item.bar = self }
         guard animated, window != nil else { return contentsChanged() }
         UIView.transition(with: self, duration: NavigationSlide.duration, options: [.transitionCrossDissolve, .allowUserInteraction], animations: {
-            self.contentsChanged()
+            // The navigation controller moves the bar to its new height itself.
+            UIView.performWithoutAnimation { self.contentsChanged() }
             self.layoutIfNeeded()
         }, completion: nil)
     }
@@ -209,7 +212,7 @@ extension UINavigationBar {
 
     /// The bar's look; a copy is kept.
     @objc var standardAppearance: UINavigationBarAppearance {
-        get { standard }
+        get { standardAsked = true; return standard }
         set { standard = newValue.copied(); standardSet = true; contentsChanged() }
     }
     /// The compact look.

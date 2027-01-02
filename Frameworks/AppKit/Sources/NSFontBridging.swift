@@ -30,11 +30,18 @@ enum CoreTextBridge {
         return CGFloat(units) * CTFontGetSize(font) / CGFloat(max(CTFontGetUnitsPerEm(font), 1))
     }
 
-    /// The font of exactly this name that is installed, if one is.
+    /// The font that is installed under a name: its own, its family's or its full name.
+    /// QUIRK: letters may be large or small in a family's and a full name (`arial bold`), and not in a font's own
+    /// (`HELVETICA-BOLD`); a name that begins with a dot has no font, the files of the system font included, but for its
+    /// faces (`.AppleSystemUIFontSerif`). Observed with 57 names on macOS 27.0.1, pinned by runNamedFontTests.
     static func installed(_ name: String, size: CGFloat) -> CTFont? {
-        guard !name.isEmpty, !name.hasPrefix(".") || name.hasPrefix(".SFNS-") else { return nil }
-        let font = CTFontCreateWithName(name as CFString, size, nil)
-        return CTFontCopyPostScriptName(font) as String == name ? font : nil
+        guard !name.isEmpty, !name.hasPrefix(".") || name.hasPrefix(".AppleSystemUIFont") else { return nil }
+        let wanted = CTFontDescriptorCreateWithNameAndSize(name as CFString, size)
+        // Core Text makes a font for any name; only a match that has to have the name tells whether there is one.
+        guard CTFontDescriptorCreateMatchingFontDescriptor(wanted, [kCTFontNameAttribute] as NSSet) != nil else { return nil }
+        let font = CTFontCreateWithName(name as CFString, size, nil), found = CTFontCopyPostScriptName(font) as String
+        func says(_ other: String) -> Bool { other.caseInsensitiveCompare(name) == .orderedSame }
+        return found != name && says(found) && !says(CTFontCopyFamilyName(font) as String) ? nil : font
     }
 
     // MARK: What the font manager says of an installed font

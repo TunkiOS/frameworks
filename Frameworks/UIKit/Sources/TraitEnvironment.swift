@@ -96,6 +96,12 @@ enum TraitEnvironments {
         return made
     }
 
+    /// Runs what an environment does for itself with its traits as the current ones. They are not kept, for they may change as it is
+    /// put in its place.
+    static func asCurrent(for node: any TraitNode, _ work: () -> Void) {
+        (node.traitState.cached ?? node.startingTraits ?? compute(node)).performAsCurrent(work)
+    }
+
     /// The container's traits with the environment's own laid over them; the
     /// container's own object when the environment changes nothing. A view's content size limits hold what it
     /// inherits, and not what it overrides itself.
@@ -152,7 +158,7 @@ enum TraitEnvironments {
         state.cached = current
         if let previous {
             let changed = current.values.changed(from: previous.values)
-            if !changed.isEmpty { deliver(node, previous: previous, changed: changed) }
+            if !changed.isEmpty { current.performAsCurrent { deliver(node, previous: previous, changed: changed) } }
         }
         for child in node.traitChildren where !seen.contains(ObjectIdentifier(child)) {
             refresh(child, seen: &seen)

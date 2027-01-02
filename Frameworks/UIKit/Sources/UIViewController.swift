@@ -60,13 +60,16 @@ extension UIViewController {
     /// Makes the view if there is none: `loadView`, a default view if that set none, then `viewDidLoad`.
     @objc func loadViewIfNeeded() {
         guard state.view == nil, !state.loading else { return }
-        state.loading = true
-        loadView()
-        if state.view == nil { view = UIView(frame: UIScreen.main.bounds) }
-        state.loading = false
-        // The controllers of a storyboard's container views come first.
-        for template in StoryboardLinks.existing(self)?.templates ?? [] where template.performOnViewLoad { template.perform(nil as Any?) }
-        viewDidLoad()
+        // QUIRK: the controller's traits are the current ones meanwhile; observed on Mac Catalyst 27.0, pinned by runTraitReadTests.
+        TraitEnvironments.asCurrent(for: self) {
+            state.loading = true
+            loadView()
+            if state.view == nil { view = UIView(frame: UIScreen.main.bounds) }
+            state.loading = false
+            // The controllers of a storyboard's container views come first.
+            for template in StoryboardLinks.existing(self)?.templates ?? [] where template.performOnViewLoad { template.perform(nil as Any?) }
+            viewDidLoad()
+        }
     }
 
     /// Loads the view from the controller's nib, if it has one, else makes a plain view the size of the screen.
@@ -302,7 +305,7 @@ extension UIViewController {
         state.appearsByMove = state.changesParent
         state.tellsMove = tellsMoves
         state.movingToParent = state.appearsByMove && state.tellsMove
-        viewWillAppear(animated)
+        TraitEnvironments.asCurrent(for: self) { viewWillAppear(animated) }
         state.movingToParent = false
         state.placedSize = state.view.flatMap { $0.record.needsLayout && !state.awaitsLayout ? nil : $0.bounds.size }
         updateUnavailableContentIfNeeded()
@@ -317,7 +320,7 @@ extension UIViewController {
         guard state.begun, !state.announced else { return }
         state.announced = true
         state.movingToParent = state.appearsByMove && state.tellsMove
-        viewIsAppearing(animated && !state.comesWithParent)
+        TraitEnvironments.asCurrent(for: self) { viewIsAppearing(animated && !state.comesWithParent) }
         state.movingToParent = false
         for child in followingChildren { child.announceWhenPlaced() }
     }

@@ -60,6 +60,15 @@ import Testing
     #expect(abs(overdamped.damping - 35.904) < 1e-2)
 }
 
+@Test func contentModeOfGravity() {
+    // The mode given stays while the layer has its gravity; another gravity has the mode that goes with it.
+    for mode in 0...12 where mode != 3 { #expect(ContentMode.mode(given: mode, layerGravity: ContentMode.gravity(mode: mode) ?? "") == mode) }
+    #expect(ContentMode.mode(given: 3, layerGravity: "center") == 3)
+    #expect(ContentMode.mode(given: 0, layerGravity: "resizeAspectFill") == 2)
+    #expect(ContentMode.mode(given: 4, layerGravity: "topLeft") == 11)
+    #expect(ContentMode.mode(given: 1, layerGravity: "nobody's") == 1)
+}
+
 @Test func contentModeGravity() {
     #expect(ContentMode.gravity(mode: 0) == "resize")
     #expect(ContentMode.gravity(mode: 1) == "resizeAspect")

@@ -165,3 +165,47 @@ func runTextItemTests() {
     tap(string.range(of: "example").location, 230)
     check(opened().count == count, "and none in a text that is edited")
 }
+
+/// The links a delegate gets for what was detected, which were read on Mac Catalyst 27.0 from the text's own attributes, once the
+/// system had added them.
+func runDetectedDataTests() {
+    let (window, host) = makeWindow()
+    let view = UITextView(frame: CGRect(x: 0, y: 0, width: 280, height: 300)), delegate = ActionDelegate()
+    view.font = UIFont(name: "Helvetica", size: 12)
+    view.isEditable = false
+    view.delegate = delegate
+    delegate.primary = { _ in nil }
+    host.addSubview(view)
+    let text = "On March 3, 2027 at 5 PM take\nflight UA 123 to\n1 Infinite Loop, Cupertino, CA 95014\nfor $25.00 or 12 miles"
+    view.text = text
+    var time = 300.0
+    func item(_ word: String, _ kinds: UIDataDetectorTypes) -> String {
+        view.dataDetectorTypes = kinds
+        window.layoutIfNeeded()
+        time += 10
+        fingerTap(window, edge(view, (text as NSString).range(of: word).location, dx: 3), at: time)
+        return delegate.take().first { $0.hasPrefix("primary") } ?? ""
+    }
+    let (date, flight, address) = (item("March", .calendarEvent), item("UA", .flightNumber), item("Infinite", .address))
+    check(date == "primary link x-apple-data-detectors://embedded-result/3 {3, 21}", "a date's link says where it is: \(date)")
+    check(flight == "primary link x-apple-data-detectors://embedded-result/37 {37, 6}", "a flight's: \(flight)")
+    check(address == "primary link x-apple-data-detectors://embedded-result/47 {47, 36}", "an address's: \(address)")
+    let all = (item("March", .all), item("UA", .all))
+    check(all == (date, flight), "the same where all kinds are asked for: \(all)")
+    check(item("March", .address).isEmpty && item("UA", .calendarEvent).isEmpty, "and none where others are")
+    check(item("25", .all).isEmpty && item("12 m", .all).isEmpty, "money and lengths are not detected")
+    view.text = "call (408) 555-0123 or 408.555.0199 x12 now"
+    view.dataDetectorTypes = .all
+    window.layoutIfNeeded()
+    fingerTap(window, edge(view, 12, dx: 3), at: 500)
+    fingerTap(window, edge(view, 27, dx: 3), at: 510)
+    let numbers = delegate.take().filter { $0.hasPrefix("primary") }
+    check(numbers == ["primary link tel:(408)%20555-0123 {5, 14}", "primary link tel:408.555.0199;12 {23, 16}"], "a number's link has it as it is written: \(numbers)")
+    view.text = text
+    // What a tap would do is left to the delegate: there is no address to open.
+    delegate.primary = { $0 }
+    let count = opened().count
+    _ = item("March", .calendarEvent)
+    check(opened().count == count, "a date opens nothing")
+    view.removeFromSuperview()
+}

@@ -46,6 +46,7 @@ runWebViewTests()
 runImageViewTests()
 runAlertTests()
 runPasteboardTests()
+MainActor.assumeIsolated { runPasteboardKindTests() }
 runNibTests()
 runOverlayTests()
 runTextTests()
@@ -100,6 +101,10 @@ if #available(iOS 26.0, macCatalyst 26.0, *) {
 runRendererExtrasTests()
 runImageExtrasTests()
 runCompositingTests()
+MainActor.assumeIsolated { runRenderedLayerTests() }
+MainActor.assumeIsolated { runResizableImageViewTests() }
+runThumbnailCapTests()
+MainActor.assumeIsolated { runPatternContextTests() }
 runInteractionTests()
 runGeometryValueTests()
 runViewAdditionsTests()
@@ -166,6 +171,9 @@ MainActor.assumeIsolated { runTextFieldTruncationTests() }
 MainActor.assumeIsolated { runBadgeCountTests() }
 runSharedClassTests()
 MainActor.assumeIsolated { runFontMetricsTests() }
+runSqueezedPathTests()
+MainActor.assumeIsolated { runNamedFontTests() }
+MainActor.assumeIsolated { runFontFormTests() }
 MainActor.assumeIsolated { runToolbarAdditionsTests() }
 MainActor.assumeIsolated { runTextLayoutMetricsTests() }
 runTableDrawingTests()
@@ -178,6 +186,7 @@ MainActor.assumeIsolated { runSearchBarEditingTests() }
 MainActor.assumeIsolated { runTextAttachmentLayoutTests() }
 MainActor.assumeIsolated { runHyphenationTests() }
 MainActor.assumeIsolated { runTextItemTests() }
+MainActor.assumeIsolated { runDetectedDataTests() }
 MainActor.assumeIsolated { runFindBarTests() }
 MainActor.assumeIsolated { runNavigationBarScrollingTests() }
 MainActor.assumeIsolated { runSearchPresentationTests() }
@@ -264,11 +273,22 @@ MainActor.assumeIsolated {
     runModernVerticalTextTests()
     runRaisedLineTests()
     runLastLineTests()
+    runRenderingSurfaceTests()
+    runLimitedContainerTests()
+    runGroupCustomizationTests()
+    runEmptyKeyTests()
     runOverlongTabTests()
     runGlyphQuestionTests()
     runTextViewInputTests()
     runStyledLabelTests()
     runNestedAnimationTests()
+    runAnimatedChangeTests()
+    runPausedAnimatorTests()
+    runAnimationEndTests()
+    runAnimatorBlockTests()
+    runTraitReadTests()
+    runContextShadowTests()
+    runOpaqueDrawingTests()
     runMenuWordingTests()
     runImageDrawingTests()
     runRoundedPathTests()
@@ -423,6 +443,8 @@ MainActor.assumeIsolated { runStepperRepeatTests() }
 MainActor.assumeIsolated { runPageControlDragTests() }
 MainActor.assumeIsolated { runInputSuggestionTests() }
 MainActor.assumeIsolated { runSectionScrollToTests() }
+MainActor.assumeIsolated { runBarResizeTests() }
+MainActor.assumeIsolated { runSlideInBlockTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")

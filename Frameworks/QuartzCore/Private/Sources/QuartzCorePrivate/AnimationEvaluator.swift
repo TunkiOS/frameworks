@@ -27,8 +27,10 @@ public enum AnimationEvaluator {
             }
             return
         }
-        guard state.kind.isProperty, let key = state.keyPath,
-              let value = value(of: state, progress: progress, duration: d, model: models[key], passes: state.timing.completedPasses(at: time, duration: d))
+        guard state.kind.isProperty, let key = state.keyPath else { return }
+        // One that is added goes onto what those before it gave.
+        let model = state.additive ? result[key] ?? models[key] : models[key]
+        guard let value = value(of: state, progress: progress, duration: d, model: model, passes: state.timing.completedPasses(at: time, duration: d))
         else { return }
         result[key] = value.object
     }

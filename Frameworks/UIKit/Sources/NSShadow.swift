@@ -6,9 +6,9 @@ import CoreGraphics
 // and set it on the context here.
 
 extension NSShadow {
-    /// Sets the shadow on a context whose base space has its y axis up, as bitmap contexts do.
+    /// Sets the shadow on a context, below the text where the height is positive.
     final func apply(to context: CGContext) {
-        let offset = shadowOffset
-        context.setShadow(offset: CGSize(width: offset.width, height: -offset.height), blur: shadowBlurRadius, color: (shadowColor as? UIColor)?.cgColor)
+        let offset = shadowOffset, isDownward = ContextBase.of(context).d < 0
+        context.setShadow(offset: CGSize(width: offset.width, height: isDownward ? offset.height : -offset.height), blur: shadowBlurRadius, color: (shadowColor as? UIColor)?.cgColor)
     }
 }

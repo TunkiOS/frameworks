@@ -563,11 +563,20 @@ extension NSTextLayoutManager {
         return made
     }
 
-    /// The fragments, laid out.
+    /// The fragments, laid out, that the container has room for.
+    ///
+    /// QUIRK: where the container's height or its number of lines ends the text, the last fragment's range ends with its last line, and
+    /// the paragraphs after it have no fragment; asked for by a location in them, one without lines answers, at the end of the
+    /// last for the next paragraph and at the top for the others. Observed on Mac Catalyst 27.0, pinned by runLimitedContainerTests.
     @nonobjc final func laidOutFragments() -> [NSTextLayoutFragment] {
         let fragments = layoutFragments()
         for fragment in fragments where fragment.state != .layoutAvailable { fragment.layOut() }
-        return fragments
+        guard textContainer != nil, !layout.layout().complete else { return fragments }
+        let shown = fragments.filter { !$0.textLineFragments.isEmpty || characterRange(of: $0.rangeInElement).length == 0 }
+        shown.last?.endWithLastLine()
+        let end = shown.last?.layoutFragmentFrame.maxY ?? 0
+        for (index, fragment) in fragments.dropFirst(shown.count).enumerated() { fragment.standEmpty(at: index == 0 ? end : 0) }
+        return shown
     }
 
     /// QUIRK: zero until something lays the text out, though the layout is made when asked for; observed on Mac Catalyst 27.0, pinned by TextKitTests.
@@ -593,11 +602,11 @@ extension NSTextLayoutManager {
         laidOutFragments().first { position.y >= $0.layoutFragmentFrame.minY && position.y < $0.layoutFragmentFrame.maxY }
     }
 
+    /// QUIRK: the end of the document is in none; observed on Mac Catalyst 27.0, pinned by runLimitedContainerTests.
     @objc(textLayoutFragmentForLocation:) func textLayoutFragment(for location: any NSTextLocation) -> NSTextLayoutFragment? {
-        let fragments = laidOutFragments()
+        _ = laidOutFragments()
         let offset = textOffset(of: location)
-        return fragments.first { NSLocationInRange(offset, characterRange(of: $0.rangeInElement)) }
-            ?? (offset == textOffset(of: documentRange.endLocation) ? fragments.last : nil)
+        return layoutFragments().first { NSLocationInRange(offset, characterRange(of: $0.rangeInElement)) }
     }
 
     /// QUIRK: returns the end of the fragment the block stopped at (its start when in reverse), and the end of the last one when none stopped it; observed on Mac Catalyst 27.0, pinned by TextKitTests.
@@ -867,7 +876,9 @@ extension NSTextViewportLayoutController {
 
     /// The top of the location's fragment, where the viewport now starts.
     @objc(relocateViewportToTextLocation:) func relocateViewport(to textLocation: any NSTextLocation) -> CGFloat {
-        guard let fragment = textLayoutManager?.textLayoutFragment(for: textLocation) else { return 0 }
+        guard let manager = textLayoutManager else { return 0 }
+        let isEnd = textOffset(of: textLocation) == textOffset(of: manager.documentRange.endLocation)
+        guard let fragment = manager.textLayoutFragment(for: textLocation) ?? (isEnd ? manager.laidOutFragments().last : nil) else { return 0 }
         let top = fragment.layoutFragmentFrame.minY
         bounds.origin.y = top
         return top

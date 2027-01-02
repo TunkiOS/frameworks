@@ -7,8 +7,8 @@ import QuartzCore
 // a change to an animatable layer property makes the view hand the layer an
 // action (ViewAnimationAction) that adds a Core Animation animation from the
 // old value once the change is made. Model values change at once, as in
-// UIKit. Completions run on the main queue when the animations would end:
-// there is no run loop of UIKit's own here.
+// UIKit. Completions run on the main queue once the animations have stopped
+// (AnimationWatch).
 
 /// How the animations a context makes are timed.
 enum AnimationTiming {
@@ -36,11 +36,16 @@ final class AnimationContext {
     /// The views whose properties the block changed, and how many animations it made.
     var touched: [UIView] = []
     var made = 0
+    /// What waits for the animations it made.
+    var watch = AnimationWatch()
     /// Whether the one that made it runs it by a clock of its own, and not a finger that moves a change of controllers.
     var ownClock = false
-    /// Called with each animation a property change makes, with the value it starts from; property animators
-    /// listen here.
-    var onAnimation: ((CALayer, String, Any?, CAPropertyAnimation) -> Void)?
+    /// Takes each change of a layer's key in place of an animation; property animators listen here.
+    var onChange: ((LayerChange) -> Void)?
+    /// Whether the duration and the timing were asked for, and are not those of a block around this one.
+    var ownsDuration = false, ownsTiming = false
+    /// The delays of the blocks around this one, up to that of a property animator.
+    var delayBefore = 0.0
 
     init(duration: Double, delay: Double, timing: AnimationTiming, options: UInt) {
         (self.duration, self.delay, self.timing, self.options) = (duration, delay, timing, options)
@@ -48,18 +53,37 @@ final class AnimationContext {
 
     /// The context of a block with what it takes from the block it is run in.
     /// QUIRK: a block inside another one has that one's duration, 0 too, unless its options override it, and its curve unless
-    /// they override that; `overrideInheritedOptions` leaves both as they are. A spring stays one, and a curve inside a spring
-    /// is the spring. The delay, the repeating and the reversing are the block's own. Observed with the animations of a layer
+    /// they override that; `overrideInheritedOptions` leaves both as they are. A spring stays one, made for its own duration, and a
+    /// curve inside a spring is the spring. The delay, the repeating and the reversing are the block's own. Observed with the animations of a layer
     /// on Mac Catalyst 27.0, pinned by runNestedAnimationTests.
     static func nested(duration: Double, delay: Double, options: UInt, _ timing: (Double) -> AnimationTiming) -> AnimationContext {
         let asked = UIView.AnimationOptions(rawValue: options)
         guard let outer = ViewAnimation.contexts.last, !outer.suppressed else {
             return AnimationContext(duration: duration, delay: delay, timing: timing(duration), options: options)
         }
-        let length = asked.contains(.overrideInheritedDuration) ? duration : outer.duration
-        var made = timing(length)
-        if case .curve = made, !asked.contains(.overrideInheritedCurve) { made = outer.timing }
-        return AnimationContext(duration: length, delay: delay, timing: made, options: options)
+        let ownsDuration = asked.contains(.overrideInheritedDuration)
+        var made = timing(duration), ownsTiming = true
+        if case .curve = made, !asked.contains(.overrideInheritedCurve) { (made, ownsTiming) = (outer.timing, outer.ownsTiming) }
+        let context = AnimationContext(duration: ownsDuration ? duration : outer.duration, delay: delay, timing: made, options: options)
+        (context.ownsDuration, context.ownsTiming) = (ownsDuration || outer.ownsDuration, ownsTiming)
+        return context
+    }
+
+    /// Hands what the block changes to the property animator whose block it is run in, if there is one.
+    /// QUIRK: that holds and moves it with its own, after both delays. An animation, keyframes or a transition has the animator's
+    /// duration and curve unless it overrides them, a block of the older API its own; once the animator was paused, scrubbed or
+    /// reversed all fill its time. Observed on Mac Catalyst 27.0, pinned by runAnimatorBlockTests.
+    func join(_ outer: AnimationContext) {
+        guard onChange == nil, let listener = outer.onChange else { return }
+        onChange = listener
+        ownClock = true
+        delayBefore = outer.delayBefore + outer.delay
+    }
+
+    /// What the block asks for in place of a property animator's duration and curve.
+    var ownTiming: OwnTiming {
+        OwnTiming(duration: ownsDuration ? duration : nil, timing: ownsTiming ? timing : nil,
+                  repeats: options & UIView.AnimationOptions.repeat.rawValue != 0, autoreverses: options & UIView.AnimationOptions.autoreverse.rawValue != 0)
     }
 }
 
@@ -82,33 +106,46 @@ enum ViewAnimation {
     @discardableResult
     static func run(_ context: AnimationContext, _ block: () -> Void) -> AnimationContext {
         if !enabled || contexts.last?.suppressed == true { context.suppressed = true }
+        if let outer = contexts.last { context.join(outer) }
         contexts.append(context)
         defer { contexts.removeLast() }
         block()
         return context
     }
 
+    /// Runs a block as if no animation block were open, for what moves on a time of its own.
+    static func apart(_ block: () -> Void) {
+        let open = contexts
+        contexts = []
+        defer { contexts = open }
+        block()
+    }
+
     /// The action a view gives its layer for a key: an animation inside an animation block, none outside one.
     static func action(for view: UIView, layer: CALayer, key: String) -> CAAction {
         guard let context = contexts.last, !context.suppressed, enabled, animatableKeys.contains(key) else { return NSNull() }
         if !context.touched.contains(where: { $0 === view }) { context.touched.append(view) }
-        let from = (layer.presentation() ?? layer).value(forKey: key)
-        return ViewAnimationAction(context: context, from: from, restore: HeldTransition.making == nil ? nil : restoring(view, layer, key))
+        // QUIRK: a change that is not added to the value starts from the value, unless the block's options ask for what is shown.
+        // Observed on Mac Catalyst 27.0, pinned by runAnimatedChangeTests.
+        let asksForShown = context.options & UIView.AnimationOptions.beginFromCurrentState.rawValue != 0 || context.onChange != nil
+        let shown = (asksForShown ? layer.presentation() ?? layer : layer).value(forKey: key)
+        let isHeld = HeldTransition.making != nil || context.onChange != nil
+        return ViewAnimationAction(context: context, shown: shown, old: layer.value(forKey: key), restore: isHeld ? restoring(view, layer, key) : nil)
     }
 
-    /// What gives a view back the value it has for a key.
-    private static func restoring(_ view: UIView, _ layer: CALayer, _ key: String) -> () -> Void {
+    /// What gives a view back the value it has for a key. It does not keep the view, which may keep who has this.
+    static func restoring(_ view: UIView, _ layer: CALayer, _ key: String) -> () -> Void {
         switch key {
         case "position":
             let center = view.center
-            return { view.center = center }
+            return { [weak view] in view?.center = center }
         case "bounds":
             let bounds = view.bounds
-            return { view.bounds = bounds }
+            return { [weak view] in view?.bounds = bounds }
         case "backgroundColor":
             // The color itself, which may be a dynamic one.
             let color = view.backgroundColor
-            return { view.backgroundColor = color }
+            return { [weak view] in view?.backgroundColor = color }
         default:
             let value = layer.value(forKey: key)
             return { layer.setValue(value, forKey: key) }
@@ -116,8 +153,13 @@ enum ViewAnimation {
     }
 
     /// Gives a layer a transition, which waits for a finger that moves the change it is part of.
-    static func add(_ transition: CATransition, to layer: CALayer) {
+    static func add(_ transition: CATransition, to layer: CALayer, in context: AnimationContext? = nil) {
+        transition.fillMode = .both
+        if let context, let onChange = context.onChange {
+            return onChange(LayerChange(layer: layer, key: "transition", shown: nil, old: nil, animation: transition, restore: {}, context: context))
+        }
         if let held = HeldTransition.making { return held.add(transition, to: layer, forKey: "transition") {} }
+        transition.delegate = context?.watch.expect()
         layer.add(transition, forKey: "transition")
     }
 
@@ -134,14 +176,42 @@ enum ViewAnimation {
     /// The curve an options value names.
     nonisolated static func curve(options: UInt) -> TimingCurve { .named(Int((options >> 16) & 0x7)) }
 
-    /// Calls a completion on the main queue when a context's animations would end. The animations finished when
-    /// the block changed something and every view it changed is in a window.
+    /// Calls a completion on the main queue when a context's animations have stopped.
+    /// QUIRK: animations of views that are in no window then are taken off in the next turn of the main queue, and the completion
+    /// hears that they did not finish. Observed on Mac Catalyst 27.0, pinned by runAnimationEndTests.
     static func complete(_ context: AnimationContext, _ completion: ((Bool) -> Void)?) {
-        guard let completion else { return }
-        let finished = context.touched.allSatisfy { $0.window != nil } && !context.suppressed
-        let wait = context.made > 0 && finished ? context.delay + context.totalDuration : 0
-        if wait > 0, let held = HeldTransition.making { return held.wait(context.totalDuration, context.curve) { completion(finished) } }
-        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { completion(finished) }
+        let curve = context.curve
+        context.keyframeAnimations = [:]
+        if context.onChange != nil {
+            if let completion { context.watch.whenDone(completion) }
+            return
+        }
+        let outside = context.touched.filter { $0.window == nil }
+        if let held = HeldTransition.making, context.made > 0, context.totalDuration > 0 {
+            // QUIRK: a block that a finger holds waits for it with all it changes as long as one of its views is in a window;
+            // with none there it is over in the next turn of the main queue, and did not finish. Observed on Mac Catalyst 27.0,
+            // pinned by runInteractiveEndTests.
+            if outside.count < context.touched.count {
+                held.wait(context.totalDuration, curve) {
+                    for view in outside { dropAnimationsOutsideWindow(view) }
+                    completion?(true)
+                }
+            } else {
+                for view in outside { dropAnimationsOutsideWindow(view) }
+                DispatchQueue.main.async { completion?(false) }
+            }
+            return
+        }
+        for view in outside { dropAnimationsOutsideWindow(view) }
+        if let completion { context.watch.whenDone(completion) }
+    }
+
+    /// Takes the animations off a view's layer in the next turn of the main queue, if the view is in no window by then.
+    static func dropAnimationsOutsideWindow(_ view: UIView) {
+        guard view.layer.animationKeys() != nil else { return }
+        DispatchQueue.main.async { [weak view] in
+            if let view, view.window == nil { view.layer.removeAllAnimations() }
+        }
     }
 }
 
@@ -166,60 +236,69 @@ extension AnimationContext {
 /// the old one.
 final class ViewAnimationAction: NSObject, CAAction {
     let context: AnimationContext
-    let from: Any?
+    /// What the layer showed, and its value, before the change.
+    let shown: Any?, old: Any?
     /// What gives the view back its old value, while the animation is to be held.
     let restore: (() -> Void)?
 
-    init(context: AnimationContext, from: Any?, restore: (() -> Void)?) {
+    init(context: AnimationContext, shown: Any?, old: Any?, restore: (() -> Void)?) {
         self.context = context
-        self.from = from
+        self.shown = shown
+        self.old = old
         self.restore = restore
     }
 
     func run(forKey event: String, object anObject: Any, arguments dict: [AnyHashable: Any]?) {
         guard let layer = anObject as? CALayer else { return }
-        let animation: CAPropertyAnimation
-        if let keyframe = context.keyframe {
-            let identity = "\(ObjectIdentifier(layer).hashValue).\(event)"
-            let made = context.keyframeAnimations[identity] ?? {
-                let fresh = CAKeyframeAnimation(keyPath: event)
-                fresh.values = [from as Any]
-                fresh.keyTimes = [0]
-                fresh.calculationMode = context.keyframeMode
-                context.keyframeAnimations[identity] = fresh
-                return fresh
-            }()
-            let end = min(1, keyframe.start + keyframe.length)
-            var values = made.values ?? []
-            var times = made.keyTimes ?? []
-            if let last = times.last?.doubleValue, keyframe.start > last, let previous = values.last {
-                values.append(previous)
-                times.append(NSNumber(value: keyframe.start))
+        if let onChange = context.onChange {
+            // What is changed in no keyframe is a plain change, until one changes it too.
+            var frames: CAKeyframeAnimation?
+            if let keyframe = context.keyframe, keyframe != (0, 1) || context.keyframeAnimations[identity(of: event, layer)] != nil {
+                frames = keyframeAnimation(keyframe, of: event, layer)
             }
-            values.append(layer.value(forKey: event) as Any)
-            times.append(NSNumber(value: end))
-            made.values = values
-            made.keyTimes = times
-            if case .curve(let curve) = context.timing { made.timingFunction = ViewAnimation.timingFunction(curve) }
-            animation = made
+            return onChange(LayerChange(layer: layer, key: event, shown: shown, old: old, animation: frames, restore: restore ?? {}, context: context))
+        }
+        if let keyframe = context.keyframe {
+            add(keyframeAnimation(keyframe, of: event, layer), to: layer, path: event, isAdditive: false)
         } else {
-            switch context.timing {
-            case .curve(let curve):
-                let basic = CABasicAnimation(keyPath: event)
-                basic.fromValue = from
-                basic.timingFunction = ViewAnimation.timingFunction(curve)
-                animation = basic
-            case .spring(let spring, let velocity):
-                let bouncy = CASpringAnimation(keyPath: event)
-                bouncy.fromValue = from
-                bouncy.mass = CGFloat(spring.mass)
-                bouncy.stiffness = CGFloat(spring.stiffness)
-                bouncy.damping = CGFloat(spring.damping)
-                bouncy.initialVelocity = CGFloat(velocity)
-                animation = bouncy
+            for part in AnimatedChange.parts(of: event, shown: shown, old: old, new: layer.value(forKey: event)) {
+                add(context.timing.animation(of: part), to: layer, path: part.path, isAdditive: part.isAdditive)
             }
         }
-        animation.duration = context.duration
+    }
+
+    private func identity(of event: String, _ layer: CALayer) -> String { "\(ObjectIdentifier(layer).hashValue).\(event)" }
+
+    /// The animation of a key of the context's keyframes, with one more of them.
+    private func keyframeAnimation(_ keyframe: (start: Double, length: Double), of event: String, _ layer: CALayer) -> CAKeyframeAnimation {
+        let identity = identity(of: event, layer)
+        let made = context.keyframeAnimations[identity] ?? {
+            let fresh = CAKeyframeAnimation(keyPath: event)
+            fresh.values = [(context.onChange == nil ? shown : old) as Any]
+            fresh.keyTimes = [0]
+            fresh.calculationMode = context.keyframeMode
+            context.keyframeAnimations[identity] = fresh
+            return fresh
+        }()
+        let end = min(1, keyframe.start + keyframe.length)
+        var values = made.values ?? []
+        var times = made.keyTimes ?? []
+        if let last = times.last?.doubleValue, keyframe.start > last, let previous = values.last {
+            values.append(previous)
+            times.append(NSNumber(value: keyframe.start))
+        }
+        values.append(layer.value(forKey: event) as Any)
+        times.append(NSNumber(value: end))
+        made.values = values
+        made.keyTimes = times
+        if case .curve(let curve) = context.timing { made.timingFunction = ViewAnimation.timingFunction(curve) }
+        return made
+    }
+
+    /// Gives the layer an animation with the context's duration, delay and repeating.
+    /// QUIRK: one of no time lasts a thousandth of a second; observed on Mac Catalyst 27.0, pinned by runAnimatedChangeTests.
+    private func add(_ animation: CAPropertyAnimation, to layer: CALayer, path: String, isAdditive: Bool) {
+        animation.duration = max(context.duration, 0.001)
         animation.fillMode = .both
         if context.delay > 0 { animation.beginTime = layer.convertTime(CACurrentMediaTime(), from: nil) + context.delay }
         let options = context.options
@@ -227,15 +306,60 @@ final class ViewAnimationAction: NSObject, CAAction {
         if options & UIView.AnimationOptions.autoreverse.rawValue != 0 { animation.autoreverses = true }
         if context.repeatCount > 0 { animation.repeatCount = context.repeatCount }
         if context.autoreverses { animation.autoreverses = true }
+        context.made += 1
+        let key = AnimatedChange.freeKey(path, in: layer, isAdditive: isAdditive)
         // Core Animation runs the actions of a view's layer where the view is changed, on the main thread.
         let isHeld = restore != nil && !context.ownClock && MainActor.assumeIsolated {
             guard let restore, let held = HeldTransition.making else { return false }
-            held.add(animation, to: layer, forKey: event, on: context.curve, restoring: restore)
+            held.add(animation, to: layer, forKey: key, on: context.curve, restoring: restore)
             return true
         }
-        if !isHeld { layer.add(animation, forKey: event) }
-        context.made += 1
-        context.onAnimation?(layer, event, from, animation)
+        if isHeld { return }
+        if animation.delegate == nil { animation.delegate = context.watch.expect() }
+        layer.add(animation, forKey: key)
+    }
+}
+
+extension AnimationTiming {
+    /// An animation of a part of a change, without a duration yet.
+    /// QUIRK: a spring's has the linear curve; observed on Mac Catalyst 27.0, pinned by runAnimatedChangeTests.
+    func animation(of part: AnimatedChange) -> CABasicAnimation {
+        let animation: CABasicAnimation
+        switch self {
+        case .curve(let curve):
+            animation = CABasicAnimation(keyPath: part.path)
+            animation.timingFunction = ViewAnimation.timingFunction(curve)
+        case .spring(let spring, let velocity):
+            let bouncy = CASpringAnimation(keyPath: part.path)
+            bouncy.mass = CGFloat(spring.mass)
+            bouncy.stiffness = CGFloat(spring.stiffness)
+            bouncy.damping = CGFloat(spring.damping)
+            bouncy.initialVelocity = CGFloat(velocity)
+            bouncy.timingFunction = CAMediaTimingFunction(name: .linear)
+            animation = bouncy
+        }
+        animation.fromValue = part.from
+        animation.toValue = part.to
+        animation.isAdditive = part.isAdditive
+        return animation
+    }
+
+    /// The curve of keyframes and transitions.
+    /// QUIRK: one that eases in and out stands for a spring; observed on Mac Catalyst 27.0, pinned by runAnimatorBlockTests.
+    var function: CAMediaTimingFunction {
+        switch self {
+        case .curve(let curve): ViewAnimation.timingFunction(curve)
+        case .spring: CAMediaTimingFunction(name: .easeInEaseOut)
+        }
+    }
+
+    /// How far an animation is at a share of its duration.
+    func progress(at share: Double, duration: Double) -> Double {
+        guard share < 1 else { return 1 }
+        switch self {
+        case .curve(let curve): return curve.value(at: max(share, 0))
+        case .spring(let spring, _): return spring.progress(at: share * duration)
+        }
     }
 }
 
@@ -256,6 +380,7 @@ final class LegacyAnimation {
         self.identifier = identifier
         self.context = context
         animation = AnimationContext(duration: 0.2, delay: 0, timing: .curve(.named(0)), options: 0)
+        (animation.ownsDuration, animation.ownsTiming) = (true, true)
     }
 }
 
@@ -332,15 +457,17 @@ extension UIView {
     @objc(transitionWithView:duration:options:animations:completion:)
     class func transition(with view: UIView, duration: TimeInterval, options: UIView.AnimationOptions, animations: (() -> Void)?,
                           completion: ((Bool) -> Void)?) {
+        // QUIRK: what the block changes is animated too, with and without a transition and whether or not
+        // `allowAnimatedContent` is asked for. Observed on Mac Catalyst 27.0, pinned by runAnimationEndTests.
         let context = AnimationContext(duration: duration, delay: 0, timing: .curve(ViewAnimation.curve(options: options.rawValue)),
                                        options: options.rawValue)
-        context.touched = [view]
-        if let animations { ViewAnimation.run(context, animations) }
-        if ViewAnimation.enabled, duration > 0 {
-            // QUIRK: with no kind of transition named there is none; observed with the layers' animations on Mac Catalyst 27.0,
-            // pinned by runInteractiveEndTests.
-            if (options.rawValue >> 20) & 0x7 != 0 { ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: view.layer) }
-            context.made += 1
+        ViewAnimation.run(context) {
+            if !context.suppressed, (options.rawValue >> 20) & 0x7 != 0 {
+                context.touched = [view]
+                ViewAnimation.add(transitionAnimation(options: options, duration: max(duration, 0.001)), to: view.layer, in: context)
+                context.made = 1
+            }
+            animations?()
         }
         ViewAnimation.complete(context, completion)
     }
@@ -351,9 +478,10 @@ extension UIView {
         let container = fromView.superview
         let context = AnimationContext(duration: duration, delay: 0, timing: .curve(ViewAnimation.curve(options: options.rawValue)),
                                        options: options.rawValue)
-        context.touched = [fromView]
+        if let outer = ViewAnimation.contexts.last { context.join(outer) }
+        context.touched = [container ?? fromView]
         if let container, ViewAnimation.enabled, duration > 0 {
-            ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: container.layer)
+            ViewAnimation.add(transitionAnimation(options: options, duration: duration), to: container.layer, in: context)
             context.made = 1
         }
         if options.contains(.showHideTransitionViews) {
@@ -391,8 +519,10 @@ extension UIView {
         inner.suppressed = outer.suppressed
         inner.repeatCount = Float(count)
         inner.autoreverses = autoreverses
-        inner.onAnimation = outer.onAnimation
+        inner.onChange = outer.onChange
         inner.ownClock = outer.ownClock
+        (inner.ownsDuration, inner.ownsTiming, inner.delayBefore) = (outer.ownsDuration, outer.ownsTiming, outer.delayBefore)
+        inner.watch = outer.watch
         ViewAnimation.run(inner, animations)
         outer.made += inner.made
         outer.touched += inner.touched.filter { view in !outer.touched.contains { $0 === view } }
@@ -457,6 +587,7 @@ extension UIView {
 extension UIView {
     @objc(beginAnimations:context:) class func beginAnimations(_ animationID: String?, context: UnsafeMutableRawPointer?) {
         let block = LegacyAnimation(animationID, context)
+        if let outer = ViewAnimation.contexts.last { block.animation.join(outer) }
         ViewAnimation.legacy.append(block)
         ViewAnimation.contexts.append(block.animation)
     }
@@ -510,13 +641,17 @@ extension UIView {
         ViewAnimation.legacy.last?.animation.autoreverses = repeatAutoreverses
     }
 
-    @objc(setAnimationBeginsFromCurrentState:) class func setAnimationBeginsFromCurrentState(_ fromCurrentState: Bool) {}
+    @objc(setAnimationBeginsFromCurrentState:) class func setAnimationBeginsFromCurrentState(_ fromCurrentState: Bool) {
+        guard let block = ViewAnimation.legacy.last else { return }
+        let asked = UIView.AnimationOptions.beginFromCurrentState.rawValue
+        if fromCurrentState { block.animation.options |= asked } else { block.animation.options &= ~asked }
+    }
 
     @objc(setAnimationTransition:forView:cache:) class func setAnimationTransition(_ transition: UIView.AnimationTransition, for view: UIView,
                                                                                   cache: Bool) {
         guard let block = ViewAnimation.legacy.last, transition != .none else { return }
         let options = UIView.AnimationOptions(rawValue: UInt([0, 1, 2, 3, 4][transition.rawValue]) << 20)
-        ViewAnimation.add(transitionAnimation(options: options, duration: block.animation.duration), to: view.layer)
+        ViewAnimation.add(transitionAnimation(options: options, duration: block.animation.duration), to: view.layer, in: block.animation.onChange == nil ? nil : block.animation)
         block.animation.made += 1
     }
 }
@@ -558,7 +693,10 @@ extension UIView {
     }
 
     @objc var contentMode: UIView.ContentMode {
-        get { appearanceRecord.contentMode }
+        get {
+            let mode = UIKitPrivate.ContentMode.mode(given: appearanceRecord.contentMode.rawValue, layerGravity: layer.contentsGravity.rawValue)
+            return UIView.ContentMode(rawValue: mode) ?? .scaleToFill
+        }
         set {
             appearanceRecord.contentMode = newValue
             if let gravity = UIKitPrivate.ContentMode.gravity(mode: newValue.rawValue) {

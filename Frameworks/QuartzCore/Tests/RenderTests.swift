@@ -80,6 +80,8 @@ func runRenderTests() {
     let drawn = CALayer()
     drawn.bounds = CGRect(x: 0, y: 0, width: 50, height: 50)
     drawn.delegate = painter
+    // Only a layer that is marked asks for what it shows.
+    drawn.setNeedsDisplay()
     canvas = Canvas(50, 50)
     drawn.render(in: canvas.context)
     check(near(canvas.pixel(5, 5), [0, 0, 255, 255]) && canvas.pixel(30, 30)[3] == 0, "the delegate draws")
@@ -134,8 +136,10 @@ func runRenderTests() {
     func inked(_ rows: ClosedRange<Int>) -> Bool {
         rows.contains { y in (0..<100).contains { canvas.pixel($0, y)[3] > 0 } }
     }
-    check(inked(55...99), "the text is drawn in the top of the layer")
-    check(!inked(0...30), "and not in the bottom")
+    // Contents stand the other way up in an iOS program, where y grows downward.
+    let isFlipped = label.contentsAreFlipped()
+    check(inked(isFlipped ? 0...44 : 55...99), "the text is drawn in the top of the layer")
+    check(!inked(isFlipped ? 69...99 : 0...30), "and not in the bottom")
 
     // The stroke covers the part of the path between start and end.
     let line = CAShapeLayer()

@@ -110,11 +110,14 @@ extension UIView {
         let dirty = record.needsDisplay ? record.dirty : CGRect.null
         record.needsDisplay = false
         record.dirty = .null
-        guard drawsItself else { return }
+        // Without drawRect: there is something to draw only where the layer's class or drawLayer:inContext: does.
+        guard drawsItself || layerDraws(layer) else { return }
         let bounds = layer.bounds
-        let scale = max(record.scaleWhileDrawn ?? layer.contentsScale, 1)
+        // A text field's line stands at half points, where the system has a view for it, on any screen; its discs are on whole pixels.
+        let scale = max(record.scaleWhileDrawn ?? layer.contentsScale, (self as? UITextField).map { $0.isSecureTextEntry ? 1 : 2 } ?? 1)
         record.drawnScale = scale
-        let opaque = layer.isOpaque
+        // This framework's own views draw what the system has in views of their own, which let what is behind them through.
+        let opaque = layer.isOpaque && !drawsForItsSize
         guard let space = CGColorSpace(name: CGColorSpace.sRGB) else { return }
         let width = Int((bounds.width * scale).rounded(.up)), height = Int((bounds.height * scale).rounded(.up))
         guard width > 0, height > 0, let context = CGContext(
@@ -124,7 +127,10 @@ extension UIView {
             return
         }
         context.scaleBy(x: scale, y: scale)
-        context.translateBy(x: -bounds.minX, y: -bounds.minY)
+        // From here on y grows downward, as drawLayer:inContext: and drawRect: have it.
+        context.translateBy(x: -bounds.minX, y: bounds.maxY)
+        context.scaleBy(x: 1, y: -1)
+        ContextBase.settle(context)
         var region = dirty.isNull ? bounds : dirty.intersection(bounds)
         // A part is drawn over what was there: the old contents come first, the part is cleared, and drawing is limited to it.
         if region != bounds, !region.isNull, let previous = layer.contents, CFGetTypeID(previous as CFTypeRef) == CGImage.typeID {
@@ -134,8 +140,11 @@ extension UIView {
                 context.concatenate(context.ctm.inverted())
                 context.draw(old, in: CGRect(x: 0, y: 0, width: width, height: height))
                 context.restoreGState()
-                let flipped = CGRect(x: region.minX, y: bounds.minY + bounds.maxY - region.maxY, width: region.width, height: region.height)
-                context.clear(flipped)
+                context.clear(region)
+                if opaque {
+                    context.setFillColor(record.shownBackground ?? CGColor(gray: 0, alpha: 1))
+                    context.fill(region)
+                }
             } else {
                 region = bounds
             }
@@ -143,30 +152,31 @@ extension UIView {
             region = bounds
         }
         if opaque, region == bounds {
-            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.setFillColor(record.shownBackground ?? CGColor(gray: 0, alpha: 1))
             context.fill(bounds)
         }
         layer.delegate?.layerWillDraw?(layer)
         context.saveGState()
-        if region != bounds { context.clip(to: CGRect(x: region.minX, y: bounds.minY + bounds.maxY - region.maxY, width: region.width, height: region.height)) }
-        drawContents(in: context, bounds: bounds, rect: region)
+        if region != bounds { context.clip(to: region) }
+        layer.draw(in: context)
         context.restoreGState()
         let image = context.makeImage()
         layer.contents = image
         record.drawnImage = image
     }
 
-    /// Draws the layer into a context in layer coordinates, y up, as `renderInContext` does: the context is turned to
-    /// UIKit's top-left orientation, made current, and `drawRect:` is called with the part to draw.
+    /// Nothing to do before the view draws.
+    @objc(layerWillDraw:) func layerWillDraw(_ layer: CALayer) {}
+
+    /// Draws the layer's contents into a context in the view's coordinates, y downward: makes it current and calls
+    /// `drawRect:` with the part to draw.
     @objc(drawLayer:inContext:) func draw(_ layer: CALayer, in ctx: CGContext) {
         guard drawsItself else { return }
         let bounds = layer.bounds
-        // The clip's box is in layer coordinates, y up; drawRect: wants y down.
         let clip = ctx.boundingBoxOfClipPath
-        let flipped = CGRect(x: clip.minX, y: bounds.minY + bounds.maxY - clip.maxY, width: clip.width, height: clip.height)
-        let rect = clip.isNull || clip.isInfinite ? bounds : flipped.intersection(bounds)
+        let rect = clip.isNull || clip.isInfinite ? bounds : clip.intersection(bounds)
         ctx.saveGState()
-        drawContents(in: ctx, bounds: bounds, rect: rect)
+        GraphicsContexts.drawing(in: ctx) { TraitReads.run(.drawing, for: self) { draw(rect) } }
         ctx.restoreGState()
     }
 
@@ -495,10 +505,12 @@ extension UIView {
             // pinned by runDeferredChangeTests.
             if window != nil { controller?.announceAppearance(controller?.state.animatesChange ?? false) }
             controller?.state.awaitsLayout = false
-            controller?.viewWillLayoutSubviews()
-            (controller as? UINavigationController)?.followStack()
-            layoutSubviews()
-            controller?.viewDidLayoutSubviews()
+            TraitReads.run(.layout, for: self) {
+                controller?.viewWillLayoutSubviews()
+                (controller as? UINavigationController)?.followStack()
+                layoutSubviews()
+                controller?.viewDidLayoutSubviews()
+            }
             controller?.placeUnavailableContent()
             record.laying = false
         }
@@ -539,9 +551,14 @@ extension UIView {
     }
 
     /// Whether the view covers its whole rectangle.
+    /// QUIRK: the layer is told as long as the view has no background of its own, whose color decides then; observed on Mac
+    /// Catalyst 27.0, pinned by runOpaqueDrawingTests.
     @objc(opaque) var isOpaque: Bool {
-        @objc(isOpaque) get { layer.isOpaque }
-        set { layer.isOpaque = newValue }
+        @objc(isOpaque) get { record.opaque }
+        set {
+            record.opaque = newValue
+            if record.background == nil { layer.isOpaque = newValue }
+        }
     }
 
     /// The color behind the content; the layer gets its CGColor.
@@ -586,17 +603,19 @@ extension UIView {
     // MARK: Drawing
 
     /// Marks the whole view as needing to be drawn.
+    /// QUIRK: the layer of a view that draws nothing in `drawRect:` is not marked, though its class draws or the view has
+    /// `displayLayer:`; observed on Mac Catalyst 27.0, pinned by runRenderedLayerTests.
     @objc func setNeedsDisplay() {
         record.needsDisplay = true
         record.dirty = bounds
-        layer.setNeedsDisplay()
+        if drawsItself { layer.setNeedsDisplay() }
     }
 
     /// Marks a part of the view; marked parts are joined into one rectangle.
     @objc(setNeedsDisplayInRect:) func setNeedsDisplay(_ rect: CGRect) {
         record.needsDisplay = true
         record.dirty = record.dirty.isNull ? rect : record.dirty.union(rect)
-        layer.setNeedsDisplay(rect)
+        if drawsItself { layer.setNeedsDisplay(rect) }
     }
 
     /// Draws nothing: a subclass overrides it.
@@ -621,6 +640,7 @@ extension UIView {
         guard new != old else { return }
         record.needsLayout = true
         if drawsForItsSize { markForDrawing() }
+        if let view = self as? UIImageView, view.imageRecord.shown?.isResizableImage == true { view.stretch(view.imageRecord.shown) }
         guard record.autoresizesSubviews else { return }
         ViewRecord.resizing += 1
         defer { ViewRecord.resizing -= 1 }
@@ -760,7 +780,7 @@ func moveSubtree(_ view: UIView, willMoveTo window: UIWindow?) {
 @MainActor
 func moveSubtreeDidMove(_ view: UIView) {
     // Recorded appearances reach a view each time it enters a window, before it hears that it moved.
-    if view.window != nil { view._compatApplyAppearance() }
+    if view.window != nil { view._compatApplyAppearance() } else { ViewAnimation.dropAnimationsOutsideWindow(view) }
     view.takeScreenScale()
     (view as? UITableView)?.takeWindowMargins()
     for subview in view.subviews { moveSubtreeDidMove(subview) }
@@ -793,6 +813,8 @@ final class ViewRecord {
     var layer: CALayer!
     var tag = 0
     var interactive = true
+    /// What the program says of the view's rectangle; the layer's may differ.
+    var opaque = true
     var background: UIColor?
     /// The color last given to the layer for it.
     var shownBackground: CGColor?
@@ -801,6 +823,8 @@ final class ViewRecord {
     var autoresized: (shown: CGRect, exact: CGRect)?
     var autoresizesSubviews = true
     var needsLayout = true
+    /// The traits that the view's own code read when it last ran.
+    var traitsRead: [TraitReads.Purpose: Set<String>] = [:]
     var laying = false
     /// Whether the view has a corner configuration, which its layout resolves.
     var hasCornerConfiguration = false

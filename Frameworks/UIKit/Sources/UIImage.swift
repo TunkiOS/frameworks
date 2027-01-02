@@ -396,10 +396,41 @@ extension UIImage {
                 Slice(source: (far, length - far), target: (start + max(room - last, before), after))]
     }
 
+    /// Whether the image is resizable, if only with caps of zero.
+    @nonobjc final var isResizableImage: Bool {
+        let caps = record.capInsets
+        return record.isResizable || caps.top != 0 || caps.left != 0 || caps.bottom != 0 || caps.right != 0
+    }
+
+    /// The image with its pixels as they are seen, turned over from side to side if asked; itself when they are that already.
+    @nonobjc final func shownUpright(mirrored: Bool) -> UIImage {
+        let image = mirrored ? variant { $0.orientation = $0.orientation.seenInMirror } : self
+        guard image.imageOrientation != .up, image.cgImage != nil else { return image }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        let whole = CGRect(origin: .zero, size: image.size)
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { _ in
+            image.withRenderingMode(.alwaysOriginal).draw(in: whole)
+        }.withRenderingMode(image.renderingMode)
+    }
+
+    /// The caps as they are seen, the picture turned over from side to side first if asked.
+    ///
+    /// QUIRK: the caps go with the stored pixels: in an image shown from right to left the left one is at the right, and in one shown
+    /// upside down the top one is at the bottom. (The caps of an image on its side leave its parts out of place in the system; here
+    /// they are where they are seen.) Observed with the eight orientations on Mac Catalyst 27.0, pinned by runResizableImageViewTests.
+    @nonobjc final func seenCaps(mirrored: Bool = false) -> UIEdgeInsets {
+        var caps = record.capInsets
+        let orientation = mirrored ? record.orientation.seenInMirror : record.orientation
+        if orientation == .down || orientation == .upMirrored { (caps.left, caps.right) = (caps.right, caps.left) }
+        if orientation == .down || orientation == .downMirrored { (caps.top, caps.bottom) = (caps.bottom, caps.top) }
+        return caps
+    }
+
     /// Paints the image in a rectangle of the current (top-left) context: whole, or in parts if it is resizable.
     @nonobjc fileprivate func paint(in rect: CGRect, context: CGContext) {
         let whole = CGRect(origin: .zero, size: size)
-        let caps = record.capInsets
+        let caps = seenCaps()
         let hasCaps = caps.top > 0 || caps.left > 0 || caps.bottom > 0 || caps.right > 0
         let tiled = record.resizingMode == .tile && (whole.width - caps.left - caps.right > 1 || whole.height - caps.top - caps.bottom > 1)
         guard record.isResizable || hasCaps, hasCaps || tiled, !tiled || rect.size != whole.size else {
@@ -441,6 +472,16 @@ extension UIImage {
     @nonobjc private func drawPart(_ source: CGRect, into target: CGRect, context: CGContext) {
         guard let image = drawableImage else { return }
         let box = size
+        // A part is cut out where it is whole pixels, so that it does not take on the color of what is beside it.
+        let wanted = CGRect(x: source.minX * scale, y: source.minY * scale, width: source.width * scale, height: source.height * scale), cut = wanted.integral
+        if record.orientation == .up, source.size != box, abs(cut.width - wanted.width) + abs(cut.height - wanted.height) < 1e-6, let part = image.cropping(to: cut) {
+            context.saveGState()
+            context.translateBy(x: 0, y: target.minY + target.maxY)
+            context.scaleBy(x: 1, y: -1)
+            context.draw(part, in: target)
+            context.restoreGState()
+            return
+        }
         context.saveGState()
         if source.width != box.width || source.height != box.height { context.clip(to: target) }
         let sx = target.width / source.width, sy = target.height / source.height
@@ -462,6 +503,18 @@ extension UIImage.Orientation {
         switch self {
         case .left, .right, .leftMirrored, .rightMirrored: return true
         default: return false
+        }
+    }
+
+    /// The orientation that shows the picture turned over from side to side as it is seen. For a picture on its side that is
+    /// not the mirrored counterpart, which turns the stored pixels over.
+    var seenInMirror: UIImage.Orientation {
+        switch self {
+        case .left: return .rightMirrored
+        case .right: return .leftMirrored
+        case .leftMirrored: return .right
+        case .rightMirrored: return .left
+        default: return mirroredHorizontally
         }
     }
 
