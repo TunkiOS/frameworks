@@ -30,13 +30,12 @@ private func braced(_ offset: UIOffset) -> String {
 extension UIView {
     /// What a bar adds after its brackets: its appearances, by address.
     ///
-    /// The system's toolbar always lists its standard appearance. Its other bars do once the appearance was asked for or any was
-    /// set; here, once any was set.
+    /// A toolbar always lists its standard appearance. The other bars do once the appearance was asked for or any was set.
     @nonobjc var barValues: String? {
         let parts: [String?]
         switch self {
         case let bar as UINavigationBar:
-            let isSet = bar.standardSet || bar.compact != nil || bar.scrollEdge != nil || bar.compactScrollEdge != nil
+            let isSet = bar.standardSet || bar.standardAsked || bar.compact != nil || bar.scrollEdge != nil || bar.compactScrollEdge != nil
             // A bar of a program's own has no content scrolling under it to follow.
             let isOwned = bar.delegate is UINavigationController
             parts = [named("delegate", bar.delegate), isSet ? named("standardAppearance", bar.standard) : nil, named("scrollEdgeAppearance", bar.scrollEdge),
@@ -45,7 +44,7 @@ extension UIView {
             parts = [named("standardAppearance", bar.standard), named("compactAppearance", bar.compact), named("scrollEdgeAppearance", bar.scrollEdge),
                      named("compactScrollEdgeAppearance", bar.compactScrollEdge)]
         case let bar as UITabBar:
-            parts = [bar.standardSet || bar.scrollEdge != nil ? named("standardAppearance", bar.standard) : nil, named("scrollEdgeAppearance", bar.scrollEdge)]
+            parts = [bar.standardSet || bar.standardAsked || bar.scrollEdge != nil ? named("standardAppearance", bar.standard) : nil, named("scrollEdgeAppearance", bar.scrollEdge)]
         default: return nil
         }
         let words = parts.compactMap { $0 }
@@ -78,8 +77,14 @@ extension UIBarItem {
                 if item.width != 0 { parts.append(String(format: "width=%f", Double(item.width))) }
             }
         case let item as UITabBarItem:
-            parts.append(item.title.map { "title='\($0)'" })
-            parts.append(item.image.map { "image=\($0.description)" })
+            // A system item has its name alone, also once it was given another title.
+            if let number = item.systemNumber {
+                let names = ["More", "Favorites", "Featured", "TopRated", "Recents", "Contacts", "History", "Bookmarks", "Search", "Downloads", "MostRecent", "MostViewed"]
+                parts.append("systemItem=\(names.indices.contains(number) ? names[number] : "\(number)")")
+            } else {
+                parts.append(item.title.map { "title='\($0)'" })
+                parts.append(item.image.map { "image=\($0.description)" })
+            }
             parts += [named("standardAppearance", item.standard), named("scrollEdgeAppearance", item.scrollEdge), item.isEnabled ? nil : "disabled"]
         default: break
         }
@@ -137,7 +142,14 @@ extension UINavigationItem {
 extension UIBarButtonItemGroup {
     /// The group's line, its items under it in braces.
     @objc(_compatDescription) private func compatDescription() -> String {
-        var parts: [String?] = [heading(self), customizationIdentifier.map { "customizationIdentifier='\($0)'" }, hiddenValue ? "hidden" : nil, alwaysAvailable ? "alwaysAvailable" : nil,
+        let place: String?
+        switch customization {
+        case .fixed: place = nil
+        case .movable: place = "movable"
+        case .optional: place = "optional default"
+        case .leftOut: place = "optional"
+        }
+        var parts: [String?] = [heading(self), hiddenValue ? "hidden" : nil, customizationIdentifier.map { "customizationIdentifier='\($0)'" }, place, alwaysAvailable ? "alwaysAvailable" : nil,
                                 representativeItem.map { "representativeItem=\($0.description)" }]
         if !items.isEmpty { parts.append("barButtonItems={\n" + items.map { "\t\($0.description)\n" }.joined() + "}") }
         parts.append(menuRepresentation.map { "menuRepresentation=\($0.description)" })
