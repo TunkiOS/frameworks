@@ -193,7 +193,9 @@ Everything else. In particular:
   rotation and not for a matrix that combines turns about several axes.
 - Compositing and rendering: nothing is drawn to a screen. `renderInContext:`
   draws the layer and its sublayers into a context: backgrounds, borders,
-  rounded corners, images (by contents rectangle and gravity), what a
+  rounded corners, images (by contents rectangle, contents center and
+  gravity; upside down for a macOS program, upright for an iOS or Mac Catalyst
+  one, as the system's), what a
   delegate or subclass draws, sublayer transforms, opacity, masks and
   shadows. A shadow is cast by what is drawn (`shadowPath` is not used), and
   its offset and blur follow the layers' transforms but not the context's, as
