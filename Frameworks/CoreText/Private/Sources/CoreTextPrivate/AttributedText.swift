@@ -33,10 +33,7 @@ extension SizedFont {
 extension AttributedText.Attributes {
     /// Attributes of a font alone.
     public init(font: SizedFont) {
-        var layout = font.layout
-        // What its own list has is looked in first for the characters it lacks.
-        if !font.cascade.isEmpty { layout.fallbacks = font.cascade.map(\.face) }
-        self.init(font: layout)
+        self.init(font: font.layout)
         features = FontFeatures.shaping(font.features)
     }
 
@@ -78,10 +75,13 @@ extension AttributedText {
     /// - Parameters:
     ///   - units: Its UTF-16 units.
     ///   - pieces: Its parts, from its start on.
+    ///   - fonts: Fonts of those, whose own lists say what to try for characters they haven't.
     ///   - level: If not nil, everything runs left to right (0) or right to left (1).
     ///   - keepsShapes: Whether what it is shaped to is kept for the next text with the same words in it.
-    public convenience init(_ units: [UInt16], pieces: [Piece], level: UInt8? = nil, keepsShapes: Bool = true) {
-        self.init(utf16: units, pieces: pieces, level: level, shaper: keepsShapes ? Self.shaper : Self.plainShaper, words: Words.starts)
+    public convenience init(_ units: [UInt16], pieces: [Piece], fonts: [SizedFont] = [], level: UInt8? = nil, keepsShapes: Bool = true) {
+        var cascades: [FontFace: [Typeface]] = [:]
+        for font in fonts where !font.cascade.isEmpty { cascades[font.typeface.face] = font.cascade }
+        self.init(utf16: units, pieces: pieces, level: level, shaper: cascades.isEmpty ? keepsShapes ? Self.shaper : Self.plainShaper : TextShaper(fallback: Fallback(cascades: cascades)), words: Words.starts)
     }
 
     /// The characters from a place on: as many as `length` says, or to the end for 0.
@@ -106,8 +106,12 @@ extension TextLine {
 
 /// Finds the fonts for characters that a text's own hasn't.
 private struct Fallback: FontFallback {
+    /// What fonts' own lists say to try first.
+    var cascades: [FontFace: [Typeface]] = [:]
+
     func face(for character: Character, insteadOf face: FontFace, language: String?) -> FontFace? {
-        Typeface.of(face).flatMap { FontCatalog.shared.fallback(for: character, insteadOf: $0, language: language) }?.face
+        if let first = cascades[face]?.first(where: { $0.face.covers(character) }) { return first.face }
+        return Typeface.of(face).flatMap { FontCatalog.shared.fallback(for: character, insteadOf: $0, language: language) }?.face
     }
 
     func upright(_ face: FontFace, insteadOf own: FontFace) -> FontFace {
