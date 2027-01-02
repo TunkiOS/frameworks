@@ -229,7 +229,7 @@ extension UITabBarController {
             if #available(iOS 27.0, macCatalyst 27.0, *) { sidebar.delegate?.tabBarController?(self, sidebarAvailabilityDidChange: sidebar) }
         }
         // A width with room for other tabs moves the selected one in or out of the More list.
-        if isShown, record.transition == nil, record.displayed !== target(for: record.index) {
+        if isShown, !record.arrangingMore, record.transition == nil, record.displayed !== target(for: record.index) {
             record.layingOut = false
             if record.showsMoreList, !overflows { record.showsMoreList = false; record.index = 0 }
             updateDisplay(animated: false)
