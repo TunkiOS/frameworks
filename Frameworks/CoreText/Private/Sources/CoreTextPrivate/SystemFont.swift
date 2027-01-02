@@ -51,6 +51,19 @@ enum SystemWidth: String, CaseIterable {
     var symbolic: UInt32 { self == .regular ? 0 : trait < 0 ? FontTraits.condensed : FontTraits.expanded }
 }
 
+/// The size a program asks a font to be drawn for.
+public enum OpticalSize: Hashable, Sendable {
+    /// The font's own size.
+    case automatic
+    /// The size the font is made for where nothing is said.
+    case none
+    /// A size in points.
+    case points(Double)
+
+    /// The size in points, where it is one.
+    public var points: Double? { if case .points(let points) = self { points } else { nil } }
+}
+
 /// Which of the system's fonts a font is; those have names of their own.
 public enum SystemRole: Hashable, Sendable {
     /// The fonts of user interfaces.
@@ -380,6 +393,31 @@ extension SizedFont {
         return font
     }
 
+    /// The font drawn for a size a program asks for, whatever its own size is.
+    /// QUIRK: a size outside those the font is made for is the nearest of them, and the font that has none is as it was and still
+    /// says what it was asked. Observed on macOS 27.0.1 with descriptors of five fonts, 13 values and three sizes;
+    /// checkAskedOpticalSizes pins it.
+    public func drawn(for optical: OpticalSize) -> SizedFont {
+        var font = self
+        font.opticalSize = optical
+        let tag = FontFile.tag("opsz")
+        guard optical != .automatic, let axis = typeface.tables.axes.first(where: { $0.tag == tag }) else { return font }
+        let place = optical.points.map { min(max($0, axis.minimum), axis.maximum) } ?? axis.defaultValue
+        (font.typeface, font.isSetForSize) = (typeface.varied([tag: place]), false)
+        return font
+    }
+
+    /// The size its letters are spaced for; nil where they are only as far apart as its glyphs say.
+    /// QUIRK: a font asked to be drawn for no size has no spacing of its own, and one asked for a size that isn't above 0 has that of
+    /// 12 points. Observed on macOS 27.0.1 in the advances of the system's font and New York; checkAskedOpticalSizes pins it.
+    var spacedSize: Double? {
+        switch opticalSize {
+        case .some(.none): nil
+        case .points(let points): points > 0 ? points : SizedFont.defaultSize
+        default: size
+        }
+    }
+
     /// Where the font was put on its axes, without what goes with its size.
     public var chosenLocation: Typeface.Location {
         var location = typeface.location
@@ -412,6 +450,7 @@ extension SizedFont {
 
     /// The font at another size: one of the system's is drawn differently at each.
     public func resized(to size: Double, in catalog: FontCatalog = .shared) -> SizedFont {
+        if let opticalSize, opticalSize != .automatic { return with(size: size) }
         if isSetForSize { return with(size: size).settingForSize() }
         guard systemRole != nil else { return with(size: size) }
         var font = with(size: size)
@@ -469,6 +508,7 @@ extension SizedFont {
     var tracking: Double {
         // An emoji is laid out as large as the text, and is wider.
         if let emoji { return ((emoji.side + emoji.room) * matrix.a).rounded() - size * matrix.a }
-        return typeface.facts.isTracked ? typeface.tables.tracking(at: size) * scale * matrix.a : 0
+        guard typeface.facts.isTracked, let spacedSize else { return 0 }
+        return typeface.tables.tracking(at: spacedSize) * scale * matrix.a
     }
 }

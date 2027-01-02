@@ -148,8 +148,12 @@ Fonts:
   named font, which the system tells apart in its traits.
 - A number of a character collection counts only in fonts whose glyphs are
   numbered by that collection, not in those that would need a map from it.
-- A descriptor's `kCTFontOpticalSizeAttribute` doesn't put a font on its axis of
-  sizes, and a font of the system that a program put there keeps its name.
+- A font of the system that a program put elsewhere on its axis of sizes keeps
+  its name. A font that a descriptor asks to be drawn for no size
+  (`kCTFontOpticalSizeAttribute` of "none") has its letters a little closer or
+  further apart than the system's, and New York asked for a size that isn't above
+  0 is drawn for its smallest, where the system draws it for its largest. New
+  York made from its file says its size where the system's says "auto".
 - No font is downloaded or activated, and assets of a bundle have no fonts.
 - A font of user interfaces made by one of its second names
   (`.AppleSystemUIFontCore-Bold`) says its family is `.AppleSystemUIFont`, where

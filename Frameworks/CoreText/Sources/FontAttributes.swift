@@ -34,12 +34,14 @@ extension NativeFont {
         case kCTFontPriorityAttribute: return kCTFontPrioritySystem
         case kCTFontEnabledAttribute: return FontCatalog.shared.isEnabled(font.name) ? 1 : 0
         case kCTFontDownloadableAttribute: return 0
-        // QUIRK: a font of the system that is where its size has it on the axis of sizes says "auto". Another of the system's
-        // own, whose names begin with a dot, says its size, wherever it is on that axis or without one, and any other font 0.
-        // Observed on macOS 27.0.1 with seven fonts at eight sizes; checkOpticalSizeAttribute pins it.
+        // QUIRK: a font says what it was asked to be drawn for. Asked nothing, one of the system that is where its size has it on the
+        // axis of sizes says "auto"; another of the system's own, whose names begin with a dot, says its size, wherever it is on that axis or
+        // without one, and any other font 0. Observed on macOS 27.0.1 with seven fonts at eight sizes; checkOpticalSizeAttribute
+        // and checkAskedOpticalSizes pin it.
         case kCTFontOpticalSizeAttribute:
+            if let asked = font.opticalSize { return NativeFont.attribute(of: asked) }
             let size = FontFile.tag("opsz")
-            if let role = font.systemRole, let plain = SizedFont(system: role, size: font.size, width: font.systemWidth),
+            if let role = font.systemRole, !role.isMonospaced, let plain = SizedFont(system: role, size: font.size, width: font.systemWidth),
                plain.typeface.location.variations[size] == font.typeface.location.variations[size] { return "auto" }
             return font.name.hasPrefix(".") ? font.size : 0
         default: return nil

@@ -64,6 +64,15 @@ final class NativeFont: NSObject {
     override var description: String { "<CTFont>{name = \(font.name), size = \(font.size), matrix = \(font.matrix.transform)}" }
 
     /// The descriptor that the font can be made from again.
+    /// What a font says of the size it was asked to be drawn for.
+    static func attribute(of asked: OpticalSize) -> Any {
+        switch asked {
+        case .automatic: "auto"
+        case .none: "none"
+        case .points(let points): points
+        }
+    }
+
     var descriptor: NativeFontDescriptor {
         var attributes: [String: Any] = [kCTFontSizeAttribute as String: font.size]
         if let textStyle, let role = font.systemRole {
@@ -82,6 +91,7 @@ final class NativeFont: NSObject {
         if let role = font.systemRole, SizedFont(system: role, size: font.size, width: font.systemWidth)?.typeface.location.variations != variations {
             attributes[kCTFontVariationAttribute as String] = NativeFont.variationDictionary(variations)
         }
+        if let asked = font.opticalSize { attributes[kCTFontOpticalSizeAttribute as String] = NativeFont.attribute(of: asked) }
         if !font.features.isEmpty { attributes[kCTFontFeatureSettingsAttribute as String] = font.features.map(\.dictionary) }
         if !cascade.isEmpty { attributes[kCTFontCascadeListAttribute as String] = bridged(cascade) }
         if let advance = font.fixedAdvance { attributes[kCTFontFixedAdvanceAttribute as String] = advance }
@@ -146,9 +156,10 @@ final class NativeFont: NSObject {
             font.matrix = matrix
             // One of the system keeps its names wherever it is on its axes.
             if let variations = descriptor.variations { font.typeface = font.typeface.varied(NativeFont.places(variations, from: font.typeface)) }
-            self.init(font, textStyle: descriptor.textStyle)
+            self.init(descriptor.opticalSize.map(font.drawn) ?? font, textStyle: descriptor.textStyle)
         } else if let face = descriptor.typeface ?? FontCatalog.shared.defaultTypeface {
-            self.init(SizedFont(face, size: size, matrix: matrix).settingForSize(), applying: descriptor)
+            let font = SizedFont(face, size: size, matrix: matrix).settingForSize()
+            self.init(descriptor.opticalSize.map(font.drawn) ?? font, applying: descriptor)
         } else {
             return nil
         }

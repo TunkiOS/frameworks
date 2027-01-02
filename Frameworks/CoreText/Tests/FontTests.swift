@@ -712,6 +712,46 @@ func checkVariedDescriptors() {
     check(CTFontCopyPostScriptName(font) as String == ".SFNS-Regular" && (CTFontCopyVariation(font) as? [Int: Double])?[weight] == 500)
 }
 
+/// A descriptor may ask a font to be drawn for a size other than its own, for none, or for its own. The font says what it was asked,
+/// so do its descriptor and its copies, and it is on its axis of sizes at the nearest place to that. Observed on macOS 27.0.1.
+func checkAskedOpticalSizes() {
+    let axis = 0x6F70_737A
+    guard let data = NSData(contentsOfFile: "/System/Library/Fonts/NewYork.ttf"), let serif = CTFontManagerCreateFontDescriptorFromData(data) else { return }
+    let system = CTFontCopyFontDescriptor(CTFontCreateUIFontForLanguage(.system, 12, nil)!), plain = CTFontDescriptorCreateWithNameAndSize("Helvetica" as CFString, 12)
+    func font(_ base: CTFontDescriptor, _ asked: Any, _ size: CGFloat = 14) -> CTFont {
+        CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(base, [kCTFontOpticalSizeAttribute: asked] as CFDictionary), size, nil)
+    }
+    func spot(_ font: CTFont) -> Double? { (CTFontCopyVariation(font) as? [Int: Double])?[axis] }
+    func told(_ font: CTFont) -> Any? { CTFontCopyAttribute(font, kCTFontOpticalSizeAttribute) }
+    func advance(_ font: CTFont) -> CGFloat {
+        var character: UniChar = 0x6E, glyph = CGGlyph(0)
+        CTFontGetGlyphsForCharacters(font, &character, &glyph, 1)
+        return CTFontGetAdvancesForGlyphs(font, .default, &glyph, nil, 1)
+    }
+    // Where each font is put for a size: the system's is made for 17 to 96 points, New York from 12.
+    for (base, places) in [(system, [30: 30, 8: 17, 17: 17, 19.5: 19.5, 500: 96, 0: 17]), (serif, [30: 30, 8: 12, 17: 17, 19.5: 19.5]), (plain, [30: nil, 0: nil])] as [(CTFontDescriptor, [Double: Double?])] {
+        for (asked, place) in places {
+            let made = font(base, asked), twice = CTFontCreateCopyWithAttributes(made, 28, nil, nil)
+            check(told(made) as? Double == asked && spot(made) == place, "asked \(asked)")
+            check(CTFontDescriptorCopyAttribute(CTFontCopyFontDescriptor(made), kCTFontOpticalSizeAttribute) as? Double == asked, "asked \(asked), its descriptor")
+            check(told(twice) as? Double == asked && spot(twice) == place, "asked \(asked), its copy")
+        }
+    }
+    // The letters are as far apart as at the size asked for, and as at 12 points for one that isn't above 0.
+    check(abs(advance(font(system, 30)) - 7.561) < 0.002 && abs(advance(font(system, 8)) - 8.524) < 0.002 && abs(advance(font(system, 0)) - 8.169) < 0.002, "the advances of sizes")
+    for base in [system, serif, plain] {
+        let none = font(base, "none"), own = font(base, "auto")
+        check(told(none) as? String == "none" && spot(none) == nil && told(own) as? String == "auto", "the words")
+        check(CTFontDescriptorCopyAttribute(CTFontCopyFontDescriptor(none), kCTFontOpticalSizeAttribute) as? String == "none", "none, its descriptor")
+        // Any other word asks for nothing.
+        for word in ["30", "bogus", ""] {
+            let made = font(base, word)
+            check(CTFontDescriptorCopyAttribute(CTFontCopyFontDescriptor(made), kCTFontOpticalSizeAttribute) == nil && advance(made) == advance(CTFontCreateWithFontDescriptor(base, 14, nil)), "the word \(word)")
+        }
+    }
+    check(spot(font(serif, "auto")) == 14 && spot(font(serif, "auto", 30)) == 30, "New York")
+}
+
 /// A font with an axis for the size it is read at goes with its size, unless a program puts it elsewhere.
 func checkOpticalSizes() {
     let size = 0x6F70_737A, weight = 0x7767_6874
