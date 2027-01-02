@@ -252,7 +252,7 @@ final class StoryboardSegueTemplate: NSObject {
         identifier = string("UIIdentifier")
         destinationIdentifier = string("UIDestinationViewControllerIdentifier")
         segueClassName = string("UISegueClassName")
-        actionName = string("UIActionName")
+        actionName = string("UIActionName") ?? string("UIAction")
         performOnViewLoad = coder.decodeBool(forKey: "UIPerformOnViewLoad")
         if coder.containsValue(forKey: "UIModalPresentationStyle") {
             presentationStyle = UIModalPresentationStyle(rawValue: coder.decodeInteger(forKey: "UIModalPresentationStyle"))
