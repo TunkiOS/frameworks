@@ -1731,16 +1731,23 @@ it is or not at all:
 - `TranslateFile` and `GetTranslationExtensionName` answer
   `badTranslationSpecErr` for every path, none being this system's.
 
-Our own choices, where the reference says only "a result code": which of
-its result codes each of these answers; that a type listed by name counts
-as native even beside the wildcard; and that `CanDocBeOpened` with no list
-of types answers `unimpErr`, because the default list is
-`GetFileTypesThatAppCanNativelyOpen`'s.
+- `GetFileTypesThatAppCanNativelyOpen` gives the types of an application's
+  `'open'` resource, up to 64 with a zero after fewer, and
+  `GetDocumentKindString` the string a creator's `'kind'` resource lists for
+  a type, or the application's name there with " document" after it.
+  Graphite's `OpenResource` and `KindResource` read the two resources.
+  `CanDocBeOpened` with no list of types goes by the `'open'` resource too.
 
-Not written: `GetFileTypesThatAppCanNativelyOpen` and
-`GetDocumentKindString`, which read an application's own resources, and the
-two calls for translation extensions, which the reference says Carbon does
-not support. They answer `unimpErr`.
+Our own choices, where the reference says only "a result code": which of
+its result codes each of these answers, `afpItemNotFound` among them for an
+application with no such resource; that a type listed by name counts as
+native even beside the wildcard; that the two resources are looked for only
+in the resource files the program has open, the first with the signature
+being taken, there being no desktop database to find another application
+by; and that only a `'kind'` resource of region 0 is used.
+
+The two calls for translation extensions, which the reference says Carbon
+does not support, answer `unimpErr`.
 
 ### Interface Builder Services
 
