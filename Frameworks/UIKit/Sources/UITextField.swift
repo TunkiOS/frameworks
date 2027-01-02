@@ -676,25 +676,31 @@ extension UITextField {
     /// Whether there is any text.
     @objc var hasText: Bool { field.content.length > 0 }
 
-    /// Types text in place of the marked text or the selection. A line break is the Return key: while editing, the
-    /// delegate is asked and the editing-did-end-on-exit event is sent.
-    /// QUIRK: line breaks never enter the text, and a field that is not being edited takes text without asking its delegate; observed through the public API on Mac Catalyst 27.0, pinned by TextFieldTests.
+    /// Types text in place of the marked text or the selection. A line break is the Return key: the delegate is asked about one
+    /// that was typed while editing, and the editing-did-end-on-exit event is sent.
+    ///
+    /// QUIRK: the delegate is not asked about text the program inserts or deletes, also while editing; a line feed of the program's
+    /// sends the event and ends editing, and line breaks in other text become spaces. Observed on Mac Catalyst 27.0, pinned by
+    /// runInsertedTextTests.
     @objc(insertText:) func insertText(_ text: String) {
-        if text.contains(where: \.isNewline) {
-            if field.editing, field.delegate?.textFieldShouldReturn?(self) ?? true {
-                sendActions(for: [.editingDidEndOnExit, .primaryActionTriggered])
-            }
+        let typed = KeyTextInput.takeTyping()
+        if text == "\n" || typed && text.allSatisfy(\.isNewline) && !text.isEmpty {
+            if typed, !field.editing || !(field.delegate?.textFieldShouldReturn?(self) ?? true) { return }
+            sendActions(for: [.editingDidEndOnExit, .primaryActionTriggered])
+            // The field of a search bar goes on.
+            if !typed, field.owner == nil { resignFirstResponder() }
             return
         }
-        let text = Self.withoutAttachments(text)
+        let text = Self.withoutAttachments(Self.onOneLine(text))
         let target = secureSpanToClear ?? input.editing.marked ?? input.editing.selection
-        guard mayChange(target, to: text) else { return }
+        guard !typed || mayChange(target, to: text) else { return }
         startSecureText()
         apply(input.editing.insert(text))
     }
 
     /// Deletes the selection, or the character before the insertion point.
     @objc func deleteBackward() {
+        let typed = KeyTextInput.takeTyping()
         let target: TextSpan?
         if let secureSpanToClear {
             target = secureSpanToClear
@@ -704,7 +710,7 @@ extension UITextField {
             let selection = input.editing.selection
             target = selection.isEmpty ? input.editing.characterSpan(extending: selection.location, forward: false) : selection
         }
-        guard let target, !target.isEmpty, mayChange(target, to: "") else { return }
+        guard let target, !target.isEmpty, !typed || mayChange(target, to: "") else { return }
         startSecureText()
         if let change = input.editing.deleteBackward() { apply(change) }
     }
@@ -789,7 +795,7 @@ extension UITextField {
     /// Replaces the text of a range; the insertion point goes after the new text.
     @objc(replaceRange:withText:) func replace(_ range: UITextRange, withText text: String) {
         guard let span = input.span(range) else { return }
-        apply(input.editing.replaceRange(span, with: Self.withoutAttachments(text)), as: .replacing)
+        apply(input.editing.replaceRange(span, with: Self.withoutAttachments(Self.onOneLine(text))), as: .replacing)
     }
 
     /// The selection; setting it tells the delegate.
@@ -814,13 +820,18 @@ extension UITextField {
     @objc(setMarkedText:selectedRange:) func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
         let span = TextSpan(location: selectedRange.location, length: selectedRange.length)
         startSecureText()
-        apply(input.editing.setMarkedText(Self.withoutAttachments(markedText ?? ""), selectedRange: span))
+        apply(input.editing.setMarkedText(Self.withoutAttachments(Self.onOneLine(markedText ?? "")), selectedRange: span))
     }
 
     /// Keeps the marked text as ordinary text.
+    /// QUIRK: the delegate hears of the selection twice and the targets of a change, though the text is the same; observed on Mac
+    /// Catalyst 27.0, pinned by runInsertedTextTests.
     @objc func unmarkText() {
+        guard input.editing.marked != nil else { return }
         input.editing.unmarkText()
         setNeedsDisplay()
+        field.delegate?.textFieldDidChangeSelection?(self)
+        toldOfChange()
     }
 
     /// The start of the text.
@@ -1061,9 +1072,11 @@ extension UITextField {
     /// QUIRK: in a field being edited the insertion point goes to the end, but not when `text` is set to the text there is;
     /// observed on Mac Catalyst 27.0, pinned by TextPointingTests and runTextUndoTests.
     /// - Parameter plain: whether it was set without attributes: then a text with the same letters is no other one to undo.
-    @nonobjc final func replaceContent(_ content: NSAttributedString, plain: Bool = false) {
+    /// QUIRK: the delegate hears of the selection where that moves it, which only setting the text of an edited field does; observed on
+    /// Mac Catalyst 27.0, pinned by runInsertedTextTests.
+    @nonobjc final func replaceContent(_ content: NSAttributedString, plain: Bool = false, telling: Bool = true) {
         let isSame = plain && content.string == field.content.string, moves = field.editing && !isSame
-        let selection = moves ? TextSpan(location: content.length, length: 0) : input.editing.selection
+        let before = input.editing.selection, selection = moves ? TextSpan(location: content.length, length: 0) : before
         if !isSame { extras.undo?.textWasSet() }
         extras.placeholders = []
         field.content = NSMutableAttributedString(attributedString: content)
@@ -1073,6 +1086,7 @@ extension UITextField {
         invalidateIntrinsicContentSize()
         setNeedsLayout()
         setNeedsDisplay()
+        if telling, moves, selection != before { field.delegate?.textFieldDidChangeSelection?(self) }
     }
 
     /// The text without object replacement characters, the ones attachments stand on.
@@ -1084,6 +1098,12 @@ extension UITextField {
         let result = NSMutableAttributedString(attributedString: text)
         result.mutableString.replaceOccurrences(of: "\u{FFFC}", with: "", options: [.literal], range: NSRange(location: 0, length: result.length))
         return result
+    }
+
+    /// Plain text with a space for each line break, as `onOneLine(_:)` has.
+    @nonobjc static func onOneLine(_ text: String) -> String {
+        guard text.unicodeScalars.contains(where: { $0 == "\n" || $0 == "\r" }) else { return text }
+        return ["\r\n", "\n", "\r"].reduce(text) { $0.replacingOccurrences(of: $1, with: " ", options: .literal) }
     }
 
     /// Plain text without object replacement characters, as `withoutAttachments(_:)` does.
@@ -1200,7 +1220,7 @@ extension UITextField {
         textUndo.record(change, of: undoContent(of: change.replaced), insertedLength: text.length, as: kind, placeholder: placeholder)
         put(text, in: change.replaced)
         if case .putting(let placeholder) = placeholder { extras.placeholders.append(FieldPlaceholder(placeholder: placeholder, location: change.replaced.location)) }
-        toldOfChange()
+        toldOfChange(selectionMoved: change.movesSelection)
     }
 
     /// The part of a span that is in the field's text, and what stands there in the fonts it was given.
@@ -1224,16 +1244,15 @@ extension UITextField {
         setNeedsDisplay()
     }
 
-    /// Tells the targets and the observers of an edited field, its selection views, its search bar and its delegate
+    /// Tells the delegate of a selection that moved, then the targets, the observers, the selection views and the search bar
     /// that the text changed.
-    @nonobjc private func toldOfChange() {
-        if field.editing {
-            sendActions(for: .editingChanged)
-            NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
-        }
+    /// QUIRK: in this order, and also while the field is not edited; observed on Mac Catalyst 27.0, pinned by runInsertedTextTests.
+    @nonobjc private func toldOfChange(selectionMoved: Bool = true) {
+        if selectionMoved { field.delegate?.textFieldDidChangeSelection?(self) }
+        sendActions(for: .editingChanged)
+        NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
         extras.pointing?.changed()
         field.owner?.fieldDidChange()
-        field.delegate?.textFieldDidChangeSelection?(self)
     }
 
     /// Makes a change that takes another back, and tells of it.
@@ -1317,7 +1336,7 @@ extension UITextField {
     @nonobjc final func clearByButton() {
         guard field.delegate?.textFieldShouldClear?(self) ?? true else { return }
         input.editing.unmarkText()
-        replaceContent(NSAttributedString())
+        replaceContent(NSAttributedString(), telling: false)
         sendActions(for: .editingChanged)
         NotificationCenter.default.post(name: UITextField.textDidChangeNotification, object: self)
         extras.pointing?.changed()
