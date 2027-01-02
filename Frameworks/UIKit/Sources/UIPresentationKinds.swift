@@ -359,7 +359,7 @@ extension UIPercentDrivenInteractiveTransition {
     ///
     /// QUIRK: one finished or cancelled between the call that asks for the change and its start has the change go on, or
     /// back, as soon as it starts; a percentage given by then is lost. Observed on Mac Catalyst 27.0, pinned by
-    /// runTransitionCoordinatorTests.
+    /// runInteractiveEndTests.
     @objc(startInteractiveTransition:)
     func startInteractiveTransition(_ transitionContext: any UIViewControllerContextTransitioning) {
         context = transitionContext
@@ -384,6 +384,7 @@ extension UIPercentDrivenInteractiveTransition {
         guard let context else { return early = awaited ? false : nil }
         fraction = 0
         (context as? TransitionContext)?.restSpeed = speed
+        (context as? TransitionContext)?.restCurve = (0...3).contains(curve.rawValue) ? TimingCurve.named(curve.rawValue) : nil
         context.cancelInteractiveTransition()
         self.context = nil
     }
@@ -392,6 +393,7 @@ extension UIPercentDrivenInteractiveTransition {
         guard let context else { return early = awaited ? true : nil }
         fraction = 1
         (context as? TransitionContext)?.restSpeed = speed
+        (context as? TransitionContext)?.restCurve = (0...3).contains(curve.rawValue) ? TimingCurve.named(curve.rawValue) : nil
         context.finishInteractiveTransition()
         self.context = nil
     }
