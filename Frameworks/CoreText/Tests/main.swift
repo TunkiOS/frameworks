@@ -19,6 +19,7 @@ checkTraitsOfSystemFonts()
 checkFallbackLanguages()
 checkListedFontsInLines()
 if #available(macOS 27.0, *) { checkSystemFallback() }
+if #available(macOS 27.0, *) { checkSelectorFonts() }
 checkEmoji()
 checkColorGlyphs()
 checkTextDrawingModes()
