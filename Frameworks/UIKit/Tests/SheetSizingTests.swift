@@ -29,6 +29,7 @@ private final class TitledWindow: UIWindow {
     let window = TitledWindow(frame: CGRect(x: 0, y: 0, width: 1330, height: 900)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     func show(_ style: UIModalPresentationStyle, _ set: (UIViewController, UISheetPresentationController) -> Void = { _, _ in }) -> UIViewController {
@@ -36,10 +37,11 @@ private final class TitledWindow: UIWindow {
         shown.modalPresentationStyle = style
         set(shown, shown.sheetPresentationController!)
         root.present(shown, animated: false)
+        finishChanges()
         window.layoutIfNeeded()
         return shown
     }
-    func close() { root.dismiss(animated: false) }
+    func close() { root.dismiss(animated: false); finishChanges() }
     let page = CGRect(x: 185, y: 41, width: 960, height: 818), form = CGRect(x: 355, y: 100, width: 620, height: 700)
 
     // Page sizing.
@@ -100,6 +102,7 @@ private final class TitledWindow: UIWindow {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1000, height: 800)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     let shown = UIViewController()
@@ -112,6 +115,7 @@ private final class TitledWindow: UIWindow {
     popover.permittedArrowDirections = .up
     Frame.made = 0
     root.present(shown, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     func background(_ view: UIView) -> Frame? { view as? Frame ?? view.subviews.lazy.compactMap(background).first }
     guard let drawn = background(popover.containerView!) else { return check(false, "a view of the class is there") }
@@ -130,12 +134,14 @@ private final class TitledWindow: UIWindow {
     window.layoutIfNeeded()
     check(drawn.superview == nil && place(shown.view).size == CGSize(width: 200, height: 100), "without the class the popover is the usual one")
     root.dismiss(animated: false)
+    finishChanges()
 }
 
 @MainActor func runSheetScrollingTests() {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 800, height: 900)), root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     let animates = UIView.areAnimationsEnabled
@@ -149,6 +155,7 @@ private final class TitledWindow: UIWindow {
     shown.view.addSubview(scroll)
     sheet.detents = [.medium(), .large()]
     root.present(shown, animated: false)
+    finishChanges()
     window.layoutIfNeeded()
     let medium = place(shown.view).height
     var clock: TimeInterval = 50_000
@@ -203,4 +210,5 @@ private final class TitledWindow: UIWindow {
         row.removeFromSuperview()
     }
     root.dismiss(animated: false)
+    finishChanges()
 }
