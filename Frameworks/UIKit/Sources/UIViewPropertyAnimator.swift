@@ -4,9 +4,10 @@ import CoreGraphics
 import QuartzCore
 
 // Timing parameters, and the property animator. An animator runs its
-// animation blocks in an animation context at start, so the layers get Core
-// Animation animations; it remembers each property's start and end values so
-// that it can pause, scrub, reverse, stop and finish by setting model values.
+// animation blocks when it starts, which gives the views their new values, and
+// remembers what each layer showed before; its layer animations show the way
+// there, and stand still while it is paused or scrubbed. Stopping leaves the
+// views with what they show.
 
 @objc @implementation
 extension UICubicTimingParameters {
@@ -141,14 +142,6 @@ extension UISpringTimingParameters {
     @nonobjc var ownSettlingDuration: Double? { springValue?.settlingDuration }
 }
 
-/// One property an animator moves: the layer, the key, and the values at the start and the end.
-struct AnimatedProperty {
-    let layer: CALayer
-    let key: String
-    let from: Any?
-    let to: Any?
-}
-
 @objc @implementation
 extension UIViewPropertyAnimator {
     @nonobjc private var parameters: (any UITimingCurveProvider)?
@@ -157,7 +150,8 @@ extension UIViewPropertyAnimator {
     @nonobjc private var stateValue = UIViewAnimatingState.inactive
     @nonobjc private var runningFlag = false
     @nonobjc private var reversedFlag = false
-    @nonobjc private var fraction: CGFloat = 0
+    /// How far the way from the start to the end the animation is, in whichever direction it heads.
+    @nonobjc private var place: CGFloat = 0
     @nonobjc private var interaction = true
     @nonobjc private var manualHitTesting = false
     @nonobjc private var interruptibleFlag = true
@@ -167,11 +161,19 @@ extension UIViewPropertyAnimator {
     @nonobjc private var pending: [(block: () -> Void, delayFactor: CGFloat)] = []
     @nonobjc private var completions: [(UIViewAnimatingPosition) -> Void] = []
     @nonobjc private var properties: [AnimatedProperty] = []
-    /// When the running segment started, the fraction it started from, and how long it runs.
+    /// What gives the views of a stopped animation their final values.
+    @nonobjc private var ends: [() -> Void] = []
+    /// When the running segment started, the place it started from, how long it runs, and how.
     @nonobjc private var segmentStart: CFTimeInterval = 0
     @nonobjc private var segmentFrom: CGFloat = 0
     @nonobjc private var segmentLength: TimeInterval = 0
+    @nonobjc private var segmentTiming = AnimationTiming.curve(.systemDefault)
     @nonobjc private var finishWork: DispatchWorkItem?
+    /// The animator itself while it runs, as nobody else may keep it.
+    @nonobjc private var ownHold: UIViewPropertyAnimator?
+    /// Whether it runs as it was started, with what its blocks ask for, and what tells those that are over before it.
+    @nonobjc private var isFirstRun = false
+    @nonobjc private var earlyEnds: [DispatchWorkItem] = []
 
     @objc(initWithDuration:timingParameters:) init(duration: TimeInterval, timingParameters parameters: any UITimingCurveProvider) {
         self.parameters = parameters
@@ -285,14 +287,22 @@ extension UIViewPropertyAnimator {
         }
     }
 
+    /// QUIRK: it tells how much of what is shown is done, along the curve, and for a reversed animation from the end back; the
+    /// views have their final values whatever it is. Observed on Mac Catalyst 27.0, pinned by runPausedAnimatorTests.
     @objc var fractionComplete: CGFloat {
-        get { runningFlag ? currentFraction : fraction }
+        get {
+            guard stateValue != .inactive else { return 0 }
+            let shown = runningFlag ? currentPlace : place
+            return reversedFlag ? 1 - shown : shown
+        }
         set {
             guard stateValue != .stopped else { return }
             if runningFlag { pauseAnimation() }
             activateIfNeeded()
-            fraction = min(max(newValue, 0), 1)
-            show(fraction: fraction)
+            let asked = min(max(newValue, 0), 1)
+            place = reversedFlag ? 1 - asked : asked
+            for index in properties.indices { properties[index].stood = nil }
+            hold()
         }
     }
 
@@ -301,19 +311,28 @@ extension UIViewPropertyAnimator {
     @objc(startAnimationAfterDelay:) func startAnimation(afterDelay delay: TimeInterval) {
         guard stateValue != .stopped, !runningFlag else { return }
         delayValue = delay
+        let isFirst = stateValue == .inactive && !reversedFlag
         activateIfNeeded()
-        resume(lengthFactor: 1, delay: delay)
+        resume(lengthFactor: 1, delay: delay, isFirst: isFirst)
     }
 
     @objc func pauseAnimation() {
         guard stateValue != .stopped else { return }
         activateIfNeeded()
         guard runningFlag else { return }
-        fraction = currentFraction
+        if isFirstRun {
+            let passed = CACurrentMediaTime() - segmentStart
+            for index in properties.indices where properties[index].delay > 0 || !properties[index].own.isPlain {
+                properties[index].stood = properties[index].place(after: passed, in: segmentLength, segmentTiming)
+            }
+        }
+        place = currentPlace
         runningFlag = false
+        endFirstRun()
         finishWork?.cancel()
         finishWork = nil
-        show(fraction: fraction)
+        ownHold = nil
+        hold()
     }
 
     @objc(stopAnimation:) func stopAnimation(_ withoutFinishing: Bool) {
@@ -322,10 +341,11 @@ extension UIViewPropertyAnimator {
         // QUIRK: stopping turns a reversed animation forward again; observed on Mac Catalyst 27.0, pinned by
         // runMadeDynamicsTests.
         reversedFlag = false
+        keepShown()
         if withoutFinishing {
             stateValue = .inactive
-            properties = []
-            completions = []
+            tellEnds { _ in false }
+            (properties, completions, ends) = ([], [], [])
         } else {
             stateValue = .stopped
         }
@@ -334,10 +354,11 @@ extension UIViewPropertyAnimator {
     @objc(finishAnimationAtPosition:) func finishAnimation(at finalPosition: UIViewAnimatingPosition) {
         guard stateValue == .stopped else { return }
         switch finalPosition {
-        case .end: show(fraction: 1)
-        case .start: show(fraction: 0)
+        case .end: ends.forEach { $0() }
+        case .start: properties.reversed().forEach { $0.restore() }
         default: break
         }
+        tellEnds { _ in finalPosition == .end }
         end(at: finalPosition)
     }
 
@@ -347,8 +368,10 @@ extension UIViewPropertyAnimator {
         if stateValue == .inactive {
             pending.append((animation, delayFactor))
         } else {
-            capture(animation, delayFactor: delayFactor)
-            if runningFlag { resume(lengthFactor: 1) } else { show(fraction: fraction) }
+            // What is added to a running animation has the rest of its time.
+            let gone = runningFlag && !reversedFlag ? currentPlace : 0
+            capture(animation, delayFactor: gone + (1 - gone) * delayFactor)
+            if runningFlag { pauseAnimation(); resume(lengthFactor: 1) } else { hold() }
         }
     }
 
@@ -365,95 +388,220 @@ extension UIViewPropertyAnimator {
 }
 
 extension UIViewPropertyAnimator {
-    /// How far the animation has got while running, by the clock.
-    @nonobjc private var currentFraction: CGFloat {
-        guard runningFlag, segmentLength > 0 else { return fraction }
-        let elapsed = max(0, CACurrentMediaTime() - segmentStart) / segmentLength
-        let progress = CGFloat(min(elapsed, 1))
+    /// Where the animation has got while running, by the clock and its curve.
+    @nonobjc private var currentPlace: CGFloat {
+        guard runningFlag, segmentLength > 0 else { return place }
+        let share = max(0, CACurrentMediaTime() - segmentStart) / segmentLength
         let target: CGFloat = reversedFlag ? 0 : 1
-        return segmentFrom + (target - segmentFrom) * progress
+        return segmentFrom + (target - segmentFrom) * CGFloat(segmentTiming.progress(at: share, duration: segmentLength))
     }
 
     /// Runs the animation blocks added before the start, noting what they change.
     @nonobjc private func activateIfNeeded() {
         guard stateValue == .inactive else { return }
         stateValue = .active
-        fraction = 0
+        place = 0
         let blocks = pending
         pending = []
         for item in blocks { capture(item.block, delayFactor: item.delayFactor) }
-        show(fraction: 0)
+        hold()
     }
 
-    /// Runs a block with animations off, noting each property it changes with its old and new values.
+    /// Runs a block, noting what each property it changes showed and had before.
     @nonobjc private func capture(_ block: () -> Void, delayFactor: CGFloat) {
         let context = AnimationContext(duration: durationValue, delay: 0, timing: .curve(.systemDefault), options: 0)
         context.ownClock = true
-        var noted: [(CALayer, String, Any?)] = []
-        context.onAnimation = { layer, key, from, _ in
-            layer.removeAnimation(forKey: key)
-            noted.append((layer, key, from))
+        let whole = ObjectIdentifier(context), length = durationValue
+        var noted: [AnimatedProperty] = []
+        context.onChange = { change in
+            let (layer, key) = (change.layer, change.key)
+            let motion: AnimatedProperty.Motion
+            switch change.animation {
+            case let frames as CAKeyframeAnimation:
+                // One more keyframe of those noted.
+                if noted.contains(where: { if case .frames(let those) = $0.motion { those === frames } else { false } }) { return }
+                motion = .frames(frames)
+            case let transition as CATransition: motion = .transition(transition)
+            default: motion = .change(AnimatedChange.parts(of: key, shown: change.shown, old: change.old, new: layer.value(forKey: key)))
+            }
+            let inner = change.context
+            let isInner = ObjectIdentifier(inner) != whole
+            let ends = isInner ? [inner.watch.expect()] : []
+            // One that is not added to the value takes the place of the one before it, and starts where that did.
+            if case .change(let parts) = motion, !parts.contains(where: \.isAdditive), let index = noted.firstIndex(where: { $0.layer === layer && $0.key == key }) {
+                if case .change = noted[index].motion {} else { noted[index].motion = motion }
+                noted[index].own = inner.ownTiming
+                noted[index].ends += ends
+                return
+            }
+            let waited = length > 0 ? CGFloat((inner.delayBefore + inner.delay) / length) : 0
+            noted.append(AnimatedProperty(layer: layer, key: key, motion: motion, restore: change.restore, delay: min(max(delayFactor + waited, 0), 1),
+                                          own: inner.ownTiming, ends: ends))
         }
         ViewAnimation.run(context, block)
-        for (layer, key, from) in noted where !properties.contains(where: { $0.layer === layer && $0.key == key }) {
-            properties.append(AnimatedProperty(layer: layer, key: key, from: from, to: layer.value(forKey: key)))
+        properties += noted
+    }
+
+    /// Shows every property where the animation is, standing still. The layers keep their values.
+    @nonobjc private func hold() {
+        animate { property, part in
+            let animation: CAAnimation
+            switch property.motion {
+            case .frames(let frames):
+                let whole = frames.part(from: 0, to: 1)
+                whole.timingFunction = nil
+                animation = whole
+            case .transition(let transition):
+                animation = transition.copy() as! CAAnimation
+                animation.timingFunction = nil
+            case .change:
+                let basic = CABasicAnimation(keyPath: part?.path)
+                (basic.fromValue, basic.toValue, basic.isAdditive) = (part?.from, part?.to, part?.isAdditive == true)
+                animation = basic
+            }
+            (animation.duration, animation.timeOffset, animation.speed) = (1, CFTimeInterval(property.stood ?? property.place(place)), 0)
+            return animation
         }
     }
 
-    /// Sets every property to its value a fraction of the way.
-    @nonobjc private func show(fraction: CGFloat) {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        for property in properties {
-            property.layer.removeAnimation(forKey: property.key)
-            let value = interpolate(property.from, property.to, Double(fraction))
-            property.layer.setValue(value, forKey: property.key)
-        }
-        CATransaction.commit()
-    }
-
-    /// Runs from the current fraction to the end the animator heads for, with layer animations, and finishes there.
-    @nonobjc private func resume(lengthFactor: Double, delay: TimeInterval = 0) {
-        let target: CGFloat = reversedFlag ? 0 : 1
-        let remaining = abs(target - fraction)
-        let length = durationValue * Double(remaining) * lengthFactor
-        show(fraction: fraction)
-        let timing: AnimationTiming
-        if let spring = parameters?.springTimingParameters {
-            timing = .spring(spring.spring(duration: durationValue), velocity: Double(spring.initialVelocity.dx))
-        } else {
-            timing = .curve(parameters?.cubicTimingParameters?.curve ?? .systemDefault)
-        }
-        let context = AnimationContext(duration: length, delay: delay, timing: timing, options: 0)
-        context.ownClock = true
-        ViewAnimation.run(context) {
-            for property in properties {
-                let value = interpolate(property.from, property.to, Double(target))
-                property.layer.setValue(value, forKey: property.key)
+    /// Gives the layers the animation made for each part of what changed, in place of the ones they had.
+    @nonobjc private func animate(_ make: (AnimatedProperty, AnimatedChange?) -> CAAnimation) {
+        for index in properties.indices {
+            let property = properties[index]
+            takeAnimations(from: index)
+            var parts: [AnimatedChange?] = [nil]
+            if case .change(let changed) = property.motion { parts = changed }
+            for part in parts {
+                let animation = make(property, part)
+                animation.fillMode = .both
+                animation.isRemovedOnCompletion = false
+                properties[index].keys.append(AnimatedChange.add(animation, to: property.layer, path: part?.path ?? property.key, isAdditive: part?.isAdditive == true))
             }
         }
-        // The layers ask their delegates for the actions; a layer with no view gets its animation here.
-        for property in properties where property.layer.animation(forKey: property.key) == nil && length > 0 {
-            let animation = CABasicAnimation(keyPath: property.key)
-            animation.fromValue = interpolate(property.from, property.to, Double(fraction))
-            animation.duration = length
-            property.layer.add(animation, forKey: property.key)
+    }
+
+    @nonobjc private func takeAnimations(from index: Int) {
+        for key in properties[index].keys { properties[index].layer.removeAnimation(forKey: key) }
+        properties[index].keys = []
+    }
+
+    /// Runs from where the animation is to the end it heads for, with layer animations, and finishes there. The first time each
+    /// property has the duration, the curve and the repeating its block asked for.
+    @nonobjc private func resume(lengthFactor: Double, delay: TimeInterval = 0, isFirst: Bool = false) {
+        let target: CGFloat = reversedFlag ? 0 : 1
+        let length = durationValue * Double(abs(target - place)) * lengthFactor
+        if let spring = parameters?.springTimingParameters {
+            segmentTiming = .spring(spring.spring(duration: durationValue), velocity: Double(spring.initialVelocity.dx))
+        } else {
+            segmentTiming = .curve(parameters?.cubicTimingParameters?.curve ?? .systemDefault)
+        }
+        let begin = CACurrentMediaTime() + delay
+        let whole = place, covered = abs(target - whole)
+        for index in properties.indices { properties[index].stood = nil }
+        animate { property, part in
+            let layer = property.layer, from = Double(property.place(whole))
+            let timing = (isFirst ? property.own.timing : nil) ?? segmentTiming
+            // QUIRK: one with a delay runs for the rest of the time, so half a second of one that waits for a half of it. Observed
+            // with the layer's animations on Mac Catalyst 27.0, pinned by runAnimationEndTests.
+            let wait = reversedFlag || covered == 0 ? 0 : max(0, property.delay - whole) / covered
+            let share = covered == 0 ? 1 : reversedFlag ? max(0, whole - property.delay) / covered : 1 - wait
+            let duration = max(isFirst ? property.length(in: length) : length * Double(share), 0.001)
+            let animation: CAAnimation
+            switch property.motion {
+            case .change:
+                // The layer's own value is the end of a part without one.
+                let end = part?.to ?? layer.value(forKeyPath: part?.path ?? property.key)
+                let basic = part.map { timing.animation(of: $0) } ?? CABasicAnimation(keyPath: property.key)
+                (basic.fromValue, basic.toValue) = (interpolate(part?.from, end, from), reversedFlag ? part?.from : part?.to)
+                animation = basic
+            case .frames(let frames):
+                animation = frames.part(from: from, to: Double(target))
+                animation.timingFunction = timing.function
+            case .transition(let transition):
+                // It cannot be cut, so it is begun where it is and runs at a speed that has the rest take its time.
+                animation = transition.copy() as! CAAnimation
+                animation.timingFunction = timing.function
+            }
+            animation.duration = duration
+            if case .transition = property.motion, from != Double(target) {
+                animation.duration = duration / abs(Double(target) - from)
+                animation.timeOffset = animation.duration * from
+                animation.speed = reversedFlag ? -1 : 1
+            }
+            if isFirst, property.own.repeats { (animation.repeatCount, animation.autoreverses) = (.greatestFiniteMagnitude, property.own.autoreverses) }
+            let later = delay + length * Double(wait)
+            if later > 0 { animation.beginTime = layer.convertTime(begin - delay + later, from: nil) }
+            return animation
         }
         runningFlag = true
-        segmentStart = CACurrentMediaTime() + delay
-        segmentFrom = fraction
+        segmentStart = begin
+        segmentFrom = place
         segmentLength = length
+        isFirstRun = isFirst
+        ownHold = self
         let work = DispatchWorkItem { [weak self] in self?.reachedEnd() }
         finishWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + delay + length, execute: work)
+        guard isFirst else { return }
+        for property in properties where !property.ends.isEmpty && property.runsOut(in: length) && property.end(in: length) < length {
+            let work = DispatchWorkItem { property.ends.forEach { $0.stop(true) } }
+            earlyEnds.append(work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay + property.end(in: length), execute: work)
+        }
+    }
+
+    @nonobjc private func endFirstRun() {
+        isFirstRun = false
+        earlyEnds.forEach { $0.cancel() }
+        earlyEnds = []
+    }
+
+    /// Tells the completions of the blocks inside the animator's whether their animations finished.
+    @nonobjc private func tellEnds(_ finished: (AnimatedProperty) -> Bool) {
+        for property in properties { for end in property.ends { end.stop(finished(property)) } }
+    }
+
+    /// Takes the animations away and leaves the views with what they showed.
+    @nonobjc private func keepShown() {
+        var ends: [() -> Void] = []
+        UIView.performWithoutAnimation {
+            var shown: [(layer: CALayer, key: String, value: Any?)] = []
+            for property in properties where !shown.contains(where: { $0.layer === property.layer && $0.key == property.key }) {
+                if case .transition = property.motion { continue }
+                shown.append((property.layer, property.key, (property.layer.presentation() ?? property.layer).value(forKey: property.key)))
+                if let view = property.layer.delegate as? UIView {
+                    ends.append(ViewAnimation.restoring(view, property.layer, property.key))
+                }
+            }
+            for index in properties.indices { takeAnimations(from: index) }
+            for (layer, key, value) in shown { Self.give(layer, value, key) }
+        }
+        self.ends = ends
+    }
+
+    /// Sets a layer's value, through its view where the view keeps one of its own.
+    @nonobjc private static func give(_ layer: CALayer, _ value: Any?, _ key: String) {
+        if key == "backgroundColor", let view = layer.delegate as? UIView {
+            view.backgroundColor = value.map { UIColor(cgColor: $0 as! CGColor) }
+        } else {
+            layer.setValue(value, forKey: key)
+        }
     }
 
     @nonobjc private func reachedEnd() {
         guard runningFlag else { return }
         runningFlag = false
         finishWork = nil
-        fraction = reversedFlag ? 0 : 1
-        if pausesAtEnd { return }
+        ownHold = nil
+        place = reversedFlag ? 0 : 1
+        let wasFirst = isFirstRun
+        endFirstRun()
+        if pausesAtEnd { return hold() }
+        for index in properties.indices { takeAnimations(from: index) }
+        if reversedFlag { UIView.performWithoutAnimation { properties.reversed().forEach { $0.restore() } } }
+        // QUIRK: a block whose animations had more to do when the animator ended hears that they did not finish; observed on
+        // Mac Catalyst 27.0, pinned by runAnimatorBlockTests.
+        tellEnds { !$0.own.repeats && $0.delay < 1 && (!wasFirst || $0.runsOut(in: segmentLength)) }
         end(at: reversedFlag ? .start : .end)
     }
 
@@ -461,6 +609,7 @@ extension UIViewPropertyAnimator {
         stateValue = .inactive
         runningFlag = false
         properties = []
+        ends = []
         let calls = completions
         completions = []
         for completion in calls { completion(position) }
@@ -508,16 +657,10 @@ func interpolate(_ from: Any?, _ to: Any?, _ t: Double) -> Any? {
         }
         if type.hasPrefix("{CATransform3D") {
             let p = a.caTransform3DValue, q = b.caTransform3DValue
+            let (left, right) = (withUnsafeBytes(of: p) { Array($0.bindMemory(to: CGFloat.self)) }, withUnsafeBytes(of: q) { Array($0.bindMemory(to: CGFloat.self)) })
             var r = p
-            withUnsafeMutableBytes(of: &r) { out in
-                withUnsafeBytes(of: p) { left in
-                    withUnsafeBytes(of: q) { right in
-                        let l = left.bindMemory(to: CGFloat.self), rr = right.bindMemory(to: CGFloat.self)
-                        let o = out.bindMemory(to: CGFloat.self)
-                        for i in 0..<16 { o[i] = CGFloat(mix(Double(l[i]), Double(rr[i]))) }
-                    }
-                }
-            }
+            let mixed = TransformMix.mix(left.map { Double($0) }, right.map { Double($0) }, t).map { CGFloat($0) }
+            withUnsafeMutableBytes(of: &r) { $0.copyBytes(from: mixed.withUnsafeBytes { Array($0) }) }
             return NSValue(caTransform3D: r)
         }
         return t < 1 ? from : to
