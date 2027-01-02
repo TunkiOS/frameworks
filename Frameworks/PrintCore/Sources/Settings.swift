@@ -138,12 +138,12 @@ private func setValue(_ object: AnyObject?, _ key: String?, _ value: AnyObject?)
 
 /// The value under a key, or -9589 when there is none.
 @_cdecl("PMPrintSettingsGetValue")
-public func getValue(_ object: AnyObject?, _ key: NSString?, _ out: ObjectOut) -> Int32 { value(object, key as String?, out) }
+public func getValue(_ object: AnyObject?, _ key: AnyObject?, _ out: ObjectOut) -> Int32 { value(object, string(key), out) }
 
 /// Sets the value under a key, or takes it out when given nothing. Only property list values can be set.
 @_cdecl("PMPrintSettingsSetValue")
-public func setValue(_ object: AnyObject?, _ key: NSString?, _ value: AnyObject?, _ locked: UInt8) -> Int32 {
-    setValue(object, key as String?, value)
+public func setValue(_ object: AnyObject?, _ key: AnyObject?, _ value: AnyObject?, _ locked: UInt8) -> Int32 {
+    setValue(object, string(key), value)
 }
 
 /// The name the job is shown under.
@@ -152,11 +152,11 @@ public func setValue(_ object: AnyObject?, _ key: NSString?, _ value: AnyObject?
 }
 
 /// Sets the name the job is shown under.
-@_cdecl("PMPrintSettingsSetJobName") public func setJobName(_ object: AnyObject?, _ name: NSString?) -> Int32 {
+@_cdecl("PMPrintSettingsSetJobName") public func setJobName(_ object: AnyObject?, _ name: AnyObject?) -> Int32 {
     status { () throws(PrintStatus) in
         let settings = try settings(object)
-        guard let name else { throw .invalidParameter }
-        settings.model.ticket.values[SettingsModel.Key.jobName] = .text(name as String)
+        guard let name = string(name) else { throw .invalidParameter }
+        settings.model.ticket.values[SettingsModel.Key.jobName] = .text(name)
     }
 }
 
@@ -172,7 +172,7 @@ public func setValue(_ object: AnyObject?, _ key: NSString?, _ value: AnyObject?
 @_cdecl("PMPrintSettingsCopyKeys") public func copyKeys(_ object: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         let model = try settings(object).model
-        try place(out).pointee = owned(Array(model.ticket.values.keys) as NSArray)
+        try place(out).pointee = owned(NSArray(array: model.ticket.values.keys.map(stringObject)))
     }
 }
 
@@ -189,11 +189,11 @@ public func createSettingsData(_ object: AnyObject?, _ out: ObjectOut, _ format:
 
 /// Settings from kept data.
 @_cdecl("PMPrintSettingsCreateWithDataRepresentation")
-public func createSettings(_ data: NSData?, _ out: ObjectOut) -> Int32 {
+public func createSettings(_ data: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
-        guard let data else { throw .invalidParameter }
+        guard let data = bytes(data) else { throw .invalidParameter }
         try store(out, otherwise: nil) { () throws(PrintStatus) in
-            owned(PrintSettings(SettingsModel(saved: try savedRecord(data as Data))))
+            owned(PrintSettings(SettingsModel(saved: try savedRecord(data))))
         }
     }
 }
