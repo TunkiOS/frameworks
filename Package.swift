@@ -447,7 +447,7 @@ targets.append(.target(name: "LaunchServices32",
                            ? [.product(name: "GraphiteToolbox", package: "Graphite")]
                            : ["GraphiteCore", "GraphiteFiles"].map { .product(name: $0, package: "Graphite") },
                        path: "Frameworks/LaunchServices/Sources32",
-                       swiftSettings: [.swiftLanguageMode(.v5)]))
+                       exclude: clangFiles(in: "Frameworks/LaunchServices/Sources32"), swiftSettings: [.swiftLanguageMode(.v5)]))
 // PrintCore on Linux is the framework's own Swift sources over PrintCorePrivate, for the 32-bit processors
 // (Scripts/build-printcore-32.sh). On Apple platforms Scripts/build-implemented-framework.sh builds them.
 products.append(.library(name: "PrintCore32", type: .dynamic, targets: ["PrintCore32"]))
@@ -657,7 +657,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.16", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.82", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.83", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
