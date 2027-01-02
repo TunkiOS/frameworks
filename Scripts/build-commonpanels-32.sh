@@ -1,8 +1,9 @@
 #!/bin/sh
 # Builds CommonPanels as a Linux library for 32-bit i386 or ppc, with what
 # Frameworks/CommonPanels/Sources32 has: the color picker's and the Fonts
-# panel's calls, for a machine with neither, into libCommonPanels.so. It
-# links no other library of ours.
+# panel's calls, for a machine with neither, and the font collections, into
+# libCommonPanels.so. It links libGraphiteToolbox.so, which keeps the
+# collections.
 #
 # Usage: Scripts/build-commonpanels-32.sh i386|ppc [build directory]
 #
@@ -43,6 +44,6 @@ objects=$(find "$products/CommonPanels32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name CommonPanels32 -o "$out/libCommonPanels.so" $objects "$out"/CommonPanels32-*.o \
-    -latomic \
+    -L "$out" -lGraphiteToolbox -lFoundation -latomic \
     -Xlinker -soname -Xlinker libCommonPanels.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libCommonPanels.so"
