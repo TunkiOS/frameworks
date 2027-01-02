@@ -60,7 +60,7 @@ struct StoryboardUnwinding {
         return controller.canPerformUnwindSegueAction(action, from: origin.sourceViewController, sender: origin.sender) ? controller : nil
     }
 
-    /// Shows the goal: what covers it is dismissed, and then each container from the start to the goal, or from the one
+    /// Shows the goal: what covers it is dismissed, and once it is gone each container from the start to the goal, or from the one
     /// that presented, is told to show the next one.
     static func go(from source: UIViewController, to goal: UIViewController, _ segue: UIStoryboardSegue) {
         var goalPath = [goal]
@@ -83,7 +83,7 @@ struct StoryboardUnwinding {
                 current = next
             }
         }
-        covered?.dismiss(animated: true, completion: nil)
-        for (container, next) in steps { container.unwind(for: segue, towards: next) }
+        let arrive = { for (container, next) in steps { container.unwind(for: segue, towards: next) } }
+        if let covered { covered.dismiss(animated: true, completion: arrive) } else { arrive() }
     }
 }
