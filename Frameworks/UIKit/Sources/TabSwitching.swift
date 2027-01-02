@@ -93,12 +93,14 @@ extension UITabBarController {
                 new.endAppearance(true)
                 old.endDisappearance(true)
             } else {
-                new.beginDisappearance(true)
+                // Off screen by now, the old one appears as this controller is back, as in a navigation controller.
+                let isSeen = self.isShown
+                if new.isShown { new.beginDisappearance(true) }
                 new.endDisappearance(true)
                 self.record.index = oldIndex
-                old.beginAppearance(true)
+                if isSeen { old.beginAppearance(true) }
                 self.install(old)
-                old.endAppearance(true)
+                if isSeen { old.endAppearance(true) } else { old.endDisappearance(true) }
             }
         }
     }
