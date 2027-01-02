@@ -118,9 +118,12 @@ Layout:
   system makes it narrower.
 - In text of two directions, carets beside characters that show nothing, such as
   those that set directions, may be at another of the places there.
-- An accent after a soft hyphen or a space of no width is drawn with the letter
-  before that, where the system draws the two apart. A variation selector for
-  pictures after a letter doesn't change the letter's font.
+- An accent after a soft hyphen or a space of no width is a glyph of its own
+  beside the letter before that, as the system has it, but in Helvetica and the
+  system's font it isn't where the system puts it.
+- A letter with an accent before a variation selector for pictures is one
+  glyph, where the system has two in some fonts, and a letter that keeps its
+  font there isn't a run of its own.
 - On Linux, the words of Thai, Lao, Burmese and Khmer text come from the ICU that
   Swift has there. Some Thai words begin elsewhere than the system's.
 
