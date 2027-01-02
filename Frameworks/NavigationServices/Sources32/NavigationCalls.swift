@@ -116,14 +116,14 @@ public func navGetDefaultDialogCreationOptions(_ outOptions: UnsafeMutableRawPoi
 /// the default location names, or where the last file dialog was. The reply's selection is the FSSpecs of the
 /// files opened; userCanceledErr, with a reply that isn't valid, when the dialog is canceled. paramErr with no
 /// reply. The filter procedure is asked about each file of those types and each folder, and what it refuses is
-/// dimmed; the event and preview procedures aren't called.
+/// dimmed. With a preview procedure, and previews allowed, the dialog has a preview area the procedure draws in.
 @c(NavGetFile)
 public func navGetFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: UnsafeMutableRawPointer?, _ dialogOptions: UnsafeMutableRawPointer?,
                        _ eventProc: UnsafeMutableRawPointer?, _ previewProc: UnsafeMutableRawPointer?, _ filterProc: UnsafeMutableRawPointer?,
                        _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .open, options: options(dialogOptions), types: types(ofList: typeList),
                          folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true), previewProcedure: previewProc), reply, eventProc, callBackUD)
 }
 
 /// NavPutFile: shows the Save dialog, whose name field starts as the options' saved file name. The reply's
@@ -148,7 +148,7 @@ public func navChooseFile(_ defaultLocation: UnsafeMutableRawPointer?, _ reply: 
                           _ typeList: UnsafeMutableRawPointer?, _ callBackUD: UnsafeMutableRawPointer?) -> Int16 {
     run(FilePanelRequest(kind: .chooseFile, options: options(dialogOptions), types: types(ofList: typeList),
                          folder: startFolder(defaultLocation),
-                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true)), reply, eventProc, callBackUD)
+                         filter: NavigationFilter(filterProc, clientData: callBackUD, givesSpecs: true), previewProcedure: previewProc), reply, eventProc, callBackUD)
 }
 
 /// NavChooseFolder: shows the dialog that picks a folder: the reply's selection is the FSSpec of the folder
@@ -267,7 +267,7 @@ public func navCreatePreview(_ theObject: UnsafeMutableRawPointer?, _ previewDat
 /// An event procedure: the message, the callback record, and the program's own data.
 private typealias EventProcedure = @convention(c) (Int32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> Void
 /// A preview procedure: the callback record and the program's own data; whether it drew the preview.
-private typealias PreviewProcedure = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> UInt8
+typealias PreviewProcedure = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?) -> UInt8
 /// A filter procedure: the item, what is known of it, the program's own data and where the item is to show;
 /// whether to show it.
 private typealias FilterProcedure = @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int16) -> UInt8
