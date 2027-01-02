@@ -363,14 +363,18 @@ extension UIColor {
 
     /// A Core Graphics pattern color repeating an image at its size in points.
     ///
-    /// A pattern's space is that of the context when it was made, which for a bitmap has a unit to a pixel and y growing upward.
-    /// - Parameter matrix: from the space the tiles are upright in, with y growing upward, to that of the context.
-    @nonobjc static func patternColor(_ image: UIImage, matrix: CGAffineTransform = .identity) -> CGColor {
+    /// A pattern's space is the base space of the context (see ContextBase). In one UIKit made, the tiles start from the origin its
+    /// drawing started with, wherever that has been moved to.
+    /// QUIRK: in a bitmap a program made itself the tiles start at the bottom left and stand on their heads, also where the program
+    /// has turned the context over; observed on Mac Catalyst 27.0, pinned by runPatternContextTests and runContextShadowTests.
+    /// - Parameter start: the space the drawing started in, where that could not be made the base space.
+    @nonobjc static func patternColor(_ image: UIImage, from start: CGAffineTransform? = nil) -> CGColor {
         var callbacks = CGPatternCallbacks(version: 0, drawPattern: drawPatternTile, releaseInfo: releasePatternImage)
         let size = image.size
         let info = Unmanaged.passRetained(image).toOpaque()
+        let matrix = PatternTiles.matrix(tileHeight: Double(size.height), in: start.map { [$0.a, $0.b, $0.c, $0.d, $0.tx, $0.ty].map(Double.init) }).map { CGFloat($0) }
         guard size.width > 0, size.height > 0,
-              let pattern = CGPattern(info: info, bounds: CGRect(origin: .zero, size: size), matrix: matrix,
+              let pattern = CGPattern(info: info, bounds: CGRect(origin: .zero, size: size), matrix: CGAffineTransform(a: matrix[0], b: matrix[1], c: matrix[2], d: matrix[3], tx: matrix[4], ty: matrix[5]),
                                       xStep: size.width, yStep: size.height, tiling: .constantSpacing,
                                       isColored: true, callbacks: &callbacks),
               let space = CGColorSpace(patternBaseSpace: nil) else {
@@ -462,12 +466,10 @@ extension UIColor {
         context.setStrokeColor(color(in: context))
     }
 
-    /// The Core Graphics color for a context. In one UIKit made, the tiles of a pattern are of the image's size in points and
-    /// start from its top left, wherever its origin has been moved to.
+    /// The Core Graphics color for a context.
     @nonobjc private final func color(in context: CGContext) -> CGColor {
-        guard let image = effective.pattern, GraphicsContexts.isOwn(context) else { return cgColor }
-        let scale = GraphicsContexts.scale(of: context)
-        return UIColor.patternColor(image, matrix: CGAffineTransform(a: scale, b: 0, c: 0, d: scale, tx: 0, ty: CGFloat(context.height) - image.size.height * scale))
+        guard let image = effective.pattern, let start = ContextBase.start(of: context) else { return cgColor }
+        return UIColor.patternColor(image, from: start)
     }
 
     /// Makes the color both the fill and the stroke color.
