@@ -17,7 +17,8 @@ every function and method stops the program when it is called.
 
 `Sources32` is built into `libSecurityHI.so` for 32-bit i386 and ppc Linux
 (`Scripts/build-securityhi-32.sh`), for Carbon programs of those processors,
-with the two managers the 32-bit SecurityHI held, neither of which is there:
+with the two managers the 32-bit SecurityHI held, neither of which is there,
+and its certificate panels:
 
 - `URLAccess.swift`, the 25 functions of `URLAccess.h`.
   `URLGetURLAccessVersion` answers `kURLAccessNotAvailableError`, which the
@@ -32,12 +33,16 @@ with the two managers the 32-bit SecurityHI held, neither of which is there:
   C string forms). Each answers `errKCNotAvailable`, that the Keychain
   Manager isn't loaded; those that add a password give no item back.
 
-Which of the two URL Access codes a call answers, and the clearing, are our
-own choice.
+- `CertificatePanels.swift`, the six functions of
+  `SecCertificateSupport.h`: the panels and sheets that pick an identity,
+  show a certificate or edit a trust. There is no panel to show, so each
+  answers `userCanceledErr`, with no identity chosen; a sheet isn't begun,
+  and its target gets no event.
 
-Not written: `SecCertificateSupport.h`'s calls.
+Which of the two URL Access codes a call answers, the clearing, and that a
+certificate panel ends as if the user cancelled it, are our own choice.
 
-`Tests/Load32.c` finds all 39 exports and calls a range of them;
+`Tests/Load32.c` finds all 45 exports and calls a range of them;
 `Scripts/test-securityhi-32.sh` runs it under qemu.
 
 ## Checking

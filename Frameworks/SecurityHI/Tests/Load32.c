@@ -2,6 +2,7 @@
 // the URL Access Manager and the Keychain Manager's calls that it has,
 // neither of which is there: the first says it isn't available and takes no
 // URL reference as one, the second says it isn't loaded.
+// Then the certificate panels, which end as if the user cancelled them.
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -33,6 +34,8 @@ static const char *const exports[] = {
     "DisposeURLSystemEventUPP", "InvokeURLNotifyUPP", "InvokeURLSystemEventUPP", "KCAddAppleSharePassword", "KCAddInternetPassword",
     "KCAddInternetPasswordWithPath", "KCAddGenericPassword", "KCAddItem", "KCUnlock", "KCCreateKeychain", "KCChangeSettings", "kcunlock",
     "kccreatekeychain", "kcaddapplesharepassword", "kcaddinternetpassword", "kcaddinternetpasswordwithpath", "kcaddgenericpassword",
+    "SecChooseIdentity", "SecChooseIdentityAsSheet", "SecDisplayCertificate", "SecDisplayCertificateGroup", "SecEditTrust",
+    "SecEditTrustAsSheet",
 };
 
 static int32_t notify(void *context, uint32_t event, void *info) { return context != NULL && event == 5 && info != NULL ? 8 : -1; }
@@ -46,7 +49,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     for (unsigned index = 0; index < sizeof exports / sizeof *exports; index++) find(exports[index]);
-    check(sizeof exports / sizeof *exports == 39, "the exports' count");
+    check(sizeof exports / sizeof *exports == 45, "the exports' count");
     if (failures) return 1;
 
     // The URL Access Manager isn't available, which its version call says.
@@ -117,7 +120,19 @@ int main(int argc, char **argv) {
     made = &thing;
     check(createKeychain(NULL, &made) == keychainNotAvailable && made == &thing, "KCCreateKeychain");
 
+    // The certificate panels: each ends as if the user cancelled it.
+    int32_t (*chooseIdentity)(void *, void *, void **) = find("SecChooseIdentity");
+    int32_t (*chooseIdentitySheet)(void *, void *, void *, void *) = find("SecChooseIdentityAsSheet");
+    int32_t (*displayCertificate)(void *, void *) = find("SecDisplayCertificate"), (*displayGroup)(void *, void *) = find("SecDisplayCertificateGroup");
+    int32_t (*editTrust)(void *, void *) = find("SecEditTrust"), (*editTrustSheet)(void *, void *, void *, void *) = find("SecEditTrustAsSheet");
     if (failures) return 1;
-    printf("SecurityHI: the URL Access Manager and the keychain calls passed\n");
+    void *chosen = &thing;
+    check(chooseIdentity(NULL, &thing, &chosen) == -128 && chosen == NULL && chooseIdentity(NULL, NULL, NULL) == -128, "SecChooseIdentity");
+    check(chooseIdentitySheet(&thing, &thing, NULL, &thing) == -128 && displayCertificate(&thing, NULL) == -128
+          && displayGroup(&thing, NULL) == -128 && editTrust(NULL, &thing) == -128 && editTrustSheet(&thing, &thing, NULL, &thing) == -128,
+          "the certificate panels");
+
+    if (failures) return 1;
+    printf("SecurityHI: the URL Access Manager, the keychain calls and the certificate panels passed\n");
     return 0;
 }
