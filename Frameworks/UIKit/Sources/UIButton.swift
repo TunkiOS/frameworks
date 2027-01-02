@@ -582,14 +582,18 @@ final class ButtonRecord {
     /// one line of them takes; nil without a configuration.
     func configuredFrames(of button: UIButton, in content: CGRect) -> ConfiguredButtonLayout.Frames? {
         guard var layout = configuredLayout(of: button) else { return nil }
-        let room = CGFloat(layout.titlesWidth(in: Double(content.width)))
-        if room > 0, layout.titlesSize.width > room {
-            if let title = layout.title, title.width > room { layout.title = ButtonRecord.size(of: text(of: button), in: room, scale: layout.scale) }
-            if let subtitle = layout.subtitle, subtitle.width > room {
-                layout.subtitle = ButtonRecord.size(of: subtitleText(of: button), in: room, scale: layout.scale)
-            }
-        }
+        wrap(&layout, of: button, in: content.width)
         return layout.frames(in: content)
+    }
+
+    /// Puts the texts of a layout on several lines where the content has less room than one line of them takes.
+    private func wrap(_ layout: inout ConfiguredButtonLayout, of button: UIButton, in width: CGFloat) {
+        let room = CGFloat(layout.titlesWidth(in: Double(width)))
+        guard room > 0, layout.titlesSize.width > room else { return }
+        if let title = layout.title, title.width > room { layout.title = ButtonRecord.size(of: text(of: button), in: room, scale: layout.scale) }
+        if let subtitle = layout.subtitle, subtitle.width > room {
+            layout.subtitle = ButtonRecord.size(of: subtitleText(of: button), in: room, scale: layout.scale)
+        }
     }
 
     /// Where a configuration's title and subtitle go in the title's rectangle, which a subclass may have moved.
@@ -698,7 +702,8 @@ final class ButtonRecord {
     /// `intrinsicContentSize` for 112 fonts and sizes on Mac Catalyst 27.0, pinned by FontMetricsTests.
     func contentSize(of button: UIButton) -> CGSize {
         let mark = showsMenuIndicator ? ButtonContentRecord.menuIndicatorWidth : 0
-        if let layout = configuredLayout(of: button), let insets = configuration?.contentInsets {
+        if var layout = configuredLayout(of: button), let insets = configuration?.contentInsets {
+            if let width = button.wrapWidth { wrap(&layout, of: button, in: width - insets.leading - insets.trailing - mark) }
             return CGSize(width: max(layout.size.width + insets.leading + insets.trailing + mark, ButtonRecord.minimumWidth),
                           height: layout.size.height + insets.top + insets.bottom)
         }
