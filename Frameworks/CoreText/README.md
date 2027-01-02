@@ -109,9 +109,10 @@ Layout:
 - Text in a font made for vertical text that isn't itself vertical has no
   kerning, and its accents follow their letters. The system puts them where they
   would be if the letters were turned.
-- A kana mark for voiced sounds after a letter of another font is where its own
-  font puts it; the system moves it to the letter. After Hangul with an accent
-  of another font the system has a caret inside the character.
+- A letter with accents that no one font after the first has is drawn in a font
+  that has all of it, where the system takes a font for each accent. So is a
+  letter of the system's font with a kana mark for voiced sounds. After Hangul
+  with an accent of another font the system has a caret inside the character.
 - A line may end at another width than the system's where a joiner comes right
   after a space, a tab or a digit, and after a tab before a right stop that the
   text after it is too long for, or that is past the line's width.
