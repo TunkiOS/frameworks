@@ -33,7 +33,7 @@ private func show(_ controller: UIViewController, width: CGFloat = 1000, prefers
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 700))
     window.rootViewController = nav
     window.makeKeyAndVisible()
-    window.layoutIfNeeded()
+    finishChanges()
     return (window, nav)
 }
 
@@ -366,6 +366,7 @@ private final class SearchLog: NSObject, UISearchControllerDelegate, UISearchRes
     window.layoutIfNeeded()
 
     search.isActive = true
+    finishChanges(0.5)
     check(log.take() == ["willPresent false", "update ", "didPresent"], "a search starts (system)")
     check(content.presentedViewController === search && search.presentingViewController === content, "the item's controller presents it (system)")
     check(search.view.window === window && search.view.frame == window.bounds && search.view.safeAreaInsets.top == nav.navigationBar.frame.height,
@@ -384,27 +385,32 @@ private final class SearchLog: NSObject, UISearchControllerDelegate, UISearchRes
     _ = log.take()
 
     search.isActive = false
+    finishChanges(0.5)
     check(log.take() == ["willDismiss false", "update ", "didDismiss"], "a search ends (system)")
     check(content.presentedViewController == nil && search.viewIfLoaded?.window == nil && found.parent == nil, "with nothing left of it")
     check(nav.navigationBar.frame.height == 106, "nor of the search bar scrolling hides")
 
     search.hidesNavigationBarDuringPresentation = true
     search.isActive = true
+    finishChanges(0.5)
     check(nav.navigationBar.frame.height == 54 && !nav.isNavigationBarHidden, "a search may leave only the search bar of the bar (system)")
     window.layoutIfNeeded()
     check(search.searchBar.convert(search.searchBar.bounds, to: nav.navigationBar).minY == 0, "at its top (system)")
     _ = log.take()
     content.dismiss(animated: false, completion: nil)
+    finishChanges(0.5)
     check(!search.isActive && log.take() == ["willDismiss false", "update ", "didDismiss"], "dismissing it by its presenter ends the search")
     check(nav.navigationBar.frame.height == 106, "and the bar is whole again")
 
     search.obscuresBackgroundDuringPresentation = true
     search.isActive = true
+    finishChanges(0.5)
     let point = CGPoint(x: 500, y: 400)
     check(window.hitTest(point, with: nil) === search.view, "a search that obscures the content takes its touches")
     search.obscuresBackgroundDuringPresentation = false
     check(window.hitTest(point, with: nil) === content.scroll, "and else they go to the content")
     search.isActive = false
+    finishChanges(0.5)
     window.isHidden = true
 }
 
@@ -429,6 +435,7 @@ private final class SuggestionLog: NSObject, UISearchResultsUpdating {
     search.searchSuggestions = [UISearchSuggestionItem(localizedSuggestion: "One"), UISearchSuggestionItem(localizedSuggestion: "Two")]
     check(lists().isEmpty, "suggestions wait for the search")
     search.isActive = true
+    finishChanges()
     check(search.view.layer.animation(forKey: "opacity") != nil && search.view.alpha == 1, "what a search shows fades in")
     window.layoutIfNeeded()
     guard let list = lists().first else { return check(false, "a search shows its suggestions") }
@@ -452,5 +459,6 @@ private final class SuggestionLog: NSObject, UISearchResultsUpdating {
     }
     check(lists().count == 1, "they are back")
     search.isActive = false
+    finishChanges(0.5)
     check(lists().isEmpty, "they go with the search")
 }
