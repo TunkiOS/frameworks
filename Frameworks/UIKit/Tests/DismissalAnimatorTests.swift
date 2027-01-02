@@ -19,7 +19,7 @@ private final class Loud: UIViewController {
 /// An animator for both ways, which is done when the test says so.
 private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning {
     var context: (any UIViewControllerContextTransitioning)?
-    var interaction: UIPercentDrivenInteractiveTransition?
+    var interaction: UIPercentDrivenInteractiveTransition?, contexts: [any UIViewControllerContextTransitioning] = []
     func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
         events.append("asked in")
         return nil
@@ -35,6 +35,7 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
     func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 0 }
     func animateTransition(using transitionContext: any UIViewControllerContextTransitioning) {
         context = transitionContext
+        contexts.append(transitionContext)
         events.append("animate")
         if let view = transitionContext.view(forKey: .to) { transitionContext.containerView.insertSubview(view, at: 0) }
     }
@@ -45,6 +46,7 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1000, height: 800)), root = Loud("root"), leaver = Leaver()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
     func show(_ style: UIModalPresentationStyle) -> Loud {
@@ -55,6 +57,7 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
         shown.popoverPresentationController?.sourceView = root.view
         shown.popoverPresentationController?.sourceRect = CGRect(x: 500, y: 300, width: 10, height: 10)
         root.present(shown, animated: false)
+        finishChanges()
         window.layoutIfNeeded()
         check(!events.contains("asked in"), "no animator is asked for when nothing is to be animated (system)")
         events = []
@@ -65,12 +68,14 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
         var shown = show(style)
         let name = "style \(style.rawValue)", frame = shown.presentationController!.frameOfPresentedViewInContainerView, place = shown.view.convert(shown.view.bounds, to: nil)
         root.dismiss(animated: false) { events.append("completion") }
+        finishChanges()
         var heard = take()
         check(!heard.contains("asked out c") && heard.last == "completion" && root.presentedViewController == nil, "\(name): nor for a dismissal (system): \(heard)")
 
         // One that runs to its end.
         shown = show(style)
         root.dismiss(animated: true) { events.append("completion") }
+        finishChanges()
         heard = take()
         check(Set(heard) == Set((covers ? ["root will+"] : []) + ["c will-", "asked out c", "interaction", "animate"]) && heard.last == "animate",
               "\(name): the animator has the dismissal (system): \(heard)")
@@ -92,6 +97,7 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
         // One that gives up.
         shown = show(style)
         root.dismiss(animated: true) { events.append("completion") }
+        finishChanges()
         events = []
         leaver.context?.completeTransition(false)
         heard = take()
@@ -101,6 +107,7 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
         window.layoutIfNeeded()
         check(shown.view.convert(shown.view.bounds, to: nil) == place, "\(name): in its place: \(shown.view.convert(shown.view.bounds, to: nil)) \(place)")
         root.dismiss(animated: false)
+        finishChanges()
         check(root.presentedViewController == nil && root.view.window === window, "\(name): and can go at last")
         events = []
     }
@@ -109,21 +116,28 @@ private final class Leaver: NSObject, UIViewControllerTransitioningDelegate, UIV
     let shown = show(.formSheet)
     leaver.interaction = UIPercentDrivenInteractiveTransition()
     root.dismiss(animated: true)
+    finishChanges()
     check(leaver.context?.isInteractive == true && shown.isBeingDismissed, "an interaction controller drives it")
     leaver.context?.cancelInteractiveTransition()
     leaver.context?.completeTransition(false)
     check(root.presentedViewController === shown, "and may cancel it")
     leaver.interaction = nil
     root.dismiss(animated: false)
+    finishChanges()
 
-    // What is over the one dismissed goes with it, unanimated.
+    // What is over the one dismissed goes with it, each with its own animation, the topmost first.
     let under = show(.formSheet), over = Loud("over")
     over.transitioningDelegate = leaver
     under.present(over, animated: false)
-    events = []
+    finishChanges()
+    (events, leaver.contexts) = ([], [])
     root.dismiss(animated: true)
-    check(events.filter { $0.hasPrefix("asked") } == ["asked out c"], "only the one dismissed is animated: \(events)")
-    leaver.context?.completeTransition(true)
-    check(root.presentedViewController == nil && under.presentedViewController == nil, "and both go")
+    finishChanges()
+    check(events == ["asked out over", "interaction", "asked out c", "interaction", "over will-", "animate", "c will-", "animate"], "all are asked for an animation in the call, and then animated (system): \(events)")
+    check(leaver.contexts.count == 2 && leaver.contexts.first?.viewController(forKey: .from) === over && leaver.contexts.first?.viewController(forKey: .to) === under
+          && leaver.contexts.last?.viewController(forKey: .from) === under && leaver.contexts.last?.viewController(forKey: .to) === root, "each to the one that presented it (system)")
+    for context in leaver.contexts { context.completeTransition(true) }
+    finishChanges()
+    check(root.presentedViewController == nil && under.presentedViewController == nil && over.view.window == nil && under.view.window == nil, "and all go (system)")
     events = []
 }
