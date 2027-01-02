@@ -1199,6 +1199,15 @@ typedef struct DataBrowserAccessibilityItemInfo DataBrowserAccessibilityItemInfo
 
 #if !__LP64__
 
+/// Describes the part of a data browser that an element stands for, as the version of the record asked for.
+/// paramErr for an element that isn't of this browser, errDataBrowserItemNotFound for one that is no item of it.
+extern OSStatus AXUIElementGetDataBrowserItemInfo(AXUIElementRef inElement, ControlRef inDataBrowser, UInt32 inDesiredInfoVersion,
+                                                  DataBrowserAccessibilityItemInfo *outInfo);
+
+/// A new element for the part of a data browser that a record describes, which the caller releases; NULL
+/// without a browser or a record.
+extern AXUIElementRef AXUIElementCreateWithDataBrowserAndItemInfo(ControlRef inDataBrowser, const DataBrowserAccessibilityItemInfo *inInfo);
+
 /// Makes a data browser, a list or a column view, in a window.
 extern OSStatus CreateDataBrowserControl(WindowRef window, const Rect *boundsRect, DataBrowserViewStyle style, ControlRef *outControl);
 
