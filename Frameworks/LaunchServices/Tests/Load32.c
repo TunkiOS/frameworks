@@ -3,7 +3,8 @@
 // for an application, which find none because there is no database of them.
 // Then an OSType as the string of a type's tag, and back.
 // Then the display names, information records and kinds of items it makes in
-// a folder of its own under /tmp.
+// a folder of its own under /tmp. Then opening them, with an opener of its
+// own in place of the desktop's.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -41,6 +42,7 @@ static const char *const exports[] = {
     "LSCopyDisplayNameForURL", "LSCopyDisplayNameForRef", "LSCopyItemInfoForURL", "LSCopyItemInfoForRef",
     "LSCopyKindStringForURL", "LSCopyKindStringForRef", "LSCopyKindStringForTypeInfo", "LSCopyKindStringForMIMEType",
     "LSSetExtensionHiddenForURL", "LSSetExtensionHiddenForRef", "LSRegisterURL", "LSRegisterFSRef",
+    "LSOpenFSRef", "LSOpenCFURLRef", "LSOpenFromRefSpec", "LSOpenFromURLSpec",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -351,6 +353,136 @@ static void hidingAndRegistering(void) {
     releaseObject(missing);
 }
 
+// How many lines the file at a path has once it has at least so many, or
+// after ten seconds.
+static int linesOf(const char *path, int wanted, char *text, size_t size) {
+    int lines = 0;
+    for (int tries = 0; tries < 100; tries++) {
+        lines = 0;
+        text[0] = 0;
+        FILE *file = fopen(path, "r");
+        if (file != NULL) {
+            size_t length = fread(text, 1, size - 1, file);
+            text[length] = 0;
+            fclose(file);
+            for (size_t i = 0; i < length; i++) lines += text[i] == '\n';
+        }
+        if (lines >= wanted) break;
+        usleep(100000);
+    }
+    return lines;
+}
+
+// Opening: an item goes to the desktop's opener, xdg-open, found along PATH.
+// What is said of a request that names nothing, or what isn't there, is what
+// LSOpenCFURLRef and LSOpenFromURLSpec say on macOS 27.0.1.
+static void opening(void) {
+    int32_t (*openRef)(const FSRef *, FSRef *) = find("LSOpenFSRef"), (*openURL)(void *, void **) = find("LSOpenCFURLRef");
+    int32_t (*openRefSpec)(const void *, FSRef *) = find("LSOpenFromRefSpec"), (*openURLSpec)(const void *, void **) = find("LSOpenFromURLSpec");
+    // Core Foundation's, which the library brings with it.
+    void *(*makeURLFromString)(void *, void *, void *) = find("CFURLCreateWithString");
+    void *(*makeArray)(void *, const void **, long, const void *) = find("CFArrayCreate");
+    const void *arrayCallBacks = find("kCFTypeArrayCallBacks");
+    if (failures) return;
+    struct { const FSRef *appRef; uint32_t numDocs; const FSRef *itemRefs; const void *passThruParams; uint32_t launchFlags; void *asyncRefCon; } refSpec;
+    struct { void *appURL; void *itemURLs; const void *passThruParams; uint32_t launchFlags; void *asyncRefCon; } urlSpec;
+    check(sizeof refSpec == 24 && sizeof urlSpec == 20, "the launch specifications' layout");
+
+    char notesPath[256], upperPath[256], gonePath[256], tools[256], program[300], log[256], script[600], text[2048];
+    snprintf(notesPath, sizeof notesPath, "%s/Notes.txt", folder);
+    snprintf(upperPath, sizeof upperPath, "%s/Upper.TXT", folder);
+    snprintf(gonePath, sizeof gonePath, "%s/Gone.txt", folder);
+    snprintf(tools, sizeof tools, "%s/tools", folder);
+    snprintf(program, sizeof program, "%s/xdg-open", tools);
+    snprintf(log, sizeof log, "%s/opened", folder);
+    mkdir(tools, 0755);
+    void *notes = makeURL(NULL, notesPath, (long)strlen(notesPath), 0), *gone = makeURL(NULL, gonePath, (long)strlen(gonePath), 0);
+    void *address = makeCString(NULL, "http://example.com/a%20page", 0x08000100);
+    void *page = makeURLFromString(NULL, address, NULL);
+    FSRef notesRef, both[2], launchedRef;
+    void *launched = &launchedRef;
+    check(pathMakeRef(notesPath, &notesRef, NULL) == 0 && pathMakeRef(upperPath, &both[0], NULL) == 0, "opening: the references");
+    both[1] = notesRef;
+    char *oldPath = getenv("PATH") ? strdup(getenv("PATH")) : NULL;
+
+    // What names nothing, or what isn't there, whatever the opener.
+    setenv("PATH", tools, 1);
+    memset(&launchedRef, 0x55, sizeof launchedRef);
+    check(openURL(NULL, &launched) == -50 && launched == NULL && openURL(address, NULL) == -50, "LSOpenCFURLRef with no URL");
+    check(openRef(NULL, &launchedRef) == -50 && launchedRef.hidden[0] == 0 && launchedRef.hidden[79] == 0, "LSOpenFSRef with no reference");
+    launched = &launchedRef;
+    check(openURL(gone, &launched) == -43 && launched == NULL, "LSOpenCFURLRef: a missing item");
+    memset(&urlSpec, 0, sizeof urlSpec);
+    urlSpec.launchFlags = 1;
+    launched = &launchedRef;
+    check(openURLSpec(&urlSpec, &launched) == -50 && launched == NULL && openURLSpec(NULL, NULL) == -50, "LSOpenFromURLSpec: nothing to open");
+    const void *none[1] = { NULL }, *oneGone[2] = { notes, gone }, *three[3] = { notes, page, notes };
+    void *emptyArray = makeArray(NULL, none, 0, arrayCallBacks), *goneArray = makeArray(NULL, oneGone, 2, arrayCallBacks);
+    void *threeArray = makeArray(NULL, three, 3, arrayCallBacks);
+    urlSpec.itemURLs = emptyArray;
+    check(openURLSpec(&urlSpec, NULL) == -50, "LSOpenFromURLSpec: an empty array");
+    urlSpec.itemURLs = goneArray;
+    check(openURLSpec(&urlSpec, NULL) == -43, "LSOpenFromURLSpec: a missing item");
+    urlSpec.itemURLs = NULL;
+    urlSpec.appURL = gone;
+    check(openURLSpec(&urlSpec, NULL) == -43, "LSOpenFromURLSpec: a missing application");
+    urlSpec.itemURLs = notes;
+    urlSpec.appURL = NULL;
+    check(openURLSpec(&urlSpec, NULL) == -50, "LSOpenFromURLSpec: items that are no array");
+    memset(&refSpec, 0, sizeof refSpec);
+    refSpec.launchFlags = 1;
+    check(openRefSpec(&refSpec, &launchedRef) == -50 && openRefSpec(NULL, NULL) == -50, "LSOpenFromRefSpec: nothing to open");
+    refSpec.numDocs = 2;
+    check(openRefSpec(&refSpec, NULL) == -50, "LSOpenFromRefSpec: a count with no items");
+
+    // No opener along PATH: nothing can open the item.
+    launched = &launchedRef;
+    check(openURL(notes, &launched) == -10814 && launched == NULL && openRef(&notesRef, NULL) == -10814, "opening with no opener");
+
+    // An opener of our own, which writes down what it is given.
+    snprintf(script, sizeof script, "#!/bin/sh\necho \"$1\" >> '%s'\n", log);
+    FILE *file = fopen(program, "w");
+    if (file != NULL) { fputs(script, file); fclose(file); }
+    chmod(program, 0755);
+    // An application can't be told to open anything, and nothing prints.
+    urlSpec.appURL = notes;
+    urlSpec.itemURLs = threeArray;
+    check(openURLSpec(&urlSpec, NULL) == -10814, "LSOpenFromURLSpec: an application named");
+    urlSpec.appURL = NULL;
+    urlSpec.launchFlags = 3;
+    check(openURLSpec(&urlSpec, NULL) == -10814, "LSOpenFromURLSpec: printing");
+    refSpec.appRef = &notesRef;
+    refSpec.itemRefs = both;
+    check(openRefSpec(&refSpec, NULL) == -10814, "LSOpenFromRefSpec: an application named");
+    check(linesOf(log, 0, text, sizeof text) == 0, "opening: nothing reached the opener");
+
+    // One at a time, so that the order they are written down in is known.
+    launched = &launchedRef;
+    check(openURL(notes, &launched) == 0 && launched == NULL, "LSOpenCFURLRef");
+    check(linesOf(log, 1, text, sizeof text) == 1 && strstr(text, notesPath) == text, "LSOpenCFURLRef: the item reached the opener");
+    check(openURL(page, NULL) == 0 && linesOf(log, 2, text, sizeof text) == 2 && strstr(text, "\nhttp://example.com/a%20page\n") != NULL,
+          "LSOpenCFURLRef: a URL that is no file's");
+    memset(&launchedRef, 0x55, sizeof launchedRef);
+    check(openRef(&both[0], &launchedRef) == 0 && launchedRef.hidden[0] == 0 && launchedRef.hidden[79] == 0, "LSOpenFSRef");
+    check(linesOf(log, 3, text, sizeof text) == 3 && strstr(text, upperPath) != NULL, "LSOpenFSRef: the item reached the opener");
+    refSpec.appRef = NULL;
+    check(openRefSpec(&refSpec, NULL) == 0 && linesOf(log, 5, text, sizeof text) == 5, "LSOpenFromRefSpec");
+    urlSpec.launchFlags = 1;
+    check(openURLSpec(&urlSpec, &launched) == 0 && launched == NULL && linesOf(log, 8, text, sizeof text) == 8, "LSOpenFromURLSpec");
+
+    if (oldPath != NULL) { setenv("PATH", oldPath, 1); free(oldPath); } else unsetenv("PATH");
+    releaseObject(notes);
+    releaseObject(gone);
+    releaseObject(page);
+    releaseObject(address);
+    releaseObject(emptyArray);
+    releaseObject(goneArray);
+    releaseObject(threeArray);
+    unlink(program);
+    unlink(log);
+    rmdir(tools);
+}
+
 static void items(void) {
     nameForURL = find("LSCopyDisplayNameForURL");
     nameForRef = find("LSCopyDisplayNameForRef");
@@ -416,6 +548,7 @@ static void items(void) {
 
     kinds();
     hidingAndRegistering();
+    opening();
 
     static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
         "link-to-file", "link.txt", ".dotlink" };
@@ -442,6 +575,6 @@ int main(int argc, char **argv) {
     typeStrings();
     items();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items, their kinds and hidden extensions passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items, their kinds and hidden extensions, and opening passed\n");
     return 0;
 }

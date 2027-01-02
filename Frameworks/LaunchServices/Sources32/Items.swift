@@ -55,12 +55,12 @@ private func finderFlags(at path: String, change: ((UInt16) -> UInt16)? = nil) t
     return changed
 }
 
-private enum Failure: Error {
+enum Failure: Error {
     case status(Int32)
 }
 
 /// The path of a file URL, or nil for NULL, another object, or a URL with no path.
-private func path(ofURL pointer: UnsafeRawPointer?) -> String? {
+func path(ofURL pointer: UnsafeRawPointer?) -> String? {
     guard let pointer else { return nil }
     let object = Unmanaged<AnyObject>.fromOpaque(pointer).takeUnretainedValue()
     guard CFGetTypeID(object) == CFURLGetTypeID() else { return nil }
@@ -70,7 +70,7 @@ private func path(ofURL pointer: UnsafeRawPointer?) -> String? {
 }
 
 /// The path of an FSRef.
-private func path(ofReference reference: UnsafeRawPointer?) throws(Failure) -> String {
+func path(ofReference reference: UnsafeRawPointer?) throws(Failure) -> String {
     guard let reference else { throw .status(parameterError) }
     var bytes = [UInt8](repeating: 0, count: 4096)
     let status = makePath(reference, &bytes, UInt32(bytes.count))
