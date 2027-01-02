@@ -20,6 +20,26 @@ Objective-C runtime lists on macOS 27.0.
 - Function-like macros: `CS_SWIFT_UNAVAILABLE`.
 - Other private classes, functions and constants, and any Swift interface.
 
+## 32-bit Linux
+
+`Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with eleven of the calls `LSInfo.h` had in
+Mac OS X 10.3 (`Scripts/build-launchservices-32.sh`):
+
+- `LSGetExtensionInfo`, over `FileNameExtension` of Graphite's GraphiteFiles. The extension follows the name's last period. What
+  comes before the period can't be empty, `.` or `..`, and what comes after can't be empty or hold a space or a slash. The reference
+  says only that an extension has no spaces; the rest is what the call answers on macOS 27.0.1, as is `paramErr` for no name buffer.
+- `LSInit` and `LSTerm`, which the reference says do nothing.
+- The searches for an application: `LSGetApplicationForItem`, `LSGetApplicationForInfo`, `LSGetApplicationForURL`,
+  `LSCopyApplicationForMIMEType` and `LSFindApplicationForInfo` answer `kLSApplicationNotFoundErr`, and
+  `LSCopyApplicationURLsForURL` gives no array, because there is no database of applications here. What would name the application
+  is cleared.
+- `LSCanRefAcceptItem` and `LSCanURLAcceptURL` say the target doesn't accept the item.
+
+That a missing item, URL or MIME type is `paramErr`, that the outputs are cleared, and that nothing accepts an item, are our own
+choice. The rest of `LSInfo.h`, `LSOpen.h` and `UTType.h` isn't written for this library.
+
+`Scripts/test-launchservices-32.sh` runs `Tests/Load32.c` against it under qemu.
+
 ## Checking
 
 ```sh
