@@ -98,8 +98,6 @@ extension UIViewController: TraitNode {
         traitCollectionDidChange(previous)
     }
 
-    /// A controller whose view is in a window is updated in the view's next layout pass.
-    @nonobjc func traitsNeedUpdate() {
-        if let view = state.view, view.window != nil { view.setNeedsLayout() }
-    }
+    /// A controller whose view is in a window is updated by the window's next layout pass.
+    @nonobjc func traitsNeedUpdate() {}
 }
