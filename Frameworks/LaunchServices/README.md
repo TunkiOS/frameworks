@@ -22,7 +22,7 @@ Objective-C runtime lists on macOS 27.0.
 
 ## 32-bit Linux
 
-`Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with eleven of the calls `LSInfo.h` had in
+`Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with fifteen of the calls `LSInfo.h` had in
 Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
 
 - `LSGetExtensionInfo`, over `FileNameExtension` of Graphite's GraphiteFiles. The extension follows the name's last period. What
@@ -34,6 +34,14 @@ Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
   `LSCopyApplicationURLsForURL` gives no array, because there is no database of applications here. What would name the application
   is cleared.
 - `LSCanRefAcceptItem` and `LSCanURLAcceptURL` say the target doesn't accept the item.
+- `LSCopyDisplayNameForURL`, `LSCopyDisplayNameForRef`, `LSCopyItemInfoForURL` and `LSCopyItemInfoForRef`, over `LaunchItem` of
+  Graphite's GraphiteFiles, which goes by the item's name and whether it is a file, a folder or a symbolic link. A file is a plain
+  file, a folder a container, a link an alias file and a symbolic link; a name that starts with a period is invisible; a folder
+  whose extension is `bundle` is a package; an item whose extension is `app` is an application, shown without its extension. A
+  colon in a name is shown as a slash. These are what the calls answer on macOS 27.0.1, as are `fnfErr` for an item that isn't
+  there, the display name left alone and the record cleared on a failure, and flags given whatever is asked for. Nothing inside an
+  item is looked at: the file type, creator, icon file name and kind are zero, no name is localized, and the root is shown as `/`.
+  An FSRef's path is CarbonCore's (`libCarbonCore.so`).
 - `UTCreateStringForOSType` and `UTGetOSTypeFromString`, over `FourCharCode`'s tag string in Graphite's GraphiteCore. A type is
   its four MacRoman characters, zero bytes included, and zero is an empty string; a string gives the type of its first four
   characters, padded with zero bytes, or zero when one has no MacRoman byte. That is what the two answer on macOS 27.0.1. Zero for no
