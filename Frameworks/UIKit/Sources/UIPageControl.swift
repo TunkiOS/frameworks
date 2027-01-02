@@ -47,6 +47,7 @@ extension UIPageControl {
     @objc var currentPage: Int {
         get { pageRecord.row.current }
         set {
+            if pageRecord.shownPage != nil { updateCurrentPageDisplay() }
             let page = pageRecord.row.clamped(newValue)
             guard page != pageRecord.row.current else { return }
             pageRecord.row.current = page
@@ -114,7 +115,7 @@ extension UIPageControl {
     /// How the user last changed the page.
     @objc var interactionState: UIPageControl.InteractionState { pageRecord.interactionState }
 
-    /// Kept; only taps change the page.
+    /// Whether a finger dragged along the dots changes the page as it goes.
     @objc var allowsContinuousInteraction: Bool {
         get { pageRecord.allowsContinuousInteraction }
         set { pageRecord.allowsContinuousInteraction = newValue }
@@ -163,14 +164,17 @@ extension UIPageControl {
         PageIndicators.size(forPages: pageCount, direction: pageRecord.row.direction)
     }
 
-    /// Kept; it changes nothing.
+    /// Whether the dots go on showing the page before one the user chose, until `updateCurrentPageDisplay()`.
     @objc var defersCurrentPageDisplay: Bool {
         get { pageRecord.defersDisplay }
         set { pageRecord.defersDisplay = newValue }
     }
 
-    /// Does nothing.
-    @objc func updateCurrentPageDisplay() {}
+    /// Shows the current page where that waited.
+    @objc func updateCurrentPageDisplay() {
+        pageRecord.shownPage = nil
+        setNeedsDisplay()
+    }
 
     /// The size of the dots.
     @objc public override var intrinsicContentSize: CGSize { pageRecord.row.size }
@@ -178,18 +182,37 @@ extension UIPageControl {
     /// The size of the dots, whatever size is offered.
     @objc(sizeThatFits:) public override func sizeThatFits(_ size: CGSize) -> CGSize { pageRecord.row.size }
 
+    /// Remembers where a touch began.
+    @objc(beginTrackingWithTouch:withEvent:) public override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        pageRecord.touchStart = touch.location(in: self)
+        pageRecord.dragging = false
+        return super.beginTracking(touch, with: event)
+    }
+
+    /// A finger that goes along the dots for more than half the way between two takes the page with it, sending value changed
+    /// for each, where continuous interaction is allowed.
+    @objc(continueTrackingWithTouch:withEvent:) public override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        let point = touch.location(in: self), start = pageRecord.touchStart
+        if allowsContinuousInteraction, !pageRecord.dragging {
+            let along = shownRow.direction.isVertical ? point.y - start.y : point.x - start.x
+            pageRecord.dragging = abs(along) > PageIndicators.pitch / 2
+        }
+        if pageRecord.dragging { choose(shownRow.page(nearest: point, in: bounds), .continuous) }
+        return super.continueTracking(touch, with: event)
+    }
+
     /// A tap that lifts inside moves one page toward the side of the current dot it was on, and sends
     /// value changed when the page changed.
     @objc(endTrackingWithTouch:withEvent:) public override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
         super.endTracking(touch, with: event)
+        guard !pageRecord.dragging else {
+            pageRecord.dragging = false
+            return
+        }
         guard let touch else { return }
         let point = touch.location(in: self)
         guard self.point(inside: point, with: event) else { return }
-        let page = shownRow.page(afterTapAt: point, in: bounds)
-        guard page != pageRecord.row.current else { return }
-        currentPage = page
-        pageRecord.interactionState = .discrete
-        sendActions(for: .valueChanged)
+        choose(shownRow.page(afterTapAt: point, in: bounds), .discrete)
     }
 
     /// A timer progress runs only while the control is in a window.
@@ -212,7 +235,7 @@ extension UIPageControl {
         let current = ControlDrawing.dimmed(currentPageIndicatorTintColor ?? PageControlRecord.currentColor, enabled: isEnabled)
         let other = ControlDrawing.dimmed(pageIndicatorTintColor ?? PageControlRecord.otherColor, enabled: isEnabled)
         for page in 0..<row.pages {
-            if page == row.current, let progress = pageRecord.progress {
+            if page == displayedPage, let progress = pageRecord.progress {
                 let capsule = row.progressIndicatorRect(ofPage: page, in: bounds)
                 ControlDrawing.fill(capsule, radius: side / 2, color: other, in: ctx)
                 ControlDrawing.fill(row.filledPart(of: capsule, progress: progress.currentProgress), radius: side / 2, color: current, in: ctx)
@@ -224,13 +247,26 @@ extension UIPageControl {
                 let size = image.size
                 image.draw(in: CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height))
             } else {
-                ControlDrawing.fillCircle(dot, color: page == row.current ? current : other, in: ctx)
+                ControlDrawing.fillCircle(dot, color: page == displayedPage ? current : other, in: ctx)
             }
         }
     }
 }
 
 extension UIPageControl {
+    /// Goes to a page the user chose, which the dots show at once unless that is to wait.
+    @nonobjc func choose(_ page: Int, _ interaction: UIPageControl.InteractionState) {
+        let old = pageRecord.row.current, shown = pageRecord.shownPage
+        guard page != old else { return }
+        currentPage = page
+        if defersCurrentPageDisplay { pageRecord.shownPage = shown ?? old }
+        pageRecord.interactionState = interaction
+        sendActions(for: .valueChanged)
+    }
+
+    /// The page the dots show.
+    @nonobjc var displayedPage: Int { pageRecord.row.clamped(pageRecord.shownPage ?? pageRecord.row.current) }
+
     /// The row with a natural direction taken from the way the control runs.
     @nonobjc var shownRow: PageIndicators {
         var row = pageRecord.row
@@ -240,7 +276,7 @@ extension UIPageControl {
 
     /// The image a page's dot is drawn with: its own for its state, or the preferred one.
     @nonobjc func indicatorImageToDraw(forPage page: Int) -> UIImage? {
-        if page == pageRecord.row.current {
+        if page == displayedPage {
             return pageRecord.currentImages[page] ?? pageRecord.preferredCurrentImage ?? pageRecord.images[page] ?? pageRecord.preferredImage
         }
         return pageRecord.images[page] ?? pageRecord.preferredImage
@@ -284,6 +320,11 @@ final class PageControlRecord {
     var images: [Int: UIImage] = [:]
     var currentImages: [Int: UIImage] = [:]
     var defersDisplay = false
+    /// The page the dots still show after the user chose another.
+    var shownPage: Int?
+    /// Where the touch began, and whether it drags along the dots.
+    var touchStart = CGPoint.zero
+    var dragging = false
 
     /// Forgets the images of pages that are gone.
     /// QUIRK: images set for pages beyond a smaller number of pages are gone when the pages come back;
