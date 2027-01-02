@@ -195,7 +195,6 @@ void (SetPortPalette)(void) { QDPlaceholder(__func__); }
 void (SetPortPat)(void) { QDPlaceholder(__func__); }
 void (SetPortPenPixPatDirect)(void) { QDPlaceholder(__func__); }
 void (SetPortPrintingReference)(void) { QDPlaceholder(__func__); }
-void (StandardGlyphs)(void) { QDPlaceholder(__func__); }
 void (Stretch)(void) { QDPlaceholder(__func__); }
 void (StretchBits)(void) { QDPlaceholder(__func__); }
 void (TrimRect)(void) { QDPlaceholder(__func__); }
