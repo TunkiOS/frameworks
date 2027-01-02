@@ -23,7 +23,7 @@ Objective-C runtime lists on macOS 27.0.
 ## 32-bit Linux
 
 `Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with twenty-three of the calls `LSInfo.h` had in
-Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
+Mac OS X 10.3, the four of `LSOpen.h` and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
 
 - `LSGetExtensionInfo`, over `FileNameExtension` of Graphite's GraphiteFiles. The extension follows the name's last period. What
   comes before the period can't be empty, `.` or `..`, and what comes after can't be empty or hold a space or a slash. The reference
@@ -56,13 +56,20 @@ Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
 - `LSRegisterURL` and `LSRegisterFSRef` answer `kLSNotAnApplicationErr` for an item whose extension isn't `app`, as on macOS
   27.0.1, and `fnfErr` for one that isn't there. An application is taken without being kept, which is our own choice: there is no
   database to add it to, and the searches still find none.
+- `LSOpenFSRef`, `LSOpenCFURLRef`, `LSOpenFromRefSpec` and `LSOpenFromURLSpec` hand each item to the desktop's opener,
+  `xdg-open`, found along `PATH`, which picks the program for it; a URL that is no file's goes to it as it is. The opener is started
+  in the background and isn't waited for. The rules are `LaunchRequest`'s in Graphite's GraphiteFiles. A request that names
+  nothing is `paramErr` and one that names what isn't there is `fnfErr`, as on macOS 27.0.1. The rest is our own choice: there are
+  no Mac applications to launch, so a request that names an application, or asks to print, answers `kLSApplicationNotFoundErr`, as
+  does any request where there is no opener; `kLSUnknownErr` if the opener can't be started; and the application that opened the
+  item isn't known, so the launched application is given as NULL or as a cleared `FSRef`.
 - `UTCreateStringForOSType` and `UTGetOSTypeFromString`, over `FourCharCode`'s tag string in Graphite's GraphiteCore. A type is
   its four MacRoman characters, zero bytes included, and zero is an empty string; a string gives the type of its first four
   characters, padded with zero bytes, or zero when one has no MacRoman byte. That is what the two answer on macOS 27.0.1. Zero for no
   string, or for an object that isn't a string, is our own choice.
 
 That a missing item, URL or MIME type is `paramErr`, that the outputs are cleared, and that nothing accepts an item, are our own
-choice. The rest of `UTType.h`, and `LSOpen.h`, aren't written for this library.
+choice. The rest of `UTType.h` isn't written for this library.
 
 `Scripts/test-launchservices-32.sh` runs `Tests/Load32.c` against it under qemu.
 
