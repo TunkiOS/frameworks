@@ -22,7 +22,7 @@ extension UIView {
 
     /// Tells the view that a part of its tint changed, then each view below that takes that part from it.
     @nonobjc func tintChanged(_ parts: TintParts) {
-        tintColorDidChange()
+        TraitEnvironments.asCurrent(for: self) { tintColorDidChange() }
         for subview in subviews where subview.takesFromAbove(parts) {
             subview.tintChanged(parts)
         }
@@ -60,7 +60,7 @@ extension UIView {
     /// even when a view between them sets that part and so keeps it from changing; observed with
     /// tintColorDidChange overrides on Mac Catalyst 27.0, pinned by testTintWhenAdded.
     @nonobjc private func tellAllBelow(_ parts: TintParts) {
-        if takesFromAbove(parts) { tintColorDidChange() }
+        if takesFromAbove(parts) { TraitEnvironments.asCurrent(for: self) { tintColorDidChange() } }
         for subview in subviews { subview.tellAllBelow(parts) }
     }
 }
