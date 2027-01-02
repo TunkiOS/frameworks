@@ -160,9 +160,13 @@ Fonts:
   0 is drawn for its smallest, where the system draws it for its largest. New
   York made from its file says its size where the system's says "auto".
 - No font is downloaded or activated, and assets of a bundle have no fonts.
-- A font of user interfaces made by one of its second names
-  (`.AppleSystemUIFontCore-Bold`) says its family is `.AppleSystemUIFont`, where
-  the system's says `.AppleSystemUIFontCore`.
+- A descriptor of a family of the font of user interfaces matches no list of
+  fonts, takes no style beside the family, and `CTFontCreateCopyWithFamily`
+  makes no font of those families.
+- A font made by the name `.AppleSystemUIFontBold` shows the name "System Font
+  Emphasized", where the system's shows "System Font Bold". One of the second
+  family made monospaced shows its PostScript name, and a slanted one made
+  narrower is the font of small screens, where the system has the narrow font.
 - Fonts of styles of text have the plain, monospaced, compact, serif and rounded
   designs; the soft ones are drawn in the plain one. Those of a watch's styles
   are in the plain design, where the system's are compact. A font says how heavy
