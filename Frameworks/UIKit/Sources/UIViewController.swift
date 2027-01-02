@@ -313,11 +313,25 @@ extension UIViewController {
     ///
     /// QUIRK: the system tells the innermost first there; observed on Mac Catalyst 27.0, pinned by runContainerProgramTests.
     @nonobjc func announceReturn(_ animated: Bool) {
-        for child in (self as? UINavigationController)?.topViewController.map({ [$0] })
-            ?? (self as? UITabBarController)?.selectedViewController.map({ [$0] }) ?? followingChildren {
-            child.announceReturn(animated)
-        }
+        for child in shownChildren { child.announceReturn(animated) }
         announceAppearance(animated)
+    }
+
+    /// Announces the appearance of a window's new root controller, if its view has its place already, after that of those
+    /// in it that have theirs.
+    @nonobjc func announceAsRoot() {
+        for child in shownChildren { child.announceAsRoot() }
+        announceWhenPlaced()
+    }
+
+    /// The children that show, those at the back first.
+    @nonobjc private var shownChildren: [UIViewController] {
+        if let nav = self as? UINavigationController { return nav.topViewController.map { [$0] } ?? [] }
+        if let tabs = self as? UITabBarController { return tabs.selectedViewController.map { [$0] } ?? [] }
+        let shown = followingChildren
+        guard shown.count > 1, let views = viewIfLoaded?.subviews else { return shown }
+        func depth(_ child: UIViewController) -> Int { views.firstIndex { $0 === child.viewIfLoaded } ?? .max }
+        return shown.enumerated().sorted { (depth($0.element), $0.offset) < (depth($1.element), $1.offset) }.map(\.element)
     }
 
     /// Whether what it hears of an appearance says that it moves as well.
