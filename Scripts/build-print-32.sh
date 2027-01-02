@@ -1,8 +1,7 @@
 #!/bin/sh
 # Builds Print as a Linux library for 32-bit i386 or ppc, with what
-# Frameworks/Print/Sources32 has: the printing dialogs' calls, for a machine
-# with no printing system to make a session with, into libPrint.so. It links
-# no other library of ours.
+# Frameworks/Print/Sources32 has: the printing dialogs' calls, over PrintCore's
+# sessions, into libPrint.so. It links PrintCore.
 #
 # Usage: Scripts/build-print-32.sh i386|ppc [build directory]
 #
@@ -36,6 +35,6 @@ objects=$(find "$products/Print32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name Print32 -o "$out/libPrint.so" $objects \
-    -latomic \
+    -L "$out" -lPrintCore -latomic \
     -Xlinker -soname -Xlinker libPrint.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libPrint.so"

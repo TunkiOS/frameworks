@@ -439,8 +439,8 @@ targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Source
 products.append(.library(name: "PrintCore32", type: .dynamic, targets: ["PrintCore32"]))
 targets.append(.target(name: "PrintCore32", dependencies: ["PrintCorePrivate"], path: "Frameworks/PrintCore/Sources",
                        swiftSettings: [.swiftLanguageMode(.v5)]))
-// Print, a Linux library for the 32-bit processors only, has Carbon's printing dialogs, with no printing system to make a session
-// with (Scripts/build-print-32.sh).
+// Print, a Linux library for the 32-bit processors only, has Carbon's printing dialogs and print loop, over PrintCore's
+// sessions, which it reaches by their C names (Scripts/build-print-32.sh).
 products.append(.library(name: "Print32", type: .dynamic, targets: ["Print32"]))
 targets.append(.target(name: "Print32", path: "Frameworks/Print/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
 // NavigationServices, a Linux library for the 32-bit processors only, has Navigation Services' calls: the alerts and

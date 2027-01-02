@@ -109,7 +109,7 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-securityhi-32.sh" "$arch" "$out"
 # PrintCore's sessions, page formats and print settings, over PrintCorePrivate.
 "$root/Scripts/build-printcore-32.sh" "$arch" "$out"
-# Print's dialogs, with no printing system to make a session with, which link nothing of ours.
+# Print's dialogs and print loop, over PrintCore's sessions.
 "$root/Scripts/build-print-32.sh" "$arch" "$out"
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \

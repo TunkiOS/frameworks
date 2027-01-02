@@ -1,12 +1,14 @@
 // Opens the 32-bit Linux Print as a loader would, by its path, and calls the
-// printing dialogs and the print loop's calls of PMApplication.h. There is
-// no printing system to make a session, a page format or print settings
-// with, so none is valid and no dialog is shown.
+// printing dialogs and the print loop's calls of PMApplication.h with
+// PrintCore's sessions, page formats and print settings. No dialog is shown.
 #include <dlfcn.h>
 #include <stdint.h>
 #include <stdio.h>
 
-enum { invalidSession = -30879, outOfScope = -30871, invalidObject = -30896 };
+enum {
+    invalidSession = -30879, outOfScope = -30871, invalidObject = -30896, invalidSettings = -30875, invalidPageFormat = -30876,
+    noDefaultPrinter = -30872, notImplemented = -30873, invalidParameter = -50,
+};
 
 static int failures = 0;
 static void *library;
@@ -40,7 +42,12 @@ static const char *const exports[] = {
 static int calls;
 static void item(void *dialog, short hit) { if (dialog != NULL && hit == 3) calls += 1; }
 static void dialogInit(void *object, void **dialog) { if (object != NULL && dialog != NULL) calls += 10; }
-static void sheetDone(void *session, void *window, uint8_t accepted) { if (session != NULL && window != NULL && accepted == 1) calls += 100; }
+static int sheetCalls;
+static void *sheetSession, *sheetWindow;
+static void sheetDone(void *session, void *window, uint8_t accepted) {
+    if (session != NULL && window != NULL && accepted == 1) calls += 100;
+    if (accepted == 0) sheetCalls++, sheetSession = session, sheetWindow = window;
+}
 
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
@@ -58,7 +65,18 @@ int main(int argc, char **argv) {
     uint8_t flag = 1;
     double frame[4] = { 0, 0, 792, 612 };
 
-    // Nothing given as a session is one, and no dialog is shown.
+    // PrintCore's objects, which Print loads it for.
+    int32_t (*createSession)(void **) = find("PMCreateSession"), (*createSettings)(void **) = find("PMCreatePrintSettings");
+    int32_t (*createFormat)(void **) = find("PMCreatePageFormat"), (*release)(void *) = find("PMRelease");
+    int32_t (*defaultSettings)(void *, void *) = find("PMSessionDefaultPrintSettings"), (*defaultFormat)(void *, void *) = find("PMSessionDefaultPageFormat");
+    int32_t (*sessionError)(void *) = find("PMSessionError"), (*begin)(void) = find("PMBegin"), (*end)(void) = find("PMEnd");
+    int32_t (*getCopies)(void *, uint32_t *) = find("PMGetCopies");
+    if (failures) return 1;
+    void *session = NULL, *settings = NULL, *format = NULL;
+    check(createSession(&session) == 0 && createSettings(&settings) == 0 && createFormat(&format) == 0 && defaultSettings(session, settings) == 0
+          && defaultFormat(session, format) == 0, "a session, print settings and a page format");
+
+    // A dialog of a session is dismissed as cancelled, and leaves what it is for as it was.
     int32_t (*sessionPrintDialog)(void *, void *, void *, uint8_t *) = find("PMSessionPrintDialog");
     int32_t (*sessionPageSetupDialog)(void *, void *, uint8_t *) = find("PMSessionPageSetupDialog");
     int32_t (*sessionPrintDialogInit)(void *, void *, void *, void **) = find("PMSessionPrintDialogInit");
@@ -67,32 +85,73 @@ int main(int argc, char **argv) {
     int32_t (*sessionBeginDocument)(void *, void *, void *) = find("PMSessionBeginDocument"), (*sessionEndDocument)(void *) = find("PMSessionEndDocument");
     int32_t (*sessionBeginPage)(void *, void *, const double *) = find("PMSessionBeginPage"), (*sessionEndPage)(void *) = find("PMSessionEndPage");
     int32_t (*enablePresets)(void *, void *) = find("PMSessionEnablePrinterPresets"), (*disablePresets)(void *) = find("PMSessionDisablePrinterPresets");
-    check(sessionPrintDialog(&thing, &thing, &thing, &flag) == invalidSession && flag == 0 && sessionPrintDialog(NULL, NULL, NULL, NULL) == invalidSession,
-          "PMSessionPrintDialog");
+    uint32_t copies = 0;
+    check(sessionPrintDialog(session, settings, format, &flag) == 0 && flag == 0 && getCopies(settings, &copies) == 0 && copies == 1, "PMSessionPrintDialog");
     flag = 1;
-    check(sessionPageSetupDialog(&thing, &thing, &flag) == invalidSession && flag == 0, "PMSessionPageSetupDialog");
-    check(sessionPrintDialogInit(&thing, &thing, &thing, &made) == invalidSession && made == NULL, "PMSessionPrintDialogInit");
+    check(sessionPrintDialog(session, settings, NULL, &flag) == 0 && flag == 0, "PMSessionPrintDialog with no page format");
     flag = 1;
-    check(sessionPrintDialogMain(&thing, &thing, &thing, &flag, dialogInit) == invalidSession && flag == 0 && calls == 0, "PMSessionPrintDialogMain");
-    check(sessionUseSheets(&thing, &thing, sheetDone) == invalidSession && calls == 0, "PMSessionUseSheets");
-    check(sessionBeginDocument(&thing, &thing, &thing) == invalidSession && sessionBeginPage(&thing, &thing, frame) == invalidSession
-          && sessionEndPage(&thing) == invalidSession && sessionEndDocument(&thing) == invalidSession, "a session's print loop");
-    check(enablePresets(&thing, NULL) == invalidSession && disablePresets(&thing) == invalidSession, "a session's printer presets");
+    check(sessionPageSetupDialog(session, format, &flag) == 0 && flag == 0, "PMSessionPageSetupDialog");
+    flag = 1;
+    check(sessionPrintDialogMain(session, settings, format, &flag, dialogInit) == 0 && flag == 0 && calls == 0, "PMSessionPrintDialogMain");
+    check(sessionPrintDialogInit(session, settings, format, &made) == notImplemented && made == NULL, "PMSessionPrintDialogInit");
 
-    // The calls that go without a session are valid only after PMBegin, which nothing here has done.
+    // What isn't the object a call needs is named by the result.
+    flag = 1;
+    check(sessionPrintDialog(NULL, settings, format, &flag) == invalidSession && flag == 0 && sessionPrintDialog(settings, settings, format, NULL) == invalidSession,
+          "PMSessionPrintDialog with no session");
+    check(sessionPrintDialog(session, format, format, &flag) == invalidSettings && sessionPrintDialog(session, NULL, format, &flag) == invalidSettings
+          && sessionPrintDialog(session, settings, settings, &flag) == invalidPageFormat, "PMSessionPrintDialog with no print settings");
+    check(sessionPageSetupDialog(session, NULL, &flag) == invalidPageFormat && sessionPageSetupDialog(format, format, &flag) == invalidSession,
+          "PMSessionPageSetupDialog with no page format");
+    made = &thing;
+    check(sessionPrintDialogInit(NULL, settings, format, &made) == invalidSession && made == NULL, "PMSessionPrintDialogInit with no session");
+    check(enablePresets(session, NULL) == 0 && disablePresets(session) == 0 && enablePresets(NULL, NULL) == invalidSession
+          && disablePresets(settings) == invalidSession, "a session's printer presets");
+
+    // A session whose dialogs are sheets has its procedure called when one is dismissed.
+    check(sessionUseSheets(session, &thing, sheetDone) == 0 && sessionUseSheets(NULL, &thing, sheetDone) == invalidSession, "PMSessionUseSheets");
+    check(sessionPageSetupDialog(session, format, &flag) == 0 && calls == 0, "a sheet that wasn't accepted");
+    sheetCalls = 0;
+    check(sessionPrintDialog(session, settings, format, &flag) == 0 && sheetCalls == 1 && sheetSession == session && sheetWindow == &thing,
+          "a sheet's procedure");
+    check(sessionPrintDialog(session, format, format, &flag) == invalidSettings && sheetCalls == 1, "no sheet for a call that fails");
+    check(sessionUseSheets(session, NULL, NULL) == 0 && sessionPrintDialog(session, settings, format, &flag) == 0 && sheetCalls == 1, "sheets turned off");
+
+    // The print loop is PrintCore's: a document for a printer has none to go to, and the session holds that.
+    check(sessionBeginDocument(session, settings, format) == noDefaultPrinter && sessionError(session) == noDefaultPrinter, "PMSessionBeginDocument");
+    check(sessionBeginPage(session, NULL, frame) == outOfScope && sessionEndPage(session) == outOfScope && sessionEndDocument(session) == outOfScope,
+          "a session's print loop with no document");
+    check(sessionBeginDocument(NULL, settings, format) == invalidSession && sessionBeginDocument(session, NULL, format) == invalidSettings
+          && sessionBeginDocument(session, settings, NULL) == invalidPageFormat && sessionBeginPage(session, settings, frame) == invalidPageFormat
+          && sessionEndPage(NULL) == invalidSession && sessionEndDocument(format) == invalidSession, "a session's print loop with the wrong objects");
+
+    // The calls that go without a session are valid only between PMBegin and PMEnd.
     int32_t (*printDialog)(void *, void *, uint8_t *) = find("PMPrintDialog"), (*pageSetupDialog)(void *, uint8_t *) = find("PMPageSetupDialog");
     int32_t (*beginDocument)(void *, void *, void **) = find("PMBeginDocument"), (*endDocument)(void *) = find("PMEndDocument");
     int32_t (*beginPage)(void *, const double *) = find("PMBeginPage"), (*endPage)(void *) = find("PMEndPage");
     int32_t (*printDialogInit)(void *, void **) = find("PMPrintDialogInit");
     flag = 1;
-    check(printDialog(&thing, &thing, &flag) == outOfScope && flag == 0, "PMPrintDialog");
+    check(printDialog(settings, format, &flag) == outOfScope && flag == 0, "PMPrintDialog");
     flag = 1;
-    check(pageSetupDialog(&thing, &flag) == outOfScope && flag == 0, "PMPageSetupDialog");
+    check(pageSetupDialog(format, &flag) == outOfScope && flag == 0, "PMPageSetupDialog");
     made = &thing;
-    check(beginDocument(&thing, &thing, &made) == outOfScope && made == NULL, "PMBeginDocument");
+    check(beginDocument(settings, format, &made) == outOfScope && made == NULL, "PMBeginDocument");
     check(beginPage(&thing, frame) == outOfScope && endPage(&thing) == outOfScope && endDocument(&thing) == outOfScope, "the print loop with no session");
     made = &thing;
-    check(printDialogInit(&thing, &made) == outOfScope && made == NULL, "PMPrintDialogInit");
+    check(printDialogInit(settings, &made) == outOfScope && made == NULL, "PMPrintDialogInit");
+    check(begin() == 0, "PMBegin");
+    flag = 1;
+    check(printDialog(settings, format, &flag) == 0 && flag == 0 && printDialog(format, format, &flag) == invalidSettings, "PMPrintDialog after PMBegin");
+    flag = 1;
+    check(pageSetupDialog(format, &flag) == 0 && flag == 0 && pageSetupDialog(settings, &flag) == invalidPageFormat, "PMPageSetupDialog after PMBegin");
+    made = &thing;
+    check(beginDocument(settings, format, &made) == noDefaultPrinter && made == NULL, "PMBeginDocument after PMBegin");
+    check(beginPage(&thing, frame) == invalidParameter && endPage(NULL) == invalidParameter && endDocument(&thing) == invalidParameter,
+          "the print loop with no printing context");
+    made = &thing;
+    check(printDialogInit(settings, &made) == notImplemented && made == NULL, "PMPrintDialogInit after PMBegin");
+    check(end() == 0 && printDialog(settings, format, &flag) == outOfScope, "PMEnd");
+    check(release(session) == 0 && release(settings) == 0 && release(format) == 0, "PMRelease");
 
     // Nothing given as a dialog is one.
     int32_t (*getDialogPtr)(void *, void **) = find("PMGetDialogPtr"), (*getItemProc)(void *, void **) = find("PMGetItemProc");

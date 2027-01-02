@@ -64,6 +64,9 @@ the strings, arrays, data and URLs that calls take and give are Core Foundation'
     nothing draws with QuickDraw here.
   - Not written: print records of the classic Printing Manager and its `PrGeneral` (`kPMNotImplemented`), PostScript
     in a page and any document format but PDF (`kPMNotImplemented`), and a printing context's QuickDraw port.
+  - Four exports of our own, for the Print library alone, which has the dialogs and is given these references by
+    programs: `PrintCoreObjectKind`, `PrintCoreCurrentSession` (the session of `PMBegin`), `PrintCoreSessionSetSheet`
+    and `PrintCoreSessionGetSheet`.
   - Later systems no longer have these calls to compare with, so where the documentation names no result these are
     our own choices: the results above, `kPMInvalidPrinter` for a printer by name, a caller-owned array from
     `PMSessionGetDocumentFormatSupported`, the key print settings keep a program's own data under

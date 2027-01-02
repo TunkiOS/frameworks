@@ -120,6 +120,8 @@ final class PrintSession: Holder {
     /// The PDF document being made, and its page format.
     var document: DocumentFile?
     var format: PageFormatModel?
+    /// The window the dialogs come down from as sheets, and the procedure to call when one is dismissed.
+    var sheet: (window: UnsafeMutableRawPointer?, done: UnsafeMutableRawPointer?)?
 }
 
 // MARK: Saved data
