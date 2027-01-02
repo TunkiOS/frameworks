@@ -40,7 +40,7 @@ Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
   whose extension is `bundle` is a package; an item whose extension is `app` is an application, shown without its extension. A
   colon in a name is shown as a slash. These are what the calls answer on macOS 27.0.1, as are `fnfErr` for an item that isn't
   there, the display name left alone and the record cleared on a failure, and flags given whatever is asked for. Nothing inside an
-  item is looked at: the file type, creator, icon file name and kind are zero, no name is localized, and the root is shown as `/`.
+  item is looked at: the file type, creator, icon file name and kind are zero, no name is localized, and the root, a container and a volume, is shown as `/`.
   An FSRef's path is CarbonCore's (`libCarbonCore.so`).
 - `UTCreateStringForOSType` and `UTGetOSTypeFromString`, over `FourCharCode`'s tag string in Graphite's GraphiteCore. A type is
   its four MacRoman characters, zero bytes included, and zero is an empty string; a string gives the type of its first four
