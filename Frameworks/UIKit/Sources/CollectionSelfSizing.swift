@@ -30,6 +30,9 @@ extension UICollectionReusableView {
 }
 
 extension UICollectionViewCell {
+    /// The collection view the cell is in, itself or in the scroll view of a section.
+    @nonobjc var collectionView: UICollectionView? { superview as? UICollectionView ?? superview?.superview as? UICollectionView }
+
     /// The width of the content in a cell of a width; a list cell's accessories take some.
     @objc func _compatContentWidth(inWidth width: CGFloat) -> CGFloat { width }
 
@@ -53,7 +56,7 @@ extension UICollectionViewCell {
 
     /// Has the collection view measure the cell again, as its content changed.
     @nonobjc func contentChanged() {
-        guard let list = superview as? UICollectionView, list.selfSizingInvalidation != .disabled else { return }
+        guard let list = collectionView, list.selfSizingInvalidation != .disabled else { return }
         list.remeasure(self)
     }
 }
@@ -99,14 +102,16 @@ extension UICollectionView {
         return true
     }
 
-    /// Moves the content so that an item is where it was in the view before sizes above it changed.
-    @nonobjc func keepInPlace(_ path: RowPath, from old: CGPoint) {
-        guard let new = collectionViewLayout.layoutAttributesForItem(at: IndexPath(path))?.frame.origin, new != old else { return }
+    /// Moves the content so that an item is where it was in the view before sizes above it changed. An update names the offset
+    /// the content had then, and leaves none beyond the ends of the content.
+    @nonobjc func keepInPlace(_ path: RowPath, from old: CGPoint, at offset: CGPoint? = nil) {
+        guard let new = collectionViewLayout.layoutAttributesForItem(at: placeInLayout(IndexPath(path)))?.frame.origin, new != old else { return }
         let vertical = contentSize.height > bounds.height || contentSize.width <= bounds.width
         let change = vertical ? CGPoint(x: 0, y: new.y - old.y) : CGPoint(x: new.x - old.x, y: 0)
         guard change != .zero else { return }
         scroll.motion.shift(by: change)
-        moveContent(to: CGPoint(x: contentOffset.x + change.x, y: contentOffset.y + change.y))
+        let from = offset ?? contentOffset, target = CGPoint(x: from.x + change.x, y: from.y + change.y)
+        moveContent(to: offset == nil ? target : geometry.clamp(target))
     }
 
     // MARK: Prefetching
