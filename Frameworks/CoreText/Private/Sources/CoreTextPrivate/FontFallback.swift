@@ -9,8 +9,8 @@ import SwiftTextFont
 
 /// The kinds of fonts that have their own list of fonts to stand in for them.
 enum FallbackKind: Hashable {
-    /// Letters without serifs, with them, all as wide, or as if written by hand.
-    case plain, serif, monospaced, script
+    /// Letters without serifs, with them, all as wide, as if written by hand, or made for show.
+    case plain, serif, monospaced, script, ornamental
     /// The fonts of user interfaces.
     case system, systemMonospaced
 
@@ -22,6 +22,7 @@ enum FallbackKind: Hashable {
         case _ where name.hasPrefix(".SFNS") || name == Typeface.interfaceEmojiName: self = .system
         case _ where symbolic & FontTraits.monoSpace != 0: self = .monospaced
         case 1 ... 5, 7: self = .serif
+        case 9: self = .ornamental
         case 10: self = .script
         default: self = .plain
         }
@@ -98,6 +99,7 @@ private extension FallbackKind {
             let latin = FallbackFont("TimesNewRomanPSMT", for: [0 ... 0x5FF, 0x780 ... 0xFB4F, 0xFE00 ... 0xFE6F, 0xFF00 ... 0x10FFFF])
             return [.fonts([latin] + symbols + ["LucidaGrande"])] + serifLanguages + [.fonts(["ITFDevanagari-Book"] + serifIndic + last + emoji)]
         case .script: return [.fonts(["Apple-Chancery", "SnellRoundhand"] + symbols)] + serifLanguages + [.fonts(["KohinoorDevanagari-Regular"] + serifIndic + last + emoji)]
+        case .ornamental: return [.fonts(["Zapfino"] + symbols)] + serifLanguages + [.fonts(["KohinoorDevanagari-Regular"] + serifIndic + last + emoji)]
         case .system:
             return [.fonts([".SFNS-Regular", ".SFGeorgian-Regular", "HelveticaNeue"] + symbols)] + systemLanguages
                 + [.fonts([".SFHebrew-Regular", ".ThonburiUI-Regular"] + systemIndic + ["Kokonor"] + plainIndic.dropFirst(2) + [".SFArmenian-Regular", ".LucidaGrandeUI"] + last + emoji)]
@@ -170,7 +172,15 @@ extension FontCatalog {
         // Some families have others beside them, whose names begin with something else.
         let base = name.firstIndex(of: "-").map { name[...$0] } ?? ""
         let family = entries(ofFamily: regular.family).filter { $0.name.hasPrefix(base) }
-        guard let found = Typeface.open((FontCatalog.best(family, like: face.traits) ?? regular).location) else { return nil }
+        guard var found = Typeface.open((FontCatalog.best(family, like: face.traits) ?? regular).location) else { return nil }
+        // QUIRK: a font that leans a little is stood in for by upright ones: by those of each family whose slanted font leans further
+        // from it than an upright one does. Observed on macOS 27.0.1 with CTFontCopyDefaultCascadeListForLanguages for twelve fonts that
+        // lean by 0 to 30 degrees; `checkFallbackSlants` pins it.
+        var traits = face.traits
+        if traits.slant > 0, found.traits.slant > 0, traits.slant <= abs(found.traits.slant - traits.slant) {
+            traits.slant = 0
+            found = FontCatalog.best(family, like: traits).flatMap { Typeface.open($0.location) } ?? found
+        }
         // Those of a collection are the same at all sizes.
         guard let size, let axis = found.tables.axes.first(where: { $0.tag == FontFile.tag("opsz") }), !found.tables.isInCollection else { return found }
         return found.varied([axis.tag: min(max(size, axis.minimum), axis.maximum)])
