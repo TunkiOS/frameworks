@@ -20,11 +20,11 @@ public enum ShortTexts {
     /// A text's line, which is made if it isn't there; its text is ``SwiftText/TextLine/text``.
     ///
     /// - Parameter isKept: Whether the caller keeps it, so that it needn't be kept here too.
-    public static func line(_ units: [UInt16], pieces: [AttributedText.Piece], fonts: [SizedFont], isKept: Bool = false) -> TextLine {
+    public static func line(_ units: [UInt16], pieces: [AttributedText.Piece], isKept: Bool = false) -> TextLine {
         // A short text of letters that its font has is kept here or by the caller as a line, so what it is shaped to needn't be kept as well.
         let isPlain = units.count <= longest && units.allSatisfy { 0x20 ..< 0x7F ~= $0 }
-        func make() -> TextLine { AttributedText(units, pieces: pieces, fonts: fonts, keepsShapes: !isPlain).line() }
-        guard !isKept, pieces.count == 1, units.count <= longest, pieces[0].attributes.ruby == nil, fonts.allSatisfy({ $0.cascade.isEmpty }) else { return make() }
+        func make() -> TextLine { AttributedText(units, pieces: pieces, keepsShapes: !isPlain).line() }
+        guard !isKept, pieces.count == 1, units.count <= longest, pieces[0].attributes.ruby == nil else { return make() }
         let key = Key(units: units, attributes: pieces[0].attributes), slot = key.hashValue & 255
         if let known = kept({ $0[slot] }), known.key == key { return known.line }
         let line = make()
