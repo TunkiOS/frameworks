@@ -4,8 +4,9 @@ import CoreGraphics
 /// A change between two children of a container controller that the container's delegate animates.
 ///
 /// It and its coordinator are there from the program's call on. As it starts, the two views move into a view of their own,
-/// under the container's bars, which is what the animator is given. The container sends the controllers' appearance callbacks from its closures: the ones that say a view
-/// will change before the animator starts, the ones that say it did once the animator completes the transition.
+/// under the container's bars, which is what the animator is given. The container sends the controllers' appearance callbacks
+/// from its closures: the ones that say a view will change before the animator starts, the ones that say it did once the
+/// animator completes the transition.
 @MainActor
 final class ContainerTransition {
     let from: UIViewController
@@ -15,6 +16,8 @@ final class ContainerTransition {
     private let animator: any UIViewControllerAnimatedTransitioning
     private let container: UIView
     private var ended: ((Bool) -> Void)?
+    /// Starts the change, where it waits for the run loop to go on.
+    var start: (() -> Void)?
 
     /// A transition between two controllers of a container.
     init(from: UIViewController, to: UIViewController, of host: UIViewController, animator: any UIViewControllerAnimatedTransitioning,
@@ -54,7 +57,17 @@ final class ContainerTransition {
     }
 
     /// Ends the transition at once as if the animator had completed it, for a change that comes before it did.
-    func settle() { context.completeTransition(true) }
+    func settle() {
+        startIfWaiting()
+        context.completeTransition(true)
+    }
+
+    /// Starts the change if it still waits.
+    func startIfWaiting() {
+        let start = start
+        self.start = nil
+        start?()
+    }
 
     private func end(_ completed: Bool) {
         guard let ended else { return }
