@@ -26,7 +26,7 @@ through that public API.
 | `NSTextTab` | alignment, location, options, the older stop types, column terminators, description, archiving |
 | `NSShadow` | offset, blur, color, equality, description, archiving, `set` |
 | `NSStringDrawingContext` | the smallest scale allowed, the scale and bounds of the last measuring or drawing, and the sixteen properties private to the system that SwiftUICore sets and reads (kept, not acted on) |
-| `NSAdaptiveImageGlyph` | the class and its members; no content makes a glyph (see below) |
+| `NSAdaptiveImageGlyph` | content with a document name in its TIFF properties, the identifier and description it gives, the picture for a size, archiving; `CTAdaptiveImageProviding` |
 | `NSAdaptiveImageGlyphAttributeName` | the one constant kept here, since SwiftUICore links it (see below) |
 | `NSTextGraphicsContextProvider` | private to the system; the class that answers for colors and contexts, named once in a process, and making a context the current one |
 | `NSTextList` | the markers of every numbering and bullet format, copying, archiving |
@@ -124,12 +124,6 @@ untouched (`Sources/NSParagraphStyleBlocks.m`).
   as the system's is.
 - `-[NSShadow set]` does nothing in a UIKit process: what it sets there has
   not been observed.
-- `NSAdaptiveImageGlyph` accepts no content, so no glyph can be made or read
-  from an archive. The format of a glyph's content is not published, and no
-  data written for the tests made a glyph on the system either: bytes that
-  are no image, a PNG image, and HEIC images of one and of several pictures
-  all gave nil on macOS 27.0 and Mac Catalyst 27.0. Content the system
-  accepts has not been observed.
 - A paragraph style read from an archive that held only a heading level was
   refused by the system (macOS 27.0 and Mac Catalyst 27.0); it is read here.
   What the system wants beside the level was not looked for.
