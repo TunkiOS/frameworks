@@ -248,6 +248,7 @@ extension UIGraphicsImageRenderer {
     /// Moves the origin to the top left of the bounds.
     @objc(prepareCGContext:withRendererContext:) public override class func prepare(_ context: CGContext, with rendererContext: UIGraphicsRendererContext) {
         context.translateBy(x: -rendererContext.format.bounds.minX, y: -rendererContext.format.bounds.minY)
+        ContextBase.settle(context)
     }
 
     /// Draws in a new bitmap and makes an image of it. A bitmap without pixels gives an empty image.
