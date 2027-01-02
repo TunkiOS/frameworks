@@ -136,13 +136,30 @@ extension UIStepper {
         stepperRecord.direction = direction
         stepperRecord.changed = false
         step()
+        if autorepeat { stepperRecord.startRepeating(self) }
         return true
+    }
+
+    /// A touch that is taken away ends the steps too.
+    @objc(cancelTrackingWithEvent:) public override func cancelTracking(with event: UIEvent?) {
+        stepperRecord.stopRepeating()
+        super.cancelTracking(with: event)
     }
 
     /// A stepper that is not continuous sends value changed once the touch lifts, if a step changed the value.
     @objc(endTrackingWithTouch:withEvent:) public override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
+        stepperRecord.stopRepeating()
         if !isContinuous && stepperRecord.changed { sendActions(for: .valueChanged) }
         stepperRecord.changed = false
+    }
+
+    /// Steps again while the button is held, until there is nowhere to step to.
+    @nonobjc final func stepAgain() {
+        guard autorepeat, isEnabled, stepperRecord.range.canStep(direction: stepperRecord.direction, wraps: wraps) else {
+            stepperRecord.stopRepeating()
+            return
+        }
+        step()
     }
 
     /// Steps the value the way the touch began; a continuous stepper sends value changed for it.
@@ -186,6 +203,27 @@ final class StepperRecord {
     var step: Double = 1
     var continuous = true
     var autorepeat = true
+    /// Steps a held button, which the documentation has go on without times for it; these are ours: half a second before the
+    /// second step, and a tenth between the next ones.
+    static let repeatDelay = 0.5, repeatInterval = 0.1
+    private var timer: Timer?
+
+    /// Steps the stepper again and again after the first delay.
+    func startRepeating(_ stepper: UIStepper) {
+        stopRepeating()
+        let timer = Timer(fire: Date(timeIntervalSinceNow: Self.repeatDelay), interval: Self.repeatInterval, repeats: true) { [weak stepper] timer in
+            guard let stepper else { return timer.invalidate() }
+            MainActor.assumeIsolated { stepper.stepAgain() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+    }
+
+    func stopRepeating() {
+        timer?.invalidate()
+        timer = nil
+    }
+
     var wraps = false
     var direction = 1
     var changed = false
