@@ -219,8 +219,46 @@ static void soundHeaders(void) {
     rmdir(folder);
 }
 
+// A sound component's settings, kept in a resource file in the Preferences folder and read back.
+static void soundPreferences(void) {
+    Handle (*newHandle)(long) = find("NewHandle");
+    void (*disposeHandle)(Handle) = find("DisposeHandle");
+    long (*handleSize)(Handle) = find("GetHandleSize");
+    short (*currentFile)(void) = find("CurResFile");
+    OSErr (*setPreference)(uint32_t, const unsigned char *, Handle) = find("SetSoundPreference");
+    OSErr (*getPreference)(uint32_t, const unsigned char *, Handle) = find("GetSoundPreference");
+    if (failures) return;
+
+    const unsigned char *name = (const unsigned char *)"\6Output", *other = (const unsigned char *)"\5Input";
+    Handle settings = newHandle(6), read = newHandle(2);
+    memcpy(*settings, "abcdef", 6);
+    memcpy(*read, "zz", 2);
+    short file = currentFile();
+    check(getPreference('Test', name, read) == -192 && handleSize(read) == 2 && !memcmp(*read, "zz", 2), "GetSoundPreference with nothing kept");
+    check(setPreference('Test', name, settings) == 0 && handleSize(settings) == 6 && currentFile() == file, "SetSoundPreference");
+    check(getPreference('Test', name, read) == 0 && handleSize(read) == 6 && !memcmp(*read, "abcdef", 6) && currentFile() == file,
+          "GetSoundPreference");
+    check(getPreference('Test', other, read) == -192 && getPreference('Tes2', name, read) == -192 && handleSize(read) == 6,
+          "GetSoundPreference by another name or type");
+    // What is kept under a type and name is replaced, and another name is kept beside it.
+    memcpy(*settings, "xyz", 3);
+    Handle shorter = newHandle(3);
+    memcpy(*shorter, "xyz", 3);
+    check(setPreference('Test', name, shorter) == 0 && setPreference('Test', other, settings) == 0, "SetSoundPreference again");
+    check(getPreference('Test', name, read) == 0 && handleSize(read) == 3 && !memcmp(*read, "xyz", 3), "a preference replaced");
+    check(getPreference('Test', other, read) == 0 && handleSize(read) == 6 && !memcmp(*read, "xyzdef", 6), "a second preference");
+    check(setPreference('Test', NULL, settings) == -50 && setPreference('Test', name, NULL) == -50 && getPreference('Test', name, NULL) == -50
+          && getPreference('Test', NULL, read) == -50, "the preferences with nothing to keep");
+    disposeHandle(settings);
+    disposeHandle(shorter);
+    disposeHandle(read);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
+    // The Preferences folder is in the home folder: a new one, so that nothing of the user's is touched.
+    char home[] = "/tmp/CarbonSoundLoad32.XXXXXX";
+    if (mkdtemp(home) == NULL || setenv("HOME", home, 1) != 0) return 2;
     library = dlopen(argv[1], RTLD_NOW);
     if (library == NULL) {
         printf("FAIL dlopen: %s\n", dlerror());
@@ -335,6 +373,7 @@ int main(int argc, char **argv) {
 
     soundInput();
     soundHeaders();
+    soundPreferences();
 
     if (failures) return 1;
     printf("the Sound Manager loads and answers\n");
