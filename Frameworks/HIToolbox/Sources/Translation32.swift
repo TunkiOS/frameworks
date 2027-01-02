@@ -3,7 +3,8 @@
 // translated: an application opens a document as it is or not at all, and
 // every translation path a program hands back is one this system never gave.
 // The two calls that need an application's own resources, to list the types
-// it opens and to name a document's kind, are not written.
+// it opens and to name a document's kind, are not written. The two calls for
+// translation extensions answer that they aren't supported.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import CoreFoundation
 import GraphiteCore
@@ -11,7 +12,8 @@ import HIToolboxHeaders
 import HIToolboxPrivate
 
 private let parameterError: Int16 = -50
-/// unimpErr: what GetFileTypesThatAppCanNativelyOpen, which would give the default list, answers.
+/// unimpErr: what GetFileTypesThatAppCanNativelyOpen, which would give the default list, answers, and the calls
+/// for translation extensions.
 private let unimplemented: Int16 = -4
 /// noTranslationPathErr: the application can't open the document.
 private let noTranslationPath: Int16 = -3030
@@ -98,6 +100,25 @@ public func getTranslationExtensionName(_ translationMethod: UnsafePointer<FileT
 @c(GetFileTranslationPaths)
 public func getFileTranslationPaths(_ document: UnsafePointer<FSSpec>?, _ type: UInt32, _ limit: UInt16,
                                     _ results: FileTranslationSpecArrayPtr?) -> Int16 { 0 }
+
+// MARK: For translation extensions
+
+// The reference says of TranslationExtensions.h's two calls that Carbon is for applications, not extensions, and
+// doesn't support them. A translation reference number is one the Translation Manager passes to an extension it
+// calls, and it calls none here.
+
+/// SetTranslationAdvertisement: a picture for the top of the progress dialog box. Not supported: unimpErr, with
+/// the picture left the caller's.
+@c(SetTranslationAdvertisement)
+public func setTranslationAdvertisement(_ refNum: Int, _ advertisement: UnsafeMutableRawPointer?) -> Int16 { unimplemented }
+
+/// UpdateTranslationProgress: how far a translation has got, for the progress dialog box. Not supported:
+/// unimpErr, and nobody cancelled.
+@c(UpdateTranslationProgress)
+public func updateTranslationProgress(_ refNum: Int, _ percentDone: Int16, _ canceled: UnsafeMutablePointer<UInt8>?) -> Int16 {
+    canceled?.pointee = 0
+    return unimplemented
+}
 
 /// CreateTypeStringWithOSType: the type's characters, in Mac Roman.
 @c(CreateTypeStringWithOSType)

@@ -21,13 +21,10 @@ OSStatus (HIObjectOverrideAccessibilityContainment)(HIObjectRef inHIObject, AXUI
 OSStatus (HIObjectSetAuxiliaryAccessibilityAttribute)(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName, CFTypeRef inAttributeData) { return unimplemented; }
 OSStatus (HMSetDialogHelpFromBalloonRsrc)(DialogRef inDialog, SInt16 inHdlgRsrcID, SInt16 inItemStart) { return unimplemented; }
 OSStatus (HMSetMenuHelpFromBalloonRsrc)(MenuRef inMenu, SInt16 inHmnuRsrcID) { return unimplemented; }
-OSErr (SendAEFromTSMComponent)(const AppleEvent *theAppleEvent, AppleEvent *reply, AESendMode sendMode, AESendPriority sendPriority, SInt32 timeOutInTicks, AEIdleUPP idleProc, AEFilterUPP filterProc) { return unimplemented; }
-OSErr (SetTranslationAdvertisement)(TranslationRefNum refNum, PicHandle advertisement) { return unimplemented; }
 OSStatus (TXNCopyTypeIdentifiersForRange)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFArrayRef *oTypeIdentifiersForRange) { return unimplemented; }
 OSStatus (TXNPageSetup)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNPrint)(TXNObject iTXNObject) { return unimplemented; }
 OSStatus (TXNWriteRangeToCFURL)(TXNObject iTXNObject, TXNOffset iStartOffset, TXNOffset iEndOffset, CFDictionaryRef iDataOptions, CFDictionaryRef iDocumentAttributes, CFURLRef iFileURL) { return unimplemented; }
-OSErr (UpdateTranslationProgress)(TranslationRefNum refNum, short percentDone, Boolean *canceled) { return unimplemented; }
 
 // Exported by the 32-bit library but declared by no header of the current SDK.
 void (AutoPositionWindow)(void) { HIToolboxPlaceholder(__func__); }
