@@ -23,6 +23,10 @@ private func disposeHandle(_ handle: UnsafeMutableRawPointer?)
 private func appendItems(_ dialog: UnsafeMutableRawPointer, _ items: UnsafeMutableRawPointer?, _ method: Int32)
 @_silgen_name("GetAvailableWindowPositioningBounds")
 private func availableBounds(_ device: UnsafeMutableRawPointer?, _ bounds: UnsafeMutableRawPointer) -> Int32
+@_silgen_name("GetControlOwner")
+private func controlOwner(_ control: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer?
+@_silgen_name("Draw1Control")
+private func drawControl(_ control: UnsafeMutableRawPointer?)
 @_silgen_name("NewDialog")
 private func newDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafeRawPointer, _ title: UnsafeRawPointer, _ visible: Int32,
                        _ procedure: Int32, _ behind: UnsafeMutableRawPointer?, _ goAway: Int32, _ reference: Int,
@@ -262,6 +266,8 @@ final class FilePanel {
     /// The area the program has for items of its own, and how many items the dialog has of its own before them.
     private var customArea: GraphiteCore.Rect?
     private var ownItems = 0
+    /// The controls the program added one by one, which the dialog draws with its own items.
+    private var addedControls: [UnsafeMutableRawPointer] = []
     private let givesSpecs: Bool
     /// Whether the program has been told the dialog started, and what it was last told is shown and selected.
     private var isStarted = false
@@ -607,8 +613,11 @@ final class FilePanel {
             self.browser = browser
             reload()
         case 18:
-            // kNavCtlAddControl: a control the program made in the window, which it moves and tracks itself.
-            guard parameter != nil, customArea != nil else { return false }
+            // kNavCtlAddControl: a control the program made in the dialog's window. The dialog draws it from now
+            // on; the program places it, and tracks it from the presses of the mouse it is passed.
+            guard let parameter, customArea != nil, let owner = controlOwner(parameter), owner == window(of: dialog) else { return false }
+            if !addedControls.contains(parameter) { addedControls.append(parameter) }
+            inPort { drawControl(parameter) }
         case 19:
             // kNavCtlAddControlList: an item list in the customization area's coordinates, added after the
             // dialog's own items. The program keeps its handle.
@@ -806,6 +815,8 @@ final class FilePanel {
         withRect(listBounds, frameRect)
         if let list { updateList(nil, list) }
         drawPreview()
+        // A control the program has since disposed of is no control, and isn't drawn.
+        for control in addedControls { drawControl(control) }
     }
 
     /// Draws the path pop-up: the name of the place being looked at, in a frame. The dialog's port is current.
