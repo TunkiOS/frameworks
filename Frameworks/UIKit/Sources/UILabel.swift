@@ -206,10 +206,22 @@ extension UILabel {
         set { label.lineBreakStrategy = newValue }
     }
 
+    /// The width the text of a label of several lines wraps at under constraints.
+    ///
+    /// QUIRK: of a label that was given none it is the width the last layout had for it, and an archive keeps that one;
+    /// observed on Mac Catalyst 27.0, pinned by runWrappedTextLayoutTests.
     @objc var preferredMaxLayoutWidth: CGFloat {
-        get { label.preferredMaxLayoutWidth }
-        set { label.preferredMaxLayoutWidth = newValue }
+        get { hasPreferredWidth ? label.preferredMaxLayoutWidth : wrapWidth ?? 0 }
+        set {
+            guard label.preferredMaxLayoutWidth != newValue || wrapWidth != nil else { return }
+            label.preferredMaxLayoutWidth = newValue
+            wrapWidth = nil
+            invalidateIntrinsicContentSize()
+        }
     }
+
+    /// Whether the program gave the label a width to wrap at.
+    @nonobjc final var hasPreferredWidth: Bool { label.preferredMaxLayoutWidth > 0 }
 
     @objc var showsExpansionTextWhenTruncated: Bool {
         get { label.showsExpansionText }
@@ -231,7 +243,7 @@ extension UILabel {
     /// The size of the text: in one line, or wrapped at the preferred width when the label has several.
     @objc public override var intrinsicContentSize: CGSize {
         guard hasText else { return .zero }
-        let fitted = LabelLayout.fittingSize(lines: label.numberOfLines, offered: .zero, preferredWidth: Double(label.preferredMaxLayoutWidth),
+        let fitted = LabelLayout.fittingSize(lines: label.numberOfLines, offered: .zero, preferredWidth: Double(preferredMaxLayoutWidth),
                                              scale: screenScale, measure: measure)
         return CGSize(width: fitted.width, height: fitted.height)
     }
