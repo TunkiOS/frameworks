@@ -67,6 +67,16 @@ extension NSTextLayoutFragment {
         layoutState = .none
     }
 
+    /// Ends the fragment's range with its last line, for a container that ends the text there.
+    @nonobjc final func endWithLastLine() {
+        let all = characterRange(of: range)
+        guard let last = lines.last, NSMaxRange(last.characterRange) < all.length else { return }
+        range = NSTextRange(location: range.location, end: TextOffsetLocation.at(all.location + NSMaxRange(last.characterRange))) ?? range
+    }
+
+    /// Has no lines and no size, at a height.
+    @nonobjc final func standEmpty(at y: CGFloat) { frame = CGRect(x: 0, y: y, width: 0, height: 0) }
+
     /// Whether the line ends in a line break.
     @nonobjc final func endsInBreak(_ line: NSTextLineFragment) -> Bool {
         let range = line.characterRange
@@ -116,6 +126,9 @@ extension NSTextLayoutFragment {
         }
         for line in made { line.moveBounds(by: -box.minX) }
         lines = made
+        // QUIRK: the one line that a container is too low for keeps its height, and the fragment has the container's; observed on Mac
+        // Catalyst 27.0, pinned by runLimitedContainerTests.
+        if made.count == 1, box.minY == 0, container.size.height > 0 { box.size.height = min(box.height, container.size.height) }
         frame = box.isNull ? .zero : box
         layoutState = .layoutAvailable
         manager.renderingAttributesValidator?(manager, self)
@@ -145,9 +158,20 @@ extension NSTextLayoutFragment {
     }
 
     /// The fragment's lines with room for glyphs that reach past them.
+    /// QUIRK: every line has room for the box of its fonts, which takes in their largest glyph, out to whole points: a letter of
+    /// 14 point Menlo reaches from 8 points before it to 11 after its start. A line of plain blanks has none. What a shadow or an
+    /// underline adds is not counted. Observed on Mac Catalyst 27.0, pinned by runRenderingSurfaceTests.
     @objc var renderingSurfaceBounds: CGRect {
         var box = CGRect(origin: .zero, size: frame.size)
         for line in lines { box = box.union(line.typographicBounds) }
+        guard managerRef?.textContainer?.layoutOrientation != .vertical else { return box }
+        let isAlone = lines.filter { $0.characterRange.length > 0 }.count == 1
+        for line in lines {
+            guard let reach = PlainParagraph.surface(of: line, isAlone: isAlone) else { continue }
+            let left = min(box.minX, reach.minX.rounded(.down)), top = min(box.minY, reach.minY.rounded(.down))
+            let right = max(box.maxX, reach.maxX.rounded(.up)), bottom = max(box.maxY, reach.maxY.rounded(.up))
+            box = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        }
         return box
     }
 
