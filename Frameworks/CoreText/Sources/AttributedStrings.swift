@@ -1,6 +1,7 @@
 import CoreGraphics
 internal import CoreTextPrivate
 import Foundation
+import os
 
 /// An attributed string, shaped, with the attributes that its runs give back.
 final class ShapedString {
@@ -81,7 +82,7 @@ final class ShapedString {
     }
 
     /// The short strings made into lines of late, each where its text's hash puts it: a program draws the same labels again and again.
-    private static let kept = Guarded([Kept?](repeating: nil, count: 256))
+    private static let kept = OSAllocatedUnfairLock(uncheckedState: (lines: [Kept?](repeating: nil, count: 256), seen: [Int](repeating: 0, count: 256)))
     private static let longestKept = 32
 
     /// A string shaped for one line of all of it, which is the one made before for the same text in the same font.
@@ -94,18 +95,23 @@ final class ShapedString {
         let attributes = found as NSDictionary, font = attributes.object(kCTFontAttributeName)
         let color = attributes.object(kCTForegroundColorAttributeName)
         guard attributes.count == (font == nil ? 0 : 1) + (color == nil ? 0 : 1) else { return ShapedString(string, isLine: true) }
-        let text = string.string as NSString, slot = text.hash & 255
+        let text = string.string as NSString, hash = text.hash, slot = hash & 255
         func isSame(_ kept: Kept) -> Bool {
             // The font is the same object, so that a run gives back the one that its text was given.
             kept.font === font && kept.text.isEqual(text) && (kept.color === color || kept.color.map { color?.isEqual($0) == true } == true)
         }
-        if let known = kept({ $0[slot] }), isSame(known) { return known.shaped }
+        // A text is kept when it comes a second time: most of what a program measures once never comes again.
+        let (known, isAgain) = kept.withLockUnchecked { state -> (Kept?, Bool) in
+            defer { state.seen[slot] = hash }
+            return (state.lines[slot], state.seen[slot] == hash)
+        }
+        if let known, isSame(known) { return known.shaped }
         guard let shaped = ShapedString(string, isLine: true, isKept: true) else { return nil }
         // A font that is added later may have what this one lacks.
-        if let line = shaped.line, ShortTexts.lasts(line) {
+        if isAgain, let line = shaped.line, ShortTexts.lasts(line) {
             let own = shaped.dictionaries[0]
             let new = Kept(text: text.copy() as! NSString, font: own.object(kCTFontAttributeName), color: own.object(kCTForegroundColorAttributeName), shaped: shaped)
-            kept { $0[slot] = new }
+            kept.withLockUnchecked { $0.lines[slot] = new }
         }
         return shaped
     }
