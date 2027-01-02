@@ -24,6 +24,8 @@ final class ImageViewRecord {
     /// Whether the view asks for a larger size at the accessibility text sizes.
     var adjustsImageSize = false
     var preferredDynamicRange = UIImage.DynamicRange.unspecified
+    /// The image that is in the layer now.
+    var shown: UIImage?
     /// The running animation: its timer, timing and start.
     var timer: Timer?
     var animation: ImageAnimation?
@@ -201,15 +203,53 @@ extension UIImageView {
         show(still)
     }
 
-    /// Puts an image in the layer: a template or symbol image painted in the tint color.
+    /// Puts an image in the layer: upright whatever its orientation, and a template or symbol image painted in the tint color.
+    /// QUIRK: an image to be flipped for right to left is flipped if the view is laid out that way when it gets the image, and
+    /// does not follow a later change; observed on Mac Catalyst 27.0, pinned by runRenderedLayerTests.
     @nonobjc func show(_ image: UIImage?) {
-        guard let image, image.cgImage != nil else {
+        imageRecord.shown = image
+        guard let given = image, given.cgImage != nil else {
             layer.contents = nil
+            stretch(nil)
             return
         }
+        let image = given.shownUpright(mirrored: showsMirrored(given))
         layer.contentsScale = image.scale
         let shown = image.drawsAsTemplate || (imageRecord.prefersTemplate && image.renderingMode == .automatic) ? tintColor.flatMap { tinted(image, with: $0) } ?? image.cgImage : image.cgImage
         layer.contents = imageRecord.darkens ? shown.map { UIImage(cgImage: $0, scale: image.scale, orientation: .up).darkened(at: image.size).cgImage } ?? shown : shown
+        stretch(given)
+    }
+
+    /// Whether the view turns an image over for right to left.
+    @nonobjc private func showsMirrored(_ image: UIImage) -> Bool {
+        image.flipsForRightToLeftLayoutDirection && effectiveUserInterfaceLayoutDirection == .rightToLeft
+    }
+
+    /// Has the layer stretch or repeat the middle of a resizable image, and the whole of any other.
+    ///
+    /// QUIRK: the middle that is stretched is half a pixel shorter at each end, so that it does not take on the color of what is
+    /// beside it, and a fiftieth of a pixel if it has no more than two; one that is repeated is as long as asked. An image with no more
+    /// than a point between its caps, where the view is not as long as it, is stretched. Observed with 27 sets of caps at scales 1 and 2
+    /// on Mac Catalyst 27.0, pinned by runResizableImageViewTests.
+    @nonobjc func stretch(_ image: UIImage?) {
+        var center = CGRect(x: 0, y: 0, width: 1, height: 1), repeats = false
+        if let image, image.isResizableImage, image.size.width > 0, image.size.height > 0 {
+            let caps = image.seenCaps(mirrored: showsMirrored(image)), size = image.size
+            // The room between the caps, along each way the view is larger or smaller than the image.
+            let across = size.width - caps.left - caps.right, down = size.height - caps.top - caps.bottom
+            repeats = image.resizingMode == .tile && (bounds.width != size.width && across > 1 || bounds.height != size.height && down > 1)
+            func middle(_ first: CGFloat, _ last: CGFloat, of length: CGFloat) -> (CGFloat, CGFloat) {
+                guard first != 0 || last != 0 else { return (0, 1) }
+                let pixel = 1 / max(image.scale, 1), between = length - first - last
+                if repeats { return (first / length, max(between, 0) / length) }
+                return between > 2 * pixel ? ((first + pixel / 2) / length, (between - pixel) / length) : ((first + 0.49 * pixel) / length, 0.02 * pixel / length)
+            }
+            let (x, width) = middle(caps.left, caps.right, of: size.width), (y, height) = middle(caps.top, caps.bottom, of: size.height)
+            center = CGRect(x: x, y: y, width: width, height: height)
+        }
+        let scaling = repeats ? "repeat" : "stretch"
+        if layer.contentsCenter != center { layer.contentsCenter = center }
+        if layer.value(forKey: "contentsScaling") as? String ?? "stretch" != scaling { layer.setValue(scaling, forKey: "contentsScaling") }
     }
 
     /// Whether the image is shown darker.
