@@ -43,6 +43,7 @@ public enum BarItemArchive {
     public static let representativeItem = "UIRepresentativeItem"
     public static let customizationIdentifier = "UICustomizationIdentifier"
     public static let customizationDisposition = "UICustomizationDisposition"
+    public static let showsInOverflow = "UIShowInOverflow"
     // Badges: a count, a text, or neither for a dot.
     public static let badgeCount = "integer"
     public static let badgeString = "string"
