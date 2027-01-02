@@ -1434,9 +1434,9 @@ int main(int argc, char **argv) {
     int failures = 0;
     // A crash must not lose the failures before it.
     setvbuf(stdout, NULL, _IONBF, 0);
-    OSStatus status = HMSetDialogHelpFromBalloonRsrc(NULL, 0, 0);
+    OSStatus status = TXNPrint(NULL);
     if (status != -4) {
-        printf("HMSetDialogHelpFromBalloonRsrc: %d, expected unimpErr\n", (int)status);
+        printf("TXNPrint: %d, expected unimpErr\n", (int)status);
         failures++;
     }
     if (kHIViewWindowZoomBoxID.signature != 0) {
