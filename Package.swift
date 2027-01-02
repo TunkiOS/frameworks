@@ -400,10 +400,14 @@ targets.append(.target(name: "CarbonSound32",
                        path: "Frameworks/CarbonSound/Sources32",
                        exclude: clangFiles(in: "Frameworks/CarbonSound/Sources32"),
                        swiftSettings: [.swiftLanguageMode(.v5)]))
-// CommonPanels on Linux has the color picker's and the Fonts panel's calls, for the 32-bit processors
+// CommonPanels on Linux has the color picker's and the Fonts panel's calls, with font collections over Graphite's, for the 32-bit processors
 // (Scripts/build-commonpanels-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "CommonPanels32", type: .dynamic, targets: ["CommonPanels32"]))
-targets.append(.target(name: "CommonPanels32", path: "Frameworks/CommonPanels/Sources32",
+targets.append(.target(name: "CommonPanels32",
+                       dependencies: Context.environment["FRAMEWORKS_SHARED_GRAPHITE"] != nil
+                           ? [.product(name: "GraphiteToolbox", package: "Graphite")]
+                           : ["GraphiteCore", "GraphiteText"].map { .product(name: $0, package: "Graphite") },
+                       path: "Frameworks/CommonPanels/Sources32",
                        exclude: clangFiles(in: "Frameworks/CommonPanels/Sources32"), swiftSettings: [.swiftLanguageMode(.v5)]))
 // SpeechRecognition on Linux has the Speech Recognition Manager's calls, which all fail, for the 32-bit processors
 // (Scripts/build-speechrecognition-32.sh). On Apple platforms it is the framework's placeholders.
@@ -643,7 +647,7 @@ let package = Package(
         // CoreTextPrivate, for which it needs the libraries that its default traits stand for.
         .package(url: "https://github.com/PureSwift/swift-text.git", from: "0.1.16", traits: withoutCoreText ? [] : [.defaults]),
     ] + (withoutHIToolbox ? [] : [
-        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.75", traits: []),
+        .package(url: "https://github.com/PureSwift/Graphite.git", from: "0.1.76", traits: []),
     ] as [Package.Dependency]) + (withoutQTKit ? [] : [
         // Reads, edits, plays and writes QTKit's movies, and codes VideoToolbox's pictures.
         .package(url: "https://github.com/PureSwift/Media.git", from: "0.1.3"),
