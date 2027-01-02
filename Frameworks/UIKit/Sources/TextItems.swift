@@ -16,6 +16,10 @@ struct TextItemPlace {
     }
     var range: NSRange
     var content: Content
+    /// What a tap opens where it is not the link itself.
+    var opens: URL?
+    /// Whether nothing but the delegate knows what to do with the link.
+    var isOpaque = false
 }
 
 /// The items of one text view.
@@ -34,11 +38,13 @@ final class TextItems: NSObject {
 
     // MARK: Finding items
 
-    /// The links the data detector finds in a text that is not editable: web and mail addresses, phone numbers as `tel`
-    /// links and postal addresses as map searches.
-    /// QUIRK: the text's own attributes stay as they are, so that a program reading them sees no links; observed on Mac
-    /// Catalyst 27.0, pinned by runTextItemTests. The other kinds of data (dates, flights, shipments, money and the
-    /// like) have no URL that a public document gives, and are not detected.
+    /// What the data detector finds in a text that is not editable: web and mail addresses, phone numbers as `tel` links, and
+    /// postal addresses, dates and flights.
+    /// QUIRK: the last three have a link that only says where in the text they are, `x-apple-data-detectors://embedded-result/21`
+    /// for a date at character 21. Of the other kinds the system finds shipments too, for which Foundation's detector has no name,
+    /// and was not seen to find money or measurements. Observed with the links of `attributedText` in a window on Mac Catalyst
+    /// 27.0, where the system adds them some time after the text was shown; here the text's own attributes stay as they are. Pinned
+    /// by runTextItemTests and runDetectedDataTests.
     var detectedLinks: [TextItemPlace] {
         guard let view, !view.isEditable, !view.dataDetectorTypes.isEmpty else { return [] }
         let text = view.textStorage.string
@@ -48,11 +54,24 @@ final class TextItems: NSObject {
         if asked.contains(.link) { types.insert(.link) }
         if asked.contains(.phoneNumber) { types.insert(.phoneNumber) }
         if asked.contains(.address) { types.insert(.address) }
+        if asked.contains(.calendarEvent) { types.insert(.date) }
+        if asked.contains(.flightNumber) { types.insert(.transitInformation) }
         var found: [TextItemPlace] = []
         if !types.isEmpty, let detector = try? NSDataDetector(types: types.rawValue) {
             for match in detector.matches(in: text, options: [], range: NSRange(location: 0, length: (text as NSString).length)) {
-                guard let url = Self.url(for: match, text: text as NSString) else { continue }
-                found.append(TextItemPlace(range: match.range, content: .link(url)))
+                let url = Self.url(for: match, text: text as NSString)
+                switch match.resultType {
+                case .address, .date, .transitInformation:
+                    guard let place = URL(string: "x-apple-data-detectors://embedded-result/\(match.range.location)") else { continue }
+                    found.append(TextItemPlace(range: match.range, content: .link(place), opens: url, isOpaque: url == nil))
+                case .phoneNumber:
+                    // QUIRK: a number's link has it as it is written; observed for four numbers as above. What opens has its digits.
+                    guard let url, let written = match.phoneNumber?.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                          let link = URL(string: "tel:" + written) else { continue }
+                    found.append(TextItemPlace(range: match.range, content: .link(link), opens: url))
+                default:
+                    if let url { found.append(TextItemPlace(range: match.range, content: .link(url))) }
+                }
             }
         }
         detected = (text, found)
@@ -136,7 +155,8 @@ final class TextItems: NSObject {
 
     /// What a tap does unless the delegate says otherwise: a link opens, and nothing happens for the others.
     private func defaultAction(for place: TextItemPlace) -> UIAction {
-        guard case let .link(url) = place.content else { return menuAction { _ in } }
+        guard case let .link(link) = place.content, !place.isOpaque else { return menuAction { _ in } }
+        let url = place.opens ?? link
         return menuAction("Open Link") { _ in UIApplication.shared.open(url, options: [:], completionHandler: nil) }
     }
 
@@ -171,7 +191,9 @@ final class TextItems: NSObject {
 
     private func defaultMenu(for place: TextItemPlace) -> UIMenu {
         switch place.content {
-        case let .link(url):
+        case .link where place.isOpaque: return plainMenu(of: [])
+        case let .link(link):
+            let url = place.opens ?? link
             let copy = menuAction("Copy Link") { _ in UIPasteboard.general.url = url }
             return plainMenu(titled: url.absoluteString, of: [defaultAction(for: place), copy])
         case let .attachment(attachment):
