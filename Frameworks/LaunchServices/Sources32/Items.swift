@@ -12,6 +12,8 @@ private let parameterError: Int32 = -50
 private let fileNotFound: Int32 = -43
 /// kLSRequestExtension.
 private let requestExtension: UInt32 = 0x1
+/// kLSItemInfoIsVolume.
+private let volumeFlag: UInt32 = 0x1000
 /// The size of an LSItemInfoRecord: flags, file type, creator, extension,
 /// icon file name and kind, four bytes each.
 private let recordSize = 24
@@ -83,7 +85,8 @@ private func information(_ path: () throws(Failure) -> String, _ which: UInt32, 
     record.initializeMemory(as: UInt8.self, repeating: 0, count: recordSize)
     do throws(Failure) {
         let item = try item(at: try path())
-        record.storeBytes(of: item.flags.rawValue, as: UInt32.self)
+        // The root is a volume too, as it is on macOS 27.0.1.
+        record.storeBytes(of: item.flags.rawValue | (item.name == "/" ? volumeFlag : 0), as: UInt32.self)
         if which & requestExtension != 0, let pathExtension = item.pathExtension {
             record.storeBytes(of: string(pathExtension), toByteOffset: 12, as: UnsafeRawPointer?.self)
         }
