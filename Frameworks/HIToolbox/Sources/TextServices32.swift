@@ -296,4 +296,14 @@ public func sendTextInputEvent(_ event: OpaquePointer?) -> Int32 {
     for character in characters { _ = postEvent(3, UInt32(character)) }            // keyDown
     return 0
 }
+// MARK: Apple events from a text service component
+
+/// SendAEFromTSMComponent: sends an Apple event as AESend does, which the reference says it wraps. It would add
+/// the reference constant of the TSM document that the event's server instance belongs to; no document has a
+/// text service component here, so nothing is added.
+@c(SendAEFromTSMComponent)
+public func sendAEFromTSMComponent(_ event: UnsafePointer<AppleEvent>?, _ reply: UnsafeMutablePointer<AppleEvent>?, _ mode: Int32,
+                                   _ priority: Int16, _ timeout: Int32, _ idle: UnsafeRawPointer?, _ filter: UnsafeRawPointer?) -> Int16 {
+    sendAppleEvent(event, reply, mode, priority, timeout, idle, filter)
+}
 #endif
