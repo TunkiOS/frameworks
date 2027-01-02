@@ -82,6 +82,8 @@ extension UIPresentationController {
         // One that was around the controller for another style is done with it.
         if origin == nil { controller.leaveWrapper() }
         controller.presentationRecord.active = true
+        hold()
+        origin?.hold()
         attach(presenting: presenter, container: nil)
     }
 
@@ -129,6 +131,8 @@ extension UIPresentationController {
             shown._compatDisappear(animated: false)
             shown.viewIfLoaded?.removeFromSuperview()
             shown.presentationRecord.active = false
+            // One the delegate put around the controller is done with.
+            if shown !== presented { shown.presentationRecord.presentationController = nil }
             (shown.state.presenting, shown.state.coversPresenter) = (nil, false)
             presenter.state.presented = controller
             controller.state.presenting = presenter
