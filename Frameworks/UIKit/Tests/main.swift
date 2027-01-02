@@ -380,6 +380,9 @@ MainActor.assumeIsolated { runInteractiveEndTests() }
 MainActor.assumeIsolated { runHiddenTabTests() }
 MainActor.assumeIsolated { runNavigationChangeTests() }
 MainActor.assumeIsolated { runDeferredPresentationTests() }
+MainActor.assumeIsolated { runInterruptedChangeTests() }
+MainActor.assumeIsolated { runInterruptedPageTests() }
+MainActor.assumeIsolated { runPresentationReleaseTests() }
 MainActor.assumeIsolated { runContainerProgramTests() }
 MainActor.assumeIsolated { runControllerMarginTests() }
 MainActor.assumeIsolated { runTransitionCoordinatorTests() }
