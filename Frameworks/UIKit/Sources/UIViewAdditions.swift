@@ -124,7 +124,7 @@ extension UIView {
         guard additions.needsPropertyUpdate, !additions.updatingProperties else { return }
         additions.needsPropertyUpdate = false
         additions.updatingProperties = true
-        if #available(iOS 26.0, *) { updateProperties() }
+        if #available(iOS 26.0, *) { TraitReads.run(.properties, for: self) { updateProperties() } }
         additions.updatingProperties = false
     }
 }
