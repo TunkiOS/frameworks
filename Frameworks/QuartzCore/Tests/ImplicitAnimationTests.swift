@@ -80,7 +80,11 @@ func runImplicitAnimationTests() {
     parent.addSublayer(visitor)
     visitor.removeFromSuperlayer()
     check(orders.asked == ["onOrderIn", "onOrderOut"], "the order actions are asked: \(orders.asked)")
+    #if os(macOS)
     check(!visitor.contentsAreFlipped(), "contents are not flipped")
+    #else
+    check(visitor.contentsAreFlipped(), "contents are flipped where y grows downward")
+    #endif
 
     // Keys that do not animate start none, and a layer's own actions win.
     layer.removeAllAnimations()
