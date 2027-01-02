@@ -56,12 +56,24 @@ extension UITabBarController {
 
     /// Changes what is shown with the delegate's animation, which it may drive interactively. A cancelled change
     /// selects the old tab again.
+    ///
+    /// QUIRK: the tab is the selected one and the coordinator is there in the call, and the animation starts in the next
+    /// pass of the run loop; observed on Mac Catalyst 27.0, pinned by runContainerTransitionTests.
     @nonobjc func run(_ animator: any UIViewControllerAnimatedTransitioning, from old: UIViewController, to new: UIViewController, oldIndex: Int) {
         guard let container = viewIfLoaded else { return }
         let interaction = delegate?.tabBarController?(self, interactionControllerForAnimationController: animator)
         let transition = ContainerTransition(from: old, to: new, of: self, animator: animator, interaction: interaction)
-        transition.enter(container)
         record.transition = transition
+        transition.start = { [weak self, weak transition] in
+            guard let self, let transition else { return }
+            self.start(transition, in: container, from: old, to: new, oldIndex: oldIndex, interaction)
+        }
+        ChangeTurn.begin { [weak transition] in transition?.startIfWaiting() }
+    }
+
+    @nonobjc private func start(_ transition: ContainerTransition, in container: UIView, from old: UIViewController, to new: UIViewController, oldIndex: Int,
+                                _ interaction: (any UIViewControllerInteractiveTransitioning)?) {
+        transition.enter(container)
         new.beginAppearance(true)
         old.beginDisappearance(true)
         install(new)
@@ -198,7 +210,11 @@ extension UITabBarController {
             let resized = bar.frame.width != frame.width
             bar.frame = frame
             bar.setNeedsDisplay()
-            if resized { syncTabBar(animated: false) }
+            if resized {
+                syncTabBar(animated: false)
+                // The list may have other tabs now.
+                if let moreList, moreList.isViewLoaded { moreList.tableView.reloadData() }
+            }
         }
         let covered = placeAccessory(side: side, bar: coversBottom ? BarSizes.tabBar : 0, in: container)
         if let shown = record.displayed, record.transition == nil {
