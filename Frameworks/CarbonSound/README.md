@@ -28,6 +28,15 @@ sound a program is about to record, from Graphite's writers: `SetupSndHeader`,
 a format 1 `'snd '` resource's in a handle, and `SetupAIFFHeader`, an AIFF or
 AIFF-C file's at an open file's position.
 
+`Sources32/SoundPreferences.swift` has the two calls that keep a sound
+component's settings between runs, `SetSoundPreference` and
+`GetSoundPreference`, over CarbonCore's Folder, File, Resource and Memory
+Managers. The settings are resources, by the type and name given, in one
+resource file in the Preferences folder. The reference doesn't name the
+file, so its name (`Sound Preferences`), type and creator are our own, as
+are `resNotFound` for settings that were never kept and `paramErr` for a
+missing name or handle.
+
 `Sources32/SoundInput.swift` and `SoundInput.c` have the Sound Input Manager
 of a machine with no sound input: `SPBVersion`, `SPBGetIndexedDevice`,
 `SPBOpenDevice`, `SPBCloseDevice`, `SPBSignInDevice`, `SPBSignOutDevice`,
@@ -89,7 +98,7 @@ these below, are our own:
 
 The rest of `Sound.h`: `GetCompressionInfo`, `GetCompressionName`,
 `SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`, `SoundManagerSetInfo`, the
-sound preferences, the sound converter, the sound components with the input
+sound converter, the sound components with the input
 ones (`SndInput…`), and `ParseSndHeader` and `ParseAIFFHeader`, with their
 universal procedure pointers.
 
