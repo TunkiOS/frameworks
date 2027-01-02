@@ -1,6 +1,7 @@
 import CoreGraphics
 import CoreText
 import Foundation
+import UIKitPrivate
 
 // A CTFont is a UIFont, and the other way round. This repository's Core Text finds FontBridge at run time,
 // makes the objects it hands out with it, and gets its own back from those it is given. Over the system's Core Text
@@ -25,8 +26,13 @@ extension UIFont {
     /// A font that is one of Core Text's. Its size is Core Text's times the height the matrix gives, as an NSFont's is.
     @nonobjc class func _font(coreText object: AnyObject) -> UIFont {
         let held = CoreTextBridge.held(object, by: "_coreTextFont"), source = CoreTextBridge.font(held)
-        let font = make(name: CTFontCopyPostScriptName(source) as String, size: CTFontGetSize(source) * abs(CTFontGetMatrix(source).d))
+        let name = CTFontCopyPostScriptName(source) as String
+        // The system font is called .SFNS on a Mac, and .SFUI on a phone.
+        let font = make(name: FontTable.phoneName(of: name), size: CTFontGetSize(source) * abs(CTFontGetMatrix(source).d))
         font.record.hold(source)
+        if let usage = CTFontCopyAttribute(source, FontDescriptions.usage as CFString) as? String {
+            font.record.style = TextStyleForm(named: usage).map { StyledFont(form: $0) }
+        }
         return font
     }
 
@@ -50,6 +56,8 @@ extension UIFontDescriptor {
     /// The descriptor as an object of Core Text's: the one it was made of, or one of its attributes.
     @objc(_coreTextFontDescriptor) var _coreTextFontDescriptor: AnyObject {
         if let own = values.coreText { return own }
+        // A text style's font is described by what it is, so that Core Text needs to know nothing of text styles.
+        if let styled = styledFont { return CTFontCopyFontDescriptor(styled.coreTextFont(size: pointSize > 0 ? pointSize : 12)) }
         var attributes = UIFontDescriptor.plain(fontAttributes)
         // Core Text has a matrix under another name, as its numbers.
         if attributes.removeValue(forKey: "NSFontMatrixAttribute") != nil {
