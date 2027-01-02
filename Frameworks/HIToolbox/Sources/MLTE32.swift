@@ -53,6 +53,8 @@ private final class TextFrame {
     var commandSupport: UInt32 = 0
     var spellChecks = false
     var eventTarget: OpaquePointer?
+    /// The object that stands for the text to accessibility, made when first asked for; 0 until then.
+    var accessibleObject: UInt = 0
     var fontDefaults: [TXNMacOSPreferredFontDescription] = []
     let frameID: UInt32
     /// The file the whole text last came from or was saved in, which reverting reads again.
@@ -503,6 +505,7 @@ public func txnNewObject(_ file: UnsafePointer<FSSpec>?, _ window: WindowRef?, _
 @c(TXNDeleteObject)
 public func txnDeleteObject(_ object: HIToolboxHeaders.TXNObject?) {
     guard let object else { return }
+    if let found = frames[key(object)], found.accessibleObject != 0 { release(found.accessibleObject) }
     frames[key(object)] = nil
 }
 
@@ -1751,6 +1754,23 @@ public func txnSetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: O
 public func txnGetEventTarget(_ object: HIToolboxHeaders.TXNObject?, _ target: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
     guard let found = frame(object), let target else { return parameterError }
     target.pointee = found.eventTarget
+    return noError
+}
+
+/// TXNGetAccessibilityHIObject: the object that stands for the text to accessibility, for a view to make its
+/// child and install handlers on. It is made when first asked for, is the same one each time after, and goes
+/// with the text object. Nothing here asks it about the text, as there is no accessibility engine.
+@c(TXNGetAccessibilityHIObject)
+public func txnGetAccessibilityHIObject(_ object: HIToolboxHeaders.TXNObject?, _ output: UnsafeMutablePointer<OpaquePointer?>?) -> Int32 {
+    guard let output else { return parameterError }
+    output.pointee = nil
+    guard let found = frame(object) else { return parameterError }
+    if found.accessibleObject == 0 {
+        // Which class the object is of isn't documented, so it is of none.
+        guard let made = makeToolboxObject(classIdentifier: nil) else { return -108 }
+        found.accessibleObject = made.address
+    }
+    output.pointee = OpaquePointer(bitPattern: found.accessibleObject)
     return noError
 }
 
