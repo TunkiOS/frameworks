@@ -1370,8 +1370,12 @@ extension UITextField {
         var line: SingleLineText
         var origin: CGPoint
         var height: CGFloat
+        /// How far after a secure field's last disc its end is, which the line itself leaves out.
+        var after: CGFloat = 0
 
-        func x(at offset: Int) -> CGFloat { origin.x + line.x(at: min(max(offset, range.lowerBound), range.upperBound) - range.lowerBound) }
+        func x(at offset: Int) -> CGFloat {
+            origin.x + line.x(at: min(max(offset, range.lowerBound), range.upperBound) - range.lowerBound) + (offset >= range.upperBound ? after : 0)
+        }
         /// The parts of the line that characters of the text cover, from left to right.
         func parts(from start: Int, to end: Int) -> [(left: CGFloat, right: CGFloat)] {
             guard start < end else { return [] }
@@ -1398,7 +1402,8 @@ extension UITextField {
             let rightToLeft = ParagraphDirection.isRightToLeft((secure ? field.content.string : part.string).unicodeScalars)
             let advance = lineAdvance(of: part)
             defer { top += advance }
-            return Line(range: range, line: line, origin: CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: top), height: advance)
+            return Line(range: range, line: line, origin: CGPoint(x: alignedX(width: line.width, in: rect, rightToLeft: rightToLeft), y: top), height: advance,
+                        after: secure && part.length > 0 ? (part.attribute(.kern, at: part.length - 1, effectiveRange: nil) as? CGFloat ?? 0) : 0)
         }
     }
 
