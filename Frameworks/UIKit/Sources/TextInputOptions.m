@@ -1,3 +1,4 @@
+#import <objc/message.h>
 #import <UIKit/UIKit.h>
 
 // The optional members of UITextInput and UITextInputTraits for text fields and
@@ -21,6 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable NSDictionary<NSAttributedStringKey, id> *)_compatTextStylingAtPosition:(UITextPosition *)position inDirection:(UITextStorageDirection)direction;
 - (void)_compatInsertAttributedText:(NSAttributedString *)string;
 - (void)_compatReplaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText;
+- (void)_compatInsertAdaptiveImageGlyph:(NSAdaptiveImageGlyph *)glyph replacementRange:(UITextRange *)range;
 - (UITextPlaceholder *)_compatInsertTextPlaceholderWithSize:(CGSize)size;
 - (void)_compatRemoveTextPlaceholder:(UITextPlaceholder *)textPlaceholder;
 @property (nonatomic) UIWritingToolsBehavior _compatWritingToolsBehavior;
@@ -40,6 +42,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)_compatInsertText:(NSString *)text alternatives:(NSArray<NSString *> *)alternatives lowConfidence:(BOOL)lowConfidence;
 - (void)_compatInsertAttributedText:(NSAttributedString *)string;
 - (void)_compatReplaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText;
+- (void)_compatInsertAdaptiveImageGlyph:(NSAdaptiveImageGlyph *)glyph replacementRange:(UITextRange *)range;
 - (UITextPlaceholder *)_compatInsertTextPlaceholderWithSize:(CGSize)size;
 - (void)_compatRemoveTextPlaceholder:(UITextPlaceholder *)textPlaceholder;
 @end
@@ -87,6 +90,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)replaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText {
     [self _compatReplaceRange:range withAttributedText:attributedText];
+}
+
+- (void)insertAdaptiveImageGlyph:(NSAdaptiveImageGlyph *)adaptiveImageGlyph replacementRange:(UITextRange *)replacementRange {
+    [self _compatInsertAdaptiveImageGlyph:adaptiveImageGlyph replacementRange:replacementRange];
+}
+
+/// Tells the delegate of a suggestion; the text stays as it is, for the delegate to change.
+/// Documented for iOS 18.4 alone. On Mac Catalyst 27.0, where the SDK does not offer it, the system's tells nobody.
+- (void)insertInputSuggestion:(NSObject *)inputSuggestion {
+    SEL tells = NSSelectorFromString(@"textField:insertInputSuggestion:");
+    id delegate = self.delegate;
+    if ([delegate respondsToSelector:tells]) ((void (*)(id, SEL, id, id))objc_msgSend)(delegate, tells, self, inputSuggestion);
 }
 
 /// Marks attributed text, which is shown as other marked text is.
@@ -189,6 +204,18 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)replaceRange:(UITextRange *)range withAttributedText:(NSAttributedString *)attributedText {
     [self _compatReplaceRange:range withAttributedText:attributedText];
+}
+
+- (void)insertAdaptiveImageGlyph:(NSAdaptiveImageGlyph *)adaptiveImageGlyph replacementRange:(UITextRange *)replacementRange {
+    [self _compatInsertAdaptiveImageGlyph:adaptiveImageGlyph replacementRange:replacementRange];
+}
+
+/// Tells the delegate of a suggestion; the text stays as it is, for the delegate to change.
+/// Documented for iOS 18.4 alone. On Mac Catalyst 27.0, where the SDK does not offer it, the system's tells nobody.
+- (void)insertInputSuggestion:(NSObject *)inputSuggestion {
+    SEL tells = NSSelectorFromString(@"textView:insertInputSuggestion:");
+    id delegate = self.delegate;
+    if ([delegate respondsToSelector:tells]) ((void (*)(id, SEL, id, id))objc_msgSend)(delegate, tells, self, inputSuggestion);
 }
 
 /// Marks attributed text, which is shown as other marked text is.
