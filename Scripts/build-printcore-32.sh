@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds PrintCore as a Linux library for 32-bit i386 or ppc: the Swift
 # sources of Frameworks/PrintCore/Sources over PrintCorePrivate, into
-# libPrintCore.so. It links Foundation and no other library of ours.
+# libPrintCore.so. It links Foundation, and CarbonCore for the Memory
+# Manager's handles.
 #
 # Usage: Scripts/build-printcore-32.sh i386|ppc [build directory]
 #
@@ -35,6 +36,6 @@ objects=$(find "$products/PrintCore32.build" "$products/PrintCorePrivate.build" 
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name PrintCore32 -o "$out/libPrintCore.so" $objects \
-    -lFoundation -latomic \
+    -L "$out" -lCarbonCore -lFoundation -latomic \
     -Xlinker -soname -Xlinker libPrintCore.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libPrintCore.so"
