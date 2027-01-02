@@ -74,9 +74,12 @@ private let document = """
 </document>
 """
 
+/// Where the storyboard and its bundle are while the test runs.
+private let root = NSTemporaryDirectory() + "UIKitStoryboardProgram-\(getpid())"
+
 /// The storyboard, compiled into a bundle of its own; nil without the tool for it.
 private func storyboard() -> UIStoryboard? {
-    let root = NSTemporaryDirectory() + "UIKitStoryboardProgram-\(getpid())", source = root + "/Program.storyboard", compiled = root + "/out/Program.storyboardc"
+    let source = root + "/Program.storyboard", compiled = root + "/out/Program.storyboardc"
     try? FileManager.default.createDirectory(atPath: root + "/out", withIntermediateDirectories: true)
     guard (try? document.write(toFile: source, atomically: true, encoding: .utf8)) != nil else { return nil }
     var argv = ["xcrun", "ibtool", "--compile", compiled, source, "--target-device", "ipad", "--minimum-deployment-target", "18.0"].map { strdup($0) } + [nil]
@@ -89,6 +92,7 @@ private func storyboard() -> UIStoryboard? {
 }
 
 @MainActor func storyboardProgram() {
+    defer { try? FileManager.default.removeItem(atPath: root) }
     guard let storyboard = storyboard() else { return print("skip: the storyboard program needs ibtool") }
     let window = heardWindow(HeardPage("Start"))
     defer { window.isHidden = true; _ = heardCalls() }
