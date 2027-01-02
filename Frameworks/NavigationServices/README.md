@@ -107,8 +107,8 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     `kNavCtlAddControlList` adds a 'DITL' whose items are placed from
     the area's top left, after the dialog's own;
     `kNavCtlGetFirstControlID` gives the number of the first of them;
-    `kNavCtlAddControl` takes a control the program made in the
-    dialog's window, which the dialog then draws with its own items. A press of the mouse in the area is passed on as
+    `kNavCtlAddControl` takes a control the program made in the window
+    itself. A press of the mouse in the area is passed on as
     `kNavCBEvent`.
   - A program's previews. A dialog that opens files, given a preview
     procedure and options that allow previews, has a preview area beside
@@ -201,10 +201,7 @@ These aren't confirmed against a Mac:
   isn't forced on one that asks for less. That `kNavCBAdjustRect` is
   never sent, since the window can't be resized, and that the messages
   that add items answer `kNavCustomControlMessageFailedErr` in a dialog
-  with no area, as `kNavCtlAddControl` does for what isn't a control of
-  the dialog's window. That the dialog doesn't move or track an added
-  control: the program places it, and tracks it from the presses of the
-  mouse in the area that it is passed as `kNavCBEvent`.
+  with no area.
 - `NavLibraryVersion`'s answer, 3.0, and `kWindowModalityAppModal` as the
   default modality.
 - The result codes for a dialog in the wrong state or of the wrong kind,
@@ -215,7 +212,9 @@ These aren't confirmed against a Mac:
 ## What is not
 
 Previews of the dialogs' own, and the previews `NavCreatePreview` would
-store. `NavCustomControl`'s messages that sort or scroll the
+store. A control added with
+`kNavCtlAddControl` is the program's to draw and track: the dialog does
+neither for it. `NavCustomControl`'s messages that sort or scroll the
 list, eject a volume or pick a pop-up menu item answer
 `kNavCustomControlMessageFailedErr`. Translation and stationery.
 Sheets: a dialog is always application-modal.
