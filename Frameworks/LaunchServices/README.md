@@ -23,7 +23,7 @@ Objective-C runtime lists on macOS 27.0.
 ## 32-bit Linux
 
 `Sources32` is a separate library, `libLaunchServices.so`, for 32-bit i386 and ppc Linux, with eleven of the calls `LSInfo.h` had in
-Mac OS X 10.3 (`Scripts/build-launchservices-32.sh`):
+Mac OS X 10.3 and two of `UTType.h`'s (`Scripts/build-launchservices-32.sh`):
 
 - `LSGetExtensionInfo`, over `FileNameExtension` of Graphite's GraphiteFiles. The extension follows the name's last period. What
   comes before the period can't be empty, `.` or `..`, and what comes after can't be empty or hold a space or a slash. The reference
@@ -34,9 +34,13 @@ Mac OS X 10.3 (`Scripts/build-launchservices-32.sh`):
   `LSCopyApplicationURLsForURL` gives no array, because there is no database of applications here. What would name the application
   is cleared.
 - `LSCanRefAcceptItem` and `LSCanURLAcceptURL` say the target doesn't accept the item.
+- `UTCreateStringForOSType` and `UTGetOSTypeFromString`, over `FourCharCode`'s tag string in Graphite's GraphiteCore. A type is
+  its four MacRoman characters, zero bytes included, and zero is an empty string; a string gives the type of its first four
+  characters, padded with zero bytes, or zero when one has no MacRoman byte. That is what the two answer on macOS 27.0.1. Zero for no
+  string, or for an object that isn't a string, is our own choice.
 
 That a missing item, URL or MIME type is `paramErr`, that the outputs are cleared, and that nothing accepts an item, are our own
-choice. The rest of `LSInfo.h`, `LSOpen.h` and `UTType.h` isn't written for this library.
+choice. The rest of `LSInfo.h` and `UTType.h`, and `LSOpen.h`, aren't written for this library.
 
 `Scripts/test-launchservices-32.sh` runs `Tests/Load32.c` against it under qemu.
 

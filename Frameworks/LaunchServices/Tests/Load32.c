@@ -1,6 +1,7 @@
 // Opens the 32-bit Linux LaunchServices as a loader would, by its path, and
 // calls what it has: where a file name's extension starts, and the searches
 // for an application, which find none because there is no database of them.
+// Then an OSType as the string of a type's tag, and back.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -31,6 +32,7 @@ static void *find(const char *name) {
 static const char *const exports[] = {
     "LSInit", "LSTerm", "LSGetExtensionInfo", "LSGetApplicationForItem", "LSGetApplicationForInfo", "LSGetApplicationForURL",
     "LSCopyApplicationForMIMEType", "LSFindApplicationForInfo", "LSCopyApplicationURLsForURL", "LSCanRefAcceptItem", "LSCanURLAcceptURL",
+    "UTCreateStringForOSType", "UTGetOSTypeFromString",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -112,6 +114,55 @@ static void applications(void) {
           "LSCanURLAcceptURL");
 }
 
+// An OSType as a string and back. The answers are those of macOS 27.0.1.
+static void *(*createString)(uint32_t);
+static long (*stringLength)(void *);
+static uint16_t (*characterAt)(void *, long);
+static void (*releaseObject)(void *);
+
+static int typeIs(uint32_t type, long length, uint16_t a, uint16_t b, uint16_t c, uint16_t d) {
+    void *string = createString(type);
+    if (string == NULL) return 0;
+    const uint16_t expected[4] = { a, b, c, d };
+    int same = stringLength(string) == length;
+    for (long i = 0; same && i < length; i++) same = characterAt(string, i) == expected[i];
+    releaseObject(string);
+    return same;
+}
+
+static void typeStrings(void) {
+    createString = find("UTCreateStringForOSType");
+    uint32_t (*typeFromString)(void *) = find("UTGetOSTypeFromString");
+    // Core Foundation's, which the library brings with it.
+    stringLength = find("CFStringGetLength");
+    characterAt = find("CFStringGetCharacterAtIndex");
+    releaseObject = find("CFRelease");
+    void *(*makeString)(void *, const uint16_t *, long) = find("CFStringCreateWithCharacters");
+    void *(*makeArray)(void *, const void **, long, const void *) = find("CFArrayCreate");
+    if (failures) return;
+    check(typeIs('TEXT', 4, 'T', 'E', 'X', 'T') && typeIs(0x20202020, 4, ' ', ' ', ' ', ' '), "UTCreateStringForOSType: letters");
+    check(typeIs(0, 0, 0, 0, 0, 0), "UTCreateStringForOSType: zero");
+    check(typeIs(0x61620000, 4, 'a', 'b', 0, 0) && typeIs(0x00006162, 4, 0, 0, 'a', 'b') && typeIs(0x01020304, 4, 1, 2, 3, 4),
+          "UTCreateStringForOSType: zero bytes and controls");
+    check(typeIs(0x80818283, 4, 0xC4, 0xC5, 0xC7, 0xC9) && typeIs(0xDBF0D9AA, 4, 0x20AC, 0xF8FF, 0x178, 0x2122)
+          && typeIs(0xFFFFFFFF, 4, 0x2C7, 0x2C7, 0x2C7, 0x2C7), "UTCreateStringForOSType: MacRoman");
+
+    const uint16_t text[5] = { 'a', 'b', 'c', 'd', 'e' }, accented[2] = { 0xE9, 'a' }, symbols[4] = { 'a', 0x20AC, 0x3C0, 0x2122 };
+    const uint16_t chinese[4] = { 0x4E2D, 'a', 'b', 'c' };
+    void *two = makeString(NULL, text, 2), *three = makeString(NULL, text, 3), *four = makeString(NULL, text, 4);
+    void *five = makeString(NULL, text, 5), *empty = makeString(NULL, text, 0), *withAccent = makeString(NULL, accented, 2);
+    void *withSymbols = makeString(NULL, symbols, 4), *outside = makeString(NULL, chinese, 4), *array = makeArray(NULL, NULL, 0, NULL);
+    check(typeFromString(four) == 'abcd' && typeFromString(two) == 0x61620000 && typeFromString(three) == 0x61626300
+          && typeFromString(five) == 'abcd', "UTGetOSTypeFromString: short and long strings");
+    check(typeFromString(withAccent) == 0x8E610000 && typeFromString(withSymbols) == 0x61DBB9AA, "UTGetOSTypeFromString: MacRoman");
+    check(typeFromString(outside) == 0 && typeFromString(empty) == 0 && typeFromString(NULL) == 0 && typeFromString(array) == 0,
+          "UTGetOSTypeFromString: no type");
+    void *back = createString(0x6100DB00);
+    check(back != NULL && typeFromString(back) == 0x6100DB00, "UTGetOSTypeFromString: a created string");
+    void *objects[] = { two, three, four, five, empty, withAccent, withSymbols, outside, array, back };
+    for (size_t i = 0; i < sizeof objects / sizeof *objects; i++) if (objects[i]) releaseObject(objects[i]);
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libLaunchServices.so>\n");
@@ -126,7 +177,8 @@ int main(int argc, char **argv) {
     if (failures) return 1;
     extensions();
     applications();
+    typeStrings();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions and the searches for an application passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application and the type strings passed\n");
     return 0;
 }
