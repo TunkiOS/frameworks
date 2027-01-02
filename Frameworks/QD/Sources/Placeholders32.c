@@ -46,11 +46,7 @@ void (DisposeRGBA32ImageData)(void) { QDPlaceholder(__func__); }
 void (DisposeShieldCursorNotificationUPP)(void) { QDPlaceholder(__func__); }
 void (DisposeVisRgnSyncUPP)(void) { QDPlaceholder(__func__); }
 void (ExpandPixMap)(void) { QDPlaceholder(__func__); }
-void (FMActivateFonts)(void) { QDPlaceholder(__func__); }
-void (FMDeactivateFonts)(void) { QDPlaceholder(__func__); }
 void (FMFontGetCGFontRefFromFontFamilyInstance)(void) { QDPlaceholder(__func__); }
-void (FMGetFontContainer)(void) { QDPlaceholder(__func__); }
-void (FMGetFontContainerFromFontFamilyInstance)(void) { QDPlaceholder(__func__); }
 void (FontObjectForQDFontRequest)(void) { QDPlaceholder(__func__); }
 void (GetCGSConnectionID)(void) { QDPlaceholder(__func__); }
 void (GetCGSContext)(void) { QDPlaceholder(__func__); }
