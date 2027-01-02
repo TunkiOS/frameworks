@@ -294,6 +294,10 @@ static void items(void) {
           && infoForURL(NULL, 0xFFFFFFFFu, &record) == -50 && nameForRef(NULL, &name) == -50 && infoForRef(NULL, 0xFFFFFFFFu, &record) == -50,
           "items: missing arguments");
     releaseObject(notes);
+    void *root = makeURL(NULL, "/", 1, 1);
+    memset(&record, 0x55, sizeof record);
+    check(infoForURL(root, 0xFFFFFFFFu, &record) == 0 && record.flags == 0x1008 && record.extension == NULL, "LSCopyItemInfoForURL: the root");
+    releaseObject(root);
 
     static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
         "link-to-file", "link.txt", ".dotlink" };
