@@ -29,6 +29,22 @@ final class Key {
     }
 }
 
+/// Types characters on the keyboard into what has it, `<` being the key that deletes.
+func typeKeys(_ text: String) {
+    MainActor.assumeIsolated {
+        for character in text {
+            typingTime += 0.1
+            switch character {
+            case "\n": Key.tap(.keyboardReturnOrEnter, "\r", at: typingTime)
+            case "<": Key.tap(.keyboardDeleteOrBackspace, "\u{7F}", plain: "\u{8}", at: typingTime)
+            default: Key.tap(.keyboardA, String(character), at: typingTime)
+            }
+        }
+    }
+}
+
+private nonisolated(unsafe) var typingTime: TimeInterval = 9000
+
 /// A view that takes the keyboard, logs its presses and commands, and can keep presses to itself.
 class KeyView: UIView {
     var log: [String] = []
