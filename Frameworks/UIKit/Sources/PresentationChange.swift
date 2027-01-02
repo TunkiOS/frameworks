@@ -117,6 +117,7 @@ extension UIViewController {
         let change = PresentationChange.start()
         let now = TransitionCoordinator.isContainerChanging(in: self)
         change.begin(now: now) { [self] in
+            if !now { ChangeTurn.catchUp(in: state.view?.window ?? window, presenting: true) }
             (presentation as? UIPopoverPresentationController)?.aboutToShow()
             // QUIRK: without an animation, what is given to the coordinator from now on runs after the view is announced, and
             // what it was given before first; observed on Mac Catalyst 27.0, pinned by runContainerProgramTests.
@@ -236,7 +237,9 @@ extension UIViewController {
         coordinator.presentation = first.ownActivePresentation
         coordinator.begin()
         let change = PresentationChange.start()
-        change.begin(now: TransitionCoordinator.isContainerChanging(in: self)) { [self] in
+        let now = TransitionCoordinator.isContainerChanging(in: self)
+        change.begin(now: now) { [self] in
+            if !now { ChangeTurn.catchUp(in: first.viewIfLoaded?.window, presenting: false) }
             var left = pairs.count
             for (index, (leaving, presenter)) in pairs.enumerated() {
                 let presentation = leaving.ownActivePresentation, covers = leaving.state.coversPresenter
@@ -249,7 +252,6 @@ extension UIViewController {
                     presenter.state.returns = true
                     presenter.beginAppearance(animated)
                     presenter.returnToWindow()
-                    presenter.state.returns = false
                 }
                 // QUIRK: a sheet under the topmost controller has disappeared without animation; observed on Mac Catalyst 27.0,
                 // pinned by runDeferredPresentationTests.
@@ -258,10 +260,11 @@ extension UIViewController {
                     if covers {
                         presenter.viewIfLoaded?.layoutIfNeeded()
                         presenter.announceReturn(animated)
-                        presenter.state.beingPresented = false
+                        (presenter.state.beingPresented, presenter.state.returns) = (false, false)
                     }
                     if presenter === self { coordinator.runAlongside() }
                 } ended: { completed in
+                    presenter.state.returns = false
                     if completed {
                         presentation?.dismissalTransitionDidEnd(true)
                         if covers { presenter.settleAppearance(animated) }
