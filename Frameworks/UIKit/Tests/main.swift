@@ -373,6 +373,14 @@ MainActor.assumeIsolated { runPressedButtonTests() }
 MainActor.assumeIsolated { runButtonPlacementTests() }
 MainActor.assumeIsolated { runInspectorRoomTests() }
 MainActor.assumeIsolated { runControllerCallbackTests() }
+MainActor.assumeIsolated { runDeferredChangeTests() }
+MainActor.assumeIsolated { runOrientationAskingTests() }
+MainActor.assumeIsolated { runSplitStartTests() }
+MainActor.assumeIsolated { runInteractiveEndTests() }
+MainActor.assumeIsolated { runHiddenTabTests() }
+MainActor.assumeIsolated { runNavigationChangeTests() }
+MainActor.assumeIsolated { runDeferredPresentationTests() }
+MainActor.assumeIsolated { runContainerProgramTests() }
 MainActor.assumeIsolated { runControllerMarginTests() }
 MainActor.assumeIsolated { runTransitionCoordinatorTests() }
 MainActor.assumeIsolated { runLargeTitleShiftTests() }
