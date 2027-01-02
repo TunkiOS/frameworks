@@ -1,8 +1,9 @@
 // What Launch Services tells of an item in the 32-bit LaunchServices on
 // Linux: the name to show for it, its kind, and the record of LSCopyItemInfo. Graphite's
 // LaunchItem has the rules, which go by the item's name and whether it is a
-// file, a folder or a symbolic link. No file type or creator is read, no
-// display name is localized, and no preference hides an extension.
+// file, a folder or a symbolic link, and by the Finder flag that hides an
+// extension, which CarbonCore keeps. No file type or creator is read, and no
+// display name is localized.
 #if !canImport(Darwin) && !_pointerBitWidth(_64)
 import CoreFoundation
 import Foundation
@@ -10,6 +11,8 @@ import GraphiteFiles
 
 private let parameterError: Int32 = -50
 private let fileNotFound: Int32 = -43
+/// kLSNotAnApplicationErr.
+private let notAnApplication: Int32 = -10811
 /// kLSRequestExtension.
 private let requestExtension: UInt32 = 0x1
 /// kLSItemInfoIsVolume.
@@ -21,6 +24,36 @@ private let recordSize = 24
 // CarbonCore's.
 @_silgen_name("FSRefMakePath")
 private func makePath(_ ref: UnsafeRawPointer?, _ path: UnsafeMutablePointer<UInt8>?, _ size: UInt32) -> Int32
+@_silgen_name("FSPathMakeRef")
+private func makeReference(_ path: UnsafePointer<CChar>?, _ ref: UnsafeMutableRawPointer?, _ isDirectory: UnsafeMutablePointer<UInt8>?) -> Int32
+@_silgen_name("FSGetCatalogInfo")
+private func getCatalogInfo(_ ref: UnsafeRawPointer?, _ which: UInt32, _ info: UnsafeMutableRawPointer?, _ name: UnsafeMutableRawPointer?,
+                            _ spec: UnsafeMutableRawPointer?, _ parent: UnsafeMutableRawPointer?) -> Int16
+@_silgen_name("FSSetCatalogInfo")
+private func setCatalogInfo(_ ref: UnsafeRawPointer?, _ which: UInt32, _ info: UnsafeRawPointer?) -> Int16
+
+/// kFSCatInfoFinderInfo.
+private let finderInfoField: UInt32 = 0x800
+/// The sizes of an FSRef and an FSCatalogInfo, and where the Finder flags
+/// of a file or a folder are in the second.
+private let referenceSize = 80, catalogInfoSize = 144, finderFlagsOffset = 80
+
+/// Reads an item's Finder flags, and writes back what `change` makes of
+/// them if that differs. A link is followed, as CarbonCore follows it.
+@discardableResult
+private func finderFlags(at path: String, change: ((UInt16) -> UInt16)? = nil) throws(Failure) -> UInt16 {
+    var reference = [UInt8](repeating: 0, count: referenceSize), info = [UInt8](repeating: 0, count: catalogInfoSize)
+    var status = makeReference(path, &reference, nil)
+    guard status == 0 else { throw .status(status) }
+    status = Int32(getCatalogInfo(reference, finderInfoField, &info, nil, nil, nil))
+    guard status == 0 else { throw .status(status) }
+    let flags = info.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: finderFlagsOffset, as: UInt16.self) }
+    guard let changed = change?(flags), changed != flags else { return flags }
+    info.withUnsafeMutableBytes { $0.storeBytes(of: changed, toByteOffset: finderFlagsOffset, as: UInt16.self) }
+    status = Int32(setCatalogInfo(reference, finderInfoField, info))
+    guard status == 0 else { throw .status(status) }
+    return changed
+}
 
 private enum Failure: Error {
     case status(Int32)
@@ -53,7 +86,9 @@ private func item(at path: String) throws(Failure) -> LaunchItem {
     let kind: LaunchItem.Kind = type == .typeSymbolicLink ? .symbolicLink : type == .typeDirectory ? .directory : .file
     // The root has no name of its own in its path; it is shown as "/".
     let name = path.split(separator: "/").last.map(String.init)
-    return name.map { LaunchItem(name: $0, kind: kind) } ?? LaunchItem(name: "/", kind: kind)
+    // A link's own Finder flags aren't reached: CarbonCore follows it.
+    let hides = kind != .symbolicLink && ((try? finderFlags(at: path)) ?? 0) & LaunchItem.hidesExtensionFinderFlag != 0
+    return LaunchItem(name: name ?? "/", kind: kind, hidesExtension: hides)
 }
 
 private func string(_ text: String) -> UnsafeRawPointer? {
@@ -191,5 +226,54 @@ public func lsCopyKindStringForMIMEType(_ mimeType: UnsafeRawPointer?, _ kind: U
     guard let kind, mimeType != nil else { return parameterError }
     kind.pointee = string(LaunchItem(name: "item", kind: .file).kindString)
     return 0
+}
+
+private func setExtensionHidden(_ path: () throws(Failure) -> String, _ hide: UInt8) -> Int32 {
+    do throws(Failure) {
+        let path = try path()
+        _ = try item(at: path)
+        let bit = LaunchItem.hidesExtensionFinderFlag
+        try finderFlags(at: path) { hide != 0 ? $0 | bit : $0 & ~bit }
+        return 0
+    } catch {
+        guard case .status(let status) = error else { return parameterError }
+        return status
+    }
+}
+
+/// LSSetExtensionHiddenForURL: sets or clears the Finder flag that hides
+/// the extension of the item of a file URL, whatever its name.
+@c(LSSetExtensionHiddenForURL)
+public func lsSetExtensionHiddenForURL(_ url: UnsafeRawPointer?, _ hide: UInt8) -> Int32 {
+    setExtensionHidden(urlPath(url), hide)
+}
+
+/// LSSetExtensionHiddenForRef: the same for the item of an FSRef.
+@c(LSSetExtensionHiddenForRef)
+public func lsSetExtensionHiddenForRef(_ reference: UnsafeRawPointer?, _ hide: UInt8) -> Int32 {
+    setExtensionHidden({ () throws(Failure) -> String in try path(ofReference: reference) }, hide)
+}
+
+private func register(_ path: () throws(Failure) -> String) -> Int32 {
+    do throws(Failure) {
+        return try item(at: try path()).isApplication ? 0 : notAnApplication
+    } catch {
+        guard case .status(let status) = error else { return parameterError }
+        return status
+    }
+}
+
+/// LSRegisterURL: kLSNotAnApplicationErr for an item that isn't an
+/// application. An application is taken without being kept: there is no
+/// database to add it to, and the searches still find none.
+@c(LSRegisterURL)
+public func lsRegisterURL(_ url: UnsafeRawPointer?, _ update: UInt8) -> Int32 {
+    register(urlPath(url))
+}
+
+/// LSRegisterFSRef: the same for the item of an FSRef.
+@c(LSRegisterFSRef)
+public func lsRegisterFSRef(_ reference: UnsafeRawPointer?, _ update: UInt8) -> Int32 {
+    register({ () throws(Failure) -> String in try path(ofReference: reference) })
 }
 #endif
