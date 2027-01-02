@@ -36,6 +36,7 @@ final class PDFDocumentSession {
         context.beginPDFPage(details as CFDictionary)
         context.translateBy(x: 0, y: page.maxY + page.minY)
         context.scaleBy(x: 1, y: -1)
+        ContextBase.settle(context, as: CGAffineTransform(scaleX: 1, y: -1))
         pageBounds = page
         pageOpen = true
         pages += 1
