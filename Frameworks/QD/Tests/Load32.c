@@ -263,6 +263,97 @@ static void fontProfiles(void *qd) {
     rmdir(folder);
 }
 
+// The least a TrueType font file can be and still be read as one: a directory of four tables, of which 'head' says
+// how many units its em has. It has no names and no glyphs.
+static int writeFont(const char *path) {
+    uint8_t font[144] = { 0, 1, 0, 0, 0, 4 };
+    static const struct { const char *tag; uint8_t offset, length; } tables[] = {
+        { "cmap", 132, 4 }, { "glyf", 136, 4 }, { "head", 76, 54 }, { "loca", 140, 4 } };
+    for (int index = 0; index < 4; index++) {
+        uint8_t *entry = font + 12 + 16 * index;
+        memcpy(entry, tables[index].tag, 4);
+        entry[11] = tables[index].offset;
+        entry[15] = tables[index].length;
+    }
+    font[76 + 18] = 0x03;                                               // 1000 units to the em
+    font[76 + 19] = 0xE8;
+    FILE *file = fopen(path, "wb");
+    if (file == NULL) return 0;
+    size_t written = fwrite(font, 1, sizeof font, file);
+    fclose(file);
+    return written == sizeof font;
+}
+
+// A program's own font file is activated, found among the fonts by its file, and deactivated.
+static void fontFiles(void *qd) {
+    int32_t (*pathMakeRef)(const char *, void *, unsigned char *) = find(qd, "FSPathMakeRef");
+    int16_t (*getCatalogInfo)(const void *, uint32_t, void *, void *, void *, void *) = find(qd, "FSGetCatalogInfo");
+    int32_t (*activate)(const void *, const void *, void *, uint32_t) = find(qd, "FMActivateFonts");
+    int32_t (*deactivate)(const void *, const void *, void *, uint32_t) = find(qd, "FMDeactivateFonts");
+    int32_t (*container)(uint32_t, void *) = find(qd, "FMGetFontContainer");
+    int32_t (*containerOfInstance)(int16_t, int16_t, int16_t, void *) = find(qd, "FMGetFontContainerFromFontFamilyInstance");
+    int32_t (*instanceOfFont)(uint32_t, int16_t *, int16_t *) = find(qd, "FMGetFontFamilyInstanceFromFont");
+    int32_t (*createIterator)(const void *, void *, uint32_t, void *) = find(qd, "FMCreateFontIterator");
+    int32_t (*nextFont)(void *, uint32_t *) = find(qd, "FMGetNextFont");
+    int32_t (*disposeIterator)(void *) = find(qd, "FMDisposeFontIterator");
+    uint32_t (*generation)(void) = find(qd, "FMGetGeneration");
+    if (!pathMakeRef || !getCatalogInfo || !activate || !deactivate || !container || !containerOfInstance || !instanceOfFont
+        || !createIterator || !nextFont || !disposeIterator || !generation) return;
+
+    char folder[] = "/dev/shm/QDLoad32.XXXXXX", path[64], other[64];
+    uint8_t reference[80], spec[70], notAFont[70], missing[70], found[70];
+    if (mkdtemp(folder) == NULL) {
+        check(0, "FMActivateFonts: no folder to work in");
+        return;
+    }
+    snprintf(path, sizeof path, "%s/Own.ttf", folder);
+    snprintf(other, sizeof other, "%s/Notes", folder);
+    FILE *notes = fopen(other, "wb");
+    if (notes) { fputs("not a font", notes); fclose(notes); }
+    check(writeFont(path) && notes != NULL, "FMActivateFonts: the files can't be made");
+    check(pathMakeRef(path, reference, NULL) == 0 && getCatalogInfo(reference, 0, NULL, NULL, spec, NULL) == 0, "FMActivateFonts: no file");
+    check(pathMakeRef(other, reference, NULL) == 0 && getCatalogInfo(reference, 0, NULL, NULL, notAFont, NULL) == 0, "FMActivateFonts: no notes");
+    memcpy(missing, spec, sizeof missing);
+    memcpy(missing + 6, "\004Gone", 5);                                 // the name, after the volume and the folder
+
+    uint32_t before = generation();
+    check(activate(NULL, NULL, NULL, 0) == -50 && deactivate(NULL, NULL, NULL, 0) == -50, "FMActivateFonts: no file given");
+    check(activate(missing, NULL, NULL, 0) == -43, "FMActivateFonts: a file that isn't there");
+    check(activate(notAFont, NULL, NULL, 0) == -985 && generation() == before, "FMActivateFonts: a file that is no font");
+    check(deactivate(spec, NULL, NULL, 0) == -985, "FMDeactivateFonts: a file not activated");
+    check(activate(spec, NULL, NULL, 0) == 0 && generation() == before + 1, "FMActivateFonts");
+    check(activate(spec, NULL, NULL, 0) == -985 && generation() == before + 1, "FMActivateFonts: twice");
+
+    // The font is among the Font Manager's, and its file is the one activated.
+    uint32_t iterator[16] = { 0 }, font = 0, own = 0;
+    check(createIterator(NULL, NULL, 0, iterator) == 0, "FMCreateFontIterator");
+    while (own == 0 && nextFont(iterator, &font) == 0) {
+        memset(found, 0, sizeof found);
+        if (container(font, found) == 0 && memcmp(found, spec, 6 + 1 + spec[6]) == 0) own = font;
+    }
+    disposeIterator(iterator);
+    check(own != 0, "FMGetFontContainer: the activated font's file");
+    int16_t family = -1, style = -1;
+    memset(found, 0, sizeof found);
+    check(instanceOfFont(own, &family, &style) == 0 && containerOfInstance(family, style, 12, found) == 0
+          && memcmp(found, spec, 6 + 1 + spec[6]) == 0, "FMGetFontContainerFromFontFamilyInstance");
+    check(container(own, NULL) == -50 && container(0, found) == -50 && containerOfInstance(family, style, 12, NULL) == -50,
+          "FMGetFontContainer: no font, or nowhere to put its file");
+    check(containerOfInstance(31999, 0, 12, found) == -981, "FMGetFontContainerFromFontFamilyInstance: no such family");
+
+    check(deactivate(spec, NULL, NULL, 0) == 0 && generation() == before + 2, "FMDeactivateFonts");
+    check(container(own, found) == -50, "FMGetFontContainer: a deactivated font");
+    check(deactivate(spec, NULL, NULL, 0) == -985, "FMDeactivateFonts: twice");
+    // A folder's font files are activated together.
+    check(pathMakeRef(folder, reference, NULL) == 0 && getCatalogInfo(reference, 0, NULL, NULL, found, NULL) == 0
+          && activate(found, NULL, NULL, 0) == 0 && container(own, found) == 0, "FMActivateFonts: a folder");
+    check(pathMakeRef(folder, reference, NULL) == 0 && getCatalogInfo(reference, 0, NULL, NULL, found, NULL) == 0
+          && deactivate(found, NULL, NULL, 0) == 0, "FMDeactivateFonts: a folder");
+    unlink(path);
+    unlink(other);
+    rmdir(folder);
+}
+
 // The pixels of the current port that aren't white.
 // Core Graphics' 32-bit types: a CGFloat is a float.
 typedef struct { float x, y, width, height; } CGRect;
@@ -543,6 +634,7 @@ int main(int argc, char **argv) {
     routines(qd);
     styleHandles(qd);
     fontProfiles(qd);
+    fontFiles(qd);
     contexts(qd);
     pictures(qd);
     void (*setGWorld)(GWorldPtr, void *) = find(qd, "SetGWorld");
