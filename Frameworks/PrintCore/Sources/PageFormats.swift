@@ -34,11 +34,11 @@ public func createPageFormatData(_ object: AnyObject?, _ out: ObjectOut, _ forma
 
 /// A page format from kept data.
 @_cdecl("PMPageFormatCreateWithDataRepresentation")
-public func createPageFormat(_ data: NSData?, _ out: ObjectOut) -> Int32 {
+public func createPageFormat(_ data: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
-        guard let data else { throw .invalidParameter }
+        guard let data = bytes(data) else { throw .invalidParameter }
         try store(out, otherwise: nil) { () throws(PrintStatus) in
-            owned(PageFormat(PageFormatModel(saved: try savedRecord(data as Data))))
+            owned(PageFormat(PageFormatModel(saved: try savedRecord(data))))
         }
     }
 }
@@ -125,7 +125,7 @@ public func setExtendedData(_ object: AnyObject?, _ code: UInt32, _ size: UInt32
 @_cdecl("PMPageFormatGetPrinterID") public func getPageFormatPrinter(_ object: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         let format = try pageFormat(object)
-        try place(out).pointee = format.hold(format.model.printerID as NSString?, "printer")
+        try place(out).pointee = format.hold(format.model.printerID.map(stringObject), "printer")
     }
 }
 
@@ -142,13 +142,13 @@ public func setExtendedData(_ object: AnyObject?, _ code: UInt32, _ size: UInt32
 /// A paper of a program's own making. No size or margin is refused.
 @_cdecl("PMPaperCreateCustom")
 public func createPaper(
-    _ printer: AnyObject?, _ id: NSString?, _ name: NSString?, _ width: Double, _ height: Double,
+    _ printer: AnyObject?, _ id: AnyObject?, _ name: AnyObject?, _ width: Double, _ height: Double,
     _ margins: UnsafeRawPointer?, _ out: ObjectOut
 ) -> Int32 {
     status { () throws(PrintStatus) in
         guard let margins else { throw .invalidParameter }
         let model = PaperModel.custom(
-            id: id as String?, name: name as String?, width: width, height: height,
+            id: string(id), name: string(name), width: width, height: height,
             margins: margins.load(as: Edges.self), printerID: " ")
         try place(out).pointee = owned(Paper(model))
     }
@@ -175,7 +175,7 @@ public func createPaper(
 @_cdecl("PMPaperGetID") public func getPaperID(_ object: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         let paper = try paper(object)
-        try place(out).pointee = paper.hold(paper.model.id as NSString, "id")
+        try place(out).pointee = paper.hold(stringObject(paper.model.id), "id")
     }
 }
 
@@ -185,7 +185,7 @@ public func createPaper(
         let paper = try paper(object)
         try store(out, otherwise: nil) { () throws(PrintStatus) in
             guard let name = paper.model.descriptionName else { throw .noSuchEntry }
-            return paper.hold(name as NSString, "description")
+            return paper.hold(stringObject(name), "description")
         }
     }
 }
@@ -193,14 +193,14 @@ public func createPaper(
 /// The name of the paper to show, in English.
 @_cdecl("PMPaperCreateLocalizedName")
 public func createPaperName(_ object: AnyObject?, _ printer: AnyObject?, _ out: ObjectOut) -> Int32 {
-    status { () throws(PrintStatus) in try place(out).pointee = owned(try paper(object).model.name as NSString) }
+    status { () throws(PrintStatus) in try place(out).pointee = owned(stringObject(try paper(object).model.name)) }
 }
 
 /// The ID of the printer the paper belongs to, if there is one.
 @_cdecl("PMPaperGetPrinterID") public func getPaperPrinter(_ object: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         let paper = try paper(object)
-        try place(out).pointee = paper.hold(paper.model.printerID as NSString?, "printer")
+        try place(out).pointee = paper.hold(paper.model.printerID.map(stringObject), "printer")
     }
 }
 
