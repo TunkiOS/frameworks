@@ -5103,6 +5103,16 @@ int main(int argc, char **argv) {
             printf("HIGrowBoxViewIsTransparent and the like: a view that is no grow box is taken for one\n");
             failures++;
         }
+        // No view gives a record of how it draws its text, and the one passed is left alone.
+        HIThemeTextInfo textInfo;
+        memset(&textInfo, 0x5A, sizeof textInfo);
+        if (HIViewGetThemeTextInfo(views[0], kControlEntireControl, kHIThemeTextInfoVersionZero, &textInfo) != parameterError
+            || HIViewGetThemeTextInfo(paneView, kControlEntireControl, kHIThemeTextInfoVersionOne, &textInfo) != parameterError
+            || HIViewGetThemeTextInfo(NULL, kControlEntireControl, kHIThemeTextInfoVersionZero, &textInfo) != -30599
+            || textInfo.version != 0x5A5A5A5A || textInfo.truncationMaxLines != 0x5A5A5A5A) {
+            printf("HIViewGetThemeTextInfo: a view gave a text record\n");
+            failures++;
+        }
         HIViewID wantedID = { 'view', 7 }, readID = { 0, 0 };
         HIViewKind viewKindRead = { 0, 0 };
         UInt32 viewCommand = 0;
