@@ -41,7 +41,7 @@ func runFindBarTests() {
     field.insertText("one")
     check(find.searchText == "one" && find.activeFindSession?.resultCount == 3 && label() == "1 of 3", "typing searches, whatever the case: \(label() ?? "nil")")
     check(press("Next", in: host) && label() == "2 of 3" && press("Previous", in: host) && label() == "1 of 3", "the buttons go between the matches")
-    field.insertText("\n")
+    typeKeys("\n")
     check(label() == "2 of 3", "and so does the Return key")
     field.insertText("x")
     check(label() == "Not Found" && !press("Next", in: host), "nothing found, nowhere to go")
