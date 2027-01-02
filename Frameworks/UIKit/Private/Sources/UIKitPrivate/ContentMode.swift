@@ -66,4 +66,11 @@ public enum ContentMode {
         default: return "resize"
         }
     }
+
+    /// The mode a view reports: the one it was given, or where its layer has been given another gravity since, the mode
+    /// that goes with that.
+    public static func mode(given: Int, layerGravity: String) -> Int {
+        guard let gravity = gravity(mode: given), gravity != layerGravity else { return given }
+        return (0...12).first { self.gravity(mode: $0) == layerGravity } ?? given
+    }
 }
