@@ -3005,6 +3005,16 @@ int main(int argc, char **argv) {
                 failures++;
             }
             if (mlteData) DisposeHandle(mlteData);
+            // One object stands for the text to accessibility, and takes handlers as any object does.
+            HIObjectRef accessible = NULL, accessibleAgain = NULL, noAccessible = (HIObjectRef)mlte;
+            if (TXNGetAccessibilityHIObject(mlte, &accessible) != 0 || accessible == NULL
+                || TXNGetAccessibilityHIObject(mlte, &accessibleAgain) != 0 || accessibleAgain != accessible
+                || HIObjectGetEventTarget(accessible) == NULL
+                || TXNGetAccessibilityHIObject(NULL, &noAccessible) != -50 || noAccessible != NULL
+                || TXNGetAccessibilityHIObject(mlte, NULL) != -50) {
+                printf("TXNGetAccessibilityHIObject: the text has no object of its own\n");
+                failures++;
+            }
             // Echo mode hides the text from the clipboard.
             TXNEchoMode(mlte, 0x2022, 0, true);
             TXNSelectAll(mlte);

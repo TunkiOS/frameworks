@@ -117,7 +117,7 @@ private enum Objects {
 /// A new object of the Toolbox's own that belongs to no registered class,
 /// such as a menu, which the caller owns; `finalize` runs for every such
 /// object of any kind when it goes, and is installed once by each kind.
-func makeToolboxObject(classIdentifier: String) -> HIObjectInstance? {
+func makeToolboxObject(classIdentifier: String?) -> HIObjectInstance? {
     Objects.make(nil, classIdentifier: classIdentifier)
 }
 
