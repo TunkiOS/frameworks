@@ -2,11 +2,16 @@
 // calls what it has: where a file name's extension starts, and the searches
 // for an application, which find none because there is no database of them.
 // Then an OSType as the string of a type's tag, and back.
+// Then the display names and information records of items it makes in a
+// folder of its own under /tmp.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 typedef unsigned char Boolean;
 typedef struct { uint8_t hidden[80]; } FSRef;
@@ -33,6 +38,7 @@ static const char *const exports[] = {
     "LSInit", "LSTerm", "LSGetExtensionInfo", "LSGetApplicationForItem", "LSGetApplicationForInfo", "LSGetApplicationForURL",
     "LSCopyApplicationForMIMEType", "LSFindApplicationForInfo", "LSCopyApplicationURLsForURL", "LSCanRefAcceptItem", "LSCanURLAcceptURL",
     "UTCreateStringForOSType", "UTGetOSTypeFromString",
+    "LSCopyDisplayNameForURL", "LSCopyDisplayNameForRef", "LSCopyItemInfoForURL", "LSCopyItemInfoForRef",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -163,6 +169,140 @@ static void typeStrings(void) {
     for (size_t i = 0; i < sizeof objects / sizeof *objects; i++) if (objects[i]) releaseObject(objects[i]);
 }
 
+// An item's display name and information record. The answers are those of
+// macOS 27.0.1 for items of the same names and kinds.
+typedef struct { uint32_t flags, filetype, creator; void *extension, *iconFileName; uint32_t kindID; } LSItemInfoRecord;
+
+static char folder[64];
+static int32_t (*nameForURL)(void *, void **), (*nameForRef)(const FSRef *, void **);
+static int32_t (*infoForURL)(void *, uint32_t, LSItemInfoRecord *), (*infoForRef)(const FSRef *, uint32_t, LSItemInfoRecord *);
+static int32_t (*pathMakeRef)(const char *, FSRef *, Boolean *);
+static void *(*makeURL)(void *, const char *, long, Boolean);
+static void *(*makeCString)(void *, const char *, uint32_t);
+static unsigned char (*equalObjects)(void *, void *);
+
+static int same(void *string, const char *expected) {
+    if (expected == NULL) return string == NULL;
+    if (string == NULL) return 0;
+    void *text = makeCString(NULL, expected, 0x0600);
+    int result = equalObjects(string, text);
+    releaseObject(text);
+    return result;
+}
+
+// Whether an item of the folder has a display name, flags and extension, by URL and by FSRef.
+static int itemIs(const char *name, const char *shown, uint32_t flags, const char *extension) {
+    char path[256];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    void *url = makeURL(NULL, path, (long)strlen(path), 0);
+    void *byURL = NULL, *byRef = NULL;
+    LSItemInfoRecord urlRecord, refRecord;
+    memset(&urlRecord, 0x55, sizeof urlRecord);
+    memset(&refRecord, 0x55, sizeof refRecord);
+    int good = nameForURL(url, &byURL) == 0 && same(byURL, shown) && infoForURL(url, 0xFFFFFFFFu, &urlRecord) == 0
+        && urlRecord.flags == flags && same(urlRecord.extension, extension) && urlRecord.filetype == 0 && urlRecord.creator == 0
+        && urlRecord.iconFileName == NULL && urlRecord.kindID == 0;
+    // CarbonCore follows a link to make a reference, so a link is asked about by URL alone.
+    FSRef reference;
+    if (good && !(flags & 0x20)) {
+        good = pathMakeRef(path, &reference, NULL) == 0 && nameForRef(&reference, &byRef) == 0 && same(byRef, shown)
+            && infoForRef(&reference, 0xFFFFFFFFu, &refRecord) == 0 && refRecord.flags == flags && same(refRecord.extension, extension);
+        if (refRecord.extension != NULL && good) releaseObject(refRecord.extension);
+    }
+    if (!good) printf("  item %s: flags %08X\n", name, (unsigned)urlRecord.flags);
+    if (byURL) releaseObject(byURL);
+    if (byRef) releaseObject(byRef);
+    if (good && urlRecord.extension) releaseObject(urlRecord.extension);
+    releaseObject(url);
+    return good;
+}
+
+static void makeFile(const char *name) {
+    char path[256];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    FILE *file = fopen(path, "w");
+    if (file) fclose(file);
+}
+
+static void makeFolder(const char *name) {
+    char path[256];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    mkdir(path, 0700);
+}
+
+static void makeLink(const char *name) {
+    char path[256];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    if (symlink("Notes.txt", path) != 0) printf("  no link %s\n", name);
+}
+
+static void items(void) {
+    nameForURL = find("LSCopyDisplayNameForURL");
+    nameForRef = find("LSCopyDisplayNameForRef");
+    infoForURL = find("LSCopyItemInfoForURL");
+    infoForRef = find("LSCopyItemInfoForRef");
+    // CarbonCore's and Core Foundation's, which the library brings with it.
+    pathMakeRef = find("FSPathMakeRef");
+    makeURL = find("CFURLCreateFromFileSystemRepresentation");
+    makeCString = find("CFStringCreateWithCString");
+    equalObjects = find("CFEqual");
+    if (failures) return;
+    strcpy(folder, "/tmp/LaunchServicesLoad32.XXXXXX");
+    if (mkdtemp(folder) == NULL) {
+        check(0, "a folder for the items");
+        return;
+    }
+    makeFile("Notes.txt"); makeFile("Upper.TXT"); makeFile("no extension"); makeFile("trailing."); makeFile(".hidden"); makeFile(".a.txt");
+    makeFile("a:b.txt"); makeFile("file.app");
+    makeFolder("Folder"); makeFolder("Dir.txt"); makeFolder(".dotdir"); makeFolder("Plain.bundle"); makeFolder("Some.framework");
+    makeFolder("Thing.app"); makeFolder("Thing2.APP"); makeFolder(".Hid.app");
+    makeLink("link-to-file"); makeLink("link.txt"); makeLink(".dotlink");
+
+    check(itemIs("Notes.txt", "Notes.txt", 0x1, "txt") && itemIs("Upper.TXT", "Upper.TXT", 0x1, "TXT")
+          && itemIs("no extension", "no extension", 0x1, NULL) && itemIs("trailing.", "trailing.", 0x1, NULL), "items: plain files");
+    check(itemIs(".hidden", ".hidden", 0x41, NULL) && itemIs(".a.txt", ".a.txt", 0x41, "txt") && itemIs(".dotdir", ".dotdir", 0x48, NULL)
+          && itemIs(".dotlink", ".dotlink", 0x70, NULL), "items: invisible items");
+    check(itemIs("Folder", "Folder", 0x8, NULL) && itemIs("Dir.txt", "Dir.txt", 0x8, "txt")
+          && itemIs("Some.framework", "Some.framework", 0x8, "framework") && itemIs("Plain.bundle", "Plain.bundle", 0xA, "bundle"),
+          "items: folders");
+    check(itemIs("link-to-file", "link-to-file", 0x30, NULL) && itemIs("link.txt", "link.txt", 0x30, "txt"), "items: symbolic links");
+    check(itemIs("Thing.app", "Thing", 0x0050008E, "app") && itemIs("Thing2.APP", "Thing2", 0x0050008E, "app")
+          && itemIs("file.app", "file", 0x00500085, "app") && itemIs(".Hid.app", ".Hid", 0x005000CE, "app"), "items: applications");
+    check(itemIs("a:b.txt", "a/b.txt", 0x1, "txt"), "items: a colon");
+
+    char path[256];
+    int thing = 0;
+    void *untouched = &thing, *name = untouched;
+    LSItemInfoRecord record;
+    snprintf(path, sizeof path, "%s/missing.txt", folder);
+    void *missing = makeURL(NULL, path, (long)strlen(path), 0);
+    memset(&record, 0x55, sizeof record);
+    check(nameForURL(missing, &name) == -43 && name == untouched, "LSCopyDisplayNameForURL: nothing there");
+    check(infoForURL(missing, 0xFFFFFFFFu, &record) == -43 && record.flags == 0 && record.filetype == 0 && record.extension == NULL,
+          "LSCopyItemInfoForURL: nothing there");
+    releaseObject(missing);
+
+    snprintf(path, sizeof path, "%s/Notes.txt", folder);
+    void *notes = makeURL(NULL, path, (long)strlen(path), 0);
+    memset(&record, 0x55, sizeof record);
+    check(infoForURL(notes, 0x4, &record) == 0 && record.flags == 0x1 && record.extension == NULL && record.filetype == 0,
+          "LSCopyItemInfoForURL: the flags alone");
+    memset(&record, 0x55, sizeof record);
+    check(infoForURL(notes, 0x1, &record) == 0 && record.flags == 0x1 && same(record.extension, "txt"), "LSCopyItemInfoForURL: the extension alone");
+    if (record.extension) releaseObject(record.extension);
+    check(nameForURL(NULL, &name) == -50 && name == untouched && nameForURL(notes, NULL) == -50 && infoForURL(notes, 0xFFFFFFFFu, NULL) == -50
+          && infoForURL(NULL, 0xFFFFFFFFu, &record) == -50 && nameForRef(NULL, &name) == -50 && infoForRef(NULL, 0xFFFFFFFFu, &record) == -50,
+          "items: missing arguments");
+    releaseObject(notes);
+
+    static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
+        "link-to-file", "link.txt", ".dotlink" };
+    static const char *const madeFolders[] = { "Folder", "Dir.txt", ".dotdir", "Plain.bundle", "Some.framework", "Thing.app", "Thing2.APP", ".Hid.app" };
+    for (size_t i = 0; i < sizeof made / sizeof *made; i++) { snprintf(path, sizeof path, "%s/%s", folder, made[i]); unlink(path); }
+    for (size_t i = 0; i < sizeof madeFolders / sizeof *madeFolders; i++) { snprintf(path, sizeof path, "%s/%s", folder, madeFolders[i]); rmdir(path); }
+    rmdir(folder);
+}
+
 int main(int argc, char **argv) {
     if (argc != 2) {
         fprintf(stderr, "usage: Load32 <libLaunchServices.so>\n");
@@ -178,7 +318,8 @@ int main(int argc, char **argv) {
     extensions();
     applications();
     typeStrings();
+    items();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions, the searches for an application and the type strings passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application, the type strings and the items passed\n");
     return 0;
 }
