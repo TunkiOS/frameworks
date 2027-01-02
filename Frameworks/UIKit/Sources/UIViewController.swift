@@ -115,6 +115,9 @@ extension UIViewController {
         return state.children.filter { $0.viewIfLoaded?.isDescendant(of: view) == true }
     }
 
+    /// Whether the controller has appeared or is about to, and was not told that it goes.
+    @objc(_compatIsShown) func _compatIsShown() -> Bool { isShown }
+
     // MARK: Containment
 
     /// The parent controller, held weakly; read through parentViewController
@@ -271,6 +274,16 @@ extension UIViewController {
     /// Whether the controller appeared, or was told that it will, and was not told that it goes.
     @nonobjc var isShown: Bool { state.appeared || state.begun }
 
+    /// Whether the controller, or one around it, comes back as what covered it goes.
+    @nonobjc var comesBack: Bool {
+        var each: UIViewController? = self
+        while let one = each {
+            if one.state.returns { return true }
+            each = one.state.parent
+        }
+        return false
+    }
+
     /// The children this controller's own appearance is passed on to here; a navigation and a tab bar controller pass it on
     /// in their own callbacks.
     @nonobjc private var followingChildren: [UIViewController] {
@@ -317,8 +330,8 @@ extension UIViewController {
         announceAppearance(animated)
     }
 
-    /// Announces the appearance of a window's new root controller, if its view has its place already, after that of those
-    /// in it that have theirs.
+    /// Announces the appearance of a window's new root controller, or of the tab selected, if its view has its place already,
+    /// after that of those in it that have theirs.
     @nonobjc func announceAsRoot() {
         for child in shownChildren { child.announceAsRoot() }
         announceWhenPlaced()
@@ -337,9 +350,10 @@ extension UIViewController {
     /// Whether what it hears of an appearance says that it moves as well.
     ///
     /// QUIRK: on the stack of a navigation controller that is on screen it does not while a presentation or a dismissal goes
-    /// on; observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests and runContainerProgramTests.
+    /// on, nor as it comes back when what covered it goes; observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests,
+    /// runContainerProgramTests and runInterruptedChangeTests.
     @nonobjc private var tellsMoves: Bool {
-        !PresentationChange.isGoingOn || !(state.parent is UINavigationController) || state.parent?.state.appeared == false
+        !PresentationChange.isGoingOn || !(state.parent is UINavigationController) || state.parent?.state.appeared == false && !comesBack
     }
 
     /// Announces the appearance when the view has its place already; else its layout does, just before.
@@ -366,7 +380,10 @@ extension UIViewController {
         FocusMovement.appeared(self)
     }
 
+    /// QUIRK: one that was to appear and goes before its view had its place hears that it is appearing first; observed on Mac
+    /// Catalyst 27.0, pinned by runInterruptedChangeTests.
     @nonobjc func beginDisappearance(_ animated: Bool) {
+        announceAppearance(animated)
         (state.appeared, state.begun, state.announced, state.leaving, state.animatesChange) = (false, false, false, true, animated)
         state.disappearsByMove = state.changesParent
         state.movingFromParent = state.disappearsByMove && !PresentationChange.isGoingOn

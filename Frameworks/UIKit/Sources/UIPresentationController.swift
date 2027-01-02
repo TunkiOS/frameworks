@@ -5,7 +5,9 @@ import UIKitPrivate
 
 @objc @implementation
 extension UIPresentationController {
-    @nonobjc private var presented: UIViewController
+    /// The presented controller: held once it is presented, and until then only known where it has this one itself.
+    @nonobjc private var held: UIViewController?
+    @nonobjc private weak var known: UIViewController?
     @nonobjc private weak var presenting: UIViewController?
     @nonobjc final var container: UIView?
     @nonobjc private var traitOverride: UITraitCollection?
@@ -22,28 +24,32 @@ extension UIPresentationController {
     /// Raises: a presentation controller presents a controller, which `init` has not got.
     /// QUIRK: NSInvalidArgumentException; observed on Mac Catalyst 27.0, pinned by runMadeRaiseTests.
     @objc override init() {
-        presented = UIViewController()
         super.init()
         raiseForInit("UIPresentationController", .invalidArgumentException, use: "initWithPresentedViewController:presentingViewController:")
     }
 
     @objc(initWithPresentedViewController:presentingViewController:)
     init(presentedViewController: UIViewController, presenting presentingViewController: UIViewController?) {
-        presented = presentedViewController
+        held = presentedViewController
         presenting = presentingViewController
         super.init()
     }
 
     /// The presenting controller; before a presentation has one, the presented controller stands in.
-    @objc var presentingViewController: UIViewController { presenting ?? presented }
-    @objc var presentedViewController: UIViewController { presented }
+    @objc var presentingViewController: UIViewController { presenting ?? presentedViewController }
+    /// The controller that is, or is to be, presented.
+    ///
+    /// QUIRK: a presentation controller read from a controller that was never presented does not keep that one, and has none
+    /// once it is gone, though this is declared as never nil; observed on Mac Catalyst 27.0, pinned by
+    /// runPresentationReleaseTests.
+    @objc var presentedViewController: UIViewController { unsafeBitCast(presented, to: UIViewController.self) }
 
     /// The presented controller's style, with automatic resolved.
     ///
     /// QUIRK: automatic resolves to a form sheet; observed by reading the style of the presentation controller of
     /// a controller never presented on Mac Catalyst 27.0, pinned by testPresentationControllerDefaults.
     @objc var presentationStyle: UIModalPresentationStyle {
-        styleInstead ?? presented.presentedStyle
+        styleInstead ?? presented?.presentedStyle ?? .none
     }
 
     @objc var containerView: UIView? { container }
@@ -64,7 +70,7 @@ extension UIPresentationController {
     @objc func containerViewWillLayoutSubviews() {}
     @objc func containerViewDidLayoutSubviews() {}
 
-    @objc var presentedView: UIView? { presented.viewIfLoaded }
+    @objc var presentedView: UIView? { presented?.viewIfLoaded }
 
     @objc var frameOfPresentedViewInContainerView: CGRect { container?.bounds ?? .zero }
 
@@ -83,6 +89,15 @@ extension UIPresentationController {
 }
 
 extension UIPresentationController {
+    /// The presented controller, if it is still there.
+    @nonobjc var presented: UIViewController? { held ?? known }
+
+    /// Keeps the presented controller only as long as others do, as that one keeps this.
+    @nonobjc func loosen() { (held, known) = (nil, presented) }
+
+    /// Keeps the presented controller, which is to be shown.
+    @nonobjc func hold() { held = presented }
+
     /// Records the presenting controller once a presentation starts.
     @nonobjc func attach(presenting controller: UIViewController, container view: UIView?) {
         presenting = controller
@@ -90,7 +105,7 @@ extension UIPresentationController {
     }
 
     /// Has the presentation present another controller than it was made for.
-    @nonobjc func adopt(_ controller: UIViewController) { presented = controller }
+    @nonobjc func adopt(_ controller: UIViewController) { held = controller }
 }
 
 /// What a controller keeps for its presentation and layout, in an object of its own.
@@ -103,6 +118,11 @@ final class ControllerPresentationRecord {
     var modalInPresentation = false
     weak var transitioningDelegate: (any UIViewControllerTransitioningDelegate)?
     var presentationController: UIPresentationController?
+    /// Whether that is one of a class of the program's.
+    var isCustom: Bool {
+        guard let kind = presentationController.map({ type(of: $0) }) else { return false }
+        return kind != UIPresentationController.self && kind != UIPopoverPresentationController.self && kind != UISheetPresentationController.self
+    }
     var active = false
     /// The context of the animator that shows the controller, while it does.
     var running: TransitionContext?
@@ -160,16 +180,23 @@ extension UIViewController {
     }
 
     /// The controller that presents or will present this one. A controller not yet presented gets one made for
-    /// it, kept for its presentation.
+    /// it, kept for its presentation, which the transitioning delegate makes for a custom style.
+    ///
+    /// QUIRK: the delegate is told that the controller itself asks, and is not asked again as it is presented; with no
+    /// delegate a custom style has none, but for an alert, a search controller and a split view controller, which always have
+    /// one. Once a presentation is over another one is made. Observed on Mac Catalyst 27.0, pinned by
+    /// runPresentationReleaseTests.
     @objc var presentationController: UIPresentationController? {
         let kind = presentationControllerClass
         if let made = presentationRecord.presentationController {
-            let ownKinds: [UIPresentationController.Type] = [UIPresentationController.self, UIPopoverPresentationController.self,
-                                                             UISheetPresentationController.self]
-            let custom = !ownKinds.contains { $0 == type(of: made) }
-            if presentationRecord.active || custom || type(of: made) == kind { return made }
+            if presentationRecord.active || presentationRecord.isCustom || type(of: made) == kind { return made }
         }
-        let made = makePresentationController(presenting: state.presenting)
+        let isCustom = modalPresentationStyle == .custom
+        let given = isCustom ? transitioningDelegate?.presentationController?(forPresented: self, presenting: nil, source: self) : nil
+        let hasOwn = self is UIAlertController || self is UISearchController || self is UISplitViewController
+        guard !isCustom || given != nil || hasOwn else { return nil }
+        let made = given ?? makePresentationController(presenting: state.presenting)
+        made.loosen()
         presentationRecord.presentationController = made
         return made
     }
@@ -322,7 +349,7 @@ extension UIViewController {
     /// 27.0, pinned by runDeferredPresentationTests.
     @nonobjc func choosePresentation(from presenter: UIViewController) -> UIPresentationController {
         var presentation = presentationRecord.presentationController
-        if modalPresentationStyle == .custom,
+        if modalPresentationStyle == .custom, !presentationRecord.isCustom,
            let custom = transitioningDelegate?.presentationController?(forPresented: self, presenting: nil, source: presenter) {
             presentation = custom
         }
@@ -427,13 +454,16 @@ extension UIViewController {
         if cancelled { presentation.presentationTransitionDidEnd(false) }
     }
 
-    /// Lets go of the presentation that showed this controller, with its container.
+    /// Lets go of the presentation that showed this controller, with its container. Another presentation has a controller of
+    /// its own.
     @nonobjc func leavePresentation() {
         guard let presentation = ownActivePresentation else { return }
+        let first = presentation.origin ?? presentation, own = first.presented
         presentationRecord.active = false
-        presentationRecord.presentationController?.adapted = nil
-        presentation.origin?.adapted = nil
+        first.adapted = nil
         presentation.leaveContainer()
+        presentationRecord.presentationController = nil
+        if let own, own !== self, own.presentationRecord.presentationController === first { own.presentationRecord.presentationController = nil }
     }
 }
 
@@ -456,11 +486,7 @@ extension UIViewController {
     /// Catalyst 27.0, pinned by runDeferredChangeTests. Nothing turns for the answer here.
     @nonobjc fileprivate func askOrientations() {
         guard viewIfLoaded?.window != nil, state.begun, !state.animatesChange else { return }
-        var above: UIViewController? = self
-        while let one = above {
-            if one.state.returns { return }
-            above = one.parent
-        }
+        guard !comesBack else { return }
         _ = supportedInterfaceOrientations
     }
 }

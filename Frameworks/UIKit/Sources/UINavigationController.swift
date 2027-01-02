@@ -341,9 +341,10 @@ extension UINavigationController {
     /// Catalyst 27.0, pinned by runNavigationChangeTests and runControllerCallbackTests.
     @objc(viewWillAppear:) public override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        nav.wasShown = true
         guard let shown = nav.displayed, shown === nav.stack.last, !shown.isShown else { viewIfLoaded?.setNeedsLayout(); return }
         shown.beginAppearance(animated, with: self)
-        if !state.returns { delegate?.navigationController?(self, willShow: shown, animated: animated) }
+        if !comesBack { delegate?.navigationController?(self, willShow: shown, animated: animated) }
     }
 
     /// The controller shown is in place with this one.
@@ -370,10 +371,12 @@ extension UINavigationController {
         if let shown = nav.displayed, shown.isShown { shown.beginDisappearance(animated) }
     }
 
-    /// The controller shown disappeared with this one.
+    /// The controller shown disappeared with this one, and leaves if the stack has it no more.
     @objc(viewDidDisappear:) public override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         nav.displayed?.endDisappearance(animated)
+        settleUnshown()
+        changeUnderCover(goes: false)
     }
 
     /// The bars follow the view's size and safe area.
@@ -699,6 +702,10 @@ final class NavigationRecord {
     var change: NavigationChange?
     /// The calls that wait for it.
     var waiting: [(UINavigationController) -> Void] = []
+    /// Whether the controller ever appeared. What it shows then stays as it is while it is off screen.
+    var wasShown = false
+    /// Whether an animated change was given up as the controller went, which the delegate hears as it is back.
+    var droppedAnimation = false
     /// Whether what is shown is just being made to follow the stack, and whether an animated change is just starting or ending.
     var follows = false
     var turning = false

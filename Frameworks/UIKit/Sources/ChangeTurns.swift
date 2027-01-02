@@ -28,11 +28,43 @@ enum ChangeTurn {
         }
     }
 
-    /// Tells controllers that were told that they will appear or disappear that they did, in order.
-    static func settle(_ controllers: [UIViewController]) {
-        end {
-            for controller in controllers { controller.viewIfLoaded?.window?.layoutIfNeeded() }
-            for controller in controllers { controller.settleAsOrigin() }
+    /// Controllers that are still to hear that they did appear or disappear.
+    private final class Settling {
+        private var controllers: [UIViewController]
+        init(_ controllers: [UIViewController]) { self.controllers = controllers }
+
+        func run() {
+            let told = controllers
+            controllers = []
+            for controller in told { controller.viewIfLoaded?.window?.layoutIfNeeded() }
+            for controller in told { controller.settleAsOrigin() }
         }
+    }
+
+    /// Those a presentation does not overtake.
+    private static var first: [Settling] = []
+
+    /// Tells controllers that were told that they will appear or disappear that they did, in order.
+    /// - Parameter beforePresenting: whether a presentation that starts meanwhile has them told before.
+    static func settle(_ controllers: [UIViewController], beforePresenting: Bool = false) {
+        let settling = Settling(controllers)
+        if beforePresenting { first.append(settling) }
+        end {
+            first.removeAll { $0 === settling }
+            settling.run()
+        }
+    }
+
+    /// Does what a presentation or a dismissal that starts in a window comes after.
+    ///
+    /// QUIRK: the window is laid out first, which shows what a navigation controller's stack has become, and before a
+    /// presentation the controllers of a tab change have heard that they did appear and disappear, while those of a new root
+    /// controller hear it later; observed on Mac Catalyst 27.0, pinned by runInterruptedChangeTests.
+    static func catchUp(in window: UIWindow?, presenting: Bool) {
+        window?.layoutIfNeeded()
+        guard presenting else { return }
+        let waiting = first
+        first = []
+        for each in waiting { each.run() }
     }
 }

@@ -144,6 +144,9 @@ API_AVAILABLE(ios(2.0), macCatalyst(13.1))
 /// The children that take part in this controller's appearance: all of them
 /// by default; a container that shows only some of its children returns those.
 - (NSArray<UIViewController *> *)_compatAppearingChildren;
+/// Whether the controller has appeared or is about to, and was not told
+/// that it goes.
+- (BOOL)_compatIsShown;
 
 @end
 

@@ -58,7 +58,9 @@ extension UITabBarController {
     /// selects the old tab again.
     ///
     /// QUIRK: the tab is the selected one and the coordinator is there in the call, and the animation starts in the next
-    /// pass of the run loop; observed on Mac Catalyst 27.0, pinned by runContainerTransitionTests.
+    /// pass of the run loop; observed on Mac Catalyst 27.0, pinned by runContainerTransitionTests. The system starts it also
+    /// where this controller has left the window by then, and tells both controllers so; here they hear only what is so: the
+    /// old one that it went, and the new one that it comes as this controller is back (runInterruptedChangeTests).
     @nonobjc func run(_ animator: any UIViewControllerAnimatedTransitioning, from old: UIViewController, to new: UIViewController, oldIndex: Int) {
         guard let container = viewIfLoaded else { return }
         let interaction = delegate?.tabBarController?(self, interactionControllerForAnimationController: animator)
@@ -66,6 +68,10 @@ extension UITabBarController {
         record.transition = transition
         transition.start = { [weak self, weak transition] in
             guard let self, let transition else { return }
+            guard self.isShown else {
+                self.record.transition = nil
+                return transition.drop()
+            }
             self.start(transition, in: container, from: old, to: new, oldIndex: oldIndex, interaction)
         }
         ChangeTurn.begin { [weak transition] in transition?.startIfWaiting() }

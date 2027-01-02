@@ -842,8 +842,8 @@ What the library must keep to:
   keep what they are given.
 - `UIPageViewController`: one or two pages as children, laid out along the
   spine, the page counts the style and spine need, and curling pages turned
-  by a pan or a tap through the data source and delegate (pages change at
-  once, without a curl or scroll). A page turned on screen hears that it
+  by a pan or a tap through the data source and delegate. An animated change
+  slides the pages in either style; the curl itself is not drawn. A page turned on screen hears that it
   appears, and the one it replaces that it disappears, each once.
 - `UIDocument`: reading and writing its file on the main queue (data, or a
   file wrapper for a package), the file type from the extension, the
@@ -2144,6 +2144,16 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   loop. The columns of a split view join it as it is first laid out. An emptied stack
   tells the delegate `didShow` with no controller (`runDeferredChangeTests`,
   `runNavigationChangeTests`, `runSplitStartTests`).
+- A container that leaves the window, is covered or comes back in the same turn as a
+  change in it ends with each controller told only what became of it. A stack's change
+  that was not shown yet is given up as its controller goes, and what is on top comes with
+  it when it is back; a push in the turn that brings the stack back slides, unless the
+  stack was never seen. A presentation starts after the tab change before it. Pages set
+  without an animation end all changes that go on or wait
+  (`runInterruptedChangeTests`, `runInterruptedPageTests`).
+- A controller that was presented is let go with its presentation controller once it is
+  dismissed, and another presentation gets a new one. A controller with a custom style has
+  the one its transitioning delegate makes, or none (`runPresentationReleaseTests`).
 - Presentations and dismissals take place in the run loop, one after the other, and a
   dismissal of several takes them all down with the one on top. A full-screen one has a
   container view of its own, and its coordinator's duration is 0 before the animation
@@ -2167,6 +2177,11 @@ an embedded controller and unwinding. What is drawn, the finger that drives a po
 sheet, state restoration, several scenes and the iPhone idiom were not compared in this
 way.
 
+Two calls in one turn of the run loop were compared too, with the return of the container
+after them: a push, a pop, a tab and a page set, with and without animation, each with a
+change of tab, of root and a full-screen presentation. Three or more calls were compared only
+for a few combinations. A split view in such a turn was not.
+
 What still differs there:
 
 - Hiding or showing a side column tells its controllers in the call, where the system
@@ -2183,6 +2198,23 @@ What still differs there:
   the system tells the others that they are gone later than is done here.
 - A page controller that scrolls and is given another page before it came to rest goes
   straight on to that. The system's order of calls then followed no rule that was found.
+- Pages that are to curl one after the other do so one at a time, and those that do not
+  come to it are told that they did not finish. The system starts them over each other, has
+  a page that waited appear and disappear in the call that ends it, and tells the
+  completions later, one of them that it finished.
+- With a pop and a change of tab or root in one turn, the system tells the controller
+  under the popped one, which nobody saw, that it disappears; here the one that was seen
+  hears it.
+- An animated tab change is given up when the tab bar controller leaves the window in the
+  same turn. The system runs its animator out of sight and tells the old tab that it
+  disappeared only as the controller is back.
+- A push or pop right before a full-screen presentation is in place under it, without an
+  animation. When the presentation is not animated, the system animates the change after
+  the dismissal. The blocks given to the coordinator of a change that is given up run here,
+  and never there.
+- A push in the turn of a dismissal, a new stack in that turn, and a push that is laid out
+  and then leaves the window: the system tells some of the calls later than here, and in
+  the last case leaves the new controller appearing until it is back.
 - Unwinding was compared for one stack and a presentation over it; one that starts in
   another tab, or that no controller takes, follows the documentation.
 - A keyframe animation that a percent-driven change holds has no curve over its whole,

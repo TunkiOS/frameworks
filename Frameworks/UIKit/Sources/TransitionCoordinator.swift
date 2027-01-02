@@ -50,10 +50,11 @@ final class TransitionCoordinator: NSObject, UIViewControllerTransitionCoordinat
         return nil
     }
 
-    /// Whether a change of a container that a controller is in, or that is in it, is animated just now.
+    /// Whether the stack of a navigation controller that a controller is in, or that is in it, is animated just now, or is
+    /// about to be. A change of tabs does not count.
     static func isContainerChanging(in controller: UIViewController) -> Bool {
         current.contains { one in
-            guard !one.isPresentation, let host = one.host, let window = host.viewIfLoaded?.window else { return false }
+            guard !one.isPresentation, let host = one.host, !(host is UITabBarController), let window = host.viewIfLoaded?.window else { return false }
             return window === controller.viewIfLoaded?.window
         }
     }
