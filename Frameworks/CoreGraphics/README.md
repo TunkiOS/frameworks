@@ -196,3 +196,5 @@ header declares, which SwiftUICore and RenderBox bind, exist only so that those
 load (`Sources/PrivatePlaceholders.c`): nothing states what they take or return,
 and each stops the program. ICC color conversion, more image formats,
 pattern tiling and compatibility with the Swift overlay also remain.
+`CGContextGetBaseCTM` and `CGContextSetBaseCTM`, which UIKit looks up by name for
+shadows and patterns, are not there either, and no header declares them.
