@@ -51,7 +51,9 @@ final class ShapedString {
         }
         var units = [UInt16](repeating: 0, count: whole.length)
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
-        let sized = fonts.map { $0.font }
+        // Only the fonts with lists of their own say anything about what the text is shaped with, and few have one.
+        var sized: [SizedFont] = []
+        for font in fonts where !font.font.cascade.isEmpty { sized.append(font.font) }
         line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: sized, isKept: isKept) : nil
         text = line?.text ?? AttributedText(units, pieces: pieces, fonts: sized, level: level)
         (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
