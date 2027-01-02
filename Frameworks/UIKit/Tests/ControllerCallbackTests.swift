@@ -52,7 +52,7 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 800, height: 700))
     window.rootViewController = controller
     window.makeKeyAndVisible()
-    window.layoutIfNeeded()
+    finishChanges()
     return window
 }
 
@@ -79,8 +79,10 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     for (place, name) in [(holder, "a view"), (window, "the window")] {
         place.addSubview(loose.view)
         window.layoutIfNeeded()
+        finishChanges()
         check(take() == ["K.willAppear0", "K.isAppearing0", "K.didAppear0"], "a controller without a parent appears with its view in \(name) (system)")
         loose.view.removeFromSuperview()
+        finishChanges()
         check(take() == ["K.willDisappear0", "K.didDisappear0"], "and disappears with it (system)")
     }
 }
@@ -122,8 +124,10 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     defer { window.isHidden = true }
     _ = take()
     search.isActive = true
+    finishChanges(0.5)
     check(take() == ["present false", "willPresent", "didPresent"] && search.isActive, "a search its delegate does not present starts all the same (system)")
     search.isActive = false
+    finishChanges(0.5)
     check(take() == ["willDismiss", "didDismiss"] && !search.isActive, "and ends (system)")
 }
 
@@ -141,10 +145,11 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     _ = take()
     for animated in [false, true] {
         let n = animated ? 1 : 0
-        func change(_ work: () -> Void) -> [String] { work(); window.layoutIfNeeded(); if animated { run() }; return take() }
+        func change(_ work: () -> Void) -> [String] { work(); window.layoutIfNeeded(); finishChanges(animated ? 0.7 : 0.05); return take() }
         var seen = change { nav.pushViewController(b, animated: animated) }
-        check(seen == ["B.willMove", "A.willDisappear\(n)", "B.willAppear\(n)M", "nav.willShow B\(n)", "B.isAppearing\(n)M", "A.didDisappear\(n)", "B.didAppear\(n)M", "B.didMove",
-                       "nav.didShow B\(n)"],
+        // One whose view was not laid out before comes at once only as that is, after the old one is gone.
+        let middle = animated ? ["B.isAppearing1M", "A.didDisappear1"] : ["A.didDisappear0", "B.isAppearing0M"]
+        check(seen == ["B.willMove", "A.willDisappear\(n)", "B.willAppear\(n)M", "nav.willShow B\(n)"] + middle + ["B.didAppear\(n)M", "B.didMove", "nav.didShow B\(n)"],
               "a push (system): \(seen)")
         _ = change { nav.pushViewController(c, animated: animated) }
         seen = change { _ = nav.popToViewController(a, animated: animated) }
@@ -159,9 +164,10 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
         _ = change { nav.setViewControllers([a], animated: animated) }
     }
     nav.setViewControllers([d], animated: false)
+    finishChanges()
     let seen = take()
-    check(seen == ["A.willLeave", "D.willMove", "A.willDisappear0M", "D.willAppear0M", "nav.willShow D0", "D.isAppearing0M", "A.didDisappear0M", "A.didLeave",
-                   "D.didAppear0M", "D.didMove", "nav.didShow D0"], "another root (system): \(seen)")
+    check(seen == ["A.willLeave", "D.willMove", "A.willDisappear0M", "D.willAppear0M", "nav.willShow D0", "A.didDisappear0M", "A.didLeave",
+                   "D.isAppearing0M", "D.didAppear0M", "D.didMove", "nav.didShow D0"], "another root (system): \(seen)")
     check(raisesInChild { nav.pushViewController(d, animated: false) }, "a controller that is in the stack is not pushed (system)")
     check(raisesInChild { nav.pushViewController(UINavigationController(), animated: false) },
           "nor is another navigation controller (system)")
@@ -177,11 +183,11 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     defer { window.isHidden = true }
     _ = take()
     tabs.selectedIndex = 1
-    window.layoutIfNeeded()
+    finishChanges()
     var seen = take()
     check(seen == ["B.load", "B.willAppear0", "A.willDisappear0", "B.isAppearing0", "A.didDisappear0", "B.didAppear0"], "a tab by its index (system): \(seen)")
     tabs.selectedViewController = a
-    window.layoutIfNeeded()
+    finishChanges()
     seen = take()
     check(seen == ["A.willAppear0", "B.willDisappear0", "A.isAppearing0", "B.didDisappear0", "A.didAppear0"], "and by its controller (system): \(seen)")
     tabs.selectedIndex = 9
@@ -203,17 +209,21 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     _ = take()
     b.modalPresentationStyle = .fullScreen
     a.present(b, animated: false) { calls.append("done") }
+    finishChanges()
     var seen = take()
     check(seen == ["B.load", "A.willDisappear0", "B.willAppear0P", "B.isAppearing0P", "B.didAppear0P", "A.didDisappear0", "done"], "a presentation over all (system): \(seen)")
     check(a.presentedViewController === b && b.presentingViewController === a, "both know the other")
     c.modalPresentationStyle = .overFullScreen
     b.present(c, animated: false)
+    finishChanges()
     seen = take()
     check(seen == ["C.load", "C.willAppear0P", "C.isAppearing0P", "C.didAppear0P"], "one over what stays leaves it (system): \(seen)")
     c.dismiss(animated: false) { calls.append("done") }
+    finishChanges()
     seen = take()
     check(seen == ["C.willDisappear0P", "C.didDisappear0P", "done"], "as its dismissal does (system): \(seen)")
     b.dismiss(animated: false) { calls.append("done") }
+    finishChanges()
     seen = take()
     check(seen == ["B.willDisappear0P", "A.willAppear0", "A.isAppearing0", "A.didAppear0", "B.didDisappear0P", "done"], "and back (system): \(seen)")
     a.dismiss(animated: false) { calls.append("done") }
@@ -234,12 +244,15 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     child.didMove(toParent: a)
     b.modalPresentationStyle = .fullScreen
     child.present(b, animated: false)
+    finishChanges()
     check(b.presentingViewController === a && child.presentedViewController === b && a.presentedViewController === b, "the root presents for its child (system)")
     child.dismiss(animated: false)
+    finishChanges()
     check(a.presentedViewController == nil, "and the child can dismiss it (system)")
     child.definesPresentationContext = true
     b.modalPresentationStyle = .currentContext
     child.present(b, animated: false)
+    finishChanges()
     check(b.presentingViewController === child && a.presentedViewController == nil, "one that is a context presents itself (system)")
     child.dismiss(animated: false)
     check(raisesInChild { a.present(a, animated: false) }, "a controller does not present itself (system)")
@@ -256,9 +269,11 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     defer { window.isHidden = true }
     _ = take()
     window.rootViewController = b
+    finishChanges()
     let seen = take()
     check(seen == ["A.willDisappear0", "B.load", "B.willAppear0", "B.isAppearing0", "A.didDisappear0", "B.didAppear0"], "another root controller (system): \(seen)")
     window.rootViewController = nil
+    finishChanges()
     check(take() == ["B.willDisappear0", "B.didDisappear0"], "and none")
 }
 
@@ -269,7 +284,7 @@ private final class Listener: NSObject, UINavigationControllerDelegate, UITabBar
     for child in [a, b] { parent.addChild(child) }
     parent.view.addSubview(a.view)
     a.didMove(toParent: parent)
-    window.layoutIfNeeded()
+    finishChanges()
     _ = take()
     var finished: Bool?
     parent.transition(from: a, to: b, duration: 0.1, options: [], animations: { calls.append("animations") }) { finished = $0 }
