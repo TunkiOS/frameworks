@@ -477,10 +477,23 @@ final class TextLayoutPass {
             // Catalyst 27.0, pinned by runTextBlockLayoutTests.
             // QUIRK: in a vertical layout it is as tall as in horizontal text; observed on Mac Catalyst 27.0, pinned by runVerticalTextTests.
             // QUIRK: it goes by the font and the offset of the break alone, with the heights its paragraph asks for: 24 points after a letter of
-            // 40 points and a break of 20. Under a TextKit 2 layout manager it goes by those of the character before the break, 46 points there.
-            // Observed with `extraLineFragmentRect` and `typographicBounds` for 20 texts on Mac Catalyst 27.0, pinned by runLastLineTests.
+            // 40 points and a break of 20. Under a TextKit 2 layout manager it goes by those of the character before the break, 46 points there,
+            // where the last paragraph is a plain one on one line (see PlainParagraph). Observed with `extraLineFragmentRect` and
+            // `typographicBounds` for 20 texts on Mac Catalyst 27.0, pinned by runLastLineTests and runRenderingSurfaceTests.
             let range: NSRange
-            if let last = paragraphs.last, goesByLastLetter, last.contentsEnd > last.range.location {
+            if let last = paragraphs.last, goesByLastLetter, last.contentsEnd == last.range.location, containers[index].layoutOrientation == .horizontal,
+               let first = result.fragments.first(where: { $0.range.location >= last.range.location }) {
+                // QUIRK: under a last paragraph that is empty itself it is what a text without attributes has, 14 points under the
+                // paragraph's top and 14 high, whatever the font and the style are; observed for 20 and 40 points, with heights,
+                // indents and spacing, on Mac Catalyst 27.0, pinned by runRenderingSurfaceTests. A text view's is as high as its font.
+                let line = (height: CGFloat(14), baseline: CGFloat(11))
+                y = first.rect.minY + line.height
+                result.extraBaseline = line.baseline
+                return addExtraLine(height: line.height, before: 0, nil)
+            }
+            if let last = paragraphs.last, goesByLastLetter, last.contentsEnd > last.range.location,
+               result.fragments.reversed().prefix(while: { $0.range.location >= last.range.location }).count == 1,
+               PlainParagraph.holds(storage, NSRange(location: last.range.location, length: last.contentsEnd - last.range.location)) {
                 range = NSRange(location: last.contentsEnd - 1, length: 1)
             } else {
                 range = NSRange(location: max(text.length - 1, 0), length: min(text.length, 1))
@@ -492,7 +505,11 @@ final class TextLayoutPass {
             let limit = containers[index].size.height
             // QUIRK: where it does not fit it starts the next container, without spacing, and is left out when there is none;
             // observed on Mac Catalyst 27.0, pinned by runTextBlockLayoutTests.
-            if text.length > 0, linesHere > 0, limit > 0, y + before + height > limit + 0.0001 {
+            // Under a TextKit 2 layout manager it is there all the same, past the container; a vertical one leaves it out. Pinned by
+            // runLimitedContainerTests.
+            let isVertical = containers[index].layoutOrientation == .vertical, most = Int(containers[index].maximumNumberOfLines)
+            if goesByLastLetter, isVertical, most > 0, linesHere >= most { return }
+            if text.length > 0, linesHere > 0, limit > 0, !goesByLastLetter || isVertical, y + before + height > limit + 0.0001 {
                 guard nextContainer() else { return }
                 return addExtraLine(height: height, before: 0, style)
             }
