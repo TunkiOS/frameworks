@@ -237,9 +237,14 @@ extension UINavigationBar {
             return true
         }
         guard stack.count > 1, !top.hidesBackButton else { return false }
-        let before = stack.count
+        // A navigation controller's stack changes at once, and the bar with the animation.
+        func shown() -> UIViewController? {
+            let last = (delegate as? UINavigationController)?.topViewController
+            return (last as? UINavigationController)?.topViewController ?? last
+        }
+        let before = stack.count, controller = shown()
         _ = popItem(animated: false)
-        return stack.count < before || stack.last !== top
+        return stack.count < before || stack.last !== top || shown() !== controller
     }
 
     /// The bar's width, and the height of what it shows in a navigation controller; else that of a row, with a
