@@ -58,8 +58,9 @@ extension UIScrollView {
     @objc var contentInset: UIEdgeInsets {
         get { scroll.contentInset }
         set {
+            guard !insetsEqual(newValue, scroll.contentInset) else { return }
             scroll.contentInset = newValue
-            updateAdjustedInset()
+            updateAdjustedInset(for: .contentInset)
         }
     }
 
@@ -123,6 +124,7 @@ extension UIScrollView {
         get { scroll.alwaysBounceVertical }
         set {
             scroll.alwaysBounceVertical = newValue
+            scroll.bounceIsSet = true
             updateAdjustedInset()
         }
     }
@@ -132,6 +134,7 @@ extension UIScrollView {
         get { scroll.alwaysBounceHorizontal }
         set {
             scroll.alwaysBounceHorizontal = newValue
+            scroll.bounceIsSet = true
             updateAdjustedInset()
         }
     }
@@ -146,8 +149,10 @@ extension UIScrollView {
     @objc(scrollEnabled) var isScrollEnabled: Bool {
         @objc(isScrollEnabled) get { scroll.enabled }
         set {
+            let changed = scroll.enabled != newValue
             scroll.enabled = newValue
             panGestureRecognizer.isEnabled = newValue
+            if changed, self is UITextView { invalidateIntrinsicContentSize() }
         }
     }
 
@@ -458,21 +463,68 @@ extension UIScrollView {
         scroll.barsFollow?()
     }
 
-    /// Recomputes the adjusted inset; when it changed, content resting at its old edge moves to the
-    /// new one, and the view and the delegate are told.
-    @nonobjc func updateAdjustedInset() {
-        let geometry = ScrollGeometry(contentSize: scroll.contentSize, viewSize: bounds.size, inset: ContentInsets(scroll.contentInset))
-        let adjustment = ContentInsetAdjustment(rawValue: scroll.adjustment.rawValue) ?? .automatic
-        let safeArea = adjustment.adjustment(safeArea: ContentInsets(safeAreaInsets),
-                                             scrollsHorizontally: geometry.overflowsHorizontally || scroll.alwaysBounceHorizontal,
-                                             scrollsVertically: geometry.overflowsVertically || scroll.alwaysBounceVertical)
+    /// What an adjusted inset changed for.
+    enum InsetChange { case contentInset, safeArea, refreshControl }
+
+    /// Recomputes the adjusted inset; when it changed, the content is moved as it does for that change, and the view and the
+    /// delegate are told.
+    ///
+    /// QUIRK: a content inset moves the content no further than its range asks, so that content at its top edge stays and is
+    /// partly under a greater inset; observed on Mac Catalyst 27.0 with the offset at the edge, past it and away from it,
+    /// pinned by runScrollInsetTests.
+    @nonobjc func updateAdjustedInset(for change: InsetChange = .safeArea) {
+        let axes = adjustedAxes
+        let safeArea = (ContentInsetAdjustment(rawValue: scroll.adjustment.rawValue) ?? .automatic)
+            .adjustment(safeArea: ContentInsets(safeAreaInsets), scrollsHorizontally: axes.horizontal, scrollsVertically: axes.vertical,
+                        isMainContent: axes.isMainContent)
         let new = ContentInsets(scroll.contentInset) + safeArea + ContentInsets(top: scroll.refreshInset)
         let old = scroll.adjustedInset
         guard new != old else { return }
         scroll.adjustedInset = new
-        moveContent(to: ScrollGeometry.offset(contentOffset, afterInsetChangeFrom: old, to: new))
+        switch change {
+        case .contentInset where !scroll.motion.isDragging && scroll.motion.animation == nil:
+            moveContent(to: geometry.clamp(contentOffset))
+        case .safeArea where !scroll.motion.isDragging && scroll.motion.animation == nil && scroll.barsFollow == nil:
+            moveContent(to: geometry.offset(contentOffset, afterSafeAreaChangeFrom: old))
+        default:
+            // The bars that follow the content, and a refresh control, leave content that is scrolled away alone.
+            moveContent(to: ScrollGeometry.offset(contentOffset, afterInsetChangeFrom: old, to: new))
+        }
         adjustedContentInsetDidChange()
         delegate?.scrollViewDidChangeAdjustedContentInset?(self)
+    }
+
+    /// The axes along which the safe area is taken into the inset of a view that scrolls, and whether the vertical one is
+    /// whatever the content.
+    ///
+    /// QUIRK: a collection view counts as scrolling the way its flow or compositional layout does, however little there is in
+    /// it, but one that scrolls sideways by a compositional layout takes nothing in with the automatic adjustment; observed on
+    /// Mac Catalyst 27.0, pinned by runScrollableAxisTests.
+    @nonobjc private var adjustedAxes: (horizontal: Bool, vertical: Bool, isMainContent: Bool) {
+        let geometry = geometry
+        let layout = (self as? UICollectionView)?.collectionViewLayout
+        let compositional = (layout as? UICollectionViewCompositionalLayout)?.configuration.scrollDirection
+        if let direction = compositional ?? (layout as? UICollectionViewFlowLayout)?.scrollDirection {
+            if direction == .horizontal, compositional != nil, scroll.adjustment == .automatic { return (false, false, false) }
+            let horizontal = direction == .horizontal
+            return (horizontal, !horizontal, horizontal && isMainContentUnderBars)
+        }
+        let vertical = geometry.contentIsTaller || scroll.alwaysBounceVertical
+        return (geometry.contentIsWider || scroll.alwaysBounceHorizontal, vertical, !vertical && isMainContentUnderBars)
+    }
+
+    /// Whether the view is the content of a controller in a navigation controller: its view or the first subview in that, and
+    /// so on down.
+    @nonobjc private var isMainContentUnderBars: Bool {
+        guard scroll.adjustment == .automatic else { return false }
+        var view: UIView = self
+        while true {
+            if let controller = view.next as? UIViewController {
+                return controller.navigationController != nil && controller.automaticallyAdjustsScrollViewInsets
+            }
+            guard let above = view.superview, above.subviews.first === view else { return false }
+            view = above
+        }
     }
 
     /// Whether a drag moves the content along each axis.
@@ -527,7 +579,9 @@ extension UIScrollView {
         let geometry = geometry, offset = contentOffset
         let end = scroll.motion.endDrag(at: offset, geometry: geometry, options: dragOptions,
                                         decelerationRate: scroll.decelerationRate, paging: scroll.paging)
-        var target = end.target
+        // The layout of a collection view is asked first, and hears the velocity in points a second.
+        var target = (self as? UICollectionView)?.collectionViewLayout
+            .targetContentOffset(forProposedContentOffset: end.target, withScrollingVelocity: end.velocity) ?? end.target
         // The delegate hears the velocity in points a millisecond.
         let velocity = CGPoint(x: end.velocity.x / 1000, y: end.velocity.y / 1000)
         delegate?.scrollViewWillEndDragging?(self, withVelocity: velocity, targetContentOffset: &target)
@@ -573,7 +627,7 @@ extension UIScrollView {
     @nonobjc func refreshStateChanged() {
         let refreshing = scroll.refreshControl.map { $0.superview === self && $0.isRefreshing } ?? false
         scroll.refreshInset = refreshing ? scroll.refreshControl?.refreshRecord.heightInScrollView ?? 0 : 0
-        updateAdjustedInset()
+        updateAdjustedInset(for: .refreshControl)
         layOutRefreshControl()
     }
 
@@ -760,6 +814,8 @@ final class ScrollRecord {
     var bouncesVertically = true
     var alwaysBounceVertical = false
     var alwaysBounceHorizontal = false
+    /// Whether the program chose how content that fits bounces, which the layout of a collection view then leaves alone.
+    var bounceIsSet = false
     var paging = false
     var enabled = true
     var showsVertical = true
