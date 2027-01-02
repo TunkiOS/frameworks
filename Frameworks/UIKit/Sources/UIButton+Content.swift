@@ -39,6 +39,8 @@ extension UIButton {
         buttonRecord.content.titleLabel = label
         addSubview(label)
         updateContentViews()
+        // The view shows from now on what the button drew itself.
+        setNeedsDisplay()
         return label
     }
 
@@ -51,6 +53,8 @@ extension UIButton {
         buttonRecord.content.imageView = view
         addSubview(view)
         updateContentViews()
+        // The view shows from now on what the button drew itself.
+        setNeedsDisplay()
         return view
     }
 
@@ -65,6 +69,8 @@ extension UIButton {
         buttonRecord.content.subtitleLabel = label
         addSubview(label)
         updateContentViews()
+        // The view shows from now on what the button drew itself.
+        setNeedsDisplay()
         return label
     }
 }
