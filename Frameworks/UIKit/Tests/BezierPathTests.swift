@@ -37,7 +37,7 @@ func runBezierPathTests() {
     check(filled(8, UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: 8, height: 8)))
             == "..+RR+../.RRRRRR./+RRRRRR+/RRRRRRRR/RRRRRRRR/+RRRRRR+/.RRRRRR./..+RR+../", "an oval")
     check(filled(12, UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 12, height: 12), cornerRadius: 4))
-            .hasPrefix("..+RRRRRR+../.RRRRRRRRRR./+RRRRRRRRRR+/RRRRRRRRRRRR/"), "rounded corners")
+            .hasPrefix("...+RRRR+.../..RRRRRRRR../.RRRRRRRRRR./+RRRRRRRRRR+/RRRRRRRRRRRR/"), "rounded corners in a side that has no room for their curves")
     let one = filled(12, UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 12, height: 12), byRoundingCorners: .topLeft,
                                       cornerRadii: CGSize(width: 5, height: 5)))
     check(one.hasPrefix("..++RRRRRRRR/") && one.hasSuffix("/RRRRRRRRRRRR/"), "only the corners asked for are rounded")
