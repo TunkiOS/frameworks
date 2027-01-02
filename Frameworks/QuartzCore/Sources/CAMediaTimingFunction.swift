@@ -9,7 +9,7 @@ extension CAMediaTimingFunction {
     /// Makes the linear curve.
     @objc override init() { super.init() }
 
-    /// Makes a curve through the two control points.
+    /// Makes a curve through the two control points. SharedTimingFunctions.m has a standard curve's give the one object of that curve.
     @objc(initWithControlPoints::::)
     init(controlPoints c1x: Float, _ c1y: Float, _ c2x: Float, _ c2y: Float) {
         super.init()
