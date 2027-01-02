@@ -107,6 +107,8 @@ cp "$products/libGraphiteToolbox.so" "$products/libHIToolboxPrivate.so" "$out/"
 "$root/Scripts/build-imagecapture-32.sh" "$arch" "$out"
 # SecurityHI's URL Access and keychain calls, with neither manager, which link nothing of ours.
 "$root/Scripts/build-securityhi-32.sh" "$arch" "$out"
+# LaunchServices' file name extensions and searches for an application, with no database of them.
+"$root/Scripts/build-launchservices-32.sh" "$arch" "$out"
 # PrintCore's sessions, page formats and print settings, over PrintCorePrivate.
 "$root/Scripts/build-printcore-32.sh" "$arch" "$out"
 # Print's dialogs and print loop, over PrintCore's sessions.
