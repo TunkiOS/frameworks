@@ -90,6 +90,7 @@ extension UIPopoverPresentationController {
     @objc var adaptiveSheetPresentationController: UISheetPresentationController {
         if let adaptiveSheet { return adaptiveSheet }
         let sheet = UISheetPresentationController(presentedViewController: presentedViewController, presenting: nil)
+        sheet.loosen()
         adaptiveSheet = sheet
         return sheet
     }
