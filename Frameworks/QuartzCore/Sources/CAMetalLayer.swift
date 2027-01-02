@@ -114,7 +114,10 @@ extension CAMetalLayer {
     /// Draws the texture of the drawable presented last, over the layer's bounds.
     @objc(_compatDrawOwnContentsInContext:) public override func _compatDrawOwnContents(in ctx: CGContext) {
         guard let texture = metal.presentedTexture as? MTLTexture, let image = Self.image(of: texture) else { return }
+        ctx.saveGState()
+        standContentsUpright(in: ctx, over: bounds)
         ctx.draw(image, in: bounds)
+        ctx.restoreGState()
     }
 
     /// A picture of a texture's pixels, for the 8-bit formats; nil for others or for textures the CPU cannot read.
