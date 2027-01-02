@@ -25,15 +25,17 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1400, height: 700))
     window.rootViewController = split
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     _ = log.take()
     var nav = inspector.navigationController
     let body = secondary.navigationController!
-    check(nav != nil && nav?.parent === split && split.viewControllers.count == 3, "the inspector is a child in a navigation controller (system)")
+    check(nav != nil && nav?.parent === split && split.viewControllers.count == 3 && split.viewControllers.last === inspector, "the inspector is a child in a navigation controller (system)")
     check(!split.isShowing(.inspector) && nav?.viewIfLoaded?.window == nil, "hidden at first (system)")
 
     let full = body.view.frame
     split.show(.inspector)
+    finishChanges()
     check(split.isShowing(.inspector) && log.take().isEmpty, "it shows, and the delegate does not hear (system)")
     check(nav!.view.frame == CGRect(x: 1036, y: 0, width: 364, height: 700), "364 points wide at the trailing edge (system): \(nav!.view.frame)")
     check(body.view.frame == full && body.view.safeAreaInsets.right == 364, "over the secondary column, out of its safe area (system)")
@@ -145,6 +147,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     for column in [UISplitViewController.Column.primary, .supplementary, .secondary, .inspector] { three.setViewController(page("\(column.rawValue)"), for: column) }
     resize(800)
     window.rootViewController = three
+    finishChanges()
     window.layoutIfNeeded()
     three.show(.inspector)
     three.show(.supplementary)
@@ -157,6 +160,7 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     three.show(.secondary)
     check(three.displayMode == .secondaryOnly && !three.isShowing(.supplementary), "and both go (system)")
     window.rootViewController = split
+    finishChanges()
     split.setViewController(nil, for: .inspector)
 
     // Collapsed.
@@ -165,23 +169,30 @@ private final class SplitLog: NSObject, UISplitViewControllerDelegate {
     split.setViewController(inspector, for: .inspector)
     _ = log.take()
     split.show(.inspector)
+    finishChanges(0.7)
     check(split.presentedViewController === inspector.navigationController && split.isShowing(.inspector), "a collapsed split view presents it")
     check(log.take().first == "willShow 4", "telling the delegate (system)")
     split.hide(.inspector)
-    check(split.presentedViewController == nil && !split.isShowing(.inspector) && log.take() == ["willHide 4", "didHide 4"], "and dismisses it")
+    finishChanges(0.7)
+    check(split.presentedViewController == nil && !split.isShowing(.inspector) && log.take() == ["willHide 4", "didHide 4"], "and dismisses it: \(split.presentedViewController as Any) \(split.isShowing(.inspector))")
 
     // Dismissed otherwise, and replaced while it is up.
     split.show(.inspector)
+    finishChanges(0.7)
     _ = log.take()
     inspector.dismiss(animated: false, completion: nil)
+    finishChanges(0.7)
     check(split.presentedViewController == nil && !split.isShowing(.inspector) && log.take() == ["willHide 4", "didHide 4"], "a sheet its controller dismisses is hidden")
     split.show(.inspector)
+    finishChanges(0.7)
     check(split.isShowing(.inspector) && split.presentedViewController === inspector.navigationController, "and can be shown again")
     _ = log.take()
     split.setViewController(other, for: .inspector)
+    finishChanges(0.7)
     check(split.isShowing(.inspector) && split.presentedViewController === other.navigationController && other.view.window === window
           && inspector.view.window == nil && log.take().isEmpty, "another controller takes its place in the sheet")
     split.setViewController(nil, for: .inspector)
+    finishChanges(0.7)
     check(split.presentedViewController == nil && !split.isShowing(.inspector), "and none takes the sheet away")
     window.isHidden = true
 }
