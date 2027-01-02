@@ -38,9 +38,11 @@ public struct ListCellLayout: Equatable, Sendable {
     ///   - trailing: the accessories before the trailing edge, that at the edge last.
     ///   - dividesLast: whether a line goes before the last trailing accessory.
     ///   - margin: the space between the cell's edge and the first accessory.
+    ///   - trailingMargin: the space at the trailing edge, where it is another.
     ///   - indent: how far the content is moved in, and the leading accessories with it.
-    public init(size: CGSize, leading: [Accessory], trailing: [Accessory], dividesLast: Bool = false, margin: CGFloat,
-                indent: CGFloat = 0, indentsAccessories: Bool = true) {
+    ///   - safe: how far the safe area keeps everything from the leading and the trailing edge.
+    public init(size: CGSize, leading: [Accessory], trailing: [Accessory], dividesLast: Bool = false, margin: CGFloat, trailingMargin: CGFloat? = nil,
+                indent: CGFloat = 0, indentsAccessories: Bool = true, safe: (leading: CGFloat, trailing: CGFloat) = (0, 0)) {
         func frame(_ accessory: Accessory, in slot: ClosedRange<CGFloat>) -> CGRect {
             let y = (max(0, size.height - accessory.size.height) / 2 * 2).rounded(.up) / 2
             return CGRect(x: slot.lowerBound + (slot.upperBound - slot.lowerBound - accessory.size.width) / 2, y: y,
@@ -48,7 +50,7 @@ public struct ListCellLayout: Equatable, Sendable {
         }
         func width(_ accessory: Accessory) -> CGFloat { accessory.slot > 0 ? accessory.slot : accessory.size.width }
 
-        var start = indentsAccessories ? indent : 0
+        var start = safe.leading + (indentsAccessories ? indent : 0)
         for (index, accessory) in leading.enumerated() {
             start += index == 0 ? margin : Self.leadingSpacing
             let end = start + width(accessory)
@@ -57,9 +59,9 @@ public struct ListCellLayout: Equatable, Sendable {
         }
         if !indentsAccessories { start += indent }
 
-        var end = size.width
+        var end = size.width - safe.trailing
         for (index, accessory) in trailing.reversed().enumerated() {
-            end -= index == 0 ? margin : Self.trailingSpacing
+            end -= index == 0 ? (trailingMargin ?? margin) : Self.trailingSpacing
             let begin = end - width(accessory)
             self.trailing.insert(frame(accessory, in: begin...end), at: 0)
             end = begin
