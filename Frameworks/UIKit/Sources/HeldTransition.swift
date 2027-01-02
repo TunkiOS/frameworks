@@ -134,30 +134,10 @@ final class HeldTransition {
         // A critically damped spring is within a thousandth after 9.2334 of its own units of time.
         let spring = CASpringAnimation(keyPath: path), rate = 9.2334 / seconds, end = old.toValue ?? one.layer.value(forKeyPath: path)
         (spring.mass, spring.stiffness, spring.damping) = (1, rate * rate, 2 * rate)
-        spring.fromValue = Self.between(old.fromValue, end, own.value(at: fraction)) ?? one.layer.presentation()?.value(forKeyPath: path) ?? old.fromValue
+        spring.fromValue = (end == nil ? nil : interpolate(old.fromValue, end, own.value(at: fraction))) ?? (old.isAdditive ? nil : one.layer.presentation()?.value(forKeyPath: path)) ?? old.fromValue
         spring.toValue = finishing ? old.toValue : old.fromValue
         (spring.duration, spring.fillMode, spring.isRemovedOnCompletion) = (seconds, .both, finishing)
+        spring.isAdditive = old.isAdditive
         one.layer.add(spring, forKey: one.key)
-    }
-
-    /// The value at a share of the way between two numbers, points, sizes or rectangles.
-    private static func between(_ old: Any?, _ new: Any?, _ share: Double) -> Any? {
-        func mix(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * share }
-        guard let old = old as? NSValue, let new = new as? NSValue else { return nil }
-        if let old = old as? NSNumber, let new = new as? NSNumber { return NSNumber(value: old.doubleValue + (new.doubleValue - old.doubleValue) * share) }
-        guard String(cString: old.objCType) == String(cString: new.objCType) else { return nil }
-        switch String(cString: old.objCType) {
-        case let type where type.hasPrefix("{CGPoint="):
-            let (a, b) = (old.cgPointValue, new.cgPointValue)
-            return NSValue(cgPoint: CGPoint(x: mix(a.x, b.x), y: mix(a.y, b.y)))
-        case let type where type.hasPrefix("{CGSize="):
-            let (a, b) = (old.cgSizeValue, new.cgSizeValue)
-            return NSValue(cgSize: CGSize(width: mix(a.width, b.width), height: mix(a.height, b.height)))
-        case let type where type.hasPrefix("{CGRect="):
-            let (a, b) = (old.cgRectValue, new.cgRectValue)
-            return NSValue(cgRect: CGRect(x: mix(a.minX, b.minX), y: mix(a.minY, b.minY), width: mix(a.width, b.width), height: mix(a.height, b.height)))
-        default:
-            return nil
-        }
     }
 }
