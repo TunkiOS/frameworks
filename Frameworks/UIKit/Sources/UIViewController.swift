@@ -64,6 +64,8 @@ extension UIViewController {
         loadView()
         if state.view == nil { view = UIView(frame: UIScreen.main.bounds) }
         state.loading = false
+        // The controllers of a storyboard's container views come first.
+        for template in StoryboardLinks.existing(self)?.templates ?? [] where template.performOnViewLoad { template.perform(nil as Any?) }
         viewDidLoad()
     }
 
@@ -289,7 +291,7 @@ extension UIViewController {
         state.movingToParent = state.appearsByMove && state.tellsMove
         viewWillAppear(animated)
         state.movingToParent = false
-        state.placedSize = state.view.flatMap { $0.record.needsLayout ? nil : $0.bounds.size }
+        state.placedSize = state.view.flatMap { $0.record.needsLayout && !state.awaitsLayout ? nil : $0.bounds.size }
         updateUnavailableContentIfNeeded()
         for child in followingChildren where !child.isShown { child.beginAppearance(animated, with: self) }
     }
@@ -332,6 +334,7 @@ extension UIViewController {
     /// observed on Mac Catalyst 27.0, pinned by runDeferredChangeTests.
     @nonobjc func announceWhenPlaced() {
         guard state.begun, let view = state.view, view.window != nil, !view.record.needsLayout || state.placedSize == view.bounds.size else { return }
+        state.awaitsLayout = view.record.needsLayout
         announceAppearance(state.animatesChange)
     }
 
@@ -420,6 +423,8 @@ final class ControllerRecord {
     var animatesChange = false
     /// The size of the view as the appearance began, when it was laid out.
     var placedSize: CGSize?
+    /// Whether the view, which was laid out, was put in the window again and not laid out there yet.
+    var awaitsLayout = false
     /// Whether the controller stays in sight while it goes from one container to another.
     var stays = false
     /// Whether what ends came to this controller and not with the one around it.
@@ -437,6 +442,8 @@ final class ControllerRecord {
     var automaticStyle: UIModalPresentationStyle = .formSheet
     var presented: UIViewController?
     weak var presenting: UIViewController?
+    /// The controller that was asked for the presentation.
+    weak var presentedFrom: UIViewController?
     var coversPresenter = false
     var beingPresented = false
     var beingDismissed = false
