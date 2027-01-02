@@ -128,6 +128,16 @@ extension UITextField {
         apply(input.editing.replaceRange(span, with: text.string), attributed: text, as: .replacing)
     }
 
+    /// Puts an image glyph in place of a range, where the field takes them.
+    /// QUIRK: a field that does not take them ignores it, and the delegate is not asked; observed on Mac Catalyst 27.0, pinned by
+    /// runImageGlyphTests.
+    @available(iOS 18.0, *)
+    @objc(_compatInsertAdaptiveImageGlyph:replacementRange:) private func insert(_ glyph: NSAdaptiveImageGlyph, replacing range: UITextRange) {
+        guard extras.takesImageGlyphs, let span = input.span(range) else { return }
+        let text = NSAttributedString(adaptiveImageGlyph: glyph, attributes: attributesOfNewText)
+        apply(input.editing.replaceRange(span, with: text.string), attributed: text, as: .replacing)
+    }
+
     // MARK: Placeholders
 
     /// Puts one object replacement character in place of the selection, as wide and as tall as asked in a text view.
@@ -266,6 +276,16 @@ extension UITextView {
     @objc(_compatReplaceRange:withAttributedText:) private func replace(_ range: UITextRange, withAttributedText attributedText: NSAttributedString) {
         guard let span = input.span(range) else { return }
         let text = accepted(attributedText)
+        apply(input.editing.replaceRange(span, with: text.string), attributed: text, as: .replacing)
+    }
+
+    /// Puts an image glyph in place of a range, where the view takes them.
+    /// QUIRK: a view that does not take them ignores it; the delegate is not asked, but told, also while the view is not edited or can't
+    /// be. Observed on Mac Catalyst 27.0, pinned by runImageGlyphTests.
+    @available(iOS 18.0, *)
+    @objc(_compatInsertAdaptiveImageGlyph:replacementRange:) private func insert(_ glyph: NSAdaptiveImageGlyph, replacing range: UITextRange) {
+        guard extras.takesImageGlyphs, let span = input.span(range) else { return }
+        let text = NSAttributedString(adaptiveImageGlyph: glyph, attributes: attributesOfNewText)
         apply(input.editing.replaceRange(span, with: text.string), attributed: text, as: .replacing)
     }
 
