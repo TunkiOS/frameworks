@@ -166,6 +166,18 @@ static void legacy(void *(*makeString)(void *, const char *, uint32_t), uint8_t 
     void *postScript = makeString(NULL, "application/postscript", encodingUTF8);
     check(createSession(&session) == 0 && documentFormats(session, &formats) == 0 && formats != NULL && arrayCount(formats) == 1, "PMSessionGetDocumentFormatGeneration");
     if (formats) releaseObject(formats);
+    // What the Print library asks: what a reference is, the session of PMBegin, and a session's sheet window.
+    int32_t (*kind)(void *) = find("PrintCoreObjectKind"), (*setSheet)(void *, void *, void *) = find("PrintCoreSessionSetSheet");
+    void *(*current)(void) = find("PrintCoreCurrentSession");
+    uint8_t (*getSheet)(void *, void **, void **) = find("PrintCoreSessionGetSheet");
+    if (failures) return;
+    void *window = &failures, *done = &failures;
+    check(kind(session) == 1 && kind(settings) == 2 && kind(format) == 3 && kind(pdf) == 0 && kind(NULL) == 0, "PrintCoreObjectKind");
+    check(current() != NULL && current() != session && kind(current()) == 1, "PrintCoreCurrentSession");
+    check(getSheet(session, &window, &done) == 0 && window == NULL && done == NULL, "a session with no sheet window");
+    check(setSheet(session, &count, &flag) == 0 && getSheet(session, &window, &done) == 1 && window == &count && done == &flag
+          && setSheet(settings, &count, NULL) == invalidSession, "PrintCoreSessionSetSheet");
+    check(setSheet(session, NULL, &flag) == 0 && getSheet(session, &window, &done) == 0 && window == NULL, "a sheet window taken away");
     check(setDocumentFormat(session, pdf, NULL, NULL) == 0 && setDocumentFormat(session, postScript, NULL, NULL) == notImplemented
           && setDocumentFormat(session, NULL, NULL, NULL) == invalidParameter, "PMSessionSetDocumentFormatGeneration");
     formats = &failures, flag = 9;
