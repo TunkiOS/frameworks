@@ -8,6 +8,12 @@ import UIKit
 /// not animated with the default, an animated one with about 0.6 seconds.
 func finishChanges(_ seconds: TimeInterval = 0.06) {
     MainActor.assumeIsolated { heardStage?.layoutIfNeeded() }
+    // However busy the machine is, what the main queue has to do by now and what that adds to it come first.
+    nonisolated(unsafe) var turns = 0
+    @Sendable func turn() { turns += 1; if turns < 8 { DispatchQueue.main.async(execute: turn) } }
+    DispatchQueue.main.async(execute: turn)
+    let limit = Date(timeIntervalSinceNow: 5)
+    while turns < 8, Date() < limit { RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.01)) }
     RunLoop.main.run(until: Date(timeIntervalSinceNow: seconds))
     MainActor.assumeIsolated { heardStage?.layoutIfNeeded() }
 }
