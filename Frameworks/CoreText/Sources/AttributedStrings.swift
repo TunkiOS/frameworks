@@ -10,9 +10,9 @@ final class ShapedString {
     /// Its characters, in UTF-16.
     private let characters: [UInt16]
     /// The attributes of each of the text's parts.
-    private let dictionaries: [NSDictionary]
+    private let dictionaries: Parts<NSDictionary>
     /// The font of each.
-    private let fonts: [NativeFont]
+    private let fonts: Parts<NativeFont>
     /// The ruby beside each, as lines of strings of their own.
     private let rubies: [Int: [Ruby.Place: NativeLine]]
 
@@ -23,11 +23,9 @@ final class ShapedString {
     ///   - isLine: Whether it is for one line of all of it.
     ///   - isKept: Whether the caller keeps the line for the next string like this one.
     init?(_ string: NSAttributedString, level: UInt8? = nil, isLine: Bool = false, isKept: Bool = false) {
-        var dictionaries: [NSDictionary] = [], fonts: [NativeFont] = [], rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
+        var dictionaries = Parts<NSDictionary>(), fonts = Parts<NativeFont>(), rubies: [Int: [Ruby.Place: NativeLine]] = [:], pieces: [AttributedText.Piece] = []
         let whole = string.string as NSString
         // Most strings are of one part.
-        dictionaries.reserveCapacity(1)
-        fonts.reserveCapacity(1)
         pieces.reserveCapacity(1)
         var index = 0
         while index < string.length {
@@ -54,10 +52,24 @@ final class ShapedString {
         whole.getCharacters(&units, range: NSRange(location: 0, length: units.count))
         // Only the fonts with lists of their own say anything about what the text is shaped with, and few have one.
         var sized: [SizedFont] = []
-        for font in fonts where !font.font.cascade.isEmpty { sized.append(font.font) }
+        for index in 0 ..< fonts.count where !fonts[index].font.cascade.isEmpty { sized.append(fonts[index].font) }
         line = isLine ? ShortTexts.line(units, pieces: pieces, fonts: sized, isKept: isKept) : nil
         text = line?.text ?? AttributedText(units, pieces: pieces, fonts: sized, level: level)
         (self.characters, self.dictionaries, self.fonts, self.rubies) = (units, dictionaries, fonts, rubies)
+    }
+
+    /// What each part of a string has. Most strings are of one part, which is kept in no array.
+    private struct Parts<Element> {
+        private var first: Element?
+        private var others: [Element] = []
+
+        var count: Int { first == nil ? 0 : 1 + others.count }
+
+        subscript(index: Int) -> Element { index == 0 ? first! : others[index - 1] }
+
+        mutating func append(_ element: Element) {
+            if first == nil { first = element } else { others.append(element) }
+        }
     }
 
     /// A short string of one font, and a color at most, with what it was shaped to.
