@@ -1,25 +1,50 @@
-import CoreGraphics
+#if !canImport(Darwin)
+import CoreFoundation
+#endif
 import Foundation
 import PrintCorePrivate
 
-// What the opaque references of PMDefinitions.h point to. Each is an Objective-C object, so that PMRetain,
-// PMRelease and arrays of them count references the usual way.
+// What the opaque references of PMDefinitions.h point to. Each is an object of Foundation's, so that PMRetain,
+// PMRelease and arrays of them count references the usual way. The conversions between Swift's values and
+// Foundation's objects are written out, so that they are the same where nothing bridges them.
+
+/// Whether a number object is a Boolean, and whether it is a real number.
+private func kind(of number: NSNumber) -> (isFlag: Bool, isReal: Bool) {
+    #if canImport(Darwin)
+    return (CFGetTypeID(number) == CFBooleanGetTypeID(), CFNumberIsFloatType(number))
+    #else
+    // The encoding of what the number was made from: a Boolean's is a character's.
+    let encoding = String(cString: number.objCType)
+    return (encoding == "c" || encoding == "B", encoding == "f" || encoding == "d")
+    #endif
+}
 
 extension TicketValue {
     /// A property list value, or nothing for an object of another kind.
     init?(_ object: Any) {
         switch object {
         case let number as NSNumber:
-            if CFGetTypeID(number) == CFBooleanGetTypeID() {
+            let kind = kind(of: number)
+            if kind.isFlag {
                 self = .flag(number.boolValue)
-            } else if CFNumberIsFloatType(number) {
+            } else if kind.isReal {
                 self = .real(number.doubleValue)
             } else {
                 self = .integer(number.int64Value)
             }
+        #if !canImport(Darwin)
+        // Where nothing bridges them, a property list that was read has Swift's own numbers.
+        case let flag as Bool: self = .flag(flag)
+        case let integer as Int: self = .integer(Int64(integer))
+        case let integer as Int64: self = .integer(integer)
+        case let real as Double: self = .real(real)
+        #endif
         case let text as String: self = .text(text)
+        case let text as NSString: self = .text(text.substring(from: 0))
         case let data as Data: self = .data(Array(data))
+        case let data as NSData: self = .data(Array(Data(referencing: data)))
         case let date as Date: self = .date(date.timeIntervalSinceReferenceDate)
+        case let date as NSDate: self = .date(date.timeIntervalSinceReferenceDate)
         case let list as [Any]:
             let values = list.compactMap { TicketValue($0) }
             guard values.count == list.count else { return nil }
@@ -38,11 +63,11 @@ extension TicketValue {
         case .integer(let value): NSNumber(value: value)
         case .real(let value): NSNumber(value: value)
         case .flag(let value): NSNumber(value: value)
-        case .text(let value): value as NSString
-        case .data(let value): Data(value) as NSData
-        case .date(let value): Date(timeIntervalSinceReferenceDate: value) as NSDate
-        case .list(let values): values.map(\.object) as NSArray
-        case .record(let values): values.mapValues(\.object) as NSDictionary
+        case .text(let value): NSString(string: value)
+        case .data(let value): NSData(data: Data(value))
+        case .date(let value): NSDate(timeIntervalSinceReferenceDate: value)
+        case .list(let values): NSArray(array: values.map(\.object))
+        case .record(let values): NSDictionary(dictionary: values.mapValues(\.object))
         }
     }
 }
@@ -85,16 +110,15 @@ final class Paper: Holder {
 
 /// The generic printer, the only one there is.
 final class Printer: Holder {
-    let papers = PaperModel.generic.map(Paper.init) as NSArray
+    let papers = NSArray(array: PaperModel.generic.map(Paper.init))
 }
 
 final class PrintSession: Holder {
     var state = SessionState()
     var printer: Printer?
     var data: [String: NSObject] = [:]
-    /// The PDF document being made, the file it goes to, and its page format.
-    var context: CGContext?
-    var file: URL?
+    /// The PDF document being made, and its page format.
+    var document: DocumentFile?
     var format: PageFormatModel?
 }
 
@@ -107,17 +131,16 @@ func savedData(_ ticket: Ticket, _ format: Int32) throws(PrintStatus) -> NSData 
     guard let plain = try? PropertyListSerialization.data(fromPropertyList: record, format: .xml, options: 0) else {
         throw .generalError
     }
-    guard format == 2 else { return plain as NSData }
-    guard let deflated = try? (plain as NSData).compressed(using: .zlib) else { throw .generalError }
-    return Data(ZlibFraming.wrap(deflated: Array(deflated as Data), plain: Array(plain))) as NSData
+    guard format == 2 else { return NSData(data: plain) }
+    guard let deflated = deflated(plain) else { throw .generalError }
+    return NSData(data: Data(ZlibFraming.wrap(deflated: Array(deflated), plain: Array(plain))))
 }
 
 /// The record that saved bytes hold.
 func savedRecord(_ data: Data) throws(PrintStatus) -> [String: TicketValue] {
     var plain = data
     if let stream = ZlibFraming.unwrap(Array(data)) {
-        guard let inflated = try? (Data(stream.deflated) as NSData).decompressed(using: .zlib) as Data,
-            ZlibFraming.checksum(Array(inflated)) == stream.checksum
+        guard let inflated = inflated(Data(stream.deflated)), ZlibFraming.checksum(Array(inflated)) == stream.checksum
         else { throw .generalError }
         plain = inflated
     }
@@ -127,7 +150,37 @@ func savedRecord(_ data: Data) throws(PrintStatus) -> [String: TicketValue] {
     return record
 }
 
+/// Bytes as a deflate stream, and the bytes of one. Foundation does both on Apple's systems; elsewhere neither is
+/// done yet, so compressed data is neither made nor read there.
+private func deflated(_ plain: Data) -> Data? {
+    #if canImport(Darwin)
+    return (try? NSData(data: plain).compressed(using: .zlib)).map { Data(referencing: $0) }
+    #else
+    return nil
+    #endif
+}
+
+private func inflated(_ stream: Data) -> Data? {
+    #if canImport(Darwin)
+    return (try? NSData(data: stream).decompressed(using: .zlib)).map { Data(referencing: $0) }
+    #else
+    return nil
+    #endif
+}
+
 // MARK: Calling conventions
+
+/// The text of a string object a caller gives; nothing for none, or for an object of another kind.
+func string(_ object: AnyObject?) -> String? { (object as? NSString).map { $0.substring(from: 0) } }
+
+/// The bytes of a data object a caller gives.
+func bytes(_ object: AnyObject?) -> Data? { (object as? NSData).map { Data(referencing: $0) } }
+
+/// The place a URL object a caller gives names.
+func location(_ object: AnyObject?) -> URL? { (object as? NSURL)?.absoluteURL }
+
+/// A string object for a caller.
+func stringObject(_ text: String) -> NSString { NSString(string: text) }
 
 /// Where a caller wants a result, which it may leave out.
 public typealias Out<Value> = UnsafeMutablePointer<Value>?
