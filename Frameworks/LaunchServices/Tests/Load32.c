@@ -2,8 +2,8 @@
 // calls what it has: where a file name's extension starts, and the searches
 // for an application, which find none because there is no database of them.
 // Then an OSType as the string of a type's tag, and back.
-// Then the display names and information records of items it makes in a
-// folder of its own under /tmp.
+// Then the display names, information records and kinds of items it makes in
+// a folder of its own under /tmp.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -39,6 +39,7 @@ static const char *const exports[] = {
     "LSCopyApplicationForMIMEType", "LSFindApplicationForInfo", "LSCopyApplicationURLsForURL", "LSCanRefAcceptItem", "LSCanURLAcceptURL",
     "UTCreateStringForOSType", "UTGetOSTypeFromString",
     "LSCopyDisplayNameForURL", "LSCopyDisplayNameForRef", "LSCopyItemInfoForURL", "LSCopyItemInfoForRef",
+    "LSCopyKindStringForURL", "LSCopyKindStringForRef", "LSCopyKindStringForTypeInfo", "LSCopyKindStringForMIMEType",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -236,6 +237,66 @@ static void makeLink(const char *name) {
     if (symlink("Notes.txt", path) != 0) printf("  no link %s\n", name);
 }
 
+static int32_t (*kindForURL)(void *, void **), (*kindForRef)(const FSRef *, void **);
+
+// Whether an item of the folder is of a kind, by URL and, unless it is a link, by FSRef.
+static int kindIs(const char *name, const char *expected, int link) {
+    char path[256];
+    snprintf(path, sizeof path, "%s/%s", folder, name);
+    void *url = makeURL(NULL, path, (long)strlen(path), 0), *byURL = NULL, *byRef = NULL;
+    FSRef reference;
+    int good = kindForURL(url, &byURL) == 0 && same(byURL, expected);
+    if (good && !link) good = pathMakeRef(path, &reference, NULL) == 0 && kindForRef(&reference, &byRef) == 0 && same(byRef, expected);
+    if (!good) printf("  kind of %s\n", name);
+    if (byURL) releaseObject(byURL);
+    if (byRef) releaseObject(byRef);
+    releaseObject(url);
+    return good;
+}
+
+// The kinds of the items, while they are there. The answers are those of
+// macOS 27.0.1 for items whose extension no application claims.
+static void kinds(void) {
+    kindForURL = find("LSCopyKindStringForURL");
+    kindForRef = find("LSCopyKindStringForRef");
+    int32_t (*kindForInfo)(uint32_t, uint32_t, void *, void **) = find("LSCopyKindStringForTypeInfo");
+    int32_t (*kindForMIME)(void *, void **) = find("LSCopyKindStringForMIMEType");
+    if (failures) return;
+    check(kindIs("Notes.txt", "Document", 0) && kindIs("no extension", "Document", 0) && kindIs("trailing.", "Document", 0)
+          && kindIs(".hidden", "Document", 0), "kinds: documents");
+    check(kindIs("Folder", "Folder", 0) && kindIs("Dir.txt", "Folder", 0) && kindIs("Some.framework", "Folder", 0)
+          && kindIs(".dotdir", "Folder", 0), "kinds: folders");
+    check(kindIs("Thing.app", "Application", 0) && kindIs("file.app", "Application", 0), "kinds: applications");
+    check(kindIs("link-to-file", "Alias", 1), "kinds: a link");
+
+    char path[256];
+    int thing = 0;
+    void *untouched = &thing, *kind = untouched;
+    snprintf(path, sizeof path, "%s/missing.txt", folder);
+    void *missing = makeURL(NULL, path, (long)strlen(path), 0), *root = makeURL(NULL, "/", 1, 1);
+    check(kindForURL(missing, &kind) == -43 && kind == untouched, "LSCopyKindStringForURL: nothing there");
+    check(kindForURL(NULL, &kind) == -50 && kind == untouched && kindForURL(root, NULL) == -50 && kindForRef(NULL, &kind) == -50,
+          "kinds: missing arguments");
+    kind = NULL;
+    check(kindForURL(root, &kind) == 0 && same(kind, "Volume"), "LSCopyKindStringForURL: the root");
+    if (kind) releaseObject(kind);
+    releaseObject(missing);
+    releaseObject(root);
+
+    void *unknown = makeCString(NULL, "qqzz", 0x0600), *application = makeCString(NULL, "APP", 0x0600), *mime = makeCString(NULL, "text/plain", 0x0600);
+    void *document = NULL, *program = NULL, *typed = NULL, *ofMIME = NULL;
+    check(kindForInfo(0, 0, unknown, &document) == 0 && same(document, "Document") && kindForInfo(0, 0, application, &program) == 0
+          && same(program, "Application") && kindForInfo('TEXT', 'ttxt', NULL, &typed) == 0 && same(typed, "Document"),
+          "LSCopyKindStringForTypeInfo");
+    kind = untouched;
+    check(kindForInfo(0, 0, NULL, &kind) == -50 && kind == untouched && kindForInfo('TEXT', 0, NULL, NULL) == -50,
+          "LSCopyKindStringForTypeInfo: nothing to go by");
+    check(kindForMIME(mime, &ofMIME) == 0 && same(ofMIME, "Document") && kindForMIME(NULL, &kind) == -50 && kind == untouched
+          && kindForMIME(mime, NULL) == -50, "LSCopyKindStringForMIMEType");
+    void *objects[] = { unknown, application, mime, document, program, typed, ofMIME };
+    for (size_t i = 0; i < sizeof objects / sizeof *objects; i++) if (objects[i]) releaseObject(objects[i]);
+}
+
 static void items(void) {
     nameForURL = find("LSCopyDisplayNameForURL");
     nameForRef = find("LSCopyDisplayNameForRef");
@@ -299,6 +360,8 @@ static void items(void) {
     check(infoForURL(root, 0xFFFFFFFFu, &record) == 0 && record.flags == 0x1008 && record.extension == NULL, "LSCopyItemInfoForURL: the root");
     releaseObject(root);
 
+    kinds();
+
     static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
         "link-to-file", "link.txt", ".dotlink" };
     static const char *const madeFolders[] = { "Folder", "Dir.txt", ".dotdir", "Plain.bundle", "Some.framework", "Thing.app", "Thing2.APP", ".Hid.app" };
@@ -324,6 +387,6 @@ int main(int argc, char **argv) {
     typeStrings();
     items();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions, the searches for an application, the type strings and the items passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items and their kinds passed\n");
     return 0;
 }
