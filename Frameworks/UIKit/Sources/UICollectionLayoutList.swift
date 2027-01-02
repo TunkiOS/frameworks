@@ -275,11 +275,18 @@ extension NSCollectionLayoutSection {
         let appearance = ListSectionMetrics.Appearance(rawValue: configuration.listAppearance.rawValue) ?? .plain
         let hasHeader = configuration.headers != .none
         let hasFooter = configuration.footers == .supplementary
-        let metrics = ListSectionMetrics.metrics(appearance, section: environment?.sectionIndex ?? 0,
+        var metrics = ListSectionMetrics.metrics(appearance, section: environment?.sectionIndex ?? 0,
                                                  sectionCount: environment?.sectionCount ?? 1,
                                                  width: layoutEnvironment.container.contentSize.width,
                                                  hasHeader: hasHeader, hasFooter: hasFooter)
-        contentInsets = NSDirectionalEdgeInsets(top: metrics.top, leading: metrics.leading, bottom: metrics.bottom, trailing: metrics.trailing)
+        if appearance == .insetGrouped, let sides = environment?.groupInsets { (metrics.leading, metrics.trailing) = sides }
+        // QUIRK: a list measures its sections from the view's sides, and adds what the layout leaves free there to the insets of the
+        // appearances that have some; the rows of the others reach the sides. Observed on Mac Catalyst 27.0 with every appearance
+        // and choice of insets, pinned by runContentInsetsReferenceTests.
+        let kept = metrics.leading > 0 ? layoutEnvironment.container.contentInsets : .zero
+        contentInsets = NSDirectionalEdgeInsets(top: metrics.top, leading: metrics.leading + kept.leading, bottom: metrics.bottom,
+                                                trailing: metrics.trailing + kept.trailing)
+        contentInsetsReference = .none
         supplementariesFollowContentInsets = metrics.boundaryItemsFollowInsets
         var boundary: [NSCollectionLayoutBoundarySupplementaryItem] = []
         let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(metrics.boundaryEstimate))
