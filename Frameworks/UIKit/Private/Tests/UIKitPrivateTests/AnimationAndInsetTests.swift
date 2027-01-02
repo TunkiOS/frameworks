@@ -25,6 +25,15 @@ import Testing
     #expect(easeInOut.value(at: 0) == 0 && easeInOut.value(at: 1) == 1 && easeInOut.value(at: 2) == 1)
 }
 
+@Test func aCurveSaysWhenItHasAValue() {
+    for curve in (0...3).map(TimingCurve.named) {
+        for share in [0.1, 0.25, 0.5, 0.9] { #expect(abs(curve.time(at: curve.value(at: share)) - share) < 1e-6) }
+        #expect(curve.time(at: 0) == 0 && curve.time(at: 1) == 1)
+        #expect(curve.time(at: -1) == 0 && curve.time(at: 2) == 1)
+    }
+    #expect(abs(TimingCurve.named(0).time(at: 0.5) - 0.5) < 1e-9)
+}
+
 @Test func springForDuration() {
     // Stiffness and damping of the system's spring animations for a duration of 1 at several damping ratios.
     let cases: [(Double, Double, Double)] = [(0.1, 2125.390, 9.2204), (0.3, 367.481, 11.5019), (0.5, 161.720, 12.7169),
