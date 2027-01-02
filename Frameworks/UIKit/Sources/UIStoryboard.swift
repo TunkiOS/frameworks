@@ -119,6 +119,8 @@ final class StoryboardLinks: NSObject {
     var storyboard: UIStoryboard?
     var templates: [StoryboardSegueTemplate] = []
     var keptObjects: [AnyObject] = []
+    /// What the nib of the controller's view names but does not hold, as the segue of a container view.
+    var viewObjects: [String: AnyObject] = [:]
 
     nonisolated(unsafe) private static var key: UInt8 = 0
 
@@ -231,6 +233,7 @@ final class StoryboardSegueTemplate: NSObject {
     var segueClassName: String?
     var actionName: String?
     var performOnViewLoad = false
+    var presentationStyle: UIModalPresentationStyle?
     var kind = ""
     @objc var containerView: UIView?
 
@@ -251,6 +254,9 @@ final class StoryboardSegueTemplate: NSObject {
         segueClassName = string("UISegueClassName")
         actionName = string("UIActionName")
         performOnViewLoad = coder.decodeBool(forKey: "UIPerformOnViewLoad")
+        if coder.containsValue(forKey: "UIModalPresentationStyle") {
+            presentationStyle = UIModalPresentationStyle(rawValue: coder.decodeInteger(forKey: "UIModalPresentationStyle"))
+        }
         kind = (coder as? NibDecoder)?.instantiation.current?.className ?? ""
     }
 
@@ -264,6 +270,12 @@ final class StoryboardSegueTemplate: NSObject {
             controller.performSegue(withIdentifier: identifier, sender: sender)
             return
         }
+        start(from: controller, sender: sender)
+    }
+
+    /// Makes the segue, has the controller prepare for it, and performs it.
+    func start(from controller: UIViewController, sender: Any?) {
+        guard kind != "UIStoryboardUnwindSegueTemplate" else { return unwind(from: controller, sender: sender) }
         let segue = self.segue(from: controller, sender: sender)
         controller.prepare(for: segue, sender: sender)
         segue.perform()
@@ -278,16 +290,24 @@ final class StoryboardSegueTemplate: NSObject {
             return UIStoryboardSegue(identifier: identifier, source: source, destination: source)
         }
         let destination = storyboard.instantiateViewController(withIdentifier: destinationIdentifier)
+        if let presentationStyle { destination.modalPresentationStyle = presentationStyle }
+        let kind = self.kind, actionName = self.actionName, container = containerView
+        return made(from: source, to: destination) { [weak source, weak destination] _ in
+            guard let source, let destination else { return }
+            StoryboardSegueTemplate.show(destination, from: source, kind: kind, actionName: actionName, container: container, sender: sender)
+        }
+    }
+
+    /// A segue of the class the storyboard names, or a plain one that is performed with a block.
+    func made(from source: UIViewController, to destination: UIViewController, _ show: @escaping (UIStoryboardSegue) -> Void) -> UIStoryboardSegue {
         if let segueClassName, let cls = NibClasses.named(segueClassName),
            let allocated = ObjCMessage.allocate(cls),
            let custom = ObjCMessage.initialize(allocated, segue: identifier, source: source, destination: destination) as? UIStoryboardSegue {
             return custom
         }
-        let kind = self.kind, actionName = self.actionName, container = containerView
-        return UIStoryboardSegue(identifier: identifier, source: source, destination: destination) { [weak source, weak destination] in
-            guard let source, let destination else { return }
-            StoryboardSegueTemplate.show(destination, from: source, kind: kind, actionName: actionName, container: container, sender: sender)
-        }
+        let segue = UIStoryboardSegue(identifier: identifier, source: source, destination: destination)
+        segue.record.handler = { [weak segue] in segue.map(show) }
+        return segue
     }
 
     /// Shows the destination as the segue's kind says.
@@ -299,8 +319,8 @@ final class StoryboardSegueTemplate: NSObject {
         case "UIStoryboardEmbedSegueTemplate":
             // A container view's controller: a child whose view fills the container.
             let host: UIView = container ?? source.view
-            source.addChild(destination)
             let view: UIView = destination.view
+            source.addChild(destination)
             view.frame = host.bounds
             view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
             host.addSubview(view)
@@ -334,9 +354,7 @@ extension UIViewController {
                         reason: NibMessages.missingSegue(receiver: "\(self)", identifier: identifier), userInfo: nil).raise()
             return
         }
-        let segue = template.segue(from: self, sender: sender)
-        prepare(for: segue, sender: sender)
-        segue.perform()
+        template.start(from: self, sender: sender)
     }
 
     @objc(shouldPerformSegueWithIdentifier:sender:)
