@@ -98,7 +98,7 @@ extension UINavigationController {
             nav.stackChanged?()
             return
         }
-        let change = nav.change ?? shown.map { NavigationChange(old: old, shown: $0, bar: nav.bar?.frame ?? .zero) }
+        let change = nav.change ?? shown.map { NavigationChange(old: old, shown: $0, bar: shownBar?.frame ?? .zero) }
         nav.change = change
         container.setNeedsLayout()
         // It may just be coming back, with one that was seen before.
@@ -296,12 +296,14 @@ extension UINavigationController {
         }
     }
 
-    /// Has the bar, which is as high as it should be, grow or shrink to that from where it was.
+    /// Has the bar, which is as high as it should be, grow or shrink to that from where it was, along with the slide.
     @nonobjc private func resizeBar(from old: CGRect) {
-        let bar = navigationBar, new = bar.frame
-        guard old.height > 0, old != new else { return }
-        UIView.performWithoutAnimation { bar.frame = old }
-        UIView.animate(withDuration: NavigationSlide.duration) { bar.frame = new }
+        guard let bar = shownBar, old.height > 0, old != bar.frame else { return }
+        let new = bar.frame
+        ViewAnimation.apart {
+            UIView.performWithoutAnimation { bar.frame = old }
+            UIView.animate(withDuration: NavigationSlide.duration) { bar.frame = new }
+        }
     }
 
     /// Finishes a change that was animated, or puts the stack back when it was cancelled.
@@ -320,7 +322,12 @@ extension UINavigationController {
             nav.stackChanged?()
             return
         }
-        top.beginDisappearance(true)
+        // QUIRK: where this controller went off screen meanwhile, the one that was to come has only disappeared, and the one
+        // that stays appears as this one is back. Observed with a push, and then another tab or a full-screen presentation, on
+        // Mac Catalyst 27.0, pinned by runInterruptedChangeTests. After a pop, and with another root controller, the system
+        // says here that the one that stays appeared, which nobody saw.
+        let isSeen = isShown
+        if top.isShown { top.beginDisappearance(true) }
         top.endDisappearance(true)
         for controller in old where controller.parent !== self {
             if controller === shown {
@@ -338,11 +345,15 @@ extension UINavigationController {
         nav.displayed = shown
         // It was told that it would leave, and stays.
         shown.state.changesParent = false
-        shown.beginAppearance(true)
+        if isSeen { shown.beginAppearance(true) }
         install(shown)
-        shown.endAppearance(true)
-        delegate?.navigationController?(self, willShow: shown, animated: true)
-        delegate?.navigationController?(self, didShow: shown, animated: true)
+        if isSeen {
+            shown.endAppearance(true)
+            delegate?.navigationController?(self, willShow: shown, animated: true)
+            delegate?.navigationController?(self, didShow: shown, animated: true)
+        } else {
+            shown.endDisappearance(true)
+        }
         for controller in joined {
             controller.willMove(toParent: nil)
             leave(controller)
