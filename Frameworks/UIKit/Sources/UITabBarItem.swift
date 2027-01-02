@@ -10,6 +10,9 @@ extension UITabBarItem {
     @nonobjc final var standard: UITabBarAppearance?
     @nonobjc final var scrollEdge: UITabBarAppearance?
 
+    /// The system item it was made as, by number.
+    @nonobjc final var systemNumber: Int?
+
     /// An item with nothing in it.
     @objc override init() { super.init() }
 
@@ -38,9 +41,8 @@ extension UITabBarItem {
     /// A system item with its title, and a tag.
     @objc(initWithTabBarSystemItem:tag:) convenience init(tabBarSystemItem systemItem: UITabBarItem.SystemItem, tag: Int) {
         self.init()
-        let titles = ["More", "Favorites", "Featured", "Top Rated", "Recents", "Contacts", "History", "Bookmarks",
-                      "Search", "Downloads", "Most Recent", "Most Viewed"]
-        if titles.indices.contains(systemItem.rawValue) { title = titles[systemItem.rawValue] }
+        systemNumber = systemItem.rawValue
+        title = systemTitle
         self.tag = tag
     }
 
