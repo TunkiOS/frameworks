@@ -281,7 +281,64 @@ static void runScript(void *context) {
     }
 }
 
+// A program with items of its own: it asks for a customization area of a size when it is first offered one,
+// takes what the dialog then offers, and at the start adds an item list to the area.
+static int customizeHeard, customizeCalls, customWidth, customHeight, customRight;
+static int16_t customOffered[4][4], customAtStart[4], customBox[4];
+static uint16_t customFirst;
+static int16_t customCountBefore, customCountAfter;
+
+static void customEvents(int32_t message, NavCBRec *record, void *data) {
+    if (message == 1) {
+        if (customizeCalls < 4) memcpy(customOffered[customizeCalls], record->customRect, sizeof record->customRect);
+        customizeCalls++;
+        if (record->customRect[2] == 0 && record->customRect[3] == 0 && customWidth > 0) {
+            record->customRect[2] = record->customRect[0] + customHeight;
+            record->customRect[3] = record->customRect[1] + customWidth;
+        }
+    } else if (message == 2) {
+        void *(*dialogOf)(void *) = find("GetDialogFromWindow");
+        int16_t (*countItems)(void *) = find("CountDITL");
+        void (*getItem)(void *, int16_t, int16_t *, void **, int16_t *) = find("GetDialogItem");
+        void **(*newHandle)(long) = find("NewHandle");
+        void (*disposeHandle)(void **) = find("DisposeHandle");
+        // A 'DITL' of one check box, "Keep", four down from the area's top left.
+        static const uint8_t list[] = { 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 24, 0, 120, 5, 4, 'K', 'e', 'e', 'p' };
+        memcpy(customAtStart, record->customRect, sizeof customAtStart);
+        if (dialogOf == NULL || countItems == NULL || getItem == NULL || newHandle == NULL || disposeHandle == NULL) return;
+        void *dialog = dialogOf(record->window), **items = newHandle(sizeof list), *control = NULL;
+        int16_t type = -1;
+        if (dialog == NULL || items == NULL) return;
+        memcpy(*items, list, sizeof list);
+        int steps[] = {
+            customControl(record->context, 20, &customFirst) == 0,
+            (customCountBefore = countItems(dialog)) > 0,
+            customControl(record->context, 19, items) == (customWidth > 0 ? 0 : messageFailed),
+            (customCountAfter = countItems(dialog)) > 0,
+            customControl(record->context, 19, NULL) == messageFailed,
+            customControl(record->context, 18, NULL) == messageFailed,
+            customControl(record->context, 18, &control) == (customWidth > 0 ? 0 : messageFailed),
+        };
+        customRight = 1;
+        for (unsigned step = 0; step < sizeof steps / sizeof steps[0]; step++) {
+            if (!steps[step] && customRight) printf("step %u of the customization area's control messages went wrong\n", step);
+            customRight = customRight && steps[step];
+        }
+        if (customCountAfter > customCountBefore) getItem(dialog, customCountAfter, &type, &control, customBox);
+        customRight = customRight && (customWidth > 0 ? (type & 0x7F) == 5 : 1);
+        disposeHandle(items);
+    } else if (message == 0) {
+        customControl(record->context, 15, NULL);
+    }
+    (void)data;
+}
+
 static void events(int32_t message, NavCBRec *record, void *data) {
+    if (message == 1) {
+        // kNavCBCustomize: this program has no items of its own, and leaves the rectangle as it is.
+        customizeHeard += record->customRect[2] == 0 && record->customRect[3] == 0 && record->window == NULL;
+        return;
+    }
     if (message == 0) {
         // An event, here an idle one: what the procedure asks of the dialog now is done.
         idleCount++;
@@ -828,6 +885,46 @@ int main(int argc, char **argv) {
     disposeReply(&reply);
     script = 0;
     heardCount = 0;
+
+    // kNavCBCustomize: every file dialog with an event procedure asked it for a customization area before it
+    // was shown, and one that left the rectangle alone was asked once a run.
+    check(customizeHeard > 0, "kNavCBCustomize is heard before the window is up");
+    // A program that asks for 300 by 60 is offered that again, and leaves it. Its items go in the area: after
+    // the dialog's own, and as far from the area's top left as their list says.
+    customWidth = 300;
+    customHeight = 60;
+    customizeCalls = 0;
+    flushEvents(everyEvent, 0);
+    OSErr customized = getFile(&place, &reply, &options, customEvents, NULL, NULL, NULL, NULL);
+    int16_t *first = customOffered[0], *second = customOffered[1];
+    if (customized != userCanceled || customizeCalls != 2 || !customRight) {
+        printf("the customized dialog answered %d after %d offers, of %d %d %d %d and %d %d %d %d; items %d then %d, the first of its own %u\n",
+               customized, customizeCalls, first[0], first[1], first[2], first[3], second[0], second[1], second[2], second[3],
+               customCountBefore, customCountAfter, customFirst);
+    }
+    check(customized == userCanceled && customizeCalls == 2 && first[0] > 0 && first[1] > 0 && first[2] == 0 && first[3] == 0
+          && second[0] == first[0] && second[1] == first[1] && second[2] == first[0] + 60 && second[3] == first[1] + 300,
+          "kNavCBCustomize offers the program what it asked for");
+    check(memcmp(customAtStart, second, sizeof customAtStart) == 0, "the customization area is in the record at kNavCBStart");
+    check(customRight && customFirst == customCountBefore + 1 && customCountAfter == customCountBefore + 1
+          && customBox[0] == first[0] + 4 && customBox[1] == first[1] && customBox[2] == first[0] + 24 && customBox[3] == first[1] + 120,
+          "kNavCtlAddControlList and kNavCtlGetFirstControlID");
+    // What no screen has room for is cut down, and the program is offered that.
+    customWidth = 3000;
+    customHeight = 2000;
+    customizeCalls = 0;
+    flushEvents(everyEvent, 0);
+    customized = getFile(&place, &reply, &options, customEvents, NULL, NULL, NULL, NULL);
+    check(customized == userCanceled && customizeCalls == 2 && second[0] == first[0] && second[1] == first[1]
+          && second[2] > second[0] && second[2] < first[0] + 2000 && second[3] > second[1] && second[3] < first[1] + 3000
+          && memcmp(customAtStart, second, sizeof customAtStart) == 0, "a customization area too large for the screen is cut down");
+    // With no area, there is nowhere for a program's items.
+    customWidth = 0;
+    customizeCalls = 0;
+    flushEvents(everyEvent, 0);
+    customized = getFile(&place, &reply, &options, customEvents, NULL, NULL, NULL, NULL);
+    check(customized == userCanceled && customizeCalls == 1 && customRight && customCountAfter == customCountBefore
+          && customAtStart[2] == 0 && customAtStart[3] == 0, "a dialog with no customization area takes no items");
     if (makeString != NULL && release != NULL && stringBytes != NULL) {
         void *first = makeString(NULL, "delta.txt", 0x08000100), *second = makeString(NULL, "epsilon", 0x08000100), *saving = NULL;
         char name[64] = "";
