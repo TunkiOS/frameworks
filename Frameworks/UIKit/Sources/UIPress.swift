@@ -63,10 +63,15 @@ extension UIKey {
     @objc public override var hash: Int { keyValues.keyCode }
 
     /// The key's values, in the system's form (observed on Mac Catalyst 27.0
-    /// with a key read from an archive, pinned by runNewValueTests). There,
-    /// describing an empty key raises an exception; here it does not.
+    /// with a key read from an archive, pinned by runNewValueTests).
+    ///
+    /// QUIRK: a key without text cannot be described: it raises an invalid argument exception. Observed on Mac Catalyst 27.0,
+    /// pinned by runEmptyKeyTests.
     @objc public override var description: String {
-        "<UIKey: \(Unmanaged.passUnretained(self).toOpaque()): characters=\(keyValues.characters ?? "(null)"), unmodified=\(keyValues.charactersIgnoringModifiers ?? "(null)"), keyCode=\(keyValues.keyCode), modifierFlags=\(keyValues.modifierFlags)>"
+        if keyValues.characters == nil || keyValues.charactersIgnoringModifiers == nil {
+            NSException(name: .invalidArgumentException, reason: "a key without text has no description", userInfo: nil).raise()
+        }
+        return "<UIKey: \(Unmanaged.passUnretained(self).toOpaque()): characters=\(keyValues.characters ?? "(null)"), unmodified=\(keyValues.charactersIgnoringModifiers ?? "(null)"), keyCode=\(keyValues.keyCode), modifierFlags=\(keyValues.modifierFlags)>"
     }
 }
 
