@@ -178,15 +178,137 @@ private final class SlidingPage: UIViewController {
     nav.view.setNeedsLayout()
     window.layoutIfNeeded()
     wait()
-    check(bar.frame.height == row && bar.layer.animation(forKey: "bounds") == nil, "a small title's bar: \(bar.frame)")
+    check(bar.frame.height == row && bar.layer.animation(forKey: "bounds.size") == nil, "a small title's bar: \(bar.frame)")
     nav.pushViewController(large, animated: true)
     finishChanges()
-    check(bar.frame.height > row && bar.layer.animation(forKey: "bounds") != nil, "grows during a push: \(bar.frame)")
+    check(bar.frame.height > row && bar.layer.animation(forKey: "bounds.size") != nil, "grows during a push: \(bar.frame)")
     wait()
     _ = nav.popViewController(animated: true)
     finishChanges()
-    check(bar.frame.height == row && bar.layer.animation(forKey: "bounds") != nil, "and shrinks during a pop: \(bar.frame)")
+    check(bar.frame.height == row && bar.layer.animation(forKey: "bounds.size") != nil, "and shrinks during a pop: \(bar.frame)")
     wait()
+}
+
+/// The heights the bar shows while a push or a pop changes it: this implementation's, as the system's bar has its new height at
+/// once on Mac Catalyst 27.0.
+@MainActor func runBarResizeTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 600)), a = SlidingPage("a"), large = SlidingPage("large"), nav = UINavigationController(rootViewController: a), bar = nav.navigationBar
+    bar.prefersLargeTitles = true
+    a.navigationItem.largeTitleDisplayMode = .never
+    large.navigationItem.largeTitleDisplayMode = .always
+    window.rootViewController = nav
+    window.makeKeyAndVisible()
+    finishChanges()
+    defer { window.isHidden = true }
+    /// Lays a change out and watches the bar until that is over.
+    func watch(_ name: String, _ change: () -> Void, layOut: () -> Void = {}) {
+        let old = bar.frame.height
+        change()
+        layOut()
+        window.layoutIfNeeded()
+        var heights: [CGFloat] = [], keys: Set<String> = []
+        let end = Date(timeIntervalSinceNow: 0.6)
+        while Date() < end {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            heights.append(bar.layer.presentation()?.bounds.height ?? -1)
+            keys.formUnion(bar.layer.animationKeys() ?? [])
+        }
+        let new = bar.frame.height, low = min(old, new), high = max(old, new)
+        check(old != new && heights.allSatisfy { $0 > low - 0.5 && $0 < high + 0.5 } && heights.contains { $0 > low + 1 && $0 < high - 1 } && heights.last == new,
+              "\(name): the bar goes from \(old) to \(new) and no further: \(heights)")
+        check(keys.contains("bounds.size") && !keys.contains { $0.contains("-2") }, "\(name): with one animation: \(keys.sorted())")
+    }
+    watch("a push") { nav.pushViewController(large, animated: true) }
+    watch("a pop") { nav.popViewController(animated: true) }
+    watch("a new stack") { nav.setViewControllers([a, large], animated: true) }
+    watch("a pop in a block", { nav.popViewController(animated: true) }) { UIView.animate(withDuration: 0.5) { window.layoutIfNeeded() } }
+}
+
+/// Runs for as long as a block around it has it run.
+private final class BlockFade: NSObject, UIViewControllerAnimatedTransitioning, UINavigationControllerDelegate {
+    var inherited: TimeInterval = -1, made: TimeInterval = -1
+    func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 0.2 }
+    func animateTransition(using context: any UIViewControllerContextTransitioning) {
+        guard let view = context.view(forKey: .to) else { return }
+        inherited = UIView.inheritedAnimationDuration
+        context.containerView.addSubview(view)
+        UIView.performWithoutAnimation { view.alpha = 0 }
+        UIView.animate(withDuration: 0.2, animations: { view.alpha = 1 }, completion: { _ in context.completeTransition(!context.transitionWasCancelled) })
+        made = view.layer.animation(forKey: "opacity")?.duration ?? -1
+    }
+    func navigationController(_ navigationController: UINavigationController, animationControllerFor operation: UINavigationController.Operation,
+                              from fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? { self }
+}
+
+/// Changes of a stack that are laid out inside an animation block of the program. "(system)" marks what was observed on Mac
+/// Catalyst 27.0.
+@MainActor func runSlideInBlockTests() {
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 600)), a = SlidingPage("a"), nav = UINavigationController(rootViewController: a)
+    window.rootViewController = nav
+    window.makeKeyAndVisible()
+    finishChanges()
+    defer { window.isHidden = true }
+    func place(_ page: UIViewController) -> CGFloat { page.view.layer.presentation()?.frame.minX ?? .nan }
+
+    /// Watches a slide from one page to the other.
+    func watch(_ name: String, from: UIViewController, to: UIViewController, pops: Bool, _ layOut: () -> Void) {
+        layOut()
+        // What a block animated before may still be there.
+        let layer = from.view.layer, moves = (layer.animationKeys() ?? []).filter { $0.hasPrefix("position") }.compactMap { layer.animation(forKey: $0)?.duration }
+        check(nav.transitionCoordinator != nil && moves.contains(0.35), "\(name): it slides for its own time, as the system's does: \(moves)")
+        var places: [(from: CGFloat, to: CGFloat)] = []
+        let end = Date(timeIntervalSinceNow: 0.6)
+        while Date() < end, nav.transitionCoordinator != nil {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            if nav.transitionCoordinator != nil { places.append((place(from), place(to))) }
+        }
+        let first = places.first ?? (.nan, .nan), side: CGFloat = pops ? 1 : -1
+        check(places.contains { abs($0.to) > (pops ? 20 : 80) } && places.allSatisfy { $0.to * side < 1 && abs($0.to) < (pops ? 91 : 301) && $0.from * side > -1 },
+              "\(name): the new page comes from its side (system): \(first) \(places.map(\.to))")
+        check(zip(places, places.dropFirst()).allSatisfy { abs($1.to) < abs($0.to) + 0.5 && abs($1.from) > abs($0.from) - 0.5 }, "\(name): without turning back (system)")
+        check(nav.transitionCoordinator == nil && to.view.frame == nav.view.bounds, "\(name): and is there after it (system): \(to.view.frame)")
+        finishChanges(0.1)
+    }
+    for (name, seconds) in [("a long block", 1), ("a short block", 0.1)] as [(String, TimeInterval)] {
+        let b = SlidingPage("b")
+        nav.pushViewController(b, animated: true)
+        watch("a push in \(name)", from: a, to: b, pops: false) { UIView.animate(withDuration: seconds) { window.layoutIfNeeded() } }
+        // The page that comes back is where the push left it.
+        nav.popViewController(animated: true)
+        watch("a pop in \(name)", from: b, to: a, pops: true) { UIView.animate(withDuration: seconds) { window.layoutIfNeeded() } }
+    }
+    let c = SlidingPage("c")
+    nav.pushViewController(c, animated: true)
+    watch("a push in a spring", from: a, to: c, pops: false) {
+        UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 0.5, initialSpringVelocity: 0, options: [], animations: { window.layoutIfNeeded() }, completion: nil)
+    }
+
+    // An animator of the delegate takes the block's time.
+    let fade = BlockFade()
+    nav.delegate = fade
+    nav.popViewController(animated: true)
+    UIView.animate(withDuration: 0.5) { window.layoutIfNeeded() }
+    check(fade.inherited == 0.5 && fade.made == 0.5, "the delegate's animator runs in the block (system): \(fade.inherited) \(fade.made)")
+    finishChanges(0.7)
+    nav.delegate = nil
+    check(nav.transitionCoordinator == nil && a.view.frame == nav.view.bounds, "and ends")
+
+    // A sheet that animates its changes lays out the stack in it.
+    let root = SlidingPage("root"), under = SlidingPage("under"), over = SlidingPage("over"), inner = UINavigationController(rootViewController: under)
+    window.rootViewController = root
+    finishChanges()
+    guard let sheet = inner.sheetPresentationController else { return check(false, "a sheet") }
+    sheet.detents = [.medium(), .large()]
+    root.present(inner, animated: false)
+    finishChanges(0.1)
+    inner.pushViewController(over, animated: true)
+    sheet.animateChanges { sheet.selectedDetentIdentifier = .large }
+    var places: [CGFloat] = []
+    for _ in 0..<20 { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01)); places.append(over.viewIfLoaded.map { _ in place(over) } ?? .nan) }
+    check(places.contains { $0 > 80 }, "a push slides as its sheet grows (system): \(places)")
+    finishChanges(0.5)
+    root.dismiss(animated: false)
+    finishChanges()
 }
 
 /// Columns, sidebars and searches that move, and are where they belong at once.
