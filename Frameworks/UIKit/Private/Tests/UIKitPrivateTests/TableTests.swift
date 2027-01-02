@@ -95,6 +95,50 @@ import Testing
         #expect(layout.floatingHeaderRect(in: 0, visibleTop: 180).minY == 154)
     }
 
+    /// Sections of 4 rows with a header of 40 and a footer of 30 points, in a view 200 points high with 10 covered at the top.
+    @Test func scrollingLeavesRoomForHeaders() {
+        func offsets(_ style: TableStyle, _ row: RowPath) -> [CGFloat] {
+            let layout = TableLayout(width: 300, sections: Array(repeating: .init(headerHeight: 40, rowHeights: [50, 50, 50, 50], footerHeight: 30), count: 3))
+            return [TableScrollPosition.top, .middle, .bottom, .none].map {
+                layout.offset(toShow: row, position: $0, current: 300, viewHeight: 200, insetTop: 10, insetBottom: 0, style: style)
+            }
+        }
+        // The second section begins at 270: its rows are at 310, 360, 410 and 460.
+        #expect(offsets(.plain, RowPath(section: 1, row: 1)) == [310, 280, 240, 300])
+        #expect(offsets(.plain, RowPath(section: 1, row: 0)) == [260, 230, 190, 260])
+        #expect(offsets(.grouped, RowPath(section: 1, row: 0)) == [260, 230, 160, 260])
+        #expect(offsets(.grouped, RowPath(section: 1, row: 1)) == [350, 280, 210, 300])
+        #expect(offsets(.grouped, RowPath(section: 1, row: 3)) == [450, 380, 340, 340])
+        #expect(offsets(.plain, RowPath(section: 1, row: 3)) == [410, 380, 340, 340])
+    }
+
+    /// The space a grouped table has of its own at its two ends, and a plain one above headers.
+    @Test func groupedTableEnds() {
+        func layout(_ style: TableStyle, header: CGFloat = 0, footer: CGFloat = 0, hasHeader: Bool = false) -> [CGFloat] {
+            let layout = TableLayout.styled(style, width: 300, sections: [.init(hasHeader: hasHeader, rowHeights: [50])], tableHeaderHeight: header, tableFooterHeight: footer)
+            return [layout.rect(forRow: RowPath(section: 0, row: 0)).minY, layout.tableFooterRect.minY, layout.contentHeight]
+        }
+        #expect(layout(.grouped) == [35, 85, 105])
+        #expect(layout(.grouped, header: 30) == [30, 80, 100])
+        #expect(layout(.grouped, footer: 25) == [35, 85, 110])
+        #expect(layout(.grouped, header: 30, footer: 25) == [30, 80, 105])
+        #expect(layout(.grouped, hasHeader: true) == [0, 50, 70])
+        #expect(layout(.plain) == [0, 50, 50])
+        #expect(layout(.plain, hasHeader: true) == [22, 72, 72])
+    }
+
+    @Test func groupedHeaderPadding() {
+        func tops(_ padding: CGFloat?, hasHeader: Bool = true) -> [CGFloat] {
+            let section = TableLayout.Section(headerHeight: 33, hasHeader: hasHeader, rowHeights: [50], footerHeight: 17.5)
+            let layout = TableLayout.styled(.grouped, width: 400, sections: [section, section], headerTopPadding: padding)
+            return [0, 1].map { layout.rect(forRow: RowPath(section: $0, row: 0)).minY } + [layout.contentHeight]
+        }
+        #expect(tops(nil) == [33, 133.5, 221])
+        #expect(tops(5) == [38, 143.5, 231])
+        #expect(tops(30) == [63, 193.5, 281])
+        #expect(tops(30, hasHeader: false) == [33, 133.5, 221])
+    }
+
     @Test func scrollingToARow() {
         let rows = TableLayout.Section(rowHeights: Array(repeating: 44, count: 100))
         let layout = TableLayout(width: 320, sections: [rows])
