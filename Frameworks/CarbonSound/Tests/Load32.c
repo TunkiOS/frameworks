@@ -254,6 +254,40 @@ static void soundPreferences(void) {
     disposeHandle(read);
 }
 
+// The calls to sound components, of which there are none.
+static void soundComponents(void) {
+    OSErr (*openMixer)(void *, long, void **) = find("OpenMixerSoundComponent"), (*closeMixer)(void *) = find("CloseMixerSoundComponent");
+    long (*initOutput)(void *, long) = find("SoundComponentInitOutputDevice");
+    long (*setSource)(void *, void *, void *) = find("SoundComponentSetSource"), (*getSource)(void *, void *, void **) = find("SoundComponentGetSource");
+    long (*getSourceData)(void *, void **) = find("SoundComponentGetSourceData"), (*setOutput)(void *, void *, void **) = find("SoundComponentSetOutput");
+    long (*addSource)(void *, void **) = find("SoundComponentAddSource"), (*removeSource)(void *, void *) = find("SoundComponentRemoveSource");
+    long (*getInfo)(void *, void *, uint32_t, void *) = find("SoundComponentGetInfo"), (*setInfo)(void *, void *, uint32_t, void *) = find("SoundComponentSetInfo");
+    long (*startSource)(void *, short, void **) = find("SoundComponentStartSource"), (*stopSource)(void *, short, void **) = find("SoundComponentStopSource");
+    long (*pauseSource)(void *, short, void **) = find("SoundComponentPauseSource");
+    long (*playBuffer)(void *, void *, void *, long) = find("SoundComponentPlaySourceBuffer");
+    if (failures) return;
+
+    const long badInstance = (long)(int32_t)0x80008001;
+    long thing = 7;
+    void *given = &thing, *sources[1] = { &thing };
+    check(openMixer(&thing, 0, &given) == -3000 && given == NULL && openMixer(&thing, 0, NULL) == -3000 && closeMixer(&thing) == -3000
+          && closeMixer(NULL) == -3000, "OpenMixerSoundComponent, CloseMixerSoundComponent");
+    check(initOutput(&thing, 0) == badInstance && setSource(&thing, &thing, &thing) == badInstance && removeSource(&thing, &thing) == badInstance,
+          "SoundComponentInitOutputDevice and the like");
+    given = &thing;
+    check(getSource(&thing, &thing, &given) == badInstance && given == NULL, "SoundComponentGetSource");
+    given = &thing;
+    check(getSourceData(&thing, &given) == badInstance && given == NULL, "SoundComponentGetSourceData");
+    given = &thing;
+    check(setOutput(&thing, &thing, &given) == badInstance && given == NULL, "SoundComponentSetOutput");
+    given = &thing;
+    check(addSource(&thing, &given) == badInstance && given == NULL && addSource(NULL, NULL) == badInstance, "SoundComponentAddSource");
+    check(getInfo(&thing, &thing, 'srat', &thing) == badInstance && thing == 7 && setInfo(&thing, &thing, 'srat', &thing) == badInstance,
+          "SoundComponentGetInfo, SoundComponentSetInfo");
+    check(startSource(&thing, 1, sources) == badInstance && stopSource(&thing, 1, sources) == badInstance
+          && pauseSource(&thing, 1, sources) == badInstance && playBuffer(&thing, &thing, &thing, 0) == badInstance, "a component's sources");
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
     // The Preferences folder is in the home folder: a new one, so that nothing of the user's is touched.
@@ -374,6 +408,7 @@ int main(int argc, char **argv) {
     soundInput();
     soundHeaders();
     soundPreferences();
+    soundComponents();
 
     if (failures) return 1;
     printf("the Sound Manager loads and answers\n");
