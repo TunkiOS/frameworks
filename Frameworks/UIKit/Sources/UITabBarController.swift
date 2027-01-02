@@ -402,12 +402,22 @@ extension UITabBarController {
         let old = record.list ?? []
         let leaving = old.filter { controller in !wanted.contains { $0 === controller } }
         if let more = record.more, leaving.contains(where: { $0.parent === more }) { unstackMore() }
-        for controller in leaving { controller.willMove(toParent: nil) }
         record.list = wanted
         let listed = record.showsMoreList
         for controller in wanted where !old.contains(where: { $0 === controller }) {
             addChild(controller)
             controller.didMove(toParent: self)
+        }
+        // QUIRK: a tab that another takes the place of is no child any more without a word, and only one past the end of the
+        // new list hears that it moves; observed on Mac Catalyst 27.0, pinned by runDeferredChangeTests.
+        for (index, controller) in old.enumerated() where leaving.contains(where: { $0 === controller }) {
+            if index < wanted.count {
+                state.children.removeAll { $0 === controller }
+                controller.state.parent = nil
+            } else {
+                controller.willMove(toParent: nil)
+                controller.removeFromParent()
+            }
         }
         if let kept, let index = wanted.firstIndex(where: { $0 === kept }) ?? keptIndex(kept) {
             record.index = index
@@ -423,12 +433,9 @@ extension UITabBarController {
         syncTabBar(animated: animated)
         updateDisplay(animated: animated, animator: target(for: record.index).flatMap(animator(to:)), from: record.index)
         record.sidebarView?.reload()
-        for controller in leaving {
-            if record.displayed === controller {
-                controller.viewIfLoaded?.removeFromSuperview()
-                record.displayed = nil
-            }
-            controller.removeFromParent()
+        for controller in leaving where record.displayed === controller {
+            controller.viewIfLoaded?.removeFromSuperview()
+            record.displayed = nil
         }
     }
 
