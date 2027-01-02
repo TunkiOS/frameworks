@@ -1,6 +1,7 @@
 // Opens the 32-bit Linux CommonPanels as a loader would, by its path, and
 // calls the color picker and the Fonts panel, neither of which is there to
-// show: a color is never chosen, and the panel is never visible.
+// show: a color is never chosen, and the panel is never visible. Then the
+// font collections, which are kept.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -53,6 +54,96 @@ static void changed(long userData, void *newColor) {
     changedColor = newColor;
 }
 static Boolean handled(void *event) { return event != NULL; }
+
+// The font collections: named lists of font descriptors, none to start with.
+static void fontCollections(void) {
+    void *(*copyNames)(void) = find("FCCopyCollectionNames"), *(*copyDescriptors)(void *) = find("FCCopyFontDescriptorsInCollection");
+    int32_t (*addCollection)(void *, uint32_t) = find("FCAddCollection"), (*removeCollection)(void *) = find("FCRemoveCollection");
+    int32_t (*addDescriptor)(void *, void *) = find("FCAddFontDescriptorToCollection");
+    int32_t (*removeDescriptor)(void *, void *) = find("FCRemoveFontDescriptorFromCollection");
+    void *(*withAttributes)(void *) = find("FCFontDescriptorCreateWithFontAttributes"), *(*withName)(void *, float) = find("FCFontDescriptorCreateWithName");
+    void **nameKey = find("kFCFontNameAttribute"), **sizeKey = find("kFCFontSizeAttribute"), **familyKey = find("kFCFontFamilyAttribute");
+    void **faceKey = find("kFCFontFaceAttribute"), **visibleKey = find("kFCFontVisibleNameAttribute"), **colorKey = find("kFCFontCGColorAttribute");
+    // Core Foundation's, which the library brings with it.
+    void *(*makeString)(void *, const char *, uint32_t) = find("CFStringCreateWithCString");
+    long (*arrayCount)(void *) = find("CFArrayGetCount");
+    void *(*arrayValue)(void *, long) = find("CFArrayGetValueAtIndex");
+    unsigned char (*equal)(void *, void *) = find("CFEqual");
+    void (*releaseObject)(void *) = find("CFRelease");
+    void *(*makeNumber)(void *, long, const void *) = find("CFNumberCreate");
+    void *(*makeDictionary)(void *, const void **, const void **, long, const void *, const void *) = find("CFDictionaryCreate");
+    void *keyCallBacks = find("kCFTypeDictionaryKeyCallBacks"), *valueCallBacks = find("kCFTypeDictionaryValueCallBacks");
+    if (failures) return;
+
+    const uint32_t ascii = 0x0600;
+    void *project = makeString(NULL, "Project", ascii), *favorites = makeString(NULL, "Favorites", ascii), *other = makeString(NULL, "Other", ascii);
+    void *helveticaName = makeString(NULL, "Helvetica", ascii), *nameText = makeString(NULL, "NSFontNameAttribute", ascii);
+    check(*nameKey != NULL && equal(*nameKey, nameText) && *sizeKey != NULL && *familyKey != NULL && *faceKey != NULL && *visibleKey != NULL
+          && *colorKey != NULL && !equal(*sizeKey, *nameKey), "the font attributes' keys");
+
+    void *names = copyNames();
+    check(names != NULL && arrayCount(names) == 0, "FCCopyCollectionNames with no collections");
+    if (names) releaseObject(names);
+    check(copyDescriptors(project) == NULL && copyDescriptors(NULL) == NULL, "FCCopyFontDescriptorsInCollection with no collection");
+
+    check(addCollection(project, 0) == 0 && addCollection(favorites, 0) == 0 && addCollection(project, 0) == -48 && addCollection(NULL, 0) == -50,
+          "FCAddCollection");
+    names = copyNames();
+    check(names != NULL && arrayCount(names) == 2 && equal(arrayValue(names, 0), project) && equal(arrayValue(names, 1), favorites),
+          "FCCopyCollectionNames");
+    if (names) releaseObject(names);
+
+    // A descriptor of a name and a size, and the same font from a dictionary.
+    double twelve = 12, eighteen = 18;
+    void *twelvePoints = makeNumber(NULL, 13, &twelve), *eighteenPoints = makeNumber(NULL, 13, &eighteen);   // kCFNumberDoubleType
+    const void *keys[2] = { *nameKey, *sizeKey }, *same[2] = { helveticaName, twelvePoints }, *larger[2] = { helveticaName, eighteenPoints };
+    void *sameAttributes = makeDictionary(NULL, keys, same, 2, keyCallBacks, valueCallBacks);
+    void *largerAttributes = makeDictionary(NULL, keys, larger, 2, keyCallBacks, valueCallBacks);
+    void *emptyAttributes = makeDictionary(NULL, NULL, NULL, 0, keyCallBacks, valueCallBacks);
+    void *named = withName(helveticaName, 12), *described = withAttributes(sameAttributes), *large = withAttributes(largerAttributes);
+    check(named != NULL && described != NULL && large != NULL, "FCFontDescriptorCreateWithName, FCFontDescriptorCreateWithFontAttributes");
+    check(withName(NULL, 12) == NULL && withAttributes(NULL) == NULL && withAttributes(emptyAttributes) == NULL && withAttributes(project) == NULL,
+          "a font descriptor of nothing");
+    if (failures) return;
+
+    check(addDescriptor(named, project) == 0 && addDescriptor(large, project) == 0 && addDescriptor(described, project) == 0
+          && addDescriptor(named, other) == -43 && addDescriptor(NULL, project) == -50 && addDescriptor(named, NULL) == -50
+          && addDescriptor(project, project) == -50, "FCAddFontDescriptorToCollection");
+    void *held = copyDescriptors(project), *none = copyDescriptors(favorites);
+    check(held != NULL && arrayCount(held) == 2 && arrayValue(held, 0) == named && arrayValue(held, 1) == large,
+          "FCCopyFontDescriptorsInCollection");
+    check(none != NULL && arrayCount(none) == 0, "FCCopyFontDescriptorsInCollection of an empty collection");
+    if (held) releaseObject(held);
+    if (none) releaseObject(none);
+
+    // The descriptor from the dictionary describes the one that was added by name.
+    check(removeDescriptor(described, project) == 0 && removeDescriptor(described, project) == -43 && removeDescriptor(large, favorites) == -43
+          && removeDescriptor(large, other) == -43 && removeDescriptor(NULL, project) == -50, "FCRemoveFontDescriptorFromCollection");
+    held = copyDescriptors(project);
+    check(held != NULL && arrayCount(held) == 1 && arrayValue(held, 0) == large, "a collection after a descriptor is removed");
+    if (held) releaseObject(held);
+
+    check(removeCollection(project) == 0 && removeCollection(project) == -43 && removeCollection(NULL) == -50 && copyDescriptors(project) == NULL,
+          "FCRemoveCollection");
+    names = copyNames();
+    check(names != NULL && arrayCount(names) == 1 && equal(arrayValue(names, 0), favorites), "the collections after one is removed");
+    if (names) releaseObject(names);
+    check(removeCollection(favorites) == 0, "FCRemoveCollection of the last collection");
+
+    releaseObject(named);
+    releaseObject(described);
+    releaseObject(large);
+    releaseObject(sameAttributes);
+    releaseObject(largerAttributes);
+    releaseObject(emptyAttributes);
+    releaseObject(twelvePoints);
+    releaseObject(eighteenPoints);
+    releaseObject(nameText);
+    releaseObject(helveticaName);
+    releaseObject(other);
+    releaseObject(favorites);
+    releaseObject(project);
+}
 
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
@@ -113,7 +204,9 @@ int main(int argc, char **argv) {
     disposeNChanged(nUPP);
     disposeEvent(eventUPP);
 
+    fontCollections();
+
     if (failures) return 1;
-    printf("CommonPanels: the color picker and the Fonts panel passed\n");
+    printf("CommonPanels: the color picker, the Fonts panel and the font collections passed\n");
     return 0;
 }

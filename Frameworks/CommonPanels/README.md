@@ -31,7 +31,24 @@ These answers are our own choice for a machine with no panels. Whether the
 system's `PickColor` gives `userCanceledErr` or `noErr` for a cancelled
 dialog isn't documented; both are covered by `newColorChosen`.
 
-Not written: the font collection calls (`FC…`), the display calibrator, and
+`FontCollections.swift` has the font collections of `FontPanel.h`: the eight
+`FC…` calls, over Graphite's `FontCollections`, and `FontPanelKeys.c` the six
+`kFCFont…` keys of a font descriptor's attributes. A descriptor is an object
+of Foundation's, so `CFRetain`, `CFRelease` and arrays count its references.
+Our own choices, `FontPanel.h` saying only that a failing call answers an
+error code:
+
+- The collections last as long as the program and start empty: a Mac keeps
+  them as files of the user's, in a form that isn't documented.
+- `dupFNErr` for a collection name that is taken, `fnfErr` for a collection
+  or descriptor that isn't there, `paramErr` for a missing argument.
+- A collection holds a font once: a descriptor of the same name, family,
+  face, visible name and size as one it has is not added again, and removes
+  that one. The color is kept with the descriptor but doesn't tell two apart.
+- The array of a collection's descriptors has the descriptors that were
+  added, not copies.
+
+Not written: the display calibrator, and
 the Network Services Location dialog of the old `NSL.h`. The color
 conversions of `ColorPicker.h` (`RGB2HSV` and the rest) are in the shared
 Graphite library.
