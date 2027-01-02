@@ -14,11 +14,11 @@ final class PresentationChange {
     /// How long a presentation or dismissal without an animator takes.
     static let duration: TimeInterval = 0.4
 
-    /// What the change does next, unless something does it earlier, and the number of steps there were.
-    private var step: (() -> Void)?
-    private var steps = 0
-    /// The animator's context, while one has the change.
-    weak var running: TransitionContext?
+    /// What the change does next, unless something does it earlier, in order, and the number of steps there were.
+    private var steps: [(number: Int, work: () -> Void)] = []
+    private var count = 0
+    /// The animators' contexts, while they have the change.
+    private var running: [TransitionContext] = []
 
     /// Runs work now, or once no presentation or dismissal goes on.
     static func whenFree(_ work: @escaping () -> Void) {
@@ -36,17 +36,17 @@ final class PresentationChange {
 
     /// Has the change go on with a step: at once, as the next pass of the run loop starts, or after some time.
     func begin(now: Bool, _ work: @escaping () -> Void) {
-        plan(work)
-        guard !now else { return go() }
-        let number = steps
-        ChangeTurn.begin { if self.steps == number { self.go() } }
+        let number = plan(work)
+        guard !now else { return go(number) }
+        ChangeTurn.begin { self.go(number) }
     }
     func end(after seconds: TimeInterval, _ work: @escaping () -> Void) {
-        plan(work)
-        let number = steps
-        guard seconds > 0 else { return ChangeTurn.end { if self.steps == number { self.go() } } }
-        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { if self.steps == number { self.go() } }
+        let number = plan(work)
+        guard seconds > 0 else { return ChangeTurn.end { self.go(number) } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { self.go(number) }
     }
+    /// Takes note that an animator has the change, or part of it.
+    func run(_ context: TransitionContext) { running.append(context) }
 
     /// Ends the change, and starts what waited for that.
     func finish() {
@@ -58,20 +58,21 @@ final class PresentationChange {
     /// Takes every step that is left at once.
     static func hurry() {
         while let change = current {
-            if change.step != nil { change.go() } else if let running = change.running { running.completeTransition(true) } else { return }
+            change.running.removeAll(where: \.completed)
+            if let next = change.steps.first { change.go(next.number) } else if let running = change.running.first { running.completeTransition(true) } else { return }
         }
     }
 
-    private func plan(_ work: @escaping () -> Void) {
-        step = work
-        steps += 1
+    private func plan(_ work: @escaping () -> Void) -> Int {
+        count += 1
+        steps.append((count, work))
+        return count
     }
 
-    private func go() {
-        let work = step
-        step = nil
-        steps += 1
-        work?()
+    /// Takes a step, unless it was taken.
+    private func go(_ number: Int) {
+        guard let index = steps.firstIndex(where: { $0.number == number }) else { return }
+        steps.remove(at: index).work()
     }
 }
 
@@ -109,6 +110,7 @@ extension UIViewController {
         }
         state.presented = incoming
         incoming.state.presenting = self
+        incoming.state.presentedFrom = source
         incoming.state.beingPresented = true
         presentation.activate(showing: incoming, from: self)
         (coordinator.to, coordinator.style, coordinator.presentation) = (incoming, presentation.presentationStyle, presentation)
@@ -187,6 +189,7 @@ extension UIViewController {
     @nonobjc private func forget(_ gone: UIViewController) {
         if state.presented === gone { state.presented = nil }
         gone.state.presenting = nil
+        gone.state.presentedFrom = nil
         gone.state.coversPresenter = false
         gone.state.beingDismissed = false
     }
@@ -204,24 +207,27 @@ extension UIViewController {
     /// Starts to dismiss the controller this one presented, with all that is over it. An animator of the program may take
     /// its time, or give up, and then all is as before.
     ///
-    /// QUIRK: all that go begin to, the topmost first, before any is gone, in the one transition of the topmost. The presenter
-    /// has appeared before the other has disappeared, and a cancelled dismissal has the one that was to return disappear and
-    /// the other one appear. Observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests and
+    /// QUIRK: each that goes does so with its own animator, or as the system has it, all at the same time; they begin in
+    /// order, the topmost first, and each is gone when its own animation is over. The completion comes with the lowest one.
+    /// The presenter has appeared before the other has disappeared, and a cancelled dismissal has the one that was to return
+    /// disappear and the other one appear. Observed on Mac Catalyst 27.0, pinned by runDeferredPresentationTests and
     /// runDismissalAnimatorTests.
     @nonobjc func startDismissing(_ animated: Bool, _ completion: (() -> Void)?) {
         guard let first = state.presented, !first.state.beingDismissed else { completion?(); return }
         var chain = [first]
         while let next = chain.last?.state.presented { chain.append(next) }
         /// Each that goes, the topmost first, with the one that presented it.
-        let pairs = Array(zip(chain, [self] + chain).reversed()), top = pairs[0].0
+        let pairs = Array(zip(chain, [self] + chain).reversed())
         for (leaving, _) in pairs {
             leaving.presentationRecord.dismissal?(false)
             leaving.state.beingDismissed = true
         }
-        // Each is asked for, and the topmost one's goes.
-        let animators = pairs.map { animated ? $0.0.transitioningDelegate?.animationController?(forDismissed: $0.0) : nil }
-        let drives = animators[0].flatMap { top.transitioningDelegate?.interactionControllerForDismissal?(using: $0) }
-        UIPercentDrivenInteractiveTransition.awaitStart(drives)
+        let animators = pairs.map { leaving, _ in
+            let animator = animated ? leaving.transitioningDelegate?.animationController?(forDismissed: leaving) : nil
+            let drives = animator.flatMap { leaving.transitioningDelegate?.interactionControllerForDismissal?(using: $0) }
+            UIPercentDrivenInteractiveTransition.awaitStart(drives)
+            return (animator, drives)
+        }
         let coordinator = TransitionCoordinator(from: first, to: self, animated: animated, duration: PresentationChange.duration)
         coordinator.isPresentation = true
         coordinator.style = first.ownActivePresentation?.presentationStyle ?? .none
@@ -229,46 +235,49 @@ extension UIViewController {
         coordinator.begin()
         let change = PresentationChange.start()
         change.begin(now: TransitionCoordinator.isContainerChanging(in: self)) { [self] in
-            var returned: UIViewController?
-            for (leaving, presenter) in pairs {
-                leaving.ownActivePresentation?.dismissalTransitionWillBegin()
-                if let one = returned { one.viewIfLoaded?.layoutIfNeeded(); one.announceReturn(animated); one.state.beingPresented = false }
-                returned = nil
+            var left = pairs.count
+            for (index, (leaving, presenter)) in pairs.enumerated() {
+                let presentation = leaving.ownActivePresentation, covers = leaving.state.coversPresenter
+                presentation?.dismissalTransitionWillBegin()
                 if leaving.isShown { leaving.beginDisappearance(animated) }
-                guard leaving.state.coversPresenter else { continue }
-                // QUIRK: one that goes as well says meanwhile that it is being presented; observed on Mac Catalyst 27.0,
-                // pinned by runDeferredPresentationTests.
-                presenter.state.beingPresented = presenter !== self
-                presenter.state.returns = true
-                presenter.beginAppearance(animated)
-                presenter.state.returns = false
-                presenter.returnToWindow()
-                returned = presenter
-            }
-            top.runDismissalTransition(to: self, animated: animated, animators[0], drives, change) {
-                if let returned {
-                    returned.viewIfLoaded?.layoutIfNeeded()
-                    returned.announceReturn(animated)
+                if covers {
+                    // QUIRK: one that goes as well says meanwhile that it is being presented; observed on Mac Catalyst 27.0,
+                    // pinned by runDeferredPresentationTests.
+                    presenter.state.beingPresented = presenter !== self
+                    presenter.state.returns = true
+                    presenter.beginAppearance(animated)
+                    presenter.returnToWindow()
+                    presenter.state.returns = false
                 }
-                coordinator.runAlongside()
-            } ended: { completed in
-                if completed {
-                    for (leaving, presenter) in pairs {
-                        let presentation = leaving.ownActivePresentation
+                // QUIRK: a sheet under the topmost controller has disappeared without animation; observed on Mac Catalyst 27.0,
+                // pinned by runDeferredPresentationTests.
+                let fades = animated && (index == 0 || !(presentation is UISheetPresentationController))
+                leaving.runDismissalTransition(to: presenter, animated: animated, animators[index].0, animators[index].1, change) {
+                    if covers {
+                        presenter.viewIfLoaded?.layoutIfNeeded()
+                        presenter.announceReturn(animated)
+                        presenter.state.beingPresented = false
+                    }
+                    if presenter === self { coordinator.runAlongside() }
+                } ended: { completed in
+                    if completed {
                         presentation?.dismissalTransitionDidEnd(true)
-                        if leaving.state.coversPresenter { presenter.settleAppearance(animated) }
-                        leaving.settleAppearance(animated && leaving === top)
+                        if covers { presenter.settleAppearance(animated) }
+                        leaving.settleAppearance(fades)
                         leaving.state.view?.removeFromSuperview()
                         leaving.leavePresentation()
                         presenter.forget(leaving)
                         leaving.presentationRecord.dismissal?(true)
+                    } else {
+                        presenter.keep(leaving, animated)
                     }
-                } else {
-                    for (leaving, presenter) in pairs { presenter.keep(leaving, animated) }
+                    left -= 1
+                    if presenter === self {
+                        completion?()
+                        coordinator.end()
+                    }
+                    if left == 0 { change.finish() }
                 }
-                completion?()
-                coordinator.end()
-                change.finish()
             }
         }
     }
