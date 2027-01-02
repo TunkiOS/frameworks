@@ -235,8 +235,8 @@ func runTableSelectionTests() {
     table.allowsSelection = true
     table.selectRow(at: ip(0, 0), animated: false, scrollPosition: .none)
     table.allowsMultipleSelection = false
-    // tableMultipleSelectionOff: the row selected last is kept.
-    check(paths(table.indexPathsForSelectedRows) == [[0, 0]], "turning multiple selection off keeps the latest")
+    // Turning selection off turned multiple selection off too, so that only the row selected since is there.
+    check(paths(table.indexPathsForSelectedRows) == [[0, 0]], "only the row selected since")
     table.deselectRow(at: ip(0, 0), animated: false)
     check(table.indexPathsForSelectedRows == nil, "deselect")
     table.selectRow(at: ip(0, 1), animated: false, scrollPosition: .none)
