@@ -18,6 +18,7 @@ for loaders that run 32-bit Mac programs there.
   - `Status.swift`: the error numbers.
 - `Sources/Objects.swift`: the objects that references point to. `Sources/Settings.swift`,
   `Sources/PageFormats.swift`, `Sources/Sessions.swift` and `Sources/Printers.swift` have the C functions.
+- `Legacy.swift` in the private module: what the calls of the first Mac OS X releases need.
 - `Sources/DocumentFile.swift`: the PDF file a document is drawn into, through Core Graphics where there is a Swift
   interface to it.
 
@@ -50,9 +51,23 @@ for loaders that run 32-bit Mac programs there.
 against it under qemu. References are objects of Foundation's there too, counted with `PMRetain` and `PMRelease`, and
 the strings, arrays, data and URLs that calls take and give are Core Foundation's. What differs:
 
-- It has the functions above, 86 of which the 32-bit `PMCore.h` of Mac OS X 10.3 declares. The other 76 of that
-  header aren't written yet: the calls that go without a session between `PMBegin` and `PMEnd`, the ones that take
-  handles and old print records, PostScript, and a few older names of calls that are here.
+- It has the functions above, 86 of which the 32-bit `PMCore.h` of Mac OS X 10.3 declares, and the other 76 of that
+  header in `Sources/Legacy32.swift`, over `Legacy.swift` of the private module:
+  - The calls that go without a session use the one `PMBegin` makes until `PMEnd`. Outside the two they answer
+    `kPMOutOfScope`; a second `PMBegin` keeps the first session.
+  - `PMFlattenPageFormat`, `PMFlattenPrintSettings` and their opposites keep the property list in a handle of the
+    Memory Manager's, which is why the library links CarbonCore.
+  - A job's name as a Pascal string keeps ASCII's characters; any other is a question mark.
+  - `PMSetPhysicalPaperSize`, `PMSetUnadjustedPaperRect` and `PMSetAdjustedPageRect` put the format on a paper of the
+    program's own with that size, and the margins the format had where the call gives none.
+  - The calls for a page's ColorSync matching, a color profile, the color mode and an idle procedure do nothing, as
+    nothing draws with QuickDraw here.
+  - Not written: print records of the classic Printing Manager and its `PrGeneral` (`kPMNotImplemented`), PostScript
+    in a page and any document format but PDF (`kPMNotImplemented`), and a printing context's QuickDraw port.
+  - Later systems no longer have these calls to compare with, so where the documentation names no result these are
+    our own choices: the results above, `kPMInvalidPrinter` for a printer by name, a caller-owned array from
+    `PMSessionGetDocumentFormatSupported`, the key print settings keep a program's own data under
+    (`com.apple.print.PrintSettingsTicket.` and the code), and `PMGetColorMode` leaving its answer untouched.
 - No document goes to a PDF file yet: one with a file as its destination fails with `kPMNotImplemented`, which the
   session then holds.
 - Compressed data (`kPMDataFormatXMLCompressed`) is neither made nor read yet, and fails with `kPMGeneralError`.
