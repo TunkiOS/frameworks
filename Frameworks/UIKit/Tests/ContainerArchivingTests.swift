@@ -373,6 +373,7 @@ private func runWindowAndConfigurationArchiveTests() {
         guard let window = UIWindow(coder: ArchiveTable(table)) else { return nil }
         guard window.isHidden == hidden, controller.events.isEmpty, !controller.isViewLoaded else { return nil }
         show(window)
+        finishChanges()
         return (window, controller)
     }
     let shows: [(String, Bool, (UIWindow) -> Void)] = [
