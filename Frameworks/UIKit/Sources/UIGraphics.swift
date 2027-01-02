@@ -64,6 +64,7 @@ enum GraphicsContexts {
         }
         context.translateBy(x: 0, y: CGFloat(height))
         context.scaleBy(x: scale, y: -scale)
+        ContextBase.settle(context)
         stack.scales[ObjectIdentifier(context)] = scale
         return context
     }
