@@ -365,9 +365,9 @@ Records are emitted with the packing their 32-bit layout needs.
 
 Placeholders:
 
-- 86 functions declared in the current SDK: those returning `OSStatus`
+- 4 functions declared in the current SDK: those returning `OSStatus`
   or `OSErr` return `unimpErr`, the others stop the program.
-- 702 functions the current SDK no longer declares: `void Name(void)`
+- 695 functions the current SDK no longer declares: `void Name(void)`
   bodies that stop the program, until their declarations are known.
 - 45 declared data symbols, zero-initialised: their values cannot be read
   from today's 64-bit library, which does not export them. The 18 undeclared
@@ -729,8 +729,17 @@ NULL. `HIMenuSetSelection` and `CancelMenuTracking` do work on an open menu.
 object and a 64-bit identifier as one Core Foundation object, equal to another
 of the same two, which gives them back. An element names its object and
 doesn't keep it alive, which is ours. No program watches the interface here,
-so `AXNotificationHIObjectNotify` tells no one. The elements of a data
-browser's items aren't made.
+so `AXNotificationHIObjectNotify` tells no one. For the same reason what
+`HIObjectSetAuxiliaryAccessibilityAttribute` and
+`HIObjectOverrideAccessibilityContainment` are given is kept with the
+object, retained until it is replaced or the object goes, and read by no
+one: an object here has no default handling of the accessibility events.
+`AXUIElementCreateWithDataBrowserAndItemInfo` makes the element of a part
+of a data browser, and `AXUIElementGetDataBrowserItemInfo` reads the part
+back in either version of the record. Which identifier a part has is ours:
+its place in the order the parts were first asked for. A part described
+without a row and a column has them as zero, and the browser isn't asked
+whether it has such an item.
 The theme's sound calls succeed and are silent.
 
 `Sources/ApplicationState32.swift` keeps the menus of the Dock's tiles, though

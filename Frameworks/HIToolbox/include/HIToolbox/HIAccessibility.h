@@ -94,6 +94,17 @@ extern void AXUIElementGetIdentifier(AXUIElementRef inUIElement, UInt64 *outIden
 /// Tells whoever watches the interface that something happened to the accessible object that an object and an
 /// identifier name.
 extern void AXNotificationHIObjectNotify(CFStringRef inNotification, HIObjectRef inHIObject, UInt64 inIdentifier);
+
+/// Keeps a value for a named attribute of the accessible object that an object and an identifier name, zero
+/// for the object as a whole, in place of any it had; NULL takes the attribute away. The name and the value
+/// are retained. paramErr for what isn't an object.
+extern OSStatus HIObjectSetAuxiliaryAccessibilityAttribute(HIObjectRef inHIObject, UInt64 inIdentifier, CFStringRef inAttributeName,
+                                                           CFTypeRef inAttributeData);
+
+/// Has an object give these elements as its accessibility parent, window and top-level element; NULL for one
+/// goes back to the object's own. The caller still releases the elements. paramErr for what isn't an object.
+extern OSStatus HIObjectOverrideAccessibilityContainment(HIObjectRef inHIObject, AXUIElementRef inDesiredParent, AXUIElementRef inDesiredWindow,
+                                                         AXUIElementRef inDesiredTopLevelUIElement);
 #endif /* !__LP64__ */
 
 #ifdef __cplusplus

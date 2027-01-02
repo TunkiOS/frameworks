@@ -1460,6 +1460,21 @@ static Boolean fruitName(short item, ScriptCode *script, StringPtr *name, void *
     *name = names[item];
     return true;
 }
+// An object that counts itself when it goes: an array of one value, which it lets go of then.
+static int markedGone;
+static void CountMarkedGone(CFAllocatorRef allocator, const void *value) { (void)allocator; (void)value; markedGone++; }
+static CFTypeRef MarkedObject(void) {
+    static const CFArrayCallBacks counting = { 0, NULL, CountMarkedGone, NULL, NULL };
+    const void *value = &markedGone;
+    return CFArrayCreate(NULL, &value, 1, &counting);
+}
+// One step of what is held for an object: 0 if it went right, and 1, said aloud, if not.
+static int HeldStep(int step, int right) {
+    if (right) return 0;
+    printf("HIObjectSetAuxiliaryAccessibilityAttribute: step %d went wrong, with %d objects gone\n", step, markedGone);
+    return 1;
+}
+
 int main(int argc, char **argv) {
     (void)argc;
     int failures = 0;
@@ -6421,6 +6436,49 @@ int main(int argc, char **argv) {
             printf("CreateDataBrowserControl: %d, kind %x\n", (int)made, (unsigned)browserKind.kind);
             failures++;
         }
+        {
+            // The elements of a data browser's parts: two of the same part are equal, and a part is read back
+            // from its element in either version of the record.
+            DataBrowserAccessibilityItemInfo row = { .version = 0 }, cell = { .version = 1 }, back = { .version = 9 }, wide = { .version = 9 };
+            DataBrowserAccessibilityItemInfo unknown = { .version = 2 };
+            row.u.v0.item = 7;
+            cell.u.v1.container = 3;
+            cell.u.v1.item = 7;
+            cell.u.v1.columnProperty = 'name';
+            cell.u.v1.propertyPart = kDataBrowserPropertyEnclosingPart;
+            cell.u.v1.rowIndex = 4;
+            cell.u.v1.columnIndex = 1;
+            AXUIElementRef rowElement = AXUIElementCreateWithDataBrowserAndItemInfo(browser, &row);
+            AXUIElementRef rowAgain = AXUIElementCreateWithDataBrowserAndItemInfo(browser, &row);
+            AXUIElementRef cellElement = AXUIElementCreateWithDataBrowserAndItemInfo(browser, &cell);
+            AXUIElementRef whole = AXUIElementCreateWithHIObjectAndIdentifier((HIObjectRef)browser, 0);
+            AXUIElementRef stray = AXUIElementCreateWithHIObjectAndIdentifier((HIObjectRef)browser, 0x7FFFFFFF);
+            AXUIElementRef elsewhere = AXUIElementCreateWithHIObjectAndIdentifier((HIObjectRef)browserWindow, 1);
+            OSStatus rowRead = rowElement ? AXUIElementGetDataBrowserItemInfo(rowElement, browser, 1, &wide) : -1;
+            OSStatus cellRead = cellElement ? AXUIElementGetDataBrowserItemInfo(cellElement, browser, 0, &back) : -1;
+            if (rowElement == NULL || rowAgain == NULL || cellElement == NULL || !CFEqual(rowElement, rowAgain) || CFEqual(rowElement, cellElement)
+                || AXUIElementGetHIObject(rowElement) != (HIObjectRef)browser
+                || AXUIElementCreateWithDataBrowserAndItemInfo(NULL, &row) != NULL
+                || AXUIElementCreateWithDataBrowserAndItemInfo(browser, NULL) != NULL
+                || AXUIElementCreateWithDataBrowserAndItemInfo(browser, &unknown) != NULL
+                || rowRead != noError || wide.version != 1 || wide.u.v1.item != 7 || wide.u.v1.container != 0
+                || wide.u.v1.columnProperty != 0 || wide.u.v1.rowIndex != 0 || wide.u.v1.columnIndex != 0
+                || cellRead != noError || back.version != 0 || back.u.v0.container != 3 || back.u.v0.item != 7
+                || back.u.v0.columnProperty != 'name' || back.u.v0.propertyPart != kDataBrowserPropertyEnclosingPart
+                || AXUIElementGetDataBrowserItemInfo(cellElement, browser, 1, &wide) != noError || wide.u.v1.rowIndex != 4
+                || wide.u.v1.columnIndex != 1
+                || AXUIElementGetDataBrowserItemInfo(whole, browser, 0, &back) != errDataBrowserItemNotFound
+                || AXUIElementGetDataBrowserItemInfo(stray, browser, 0, &back) != errDataBrowserItemNotFound
+                || AXUIElementGetDataBrowserItemInfo(elsewhere, browser, 0, &back) != parameterError
+                || AXUIElementGetDataBrowserItemInfo(NULL, browser, 0, &back) != parameterError
+                || AXUIElementGetDataBrowserItemInfo(rowElement, browser, 2, &back) != parameterError
+                || AXUIElementGetDataBrowserItemInfo(rowElement, browser, 0, NULL) != parameterError) {
+                printf("AXUIElementCreateWithDataBrowserAndItemInfo: row %d, cell %d\n", (int)rowRead, (int)cellRead);
+                failures++;
+            }
+            const void *elements[] = { rowElement, rowAgain, cellElement, whole, stray, elsewhere };
+            for (int index = 0; index < 6; index++) if (elements[index]) CFRelease(elements[index]);
+        }
 
         callbacks.version = kDataBrowserLatestCallbacks;
         readBack.version = kDataBrowserLatestCallbacks;
@@ -7530,12 +7588,45 @@ int main(int argc, char **argv) {
             printf("HIObjectSetAccessibilityIgnored: wrong\n");
             failures++;
         }
+        // What a program says of an object's accessibility is held for it: a value for each identifier and
+        // name, in place of the one before, and what stands in for its parent, window and top-level element.
+        // Each object here counts itself when it goes.
+        markedGone = 0;
+        CFStringRef describedName = CFStringCreateWithCString(NULL, "AXDescription", kCFStringEncodingUTF8);
+        CFTypeRef value = MarkedObject(), laterValue = MarkedObject();
+        AXUIElementRef standIn = (AXUIElementRef)MarkedObject(), standInLater = (AXUIElementRef)MarkedObject();
+        failures += HeldStep(0, HIObjectSetAuxiliaryAccessibilityAttribute(one, 0, describedName, value) == noError);
+        failures += HeldStep(1, HIObjectSetAuxiliaryAccessibilityAttribute(one, 7, describedName, value) == noError);
+        CFRelease(value);
+        failures += HeldStep(2, markedGone == 0);
+        failures += HeldStep(3, HIObjectSetAuxiliaryAccessibilityAttribute(one, 0, describedName, value) == noError && markedGone == 0);
+        failures += HeldStep(4, HIObjectSetAuxiliaryAccessibilityAttribute(one, 7, describedName, NULL) == noError && markedGone == 0);
+        failures += HeldStep(5, HIObjectSetAuxiliaryAccessibilityAttribute(one, 7, describedName, NULL) == noError && markedGone == 0);
+        failures += HeldStep(6, HIObjectSetAuxiliaryAccessibilityAttribute(one, 0, describedName, laterValue) == noError && markedGone == 1);
+        CFRelease(laterValue);
+        failures += HeldStep(7, markedGone == 1);
+        failures += HeldStep(8, HIObjectOverrideAccessibilityContainment(one, standIn, NULL, standIn) == noError);
+        CFRelease(standIn);
+        failures += HeldStep(9, markedGone == 1);
+        failures += HeldStep(10, HIObjectOverrideAccessibilityContainment(one, standIn, NULL, NULL) == noError && markedGone == 1);
+        failures += HeldStep(11, HIObjectOverrideAccessibilityContainment(one, NULL, standInLater, NULL) == noError && markedGone == 2);
+        CFRelease(standInLater);
+        failures += HeldStep(12, markedGone == 2);
+        failures += HeldStep(13, HIObjectSetAuxiliaryAccessibilityAttribute(NULL, 0, describedName, describedName) == parameterError);
+        failures += HeldStep(14, HIObjectSetAuxiliaryAccessibilityAttribute(one, 0, NULL, describedName) == parameterError);
+        failures += HeldStep(15, HIObjectOverrideAccessibilityContainment(NULL, NULL, NULL, NULL) == parameterError);
+        CFRelease(describedName);
         if (customNow) CFRelease(customNow);
         if (customBack) CFRelease(customBack);
         CFRelease(custom);
         if (archivedData) CFRelease(archivedData);
         HIObjectRef all[] = { one, two, ignored, oneBack, twoBack };
         for (int index = 0; index < 5; index++) if (all[index]) CFRelease(all[index]);
+        // What was held for the first object went with it.
+        if (markedGone != 4) {
+            printf("HIObjectSetAuxiliaryAccessibilityAttribute: %d of 4 objects went, the last two with their holder\n", markedGone);
+            failures++;
+        }
         // Nothing kept any of them.
         OSStatus gone = HIObjectUnregisterClass(archivedClassRef);
         if (gone != noError) {
