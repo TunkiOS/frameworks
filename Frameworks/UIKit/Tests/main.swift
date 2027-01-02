@@ -387,6 +387,39 @@ MainActor.assumeIsolated { runLargeTitleShiftTests() }
 MainActor.assumeIsolated { runSplitCollapseTests() }
 MainActor.assumeIsolated { runCompactSearchTests() }
 MainActor.assumeIsolated { runMoreListOrderTests() }
+MainActor.assumeIsolated { runReadableGuideTests() }
+MainActor.assumeIsolated { runTableReadableWidthTests() }
+MainActor.assumeIsolated { runTableSafeAreaTests() }
+MainActor.assumeIsolated { runHeaderSafeAreaTests() }
+MainActor.assumeIsolated { runTableScrollPlaceTests() }
+MainActor.assumeIsolated { runTableUpdatePlaceTests() }
+MainActor.assumeIsolated { runTableEndTests() }
+MainActor.assumeIsolated { runFillerRowTests() }
+MainActor.assumeIsolated { runControllerTableTests() }
+MainActor.assumeIsolated { runListSelectionTests() }
+MainActor.assumeIsolated { runInsertedTextTests() }
+MainActor.assumeIsolated { runIndentedCellTests() }
+MainActor.assumeIsolated { runHeaderPaddingTests() }
+MainActor.assumeIsolated { runCellReadBackTests() }
+MainActor.assumeIsolated { runGuideTests() }
+MainActor.assumeIsolated { runListMarginTests() }
+MainActor.assumeIsolated { runCollectionScrollPlaceTests() }
+MainActor.assumeIsolated { runCollectionUpdatePlaceTests() }
+MainActor.assumeIsolated { runContentInsetsReferenceTests() }
+MainActor.assumeIsolated { runSectionScrollingTests() }
+MainActor.assumeIsolated { runSectionDragTests() }
+MainActor.assumeIsolated { runSectionLayoutChangeTests() }
+MainActor.assumeIsolated { runLayoutStopTests() }
+MainActor.assumeIsolated { runAutoresizedPixelTests() }
+MainActor.assumeIsolated { runTurnedResizeTests() }
+MainActor.assumeIsolated { runStackRoomTests() }
+MainActor.assumeIsolated { runScrollableAxisTests() }
+MainActor.assumeIsolated { runWrappedTextLayoutTests() }
+MainActor.assumeIsolated { runImageGlyphTests() }
+MainActor.assumeIsolated { runStepperRepeatTests() }
+MainActor.assumeIsolated { runPageControlDragTests() }
+MainActor.assumeIsolated { runInputSuggestionTests() }
+MainActor.assumeIsolated { runSectionScrollToTests() }
 // Every test above runs over one UIKit. The one below runs last, because it loads the system's Link
 // Presentation, which needs a UIKit of its own: add tests above this line.
 runLoadedImageTests("after the tests")
