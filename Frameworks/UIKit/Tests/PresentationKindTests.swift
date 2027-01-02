@@ -7,9 +7,9 @@ import UIKit
 // left out, as Swift cannot catch them.
 
 final class PercentAnimator: NSObject, UIViewControllerAnimatedTransitioning {
-    var animated = 0
+    var animated = 0, context: (any UIViewControllerContextTransitioning)?
     func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 0.5 }
-    func animateTransition(using transitionContext: any UIViewControllerContextTransitioning) { animated += 1 }
+    func animateTransition(using transitionContext: any UIViewControllerContextTransitioning) { animated += 1; context = transitionContext }
 }
 
 final class PercentTransitioning: NSObject, UIViewControllerTransitioningDelegate {
@@ -178,18 +178,22 @@ func runPresentationKindTests() {
     let root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     let driven = UIViewController()
     let transitioning = PercentTransitioning()
     driven.modalPresentationStyle = .custom
     driven.transitioningDelegate = transitioning
     root.present(driven, animated: true)
+    finishChanges()
     check(transitioning.animator.animated == 1 && transitioning.interaction.duration == 0.5,
           "an interaction controller runs the animator's animations")
     transitioning.interaction.update(0.25)
     check(transitioning.interaction.percentComplete == 0.25, "and follows the percentage")
     transitioning.interaction.finish()
     check(transitioning.interaction.percentComplete == 1, "finishing takes it to the end")
+    transitioning.animator.context?.completeTransition(true)
     root.dismiss(animated: false)
+    finishChanges()
 
     check(UIPopoverBackgroundView.wantsDefaultContentAppearance, "a popover background wants the default content look")
 
@@ -199,9 +203,11 @@ func runPresentationKindTests() {
           "an old popover starts hidden with its content")
     check(old.backgroundColor == nil && old.layoutMargins == .zero && old.backgroundViewClass == nil, "it has the default look")
     old.present(from: CGRect(x: 1, y: 2, width: 3, height: 4), in: root.view, permittedArrowDirections: .up, animated: false)
+    finishChanges()
     check(old.isVisible && content.popoverPresentationController?.sourceRect == CGRect(x: 1, y: 2, width: 3, height: 4)
           && content.popoverPresentationController?.permittedArrowDirections == .up, "presenting it is a popover presentation")
     old.dismiss(animated: false)
+    finishChanges()
     check(!old.isVisible, "dismissing it hides it")
 
     let segue = UIStoryboardPopoverSegue(identifier: "p", source: root, destination: content)
@@ -229,14 +235,18 @@ func runLegacyAlertTests() {
     let root = UIViewController()
     window.rootViewController = root
     window.makeKeyAndVisible()
+    finishChanges()
     let listener = LegacyAlertListener()
     alert.delegate = listener
     alert.title = "T"
     alert.show()
+    finishChanges(0.6)
+    finishChanges()
     check(alert.isVisible && root.presentedViewController is UIAlertController, "showing presents an alert controller")
     let shown = root.presentedViewController as? UIAlertController
     check(shown?.title == "T" && shown?.actions.map { $0.title ?? "" } == ["One", "Two"], "with the alert's title and buttons")
     alert.dismiss(withClickedButtonIndex: 1, animated: false)
+    finishChanges()
     check(!alert.isVisible && root.presentedViewController == nil, "dismissing takes it away")
     check(listener.heard == ["willPresent", "didPresent", "willDismiss 1", "didDismiss 1"], "the delegate hears it all, in order")
 
@@ -249,10 +259,13 @@ func runLegacyAlertTests() {
     sheet.cancelButtonIndex = 1
     sheet.delegate = listener
     sheet.show(in: root.view)
+    finishChanges(0.6)
+    finishChanges()
     let sheetShown = root.presentedViewController as? UIAlertController
     check(sheet.isVisible && sheetShown?.preferredStyle == .actionSheet
           && sheetShown?.actions.map(\.style) == [.destructive, .cancel], "a sheet is shown as an action sheet")
     sheet.dismiss(withClickedButtonIndex: 0, animated: false)
+    finishChanges()
     check(!sheet.isVisible && listener.heard.last == "sheet 0", "dismissing tells the delegate")
     window.isHidden = true
 }
