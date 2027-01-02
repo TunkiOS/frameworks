@@ -413,10 +413,12 @@ extension UIView {
     @objc func updateConstraintsIfNeeded() {
         for subview in subviews { subview.updateConstraintsIfNeeded() }
         guard layoutRecord.needsUpdateConstraints else { return }
-        if let controller = record.owner as? UIViewController {
-            controller.updateViewConstraints()
-        } else {
-            updateConstraints()
+        TraitReads.run(.constraints, for: self) {
+            if let controller = record.owner as? UIViewController {
+                controller.updateViewConstraints()
+            } else {
+                updateConstraints()
+            }
         }
         layoutRecord.needsUpdateConstraints = false
     }
