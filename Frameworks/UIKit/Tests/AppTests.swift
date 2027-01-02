@@ -160,7 +160,7 @@ func runAppTests() {
     check(UIFont.boldSystemFont(ofSize: 17).fontName == ".SFUI-Bold" && UIFont.italicSystemFont(ofSize: 17).fontName == ".SFUI-RegularItalic", "bold and italic system fonts")
     check(UIFont.systemFont(ofSize: 12, weight: .light).fontName == ".SFUI-Light" && UIFont.systemFont(ofSize: 12, weight: .black).fontName == ".SFUI-Black", "system fonts by weight")
     check(UIFont.systemFont(ofSize: 12, weight: .ultraLight).fontName == ".SFUI-Ultralight" && UIFont.systemFont(ofSize: 12, weight: .semibold).fontName == ".SFUI-Semibold", "the weight constants map to their names")
-    check(UIFont.monospacedSystemFont(ofSize: 12, weight: .regular).fontName == ".SFNSMono-Regular", "monospaced system font")
+    check(UIFont.monospacedSystemFont(ofSize: 12, weight: .regular).fontName == ".AppleSystemUIFontMonospaced-Regular", "monospaced system font")
     check(font.ascender > 0 && font.descender < 0 && font.lineHeight == font.ascender.rounded() + (-font.descender).rounded(), "line height is the rise and the fall, each a whole point")
     check(font.capHeight < font.ascender && font.xHeight < font.capHeight, "letter heights are ordered")
     check(UIFont.systemFont(ofSize: 34).ascender == 2 * UIFont.systemFont(ofSize: 17).ascender, "metrics scale with size")
