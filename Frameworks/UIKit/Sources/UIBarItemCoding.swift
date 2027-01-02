@@ -22,14 +22,15 @@ extension UIBarItem {
     /// Writes the values that differ from a new item's.
     @objc(encodeWithCoder:) func encode(with coder: NSCoder) {
         coder.encode(isEnabled, forKey: Keys.enabled)
-        if let title { coder.encode(title, forKey: Keys.title) }
+        let tab = self as? UITabBarItem
+        if let title, title != tab?.systemTitle { coder.encode(title, forKey: Keys.title) }
         if tag != 0 { coder.encode(tag, forKey: Keys.tag) }
         if insetsDiffer(imageInsets, .zero) { coder.encode(imageInsets, forKey: Keys.imageInsets) }
         if insetsDiffer(landscapeImagePhoneInsets, .zero) {
             coder.encode(landscapeImagePhoneInsets, forKey: Keys.landscapeImagePhoneInsets)
         }
         if let button = self as? UIBarButtonItem { button.encodeButton(with: coder) }
-        if let tab = self as? UITabBarItem { tab.encodeTab(with: coder) }
+        tab?.encodeTab(with: coder)
     }
 }
 
@@ -87,7 +88,17 @@ extension UIBarButtonItem {
 }
 
 extension UITabBarItem {
+    /// The title of the system item it is.
+    @nonobjc final var systemTitle: String? {
+        let titles = ["More", "Favorites", "Featured", "Top Rated", "Recents", "Contacts", "History", "Bookmarks",
+                      "Search", "Downloads", "Most Recent", "Most Viewed"]
+        return systemNumber.flatMap { titles.indices.contains($0) ? titles[$0] : nil }
+    }
+
+    /// QUIRK: a system item writes its number in place of its title; observed on Mac Catalyst 27.0, pinned by
+    /// runGroupCustomizationTests.
     @nonobjc final func encodeTab(with coder: NSCoder) {
+        if let systemNumber { coder.encode(systemNumber, forKey: Keys.systemItem) }
         if let badgeValue { coder.encode(badgeValue, forKey: Keys.badgeValue) }
         if offsetsDiffer(titlePositionAdjustment, UIOffset()) {
             coder.encode(titlePositionAdjustment, forKey: Keys.titlePositionAdjustment)
@@ -96,6 +107,10 @@ extension UITabBarItem {
 
     /// Takes the values a tab bar item writes.
     @nonobjc final func readTabArchive(_ coder: NSCoder) {
+        if coder.containsValue(forKey: Keys.systemItem) {
+            systemNumber = coder.decodeInteger(forKey: Keys.systemItem)
+            title = title ?? systemTitle
+        }
         badgeValue = coder.decodeObject(of: NSString.self, forKey: Keys.badgeValue) as String?
         titlePositionAdjustment = coder.decodeUIOffset(forKey: Keys.titlePositionAdjustment)
     }
@@ -110,10 +125,11 @@ extension UIBarButtonItemGroup {
         if isHidden { coder.encode(true, forKey: Keys.groupHidden) }
         if let customizationIdentifier {
             coder.encode(customizationIdentifier, forKey: Keys.customizationIdentifier)
-            // QUIRK: a movable group writes disposition 1; observed on Mac
-            // Catalyst 27.0, pinned by `testBarItemArchiving`.
-            coder.encode(1, forKey: Keys.customizationDisposition)
         }
+        // QUIRK: a movable group writes 1, an optional one 2, and 3 where it is not there by default; observed on Mac
+        // Catalyst 27.0, pinned by `testBarItemArchiving` and runGroupCustomizationTests.
+        if customization != .fixed { coder.encode(customization.rawValue, forKey: Keys.customizationDisposition) }
+        if alwaysAvailable { coder.encode(true, forKey: Keys.showsInOverflow) }
     }
 }
 
@@ -125,6 +141,8 @@ extension UIBarButtonItemGroup {
         representativeItem = coder.decodeObject(of: UIBarButtonItem.self, forKey: Keys.representativeItem)
         isHidden = coder.decodeBool(forKey: Keys.groupHidden)
         customizationIdentifier = coder.decodeObject(of: NSString.self, forKey: Keys.customizationIdentifier) as String?
+        customization = BarGroupCustomization(rawValue: coder.decodeInteger(forKey: Keys.customizationDisposition)) ?? .fixed
+        alwaysAvailable = coder.decodeBool(forKey: Keys.showsInOverflow)
     }
 }
 
