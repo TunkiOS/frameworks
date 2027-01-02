@@ -19,7 +19,7 @@ extension UIPasteboard {
     /// Replaces the items with what the providers give, until the date.
     @objc(setItemProviders:localOnly:expirationDate:)
     func setItemProviders(_ itemProviders: [NSItemProvider], localOnly: Bool, expirationDate: Date?) {
-        write(itemProviders.map(PasteboardProviders.item(from:)))
+        write(items: itemProviders.map(PasteboardProviders.item(from:)))
         expire(at: expirationDate)
     }
 
@@ -37,7 +37,15 @@ extension UIPasteboard {
     /// Replaces the items with the objects, until the date.
     @objc(setObjects:localOnly:expirationDate:)
     func setObjects(_ objects: [any NSItemProviderWriting], localOnly: Bool, expirationDate: Date?) {
-        setItemProviders(objects.map { NSItemProvider(object: $0) }, localOnly: localOnly, expirationDate: expirationDate)
+        write(items: objects.map { object in
+            switch object {
+            case let text as NSString: PasteboardValues.item(text: text as String)
+            case let url as NSURL: PasteboardValues.item(url: url as URL)
+            case let image as UIImage: PasteboardValues.item(image: image)
+            default: PasteboardProviders.item(from: NSItemProvider(object: object))
+            }
+        })
+        expire(at: expirationDate)
     }
 
     /// The same: no clipboard history is kept here to hide the items from.
@@ -83,17 +91,7 @@ extension UIPasteboard {
     /// The text of each chosen item, or of every item; nil for an item with
     /// none. Indexes past the end are left out.
     @nonobjc func detectionTexts(_ itemSet: IndexSet?) -> [String?] {
-        let items = board.items
-        let chosen = itemSet.map { $0.filter { $0 < items.count } } ?? Array(items.indices)
-        return chosen.map { index in
-            let item = items[index]
-            for type in PasteboardTypes.strings + PasteboardTypes.urls {
-                if let value = item[type], let text = PasteboardValues.string(of: value) ?? PasteboardValues.url(of: value)?.absoluteString {
-                    return text
-                }
-            }
-            return nil
-        }
+        board.items(at: itemSet.map(Array.init)).map(PasteboardValues.string(in:))
     }
 
     /// Empties the pasteboard at the date, unless it has been written since.
@@ -109,10 +107,10 @@ extension UIPasteboard {
 /// Moving items between pasteboard dictionaries and item providers.
 enum PasteboardProviders {
     /// A provider offering the data of each of the item's types.
-    static func provider(for item: [String: Any]) -> NSItemProvider {
+    static func provider(for item: PasteboardItem) -> NSItemProvider {
         let provider = NSItemProvider()
-        for (type, value) in item.sorted(by: { $0.key < $1.key }) {
-            let data = PasteboardValues.data(of: value, as: type)
+        for type in item.types {
+            let data = PasteboardValues.data(in: item, as: type)
             provider.registerDataRepresentation(forTypeIdentifier: type, visibility: .all) { completion in
                 completion(data, nil)
                 return nil
@@ -123,7 +121,7 @@ enum PasteboardProviders {
 
     /// The item a provider gives: the data of each type it registers, read
     /// now. A type whose data does not come within a few seconds is left out.
-    static func item(from provider: NSItemProvider) -> [String: Any] {
+    static func item(from provider: NSItemProvider) -> PasteboardItem {
         var item: [String: Any] = [:]
         let lock = NSLock()
         for type in provider.registeredTypeIdentifiers {
@@ -140,7 +138,7 @@ enum PasteboardProviders {
         }
         lock.lock()
         defer { lock.unlock() }
-        return item
+        return PasteboardItem(item, order: provider.registeredTypeIdentifiers)
     }
 }
 
