@@ -3530,6 +3530,11 @@ int main(int argc, char **argv) {
             printf("HMInstallControlContentCallback: the procedure was not kept\n");
             failures++;
         }
+        // Balloon help resources never became help tags.
+        if (HMSetMenuHelpFromBalloonRsrc(NULL, 128) != -4 || HMSetDialogHelpFromBalloonRsrc(NULL, 128, 1) != -4) {
+            printf("HMSetMenuHelpFromBalloonRsrc and the like: balloon resources are taken\n");
+            failures++;
+        }
         if (!HMAreHelpTagsDisplayed() || HMSetHelpTagsDisplayed(false) != noError || HMAreHelpTagsDisplayed()
             || HMSetHelpTagsDisplayed(true) != noError || !HMAreHelpTagsDisplayed()
             || HMSetTagDelay(750) != noError || HMGetTagDelay(&delay) != noError || delay != 750
