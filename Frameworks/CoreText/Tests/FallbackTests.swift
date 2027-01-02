@@ -88,6 +88,30 @@ func checkSystemFallback() {
     check(isNear(CTLineGetTypographicBounds(line("骨骨", [kCTFontAttributeName: font("Helvetica", 20), kCTLanguageAttributeName: "zh-Hans"]), nil, nil, nil), 40))
 }
 
+/// The fonts of characters before a selector of pictures, which their own fonts have. Observed on macOS 27.0.1.
+func checkSelectorFonts() {
+    func fonts(_ text: String, _ font: CTFont) -> [String] {
+        (CTLineGetGlyphRuns(line(text, [kCTFontAttributeName: font])) as! [CTRun]).compactMap { run in
+            name(((CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont?))
+        }
+    }
+    let emoji = "AppleColorEmoji"
+    // What the font of pictures has is its own, and a letter is the first other font's.
+    for (text, expected) in [("1\u{FE0F}", [emoji]), ("\u{A9}\u{FE0F}", [emoji]), (" \u{FE0F}", [emoji]), ("#\u{FE0F}x", [emoji, "Helvetica"]), ("a\u{FE0F}", ["LucidaGrande"]),
+                             ("\u{3A9}\u{FE0F}", ["LucidaGrande"]), ("a\u{FE0F}b", ["LucidaGrande", "Helvetica"]), ("Z\u{FE0E}", ["Helvetica"]), ("a\u{FE00}b", ["Helvetica"])] {
+        check(fonts(text, font("Helvetica", 20)) == expected, "\(text.unicodeScalars.map { String($0.value, radix: 16) }): \(fonts(text, font("Helvetica", 20)))")
+    }
+    for (own, expected) in [("Helvetica-Bold", "LucidaGrande-Bold"), ("ArialMT", "Helvetica"), ("LucidaGrande", "Helvetica"), ("Menlo-Regular", "Monaco"), ("Monaco", "Menlo-Regular"),
+                            ("Courier", "Menlo-Regular"), ("Georgia", "TimesNewRomanPSMT"), ("Palatino-Roman", "TimesNewRomanPSMT"), ("HelveticaNeue", "Helvetica"),
+                            // These keep it.
+                            ("TimesNewRomanPSMT", "TimesNewRomanPSMT"), ("TimesNewRomanPS-BoldMT", "TimesNewRomanPS-BoldMT")] {
+        check(fonts("a\u{FE0F}", font(own, 20)) == [expected], "\(own): \(fonts("a\u{FE0F}", font(own, 20)))")
+        check(fonts("1\u{FE0F}", font(own, 20)) == [emoji], "\(own): \(fonts("1\u{FE0F}", font(own, 20)))")
+    }
+    let system = CTFontCreateUIFontForLanguage(.system, 20, nil)!
+    check(fonts("a\u{FE0F}", system) == [".SFNS-Regular"], "\(fonts("a\u{FE0F}", system))")
+}
+
 /// How the system's fonts differ from others of their families, by its word and not their files'.
 func checkTraitsOfSystemFonts() {
     let expected: [(String, UInt32, Double, Double)] = [("Times-Roman", 1, 0, 0), ("Didot", 3, 0, 0), ("Helvetica", 8, 0, 0), ("SnellRoundhand", 10, 0, 30.0 / 180), ("Symbol", 12, 0, 0),
