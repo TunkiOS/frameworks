@@ -85,9 +85,11 @@ final class NativeFontDescriptor: NSObject {
         return usages
     }()
 
-    static func attributes(of role: SystemRole, width: Double) -> [String: Any] {
-        var attributes: [String: Any] = [usage: usages.first { $0.role == role }!.usage], traits: [String: Any] = [:]
-        if role == .italic || role == .emphasizedItalic { traits[kCTFontSymbolicTrait as String] = FontTraits.italic }
+    /// - Parameter isCore: Whether the font is of the second family of the font of user interfaces, which has uses of its own.
+    static func attributes(of role: SystemRole, width: Double, isCore: Bool = false) -> [String: Any] {
+        let core = isCore ? role.coreEnd.map { coreUsage + $0 } : nil
+        var attributes: [String: Any] = [usage: core ?? usages.first { $0.role == role }!.usage], traits: [String: Any] = [:]
+        if core == nil, role == .italic || role == .emphasizedItalic { traits[kCTFontSymbolicTrait as String] = FontTraits.italic }
         if width != 0 { traits[kCTFontWidthTrait as String] = width }
         if !traits.isEmpty { attributes[kCTFontTraitsAttribute as String] = traits }
         return attributes
@@ -98,9 +100,23 @@ final class NativeFontDescriptor: NSObject {
         return usedRole
     }
 
+    /// What the uses of the second family of the font of user interfaces begin with, before what its fonts' names end with.
+    /// QUIRK: observed on macOS 27.0.1 in the attributes of the descriptors of 5 fonts and of their narrower ones; checkCoreFamily pins it.
+    static let coreUsage = "CTFontSystemUICore"
+
+    /// Whether it is of that second family, by its use, name or family.
+    var isCore: Bool {
+        if let usage = attributes[NativeFontDescriptor.usage] as? String { return usage.hasPrefix(NativeFontDescriptor.coreUsage) }
+        if let name = attributes[kCTFontNameAttribute as String] as? String { return name.hasPrefix(SystemRole.coreFamily) }
+        return attributes[kCTFontFamilyNameAttribute as String] as? String == SystemRole.coreFamily
+    }
+
     /// The role its use, name or family gives, whatever its traits are.
     var usedRole: SystemRole? {
-        if let usage = attributes[NativeFontDescriptor.usage] as? String { return NativeFontDescriptor.usages.first { $0.usage == usage }?.role }
+        if let usage = attributes[NativeFontDescriptor.usage] as? String {
+            if usage.hasPrefix(NativeFontDescriptor.coreUsage) { return SystemRole(coreEnd: String(usage.dropFirst(NativeFontDescriptor.coreUsage.count))) }
+            return NativeFontDescriptor.usages.first { $0.usage == usage }?.role
+        }
         if let name = attributes[kCTFontNameAttribute as String] as? String { return SystemRole(named: name) }
         if let family = attributes[kCTFontFamilyNameAttribute as String] as? String { return SystemRole(family: family) }
         return options.contains(.isInterface) && attributes[kCTFontTraitsAttribute as String] == nil ? .regular : nil
@@ -117,7 +133,8 @@ final class NativeFontDescriptor: NSObject {
     /// CTFontCreateWithFontDescriptor; checkSystemWeights pins it.
     func systemFont(size: Double) -> SizedFont? {
         if let styled { return styledFont(styled, size: size) }
-        guard let role = systemRole, let font = SizedFont(system: role, size: size, width: width ?? 0) else { return nil }
+        guard let role = systemRole, var font = SizedFont(system: role, size: size, width: width ?? 0) else { return nil }
+        font.isCore = isCore
         guard attributes[NativeFontDescriptor.usage] != nil || attributes[kCTFontNameAttribute as String] == nil, let weight else { return font }
         return font.weighing(weight) ?? font
     }
@@ -338,7 +355,7 @@ public func copyDescriptor(_ descriptor: OpaquePointer?, traits value: UInt32, _
     guard let descriptor = NativeFontDescriptor.of(descriptor), let own = NativeFont(descriptor)?.font, let font = own.changing(traits: value, mask: mask) else { return nil }
     // One at a place on its axes that is as asked already stays as it is.
     if descriptor.variations != nil, font.name == own.name { return retained(descriptor) }
-    if let role = font.systemRole { return retained(descriptor.adding(NativeFontDescriptor.attributes(of: role, width: font.systemWidth))) }
+    if let role = font.systemRole { return retained(descriptor.adding(NativeFontDescriptor.attributes(of: role, width: font.systemWidth, isCore: font.isOfCoreFamily))) }
     return retained(NativeFontDescriptor(descriptor.attributes.merging([kCTFontNameAttribute as String: font.name]) { $1 }, location: font.typeface.location))
 }
 
