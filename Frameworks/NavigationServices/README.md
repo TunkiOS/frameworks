@@ -96,6 +96,19 @@ too (`NavChooseObjectDialog`, `NavChooseVolumeDialog`,
     `kNavCtlIsPreviewShowing`, which is always false, and
     `kNavCtlSetActionState`, which keeps the default button from ending
     the dialog.
+  - A program's own items. Before a file dialog's window is made its
+    event procedure hears `kNavCBCustomize`, with the place of the
+    customization area in the record's `customRect`: it completes the
+    rectangle to ask for room, is offered what the dialog made of that,
+    which is less when the screen hasn't the room, and is asked again
+    until it leaves the rectangle as it is, as documented. The window
+    then has the area above its buttons, and every later record has it.
+    `kNavCtlAddControlList` adds a 'DITL' whose items are placed from
+    the area's top left, after the dialog's own;
+    `kNavCtlGetFirstControlID` gives the number of the first of them;
+    `kNavCtlAddControl` takes a control the program made in the window
+    itself. A press of the mouse in the area is passed on as
+    `kNavCBEvent`.
   - `NavDialogGetReply` gives a file dialog's selection as FSRefs. For a
     Save dialog that is the folder to save in, with the name as a CFString
     in the reply's `saveFileName`, as documented; the name is also what
@@ -169,6 +182,14 @@ These aren't confirmed against a Mac:
   action leaves the dialog up with the button still live; and that a
   message the dialog can't act on as it is answers
   `kNavCustomControlMessageFailedErr`.
+- Where the customization area is, at the left margin where the buttons
+  would be, the room kept around it, and that a program which never
+  leaves the rectangle alone is asked 16 times and no more. That an area
+  is as small as the program asks: the 400 by 40 a program may count on
+  isn't forced on one that asks for less. That `kNavCBAdjustRect` is
+  never sent, since the window can't be resized, and that the messages
+  that add items answer `kNavCustomControlMessageFailedErr` in a dialog
+  with no area.
 - `NavLibraryVersion`'s answer, 3.0, and `kWindowModalityAppModal` as the
   default modality.
 - The result codes for a dialog in the wrong state or of the wrong kind,
@@ -178,8 +199,9 @@ These aren't confirmed against a Mac:
 
 ## What is not
 
-Calling a program's preview procedure, and custom items in a file dialog.
-`NavCustomControl`'s messages that sort or scroll the list, eject a
-volume, add controls or pick a pop-up menu item answer
+Calling a program's preview procedure. A control added with
+`kNavCtlAddControl` is the program's to draw and track: the dialog does
+neither for it. `NavCustomControl`'s messages that sort or scroll the
+list, eject a volume or pick a pop-up menu item answer
 `kNavCustomControlMessageFailedErr`. Translation and stationery.
 Sheets: a dialog is always application-modal.

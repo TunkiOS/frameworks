@@ -21,7 +21,7 @@ private let messageFailed: Int32 = -5697
 /// kNavUserActionNone and kNavUserActionCancel.
 private let noAction: UInt32 = 0, cancelAction: UInt32 = 1
 /// kNavCBStart, kNavCBTerminate and kNavCBUserAction.
-private let startMessage: Int32 = 2, terminateMessage: Int32 = 3, userActionMessage: Int32 = 12
+private let customizeMessage: Int32 = 1, startMessage: Int32 = 2, terminateMessage: Int32 = 3, userActionMessage: Int32 = 12
 /// kNavCtlCancel, kNavCtlAccept and kNavCtlTerminate.
 private let cancelControl: Int32 = 15, acceptControl: Int32 = 16, terminateControl: Int32 = 30
 
@@ -66,6 +66,9 @@ private final class NavigationDialog {
     var window: UnsafeMutableRawPointer?
     /// What the program asked of a running file dialog since its window last looked.
     var control: FilePanelControl?
+    /// The customization area the program and a running file dialog last agreed on, in the window's
+    /// coordinates; empty for none. Every record the event procedure is given has it.
+    var customRect = GraphiteCore.Rect.zero
 
     init(kind: Kind, eventProcedure: UnsafeMutableRawPointer?, clientData: UnsafeMutableRawPointer?) {
         self.kind = kind
@@ -101,8 +104,8 @@ private final class NavigationDialog {
     /// parameter: an event, a place or a selection.
     func send(_ message: Int32, _ parameter: UnsafeMutableRawPointer? = nil) {
         guard let eventProcedure, !isDisposed else { return }
-        // A NavCBRec: its version, 1, then the dialog at 2, its window at 6, empty rectangles, the message's
-        // parameter at 26, and the user's action at 32.
+        // A NavCBRec: its version, 1, then the dialog at 2, its window at 6, the customization rectangle at 10,
+        // an empty preview rectangle, the message's parameter at 26, and the user's action at 32.
         let record = UnsafeMutableRawPointer.allocate(byteCount: 254, alignment: 4)
         defer { record.deallocate() }
         record.initializeMemory(as: UInt8.self, repeating: 0, count: 254)
@@ -111,7 +114,15 @@ private final class NavigationDialog {
         record.storeBytes(of: UInt(bitPattern: window), toByteOffset: 6, as: UInt.self)
         record.storeBytes(of: UInt(bitPattern: parameter), toByteOffset: 26, as: UInt.self)
         record.storeBytes(of: userAction, toByteOffset: 32, as: UInt32.self)
+        for (index, side) in [customRect.top, customRect.left, customRect.bottom, customRect.right].enumerated() {
+            record.storeBytes(of: side, toByteOffset: 10 + index * 2, as: Int16.self)
+        }
         unsafeBitCast(eventProcedure, to: EventProcedure.self)(message, record, clientData)
+        // kNavCBCustomize: what the program made of the rectangle is its answer.
+        if message == customizeMessage {
+            let sides = (0..<4).map { record.loadUnaligned(fromByteOffset: 10 + $0 * 2, as: Int16.self) }
+            customRect = GraphiteCore.Rect(top: sides[0], left: sides[1], bottom: sides[2], right: sides[3])
+        }
     }
 }
 
@@ -313,8 +324,21 @@ private func runPanel(_ running: NavigationDialog, _ request: FilePanelRequest) 
         defer { running.control = nil }
         return running.control
     }
+    // kNavCBCustomize, before there is a window: the program completes the rectangle it is offered. What it
+    // asks of the dialog meanwhile is not acted on.
+    if running.eventProcedure != nil {
+        request.customize = { offered in
+            running.customRect = offered
+            running.send(customizeMessage)
+            running.control = nil
+            return running.customRect
+        }
+    }
+    running.customRect = .zero
+    request.settled = { running.customRect = $0 ?? .zero }
     _ = FilePanel(request).run()
     running.window = nil
+    running.customRect = .zero
 }
 
 /// Shows a file dialog for one of Navigation's older calls and answers how it ended. The call's event procedure
@@ -420,7 +444,7 @@ public func navDialogSetSaveFileExtensionHidden(_ inPutFileDialog: UnsafeMutable
 /// no user action and kNavCtlCancel ends it as canceled: from kNavCBStart, before anything is shown. kNavCtlAccept
 /// does what a file dialog's default button does; an alert takes it and changes nothing. A file dialog whose
 /// window is up also takes the messages that read or change its place, its selection and its name field, make a
-/// folder, and block its default button's action. Any other message, and one the dialog can't act on, answers
+/// folder, block its default button's action, and add the program's own items to its customization area. Any other message, and one the dialog can't act on, answers
 /// kNavCustomControlMessageFailedErr. kNavWrongDialogStateErr for a dialog that isn't running, paramErr
 /// for what isn't a dialog.
 @c(NavCustomControl)
