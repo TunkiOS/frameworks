@@ -67,6 +67,8 @@ extension AttributedText.Attributes {
 extension AttributedText {
     /// Shapes with what was shaped before kept, for all texts.
     private static let shaper = TextShaper(fallback: Fallback())
+    /// Shapes each text anew, for those whose lines are kept by whoever asks for them.
+    private static let plainShaper = TextShaper(fallback: Fallback(), cacheLimit: 0)
 
     /// Shapes a text.
     ///
@@ -75,10 +77,11 @@ extension AttributedText {
     ///   - pieces: Its parts, from its start on.
     ///   - fonts: Fonts of those, whose own lists say what to try for characters they haven't.
     ///   - level: If not nil, everything runs left to right (0) or right to left (1).
-    public convenience init(_ units: [UInt16], pieces: [Piece], fonts: [SizedFont] = [], level: UInt8? = nil) {
+    ///   - keepsShapes: Whether what it is shaped to is kept for the next text with the same words in it.
+    public convenience init(_ units: [UInt16], pieces: [Piece], fonts: [SizedFont] = [], level: UInt8? = nil, keepsShapes: Bool = true) {
         var cascades: [FontFace: [Typeface]] = [:]
         for font in fonts where !font.cascade.isEmpty { cascades[font.typeface.face] = font.cascade }
-        self.init(utf16: units, pieces: pieces, level: level, shaper: cascades.isEmpty ? Self.shaper : TextShaper(fallback: Fallback(cascades: cascades)), words: Words.starts)
+        self.init(utf16: units, pieces: pieces, level: level, shaper: cascades.isEmpty ? keepsShapes ? Self.shaper : Self.plainShaper : TextShaper(fallback: Fallback(cascades: cascades)), words: Words.starts)
     }
 
     /// The characters from a place on: as many as `length` says, or to the end for 0.
