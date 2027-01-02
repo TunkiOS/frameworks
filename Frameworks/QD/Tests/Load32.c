@@ -648,6 +648,11 @@ int main(int argc, char **argv) {
         check(drawn(qd, 100, 40) > 20, "ATSUDrawText: nothing drawn");
         disposeGWorld(world);
     }
+    // StandardGlyphs does nothing, and leaves what it is given alone.
+    int32_t (*standardGlyphs)(void *, unsigned long) = find(qd, "StandardGlyphs");
+    unsigned char stream[4] = { 1, 2, 3, 4 };
+    check(standardGlyphs && standardGlyphs(stream, sizeof stream) == -4 && stream[0] == 1 && stream[3] == 4 && standardGlyphs(NULL, 0) == -4,
+          "StandardGlyphs");
     printf("%s\n", failures ? "FAIL" : "ok");
     return failures != 0;
 }
