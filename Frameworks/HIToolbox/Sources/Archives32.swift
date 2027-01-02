@@ -408,4 +408,61 @@ public func hiObjectSetAccessibilityIgnored(_ pointer: OpaquePointer?, _ ignored
 public func hiObjectIsAccessibilityIgnored(_ pointer: OpaquePointer?) -> UInt8 {
     object(pointer)?.isAccessibilityIgnored == true ? 1 : 0
 }
+
+// MARK: Accessibility a program supplies
+
+/// What a program has said of an object's accessibility: the attributes of its elements, by identifier and name,
+/// and the elements it gives in place of its parent, its window and its top-level element. Each is retained
+/// until it is replaced or the object goes.
+private struct SuppliedAccessibility {
+    var attributes: [UInt64: [String: UInt]] = [:]
+    var containment: [UInt] = [0, 0, 0]
+
+    var isEmpty: Bool { attributes.isEmpty && containment.allSatisfy { $0 == 0 } }
+}
+
+nonisolated(unsafe) private var suppliedAccessibility: [UInt: SuppliedAccessibility] = [:]
+
+private let releasesSuppliedAccessibility: Void = addToolboxObjectFinalizer { address in
+    guard let supplied = suppliedAccessibility.removeValue(forKey: address) else { return }
+    for named in supplied.attributes.values { named.values.forEach(release) }
+    supplied.containment.forEach(release)
+}
+
+/// HIObjectSetAuxiliaryAccessibilityAttribute: keeps a value for an attribute of the element an object and an
+/// identifier name, in place of any it had; NULL takes the attribute away. paramErr for what isn't an object
+/// and for no name. Nothing asks an object here for its attributes, so nothing reads what is kept.
+@c(HIObjectSetAuxiliaryAccessibilityAttribute)
+public func hiObjectSetAuxiliaryAccessibilityAttribute(_ pointer: OpaquePointer?, _ identifier: UInt64, _ name: UnsafeRawPointer?,
+                                                       _ data: UnsafeRawPointer?) -> Int32 {
+    guard let pointer, object(pointer) != nil, let name = string(name) else { return parameterError }
+    _ = releasesSuppliedAccessibility
+    let address = UInt(bitPattern: UnsafeRawPointer(pointer))
+    var supplied = suppliedAccessibility[address] ?? SuppliedAccessibility()
+    let value = UInt(bitPattern: data)
+    retain(value)
+    if let previous = supplied.attributes[identifier]?[name] { release(previous) }
+    supplied.attributes[identifier, default: [:]][name] = value == 0 ? nil : value
+    if supplied.attributes[identifier]?.isEmpty == true { supplied.attributes[identifier] = nil }
+    suppliedAccessibility[address] = supplied.isEmpty ? nil : supplied
+    return noError
+}
+
+/// HIObjectOverrideAccessibilityContainment: keeps the elements an object is to give as its parent, its window
+/// and its top-level element, in place of any it had; NULL for one goes back to the object's own. paramErr for
+/// what isn't an object. Nothing asks an object here for its attributes, so nothing reads what is kept.
+@c(HIObjectOverrideAccessibilityContainment)
+public func hiObjectOverrideAccessibilityContainment(_ pointer: OpaquePointer?, _ parent: UnsafeRawPointer?, _ window: UnsafeRawPointer?,
+                                                     _ topLevel: UnsafeRawPointer?) -> Int32 {
+    guard let pointer, object(pointer) != nil else { return parameterError }
+    _ = releasesSuppliedAccessibility
+    let address = UInt(bitPattern: UnsafeRawPointer(pointer))
+    var supplied = suppliedAccessibility[address] ?? SuppliedAccessibility()
+    let wanted = [UInt(bitPattern: parent), UInt(bitPattern: window), UInt(bitPattern: topLevel)]
+    wanted.forEach(retain)
+    supplied.containment.forEach(release)
+    supplied.containment = wanted
+    suppliedAccessibility[address] = supplied.isEmpty ? nil : supplied
+    return noError
+}
 #endif
