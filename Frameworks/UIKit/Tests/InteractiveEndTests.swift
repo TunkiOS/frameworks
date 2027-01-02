@@ -89,6 +89,56 @@ private final class Drive: NSObject, UINavigationControllerDelegate, UIViewContr
         finish(0.2)
     }
 
+    // A transform, which is animated as what is left of it, goes on from where it is too.
+    for (name, transform, finishes) in [("a move", CGAffineTransform(translationX: 200, y: 0), true), ("a move", CGAffineTransform(translationX: 200, y: 0), false),
+                                        ("a scale", CGAffineTransform(scaleX: 0.5, y: 0.5), true), ("a scale", CGAffineTransform(scaleX: 0.5, y: 0.5), false)] {
+        let box = UIView(frame: CGRect(x: 0, y: 100, width: 100, height: 100)), moves = name == "a move"
+        drive.change = { over in UIView.animate(withDuration: 1, delay: 0, options: .curveLinear, animations: { box.transform = transform }, completion: over) }
+        start { $0.addSubview(box) }
+        pop()
+        drive.interaction.update(0.5)
+        run(0.05)
+        /// How far the box shows itself on the way, from 0 to 1.
+        func way() -> Double {
+            guard let shown = box.layer.presentation()?.transform else { return -1 }
+            return moves ? shown.m41 / 200 : (1 - shown.m11) / 0.5
+        }
+        check(abs(way() - 0.5) < 0.01, "\(name) follows the finger (system): \(way())")
+        if finishes { drive.interaction.finish() } else { drive.interaction.cancel() }
+        let spring = box.layer.animation(forKey: "transform") as? CASpringAnimation, from = (spring?.fromValue as? NSValue)?.caTransform3DValue
+        check(spring?.isAdditive == true && abs((moves ? from?.m41 ?? 0 : from?.m11 ?? 0) - (moves ? -100 : 1.5)) < 0.001, "\(name) \(finishes ? "on" : "back"): a spring from what is shown: \(String(describing: from))")
+        var ways: [Double] = []
+        for _ in 0..<60 { run(0.01); ways.append(way()) }
+        let between = ways.filter { finishes ? $0 > 0.52 && $0 < 0.98 : $0 > 0.02 && $0 < 0.48 }
+        check(!between.isEmpty && ways.allSatisfy { finishes ? $0 > 0.49 && $0 < 1.01 : $0 > -0.01 && $0 < 0.51 } && abs((ways.last ?? -1) - (finishes ? 1 : 0)) < 0.01,
+              "\(name) \(finishes ? "on" : "back"): without a jump (system): \(ways)")
+        finish(0.1)
+    }
+
+    // A block that changes a view in no window as well as one that shows waits for the finger with both; one with none that
+    // shows is over at once.
+    for finishes in [false, true] {
+        let box = UIView(frame: CGRect(x: 0, y: 100, width: 100, height: 100)), lone = UIView(), alone = UIView()
+        drive.change = { over in
+            UIView.animate(withDuration: 0.3, animations: { alone.alpha = 0.2 }, completion: { notes.append("alone \($0)") })
+            UIView.animate(withDuration: 0.3, animations: { (box.alpha, lone.alpha) = (0.5, 0.2) }, completion: { notes.append("both \($0)"); over($0) })
+        }
+        start { $0.addSubview(box) }
+        notes = []
+        nav.popViewController(animated: true)
+        window.layoutIfNeeded()
+        drive.interaction.update(0.5)
+        run(0.1)
+        let held = take()
+        check(held == ["start", "alone false"] && nav.transitionCoordinator != nil && alone.layer.animationKeys() == nil, "a view in no window does not end a change that is held (system): \(held)")
+        if finishes { drive.interaction.finish() } else { drive.interaction.cancel() }
+        run(0.5)
+        let ended = take()
+        check(ended == ["both true", "over"] && nav.viewControllers.count == (finishes ? 1 : 2), "the change \(finishes ? "goes on" : "goes back") with it (system): \(ended)")
+        check(abs(lone.alpha - (finishes ? 0.2 : 1)) < 0.001 && abs(alone.alpha - 0.2) < 0.001 && lone.layer.animationKeys() == nil, "what was held comes back when the change is cancelled (system): \(lone.alpha) \(alone.alpha) \(lone.layer.animationKeys() ?? [])")
+        finish(0)
+    }
+
     // What a transition's block changes is animated with it, and comes back as far as it can be.
     drive.duration = 0.3
     for kind in [UIView.AnimationOptions.transitionCrossDissolve, .transitionFlipFromLeft, []] {
