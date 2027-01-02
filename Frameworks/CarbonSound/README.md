@@ -37,6 +37,15 @@ file, so its name (`Sound Preferences`), type and creator are our own, as
 are `resNotFound` for settings that were never kept and `paramErr` for a
 missing name or handle.
 
+`Sources32/SoundComponents.swift` has the calls to sound components:
+`OpenMixerSoundComponent`, `CloseMixerSoundComponent` and the 13
+`SoundComponent…` calls. Graphite's engine mixes and plays by itself, and
+there is no Component Manager instance of a sound component, so each
+`SoundComponent…` call answers `badComponentInstance`, and the two mixer
+calls `invalidComponentID`, which the reference lists for closing the mixer
+and is our own choice for opening it. What a call would give back is
+cleared first.
+
 `Sources32/SoundInput.swift` and `SoundInput.c` have the Sound Input Manager
 of a machine with no sound input: `SPBVersion`, `SPBGetIndexedDevice`,
 `SPBOpenDevice`, `SPBCloseDevice`, `SPBSignInDevice`, `SPBSignOutDevice`,
@@ -98,8 +107,8 @@ these below, are our own:
 
 The rest of `Sound.h`: `GetCompressionInfo`, `GetCompressionName`,
 `SndGetInfo`, `SndSetInfo`, `SoundManagerGetInfo`, `SoundManagerSetInfo`, the
-sound converter, the sound components with the input
-ones (`SndInput…`), and `ParseSndHeader` and `ParseAIFFHeader`, with their
+sound converter, `GetSoundOutputInfo`, `SetSoundOutputInfo`, the sound
+input components' calls (`SndInput…`), and `ParseSndHeader` and `ParseAIFFHeader`, with their
 universal procedure pointers.
 
 ## Building and checking
