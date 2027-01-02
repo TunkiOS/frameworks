@@ -15,6 +15,14 @@ import GraphiteNavigation
 // HIToolbox's, CarbonCore's and QuickDraw's. A short integer or a Boolean is passed widened, as C passes one.
 @_silgen_name("NewHandle")
 private func newHandle(_ size: Int) -> UnsafeMutablePointer<UnsafeMutableRawPointer?>?
+@_silgen_name("GetHandleSize")
+private func handleSize(_ handle: UnsafeMutableRawPointer?) -> Int
+@_silgen_name("DisposeHandle")
+private func disposeHandle(_ handle: UnsafeMutableRawPointer?)
+@_silgen_name("AppendDITL")
+private func appendItems(_ dialog: UnsafeMutableRawPointer, _ items: UnsafeMutableRawPointer?, _ method: Int32)
+@_silgen_name("GetAvailableWindowPositioningBounds")
+private func availableBounds(_ device: UnsafeMutableRawPointer?, _ bounds: UnsafeMutableRawPointer) -> Int32
 @_silgen_name("NewDialog")
 private func newDialog(_ storage: UnsafeMutableRawPointer?, _ bounds: UnsafeRawPointer, _ title: UnsafeRawPointer, _ visible: Int32,
                        _ procedure: Int32, _ behind: UnsafeMutableRawPointer?, _ goAway: Int32, _ reference: Int,
@@ -116,6 +124,10 @@ private func selectedFileListRow(_ list: UnsafeMutableRawPointer, _ from: Int32)
 /// pop-up menu is inserted with.
 private let movableDialog: Int32 = 5, userItem: Int32 = 0, onlyOne: UInt32 = 0x80, inactive: Int32 = 255
 private let centerOnMainScreen: UInt32 = 1, notInMenuBar: Int32 = -1
+/// overlayDITL: a list's items go where their own rectangles say.
+private let overlayItems: Int32 = 0
+/// The screen a customization area has to fit when the screen can't be asked for its size.
+private let fallbackScreen = (width: 640, height: 480)
 /// mouseDown, keyDown and autoKey, and the Command key among an event's modifiers.
 private let mouseDown: UInt16 = 1, keyDown: UInt16 = 3, autoKey: UInt16 = 5, commandKey: UInt16 = 0x0100
 /// A null event, and an update and an activate event, whose message is the window.
@@ -169,8 +181,14 @@ struct FilePanelRequest {
     /// and, once the dialog has ended, how. What it answers is what the program asked of the dialog meanwhile.
     var tell: ((_ message: Int32, _ window: UnsafeMutableRawPointer?, _ parameter: UnsafeMutableRawPointer?,
                 _ result: FilePanelResult?) -> FilePanelControl?)?
+    /// Asks the program's event function for its customization area, with kNavCBCustomize: it is given a
+    /// rectangle and answers with what it made of it.
+    var customize: ((GraphiteCore.Rect) -> GraphiteCore.Rect)?
+    /// Says what customization area the dialog and the program settled on, if any, before the dialog starts.
+    var settled: ((GraphiteCore.Rect?) -> Void)?
 }
 
+/// kNavCBCustomize is asked through the request's own closure, before there is a window.
 /// kNavCBEvent, kNavCBStart, kNavCBTerminate, kNavCBNewLocation, kNavCBSelectEntry, kNavCBAccept, kNavCBCancel
 /// and kNavCBUserAction.
 enum FilePanelMessage {
@@ -229,6 +247,11 @@ final class FilePanel {
     private var typed = "", typedAt: UInt32 = 0
     private var result: FilePanelResult?
     private let tellProgram: ((Int32, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, FilePanelResult?) -> FilePanelControl?)?
+    private let customize: ((GraphiteCore.Rect) -> GraphiteCore.Rect)?
+    private let settled: ((GraphiteCore.Rect?) -> Void)?
+    /// The area the program has for items of its own, and how many items the dialog has of its own before them.
+    private var customArea: GraphiteCore.Rect?
+    private var ownItems = 0
     private let givesSpecs: Bool
     /// Whether the program has been told the dialog started, and what it was last told is shown and selected.
     private var isStarted = false
@@ -241,6 +264,8 @@ final class FilePanel {
     init(_ request: FilePanelRequest) {
         kind = request.kind
         tellProgram = request.tell
+        customize = request.customize
+        settled = request.settled
         givesSpecs = request.givesSpecs
         var options = request.options
         if request.kind == .chooseFile { options.flags.remove(.allowMultipleFiles) }
@@ -391,7 +416,17 @@ final class FilePanel {
 
     /// Shows the dialog and runs it until a button ends it. A dialog that can't be made ends as canceled.
     func run() -> FilePanelResult {
-        let layout = self.layout
+        var layout = self.layout
+        // kNavCBCustomize: the program asks for room for items of its own, until it leaves what it is offered.
+        if let customize {
+            var screen = [Int16](repeating: 0, count: 4)
+            let isKnown = screen.withUnsafeMutableBytes { availableBounds(nil, $0.baseAddress!) } == 0 && screen[2] > screen[0]
+            let size = isKnown ? (width: Int(screen[3]) - Int(screen[1]), height: Int(screen[2]) - Int(screen[0])) : fallbackScreen
+            customArea = layout.negotiateCustomization(onScreenOfWidth: size.width, height: size.height, ask: customize)
+            if let customArea { layout = layout.customized(with: customArea) }
+        }
+        settled?(customArea)
+        ownItems = layout.items.count
         guard let made = makeDialog(layout, at: options.location) else {
             // With no window the program still hears a dialog start and end, as canceled unless it ends it.
             isStarted = true
@@ -555,6 +590,27 @@ final class FilePanel {
             browser.goToDesktop()
             self.browser = browser
             reload()
+        case 18:
+            // kNavCtlAddControl: a control the program made in the window, which it moves and tracks itself.
+            guard parameter != nil, customArea != nil else { return false }
+        case 19:
+            // kNavCtlAddControlList: an item list in the customization area's coordinates, added after the
+            // dialog's own items. The program keeps its handle.
+            guard let parameter, let area = customArea else { return false }
+            let handle = parameter.assumingMemoryBound(to: UnsafeRawPointer?.self)
+            guard let data = handle.pointee,
+                  let given = try? DialogItemList(bytes: Array(UnsafeRawBufferPointer(start: data, count: handleSize(parameter)))) else {
+                return false
+            }
+            let bytes = given.offsetBy(dh: area.left, dv: area.top).bytes
+            guard let moved = newHandle(bytes.count), let place = moved.pointee else { return false }
+            bytes.withUnsafeBytes { place.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+            appendItems(dialog, UnsafeMutableRawPointer(moved), overlayItems)
+            disposeHandle(UnsafeMutableRawPointer(moved))
+        case 20:
+            // kNavCtlGetFirstControlID: the number of the first item that isn't the dialog's own.
+            guard let parameter else { return false }
+            parameter.storeBytes(of: UInt16(ownItems + 1), as: UInt16.self)
         case 7:
             // kNavCtlGetLocation: the folder shown, a descriptor the program disposes of.
             guard let parameter, let folder else { return false }
@@ -751,9 +807,14 @@ final class FilePanel {
         // An EventRecord: what, the message at 2, where at 10 and the modifiers at 14.
         let what = event.load(as: UInt16.self)
         let modifiers = event.loadUnaligned(fromByteOffset: 14, as: UInt16.self)
-        // kNavCBEvent: the program has the idle events, and the update and activate events of its own windows.
+        // kNavCBEvent: the program has the idle events, the update and activate events of its own windows, and
+        // the presses of the mouse in its customization area.
         if what == nullEvent {
             tell(FilePanelMessage.event, event)
+        } else if what == mouseDown, let customArea {
+            var place = [event.loadUnaligned(fromByteOffset: 10, as: Int16.self), event.loadUnaligned(fromByteOffset: 12, as: Int16.self)]
+            inPort { place.withUnsafeMutableBytes { globalToLocal($0.baseAddress!) } }
+            if customArea.contains(GraphiteCore.Point(v: place[0], h: place[1])) { tell(FilePanelMessage.event, event) }
         } else if what == updateEvent || what == activateEvent, let dialog,
                   event.loadUnaligned(fromByteOffset: 2, as: UInt.self) != UInt(bitPattern: window(of: dialog)) {
             tell(FilePanelMessage.event, event)
@@ -849,6 +910,8 @@ final class FilePanel {
 
     /// What an item does once the modal loop gives it.
     private func handle(item: Int16) {
+        // An item of the program's own is the program's to act on.
+        guard item <= Int16(ownItems) || item == doubleClick || item == programAccept else { return }
         switch item {
         case NavDialogItem.actionButton:
             tell(FilePanelMessage.accept)
