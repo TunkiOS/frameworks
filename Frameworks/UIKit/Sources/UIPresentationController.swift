@@ -352,7 +352,8 @@ extension UIViewController {
         context.movesPresenter = state.coversPresenter
         context.presentedFrame = presentation.frameOfPresentedViewInContainerView
         TransitionCoordinator.current(for: self)?.take(context, duration: animator.transitionDuration(using: context))
-        (presentationRecord.running, change.running) = (context, context)
+        presentationRecord.running = context
+        change.run(context)
         context.whenCompleted = { [weak host, weak self] completed in
             self?.presentationRecord.running = nil
             if completed { host?.takeFromAnimator() }
@@ -382,7 +383,7 @@ extension UIViewController {
         context.movesPresenter = state.coversPresenter
         context.presentedFrame = presentation.frameOfPresentedViewInContainerView
         TransitionCoordinator.current(for: self)?.take(context, duration: animator.transitionDuration(using: context))
-        change.running = context
+        change.run(context)
         let host = container as? PresentationHost, place = state.coversPresenter ? presenter.viewIfLoaded.map(ViewPlace.init) : nil
         host?.giveToAnimator()
         context.whenCompleted = { completed in
@@ -441,10 +442,27 @@ extension UIViewController {
 @MainActor
 func childAppearanceFollowsWindow(_ view: UIView) {
     guard let controller = view._compatOwningResponder() as? UIViewController else { return }
+    controller.askOrientations()
     guard let parent = controller.parent else { return looseAppearanceFollowsWindow(view, controller) }
     guard parent.shouldAutomaticallyForwardAppearanceMethods, parent.isShown,
           !controller.presentationRecord.containerSendsAppearance else { return }
     if view.window != nil { controller.appearLater() } else { controller.disappearLater() }
+}
+
+extension UIViewController {
+    /// Asks a controller that is shown at once for its orientations, as its view comes into a window.
+    ///
+    /// QUIRK: one that comes with an animation, or comes back as what covered it goes, is not asked then; observed on Mac
+    /// Catalyst 27.0, pinned by runDeferredChangeTests. Nothing turns for the answer here.
+    @nonobjc fileprivate func askOrientations() {
+        guard viewIfLoaded?.window != nil, state.begun, !state.animatesChange else { return }
+        var above: UIViewController? = self
+        while let one = above {
+            if one.state.returns { return }
+            above = one.parent
+        }
+        _ = supportedInterfaceOrientations
+    }
 }
 
 /// A controller with no parent, whose view a program puts in another view or in the window, appears and disappears with the view.
@@ -485,6 +503,8 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     /// The animations the finger moves while it drives the transition, and how fast they run once it lifts.
     private var held: HeldTransition?
     var restSpeed: CGFloat = 1
+    /// The curve they do that on, if it is a named one.
+    var restCurve: TimingCurve?
     /// Hears that the user let go of an interactive transition, for the blocks a program gave the coordinator.
     var interactionChanged: (() -> Void)?
 
@@ -514,7 +534,7 @@ final class TransitionContext: NSObject, UIViewControllerContextTransitioning {
     }
 
     private func letGo(finishing: Bool) {
-        held?.letGo(finishing: finishing, speed: restSpeed)
+        held?.letGo(finishing: finishing, speed: restSpeed, curve: restCurve)
         interactionChanged?()
     }
 
