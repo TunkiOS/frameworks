@@ -69,6 +69,13 @@ final class ContainerTransition {
         start?()
     }
 
+    /// Lets go of a change that is not to be animated after all: its animator does not run, and what the program gave the
+    /// coordinator does.
+    func drop() {
+        start = nil
+        coordinator.end()
+    }
+
     private func end(_ completed: Bool) {
         guard let ended else { return }
         self.ended = nil
