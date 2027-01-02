@@ -478,7 +478,9 @@ What the library must keep to:
   prepare and perform presentation, show and embed segues and custom
   segue classes. `NSCoder`'s geometry coding writes and reads the
   system's strings. Views and controllers decode as far as their own
-  `-initWithCoder:` goes; unwind segues are not made.
+  `-initWithCoder:` goes. Unwind segues ask the controllers as the system does, tell
+  the one that is gone back to, and dismiss and pop what is over it
+  (`runContainerProgramTests`).
   font; widths of the system font, text styles (`preferredFontForTextStyle:`),
   `fontWithDescriptor:size:`, its descriptor, and archiving.
 - `UIFontDescriptor`: attributes, the system font's usages and the text
@@ -793,9 +795,9 @@ What the library must keep to:
   enters a window. The most specific proxy wins: any containment beats
   none, then the container found farther out, then the longer chain, the
   nearer class and a matching trait condition. A value the program set
-  itself, even nil, is never replaced. A bar's items take their proxies'
-  values into their own properties when the bar enters a window. That is
-  our own choice, not observed or documented iOS behaviour: see Missing.
+  itself, even nil, is never replaced. An item in a bar keeps its own
+  properties and is drawn with its proxies' values beside them
+  (`runAppearanceBarItemDrawingTests`).
 - Printing: `UIPrintInfo` (defaults, its dictionary, copying, and archiving
   under the system's keys),
   `UIPrintPaper` (US Letter as the best paper for an empty list, else the
@@ -1522,12 +1524,11 @@ What is not written, and what each waits on:
   bars and text" below). Still missing: system archives whose views are
   private classes, such as a search bar's field, which stand in as plain
   views.
-- **Appearance proxies.** When and how
-  a proxy's value reaches a bar item is unconfirmed: the documentation only
-  marks the items' setters as appearance selectors, and on Mac Catalyst
-  27.0 the system leaves an item's own properties alone. What we do
-  instead (`runAppearanceBarItemDesignTests`) has not been compared with
-  iOS on a device or simulator.
+- **Appearance proxies.** On Mac Catalyst 27.0 a proxy's title attributes reach
+  the items of a navigation bar as they are drawn, key by key under the item's own,
+  and no getter shows them; so it is here. The items of toolbars and tab bars did not
+  follow their proxies there, and do here, as documented for iOS, which was not
+  compared on a device or simulator.
 - **Text.** TextKit 2 lays a vertical container's lines out as the system does
   (see "Known differences in drawing" for what is left), but for a container
   with a height: the system lays the last paragraph out past it, and here an
@@ -2084,7 +2085,7 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
 - Animated tab changes, pushes and pops through the delegate's animator and
   interaction controller, undone when cancelled. Without one a push or pop
   slides, and the interactive pop gestures take a pop along with the finger; it
-  goes on or back where that lifts. A tab changes at once. The bars, a search,
+  goes on or back where that lifts. A tab without one changes at once. The bars, a search,
   the tab sidebar and split view columns take their new places at once, as a
   program sees them, and are drawn sliding there.
 - A controller's `contentUnavailableConfiguration` over its view, also over a
@@ -2134,32 +2135,60 @@ In a window, as the system's UIKit does on Mac Catalyst 27.0:
   given to the coordinator in any view among them; all else in the window goes on.
   The margins of a controller's view follow the width and the safe area (`ControllerMarginTests`).
 
+- Changes come when the system makes them. In a window, a navigation controller's
+  stack is what the program made it when the call returns, while its views, its bar and
+  the appearance calls follow as the window is next laid out, so several changes before
+  that are one. With no window they are done in the call. A tab selected without an
+  animation changes in the call, one with an animator starts in the next pass of the run
+  loop, and a new root controller's view goes in at once and is announced in the run
+  loop. The columns of a split view join it as it is first laid out. An emptied stack
+  tells the delegate `didShow` with no controller (`runDeferredChangeTests`,
+  `runNavigationChangeTests`, `runSplitStartTests`).
+- Presentations and dismissals take place in the run loop, one after the other, and a
+  dismissal of several takes them all down with the one on top. A full-screen one has a
+  container view of its own, and its coordinator's duration is 0 before the animation
+  runs (`runDeferredPresentationTests`).
+- Hiding the selected `UITab` leaves it selected, and new tabs that stand in for others
+  let go of the old ones silently (`runHiddenTabTests`, `runContainerTransitionTests`).
+- Once a finger lifts, a percent-driven change goes on with a spring, or with the curve
+  it was given. A change that is cancelled gives back what a `UIView.transition(with:)`
+  block changed (`runInteractiveEndTests`).
+- A controller is asked for its orientations as its view comes into a window without an
+  animation, a navigation controller answering with its delegate's
+  (`runOrientationAskingTests`).
+
+These were compared with the system step by step, as small programs, with every call the
+controllers and delegates get and what the public properties say after each step
+(`runContainerProgramTests`): tabs with stacks, large titles and a search; a split view
+with a list and details, also in a compact width; pages in a full-screen presentation; a
+form sheet with detents, an alert and a popover; a container of the program's own; a
+presentation of the program's own with a driven dismissal; and a storyboard with segues,
+an embedded controller and unwinding. What is drawn, the finger that drives a pop or a
+sheet, state restoration, several scenes and the iPhone idiom were not compared in this
+way.
+
 What still differs there:
 
-- A change is made at once, where the system makes it at the next layout of the
-  window: two pushes in a row without an animation are two changes here and one
-  there, and an unanimated push shows its view before the call returns. A new
-  view that is not loaded yet hears `viewIsAppearing(_:)` before the old one is
-  gone, and there after.
-- An emptied navigation stack does not call the delegate's `didShow` with no
-  controller, as the system does.
-- As a split view collapses, the column that stays on top disappears and
-  appears again; on the system it hears nothing.
+- Hiding or showing a side column tells its controllers in the call, where the system
+  does at the next layout or later.
+- An unanimated sheet or popover calls its completion, as documented. On Mac Catalyst
+  27.0 it was not called in the time the tests wait, for reasons that were not found.
+  Without a window neither calls it.
+- As a search ends its results updater is called once, by the system three times.
+- The system calls a tab animator's `animationEnded(_:)` twice, says that the first page
+  over all is moving to its parent while it appears, and does not ask the delegate for an
+  animator for the second of two tab changes in one turn: these are not reproduced.
+- An emptied tab list takes the last view out; the system leaves it there.
+- When only the middle one of several presentations dismissed at once has an animator,
+  the system tells the others that they are gone later than is done here.
+- A page controller that scrolls and is given another page before it came to rest goes
+  straight on to that. The system's order of calls then followed no rule that was found.
+- Unwinding was compared for one stack and a presentation over it; one that starts in
+  another tab, or that no controller takes, follows the documentation.
+- A keyframe animation that a percent-driven change holds has no curve over its whole,
+  as the system's has.
 - A navigation controller on screen does not defer the system's gestures at the
-  leading edge, and what is shown is not asked for its orientations.
-- Hiding the selected `UITab` selects another one; the system leaves it
-  selected.
-- A dismissal of several presentations at once takes them down one by one.
-- The completion of a presentation is called without a window too, and for a
-  sheet; the system did not call it for either in these tests.
-- Once a finger lifts, a percent-driven change runs on, or back, in the time that
-  is left at the completion speed; the system is quicker at first. A keyframe
-  animation it holds has no curve over its whole, as the system's has. Views that a
-  `UIView.transition(with:)` block changed keep that when the change is cancelled.
-- A plain full-screen presentation happens in the window: `containerView` is the
-  window, where the system makes a view of its own.
-- A presentation's coordinator has its duration from the start, where the
-  system's says 0 before the animation runs.
+  leading edge.
 - `viewWillTransition(to:with:)` is not sent: nothing here resizes a window by
   itself, and the system did not send it for a frame that a program set either.
 - Not compared, as public API cannot send touches or reach them: a drag that a
