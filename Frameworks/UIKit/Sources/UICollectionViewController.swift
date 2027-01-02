@@ -124,7 +124,9 @@ extension UICollectionViewController {
                         userInfo: nil).raise()
             return
         }
-        let collection = UICollectionView(frame: UIScreen.main.bounds, collectionViewLayout: layout)
+        // QUIRK: the view has no size until something gives it one, unlike a plain controller's; observed on Mac Catalyst
+        // 27.0, pinned by runControllerTableTests.
+        let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collection.dataSource = self
         collection.delegate = self
         view = collection
