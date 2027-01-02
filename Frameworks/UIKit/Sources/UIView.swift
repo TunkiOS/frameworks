@@ -494,6 +494,7 @@ extension UIView {
             // there, and a navigation controller shows what its stack has become in its own; observed on Mac Catalyst 27.0,
             // pinned by runDeferredChangeTests.
             if window != nil { controller?.announceAppearance(controller?.state.animatesChange ?? false) }
+            controller?.state.awaitsLayout = false
             controller?.viewWillLayoutSubviews()
             (controller as? UINavigationController)?.followStack()
             layoutSubviews()
