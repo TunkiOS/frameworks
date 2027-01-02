@@ -1,7 +1,8 @@
 // Opens the 32-bit Linux CommonPanels as a loader would, by its path, and
 // calls the color picker and the Fonts panel, neither of which is there to
 // show: a color is never chosen, and the panel is never visible. Then the
-// font collections, which are kept.
+// font collections, which are kept. Then the display calibrator and the
+// dialog that picks a service on the network, neither of which is there.
 #include <dlfcn.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -145,6 +146,95 @@ static void fontCollections(void) {
     releaseObject(project);
 }
 
+// The display calibrator, which isn't there: calibrating is cancelled.
+#pragma pack(push, 2)
+typedef struct { uint32_t dataSize, displayID, profileLocationSize; void *profileLocationPtr, *eventProc; Boolean isGood; } CalibratorInfo;
+typedef struct { uint16_t version; uint32_t dialogOptionFlags; unsigned char windowTitle[256], actionButtonLabel[256], cancelButtonLabel[256], message[256]; } NSLDialogOptions;
+#pragma pack(pop)
+
+static void *calibrateEventSeen;
+static void calibrateEvent(void *event) { calibrateEventSeen = event; }
+static Boolean canCalibrate(uint32_t displayID, unsigned char *message) { message[0] = 1; message[1] = 'x'; return displayID == 7; }
+static OSErr calibrateProcedure(CalibratorInfo *info) { info->isGood = 1; return 12; }
+
+static void calibrator(void) {
+    OSErr (*calibrate)(CalibratorInfo *) = find("CMCalibrateDisplay");
+    void *(*newEvent)(void *) = find("NewCalibrateEventUPP"), *(*newCan)(void *) = find("NewCanCalibrateUPP"), *(*newCalibrate)(void *) = find("NewCalibrateUPP");
+    void (*disposeEvent)(void *) = find("DisposeCalibrateEventUPP"), (*disposeCan)(void *) = find("DisposeCanCalibrateUPP");
+    void (*disposeCalibrate)(void *) = find("DisposeCalibrateUPP");
+    void (*invokeEvent)(void *, void *) = find("InvokeCalibrateEventUPP");
+    Boolean (*invokeCan)(uint32_t, unsigned char *, void *) = find("InvokeCanCalibrateUPP");
+    OSErr (*invokeCalibrate)(CalibratorInfo *, void *) = find("InvokeCalibrateUPP");
+    if (failures) return;
+    check(sizeof(CalibratorInfo) == 22 && offsetof(CalibratorInfo, isGood) == 20, "the calibrator record's layout");
+    int thing = 0;
+    CalibratorInfo info = { sizeof info, 1, 0, &thing, NULL, 1 };
+    check(calibrate(&info) == -128 && info.isGood == 0 && info.profileLocationPtr == &thing && info.displayID == 1, "CMCalibrateDisplay");
+    // A record that says it is too short to hold isGood is left alone.
+    info.dataSize = 20;
+    info.isGood = 1;
+    check(calibrate(&info) == -128 && info.isGood == 1 && calibrate(NULL) == -128, "CMCalibrateDisplay with a short record or none");
+
+    void *eventUPP = newEvent(calibrateEvent), *canUPP = newCan(canCalibrate), *calibrateUPP = newCalibrate(calibrateProcedure);
+    unsigned char message[256] = { 0 };
+    invokeEvent(&thing, eventUPP);
+    check(eventUPP != NULL && calibrateEventSeen == &thing, "InvokeCalibrateEventUPP");
+    check(invokeCan(7, message, canUPP) == 1 && message[1] == 'x' && invokeCan(8, message, canUPP) == 0 && invokeCan(7, message, NULL) == 0,
+          "InvokeCanCalibrateUPP");
+    info.isGood = 0;
+    check(invokeCalibrate(&info, calibrateUPP) == 12 && info.isGood == 1 && invokeCalibrate(&info, NULL) == -50, "InvokeCalibrateUPP");
+    invokeEvent(&thing, NULL);
+    disposeEvent(eventUPP);
+    disposeCan(canUPP);
+    disposeCalibrate(calibrateUPP);
+}
+
+// The dialog that picks a service on the network, which isn't there.
+static int filterCalls;
+static Boolean urlFilter(char *url, unsigned char *displayString) { filterCalls++; displayString[0] = (unsigned char)strlen(url); return url[0] == 'h'; }
+static void *dialogEventSeen, *dialogContextSeen;
+static void dialogEvent(void *event, void *context) { dialogEventSeen = event; dialogContextSeen = context; }
+
+static void networkServices(void) {
+    int32_t (*defaults)(NSLDialogOptions *) = find("NSLGetDefaultDialogOptions");
+    int32_t (*getURL)(NSLDialogOptions *, void *, void *, void *, char *, char **) = find("NSLStandardGetURL");
+    char *(*freeURL)(char *) = find("NSLFreeURL");
+    OSErr (*saveAlias)(uint32_t, const char *, const char *) = find("NSLSaveURLAliasToFolder");
+    void *(*newFilter)(void *) = find("NewNSLURLFilterUPP"), *(*newEvent)(void *) = find("NewNSLEventUPP");
+    void (*disposeFilter)(void *) = find("DisposeNSLURLFilterUPP"), (*disposeEvent)(void *) = find("DisposeNSLEventUPP");
+    Boolean (*invokeFilter)(char *, unsigned char *, void *) = find("InvokeNSLURLFilterUPP");
+    void (*invokeEvent)(void *, void *, void *) = find("InvokeNSLEventUPP");
+    if (failures) return;
+    check(sizeof(NSLDialogOptions) == 1030 && offsetof(NSLDialogOptions, message) == 774, "the dialog options' layout");
+    struct { NSLDialogOptions options; uint8_t after[4]; } record;
+    memset(&record, 0x5A, sizeof record);
+    check(defaults(&record.options) == 0 && record.options.version == 0 && record.options.dialogOptionFlags == 0
+          && record.options.windowTitle[0] == 0 && record.options.actionButtonLabel[0] == 0 && record.options.cancelButtonLabel[0] == 0
+          && record.options.message[0] == 0 && record.options.message[255] == 0 && record.after[0] == 0x5A, "NSLGetDefaultDialogOptions");
+    check(defaults(NULL) == -4176, "NSLGetDefaultDialogOptions with no options");
+
+    int thing = 0;
+    char types[] = "Web Servers,http,https", text[] = "http://example.com", *url = text;
+    void *filterUPP = newFilter(urlFilter), *eventUPP = newEvent(dialogEvent);
+    check(getURL(&record.options, eventUPP, &thing, filterUPP, types, &url) == -128 && url == NULL && filterCalls == 0 && dialogEventSeen == NULL,
+          "NSLStandardGetURL");
+    url = text;
+    check(getURL(NULL, NULL, NULL, NULL, types, &url) == -128 && url == NULL && getURL(NULL, NULL, NULL, NULL, types, NULL) == -4176,
+          "NSLStandardGetURL with no options or no place for the URL");
+    check(freeURL(NULL) == NULL && freeURL(text) == NULL && text[0] == 'h', "NSLFreeURL");
+    check(saveAlias('desk', text, "Example") == -4175 && saveAlias('desk', NULL, "Example") == -4176 && saveAlias('desk', text, NULL) == -4176,
+          "NSLSaveURLAliasToFolder");
+
+    unsigned char shown[256] = { 0 };
+    check(invokeFilter(text, shown, filterUPP) == 1 && shown[0] == strlen(text) && filterCalls == 1 && invokeFilter(types, shown, filterUPP) == 0
+          && invokeFilter(text, shown, NULL) == 0, "InvokeNSLURLFilterUPP");
+    invokeEvent(&thing, &record, eventUPP);
+    check(dialogEventSeen == &thing && dialogContextSeen == &record, "InvokeNSLEventUPP");
+    invokeEvent(&thing, &record, NULL);
+    disposeFilter(filterUPP);
+    disposeEvent(eventUPP);
+}
+
 int main(int argc, char **argv) {
     if (argc < 2) return 2;
     library = dlopen(argv[1], RTLD_NOW);
@@ -205,8 +295,10 @@ int main(int argc, char **argv) {
     disposeEvent(eventUPP);
 
     fontCollections();
+    calibrator();
+    networkServices();
 
     if (failures) return 1;
-    printf("CommonPanels: the color picker, the Fonts panel and the font collections passed\n");
+    printf("CommonPanels: the color picker, the Fonts panel, the font collections, the calibrator and the network dialog passed\n");
     return 0;
 }
