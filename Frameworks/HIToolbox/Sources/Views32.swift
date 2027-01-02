@@ -131,6 +131,18 @@ public func setGrowBoxViewTransparent(_ view: OpaquePointer?, _ transparent: UIn
     with(view) { $0.kindCodes.kind == growBoxKind ? noError : parameterError }
 }
 
+// MARK: Theme text
+
+/// HIViewGetThemeTextInfo: how a view draws a part's text, as a record the theme's text calls take.
+///
+/// QUIRK: Mac OS X 10.5.8 answered paramErr for each of its own controls and for a program's, whichever part and
+/// version were asked for, and the no-view error for no view. Observed through the public call; pinned by
+/// "HIViewGetThemeTextInfo" in Tests/Load32.c. Leaving the record as it was is our own choice.
+@c(HIViewGetThemeTextInfo)
+public func viewThemeTextInfo(_ view: OpaquePointer?, _ part: Int16, _ version: UInt32, _ output: UnsafeMutableRawPointer?) -> Int32 {
+    with(view) { _ in parameterError }
+}
+
 // MARK: State
 
 @c(HIViewSetVisible)
