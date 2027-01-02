@@ -214,6 +214,9 @@ extension CALayer {
     /// The keys whose values are colors, which key-value coding does not hand over as objects.
     @nonobjc private static let colorKeys: Set<String> = ["backgroundColor", "borderColor", "shadowColor", "fillColor", "strokeColor", "foregroundColor", "instanceColor"]
 
+    /// Whether the layer's class has a property of a color's key.
+    @nonobjc private final func defines(_ key: String) -> Bool { class_getProperty(type(of: self), key) != nil }
+
     /// A color the layer keeps under a key.
     @nonobjc private final func color(forKey key: String) -> CGColor? {
         switch (key, self) {
@@ -229,7 +232,7 @@ extension CALayer {
     }
 
     /// Sets a color the layer keeps under a key.
-    @nonobjc private final func setColor(_ color: CGColor, forKey key: String) {
+    @nonobjc private final func setColor(_ color: CGColor?, forKey key: String) {
         switch (key, self) {
         case ("backgroundColor", _): backgroundColor = color
         case ("borderColor", _): borderColor = color
@@ -870,14 +873,19 @@ extension CALayer {
 
     // MARK: Undefined keys
 
-    /// Keys the layer does not define are stored, and read back.
+    /// Keys the layer does not define are stored, and read back. Foundation takes a color's key for one, since a color is no
+    /// object to it; the color itself is set then.
     @objc(setValue:forUndefinedKey:) public override func setValue(_ value: Any?, forUndefinedKey key: String) {
+        if CALayer.colorKeys.contains(key), defines(key), value.map({ CFGetTypeID($0 as CFTypeRef) == CGColor.typeID }) ?? true {
+            return setColor(value.map { $0 as! CGColor }, forKey: key)
+        }
         state.extra[key] = value
     }
 
     /// The value stored under a key the layer does not define; nil if none.
     @objc(valueForUndefinedKey:) public override func value(forUndefinedKey key: String) -> Any? {
-        state.extra[key]
+        if CALayer.colorKeys.contains(key), defines(key) { return color(forKey: key) }
+        return state.extra[key]
     }
 
     /// Reads a key path; the parts of a point, size or rectangle property ("bounds.size.width") are numbers.
@@ -966,8 +974,31 @@ extension CALayer {
     /// Whether the layer has been committed: it joined a tree and a transaction has ended since.
     @objc func hasBeenCommitted() -> Bool { state.committed }
 
-    /// Whether the layer's contents are drawn upside down: no.
-    @objc func contentsAreFlipped() -> Bool { false }
+    /// Whether contents have their first row at the least y, as where y grows downward.
+    ///
+    /// QUIRK: that is so for every layer of an iOS or Mac Catalyst program, even before UIKit is loaded, and for none of a
+    /// macOS program; each layer from this one up whose geometry is flipped turns it round. Contents, the delegate's
+    /// drawing and a text layer's string follow it, gradients and gravity do not. Observed with renderInContext: on macOS
+    /// and Mac Catalyst 27.0, pinned by runContentOrientationTests.
+    @objc func contentsAreFlipped() -> Bool {
+        #if os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
+        var flipped = true
+        #else
+        var flipped = false
+        #endif
+        var layer: CALayer? = model()
+        while let current = layer {
+            if current.state.geometryFlipped { flipped.toggle() }
+            layer = current.state.superlayer
+        }
+        return flipped
+    }
+
+    /// Turns the context over within a rectangle when contents are flipped, so that what is drawn for y upward stands upright.
+    @nonobjc final func standContentsUpright(in ctx: CGContext, over rect: CGRect) {
+        guard contentsAreFlipped() else { return }
+        ctx.concatenate(CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: rect.minY + rect.maxY))
+    }
 
     /// Removes the layer from its superlayer without asking for an action.
     @nonobjc fileprivate final func removeFromSuperlayerQuietly() {
@@ -1493,12 +1524,18 @@ extension CALayer {
         let width = Int((size.width * scale).rounded(.up)), height = Int((size.height * scale).rounded(.up))
         guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue) else {
+                                      bitmapInfo: (state.opaque ? CGImageAlphaInfo.noneSkipFirst : .premultipliedFirst).rawValue) else {
             perform("contents") { state.contents = nil }
             return
         }
+        // What an opaque layer does not draw is black.
+        if state.opaque {
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        }
         context.scaleBy(x: scale, y: scale)
         context.translateBy(x: -state.bounds.minX, y: -state.bounds.minY)
+        standContentsUpright(in: context, over: state.bounds)
         delegate?.layerWillDraw?(self)
         draw(in: context)
         let image = context.makeImage()
@@ -1549,10 +1586,11 @@ extension CALayer {
         // Contents and sublayers are clipped to the corners when the layer masks to its bounds.
         ctx.saveGState()
         if state.masksToBounds { ctx.addPath(outline); ctx.clip() }
-        if let image = state.contents.flatMap({ $0 as CFTypeRef }).flatMap({ CFGetTypeID($0) == CGImage.typeID ? ($0 as! CGImage) : nil }) {
+        // A layer that waits for its contents makes them now and keeps them; one that was never marked shows none, whoever could draw.
+        let waited = original.state.needsDisplay
+        if waited { original.display() }
+        if let image = (waited ? original : self).state.contents.flatMap({ $0 as CFTypeRef }).flatMap({ CFGetTypeID($0) == CGImage.typeID ? ($0 as! CGImage) : nil }) {
             renderContents(image, in: ctx)
-        } else if state.contents == nil, state.delegate != nil || subclassDraws {
-            draw(in: ctx)
         }
         _compatDrawOwnContents(in: ctx)
         let children = original.state.sublayers.enumerated()
@@ -1652,9 +1690,9 @@ extension CALayer {
     @nonobjc private final func renderContents(_ image: CGImage, in ctx: CGContext) {
         let bounds = state.bounds
         let unit = state.contentsRect
-        // contentsRect is in unit coordinates with its origin at the bottom left; images start at the top.
+        // contentsRect is in unit coordinates that grow as the layer's y does over its contents; images start at the top.
         let w = CGFloat(image.width), h = CGFloat(image.height)
-        let crop = CGRect(x: unit.minX * w, y: (1 - unit.maxY) * h, width: unit.width * w, height: unit.height * h).integral
+        let crop = CGRect(x: unit.minX * w, y: (contentsAreFlipped() ? unit.minY : 1 - unit.maxY) * h, width: unit.width * w, height: unit.height * h).integral
         guard let part = image.cropping(to: crop), bounds.width > 0, bounds.height > 0 else { return }
         let scale = max(state.contentsScale, 1)
         let size = CGSize(width: CGFloat(part.width) / scale, height: CGFloat(part.height) / scale)
@@ -1662,8 +1700,55 @@ extension CALayer {
         ctx.saveGState()
         ctx.clip(to: bounds)
         ctx.interpolationQuality = state.minificationFilter.rawValue == "nearest" ? .none : .default
-        ctx.draw(part, in: rect)
+        standContentsUpright(in: ctx, over: rect)
+        let center = state.contentsCenter, repeats = state.extra["contentsScaling"] as? String == "repeat"
+        if rect.size == size || !repeats && center == CGRect(x: 0, y: 0, width: 1, height: 1) {
+            ctx.draw(part, in: rect)
+        } else {
+            renderSlices(of: part, scale: scale, center: center, repeats: repeats, in: ctx, over: rect)
+        }
         ctx.restoreGState()
+    }
+
+    /// Draws an image over a rectangle with its edges as large as they are, and only the middle stretched or repeated.
+    /// QUIRK: the key `contentsScaling`, which no header names, has the middle repeated when it is `repeat`; observed on macOS 27.0.1
+    /// and Mac Catalyst 27.0, where image views set it, pinned by runContentCenterTests.
+    @nonobjc private final func renderSlices(of image: CGImage, scale: CGFloat, center: CGRect, repeats: Bool, in ctx: CGContext, over rect: CGRect) {
+        let w = Double(image.width), h = Double(image.height)
+        let fromBottom = contentsAreFlipped() ? 1 - center.maxY : center.minY
+        let columns = ContentSlice.slices(center: (center.minX, center.width), pixels: w, scale: scale, over: (rect.minX, rect.width))
+        let rows = ContentSlice.slices(center: (fromBottom, center.height), pixels: h, scale: scale, over: (rect.minY, rect.height))
+        for row in rows {
+            for column in columns {
+                let target = CGRect(x: column.target.start, y: row.target.start, width: column.target.length, height: row.target.length)
+                let (sx, sy) = (target.width / column.source.length, target.height / row.source.length)
+                ctx.saveGState()
+                // Neighbors meet between two pixels, where neither lets the other's edge show through.
+                let device = ctx.convertToDeviceSpace(target)
+                let edges = (left: device.minX.rounded(), top: device.minY.rounded(), right: device.maxX.rounded(), bottom: device.maxY.rounded())
+                ctx.clip(to: ctx.convertToUserSpace(CGRect(x: edges.left, y: edges.top, width: edges.right - edges.left, height: edges.bottom - edges.top)))
+                if repeats {
+                    repeatPart(of: image, from: CGRect(x: column.source.start, y: row.source.start, width: column.source.length, height: row.source.length),
+                               scale: scale, in: ctx, over: target)
+                } else {
+                    ctx.draw(image, in: CGRect(x: target.minX - column.source.start * sx, y: target.minY - row.source.start * sy, width: w * sx, height: h * sy))
+                }
+                ctx.restoreGState()
+            }
+        }
+    }
+
+    /// Lays a part of an image (pixels, from the bottom) side by side over a rectangle, from its left and its top as the contents stand.
+    @nonobjc private final func repeatPart(of image: CGImage, from source: CGRect, scale: CGFloat, in ctx: CGContext, over target: CGRect) {
+        let crop = CGRect(x: source.minX, y: CGFloat(image.height) - source.maxY, width: source.width, height: source.height).integral
+        guard let tile = image.cropping(to: crop) else { return }
+        let size = CGSize(width: CGFloat(tile.width) / scale, height: CGFloat(tile.height) / scale)
+        func count(_ length: CGFloat, _ step: CGFloat) -> Int { Int(min((length / step - 1e-6).rounded(.up), 100_000)) }
+        for row in 0..<max(count(target.height, size.height), 1) {
+            for column in 0..<max(count(target.width, size.width), 1) {
+                ctx.draw(tile, in: CGRect(x: target.minX + CGFloat(column) * size.width, y: target.maxY - CGFloat(row + 1) * size.height, width: size.width, height: size.height))
+            }
+        }
     }
 
     /// Draws into the context by asking the delegate; subclasses override this.
