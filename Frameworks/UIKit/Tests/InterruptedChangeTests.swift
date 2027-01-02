@@ -8,28 +8,33 @@ import UIKit
 /// A delegate of both containers, which writes down what it is told and may give an animator.
 @MainActor private final class Interrupted: NSObject, UINavigationControllerDelegate, UITabBarControllerDelegate {
     var fades = false
+    /// The animator for the stack, if there is to be one.
+    var stackFade: Fade?
+    var tabFade: Fade?
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) { hear("will(\(viewController.title ?? "-"))\(animated ? 1 : 0)") }
     func navigationController(_ navigationController: UINavigationController, didShow viewController: UIViewController, animated: Bool) { hear("did(\(viewController.title ?? "-"))\(animated ? 1 : 0)") }
     func navigationController(_ navigationController: UINavigationController, animationControllerFor operation: UINavigationController.Operation,
                               from fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
         hear("anim(\(fromVC.title ?? "-")>\(toVC.title ?? "-"))")
-        return nil
+        return stackFade
     }
     func tabBarController(_ tabBarController: UITabBarController, animationControllerForTransitionFrom fromVC: UIViewController, to toVC: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
         guard fades else { return nil }
         hear("anim(\(fromVC.title ?? "-")>\(toVC.title ?? "-"))")
-        return Fade()
+        return tabFade ?? Fade()
     }
 }
 
 @MainActor private final class Fade: NSObject, UIViewControllerAnimatedTransitioning {
+    /// Whether the change happens only where its animation ran to its end.
+    var needsEnd = false
     func transitionDuration(using transitionContext: (any UIViewControllerContextTransitioning)?) -> TimeInterval { 0.2 }
     func animateTransition(using context: any UIViewControllerContextTransitioning) {
         hear("run")
         if let view = context.view(forKey: .to) { context.containerView.addSubview(view) }
-        UIView.animate(withDuration: 0.2, animations: { context.view(forKey: .to)?.alpha = 0.9 }, completion: { _ in
+        UIView.animate(withDuration: 0.2, animations: { context.view(forKey: .to)?.alpha = 0.9 }, completion: { finished in
             hear("over")
-            context.completeTransition(!context.transitionWasCancelled)
+            context.completeTransition(self.needsEnd ? finished : !context.transitionWasCancelled)
         })
     }
 }
@@ -52,6 +57,86 @@ import UIKit
     defer { window.isHidden = true; finishChanges(); _ = heardCalls() }
     runInterruptedStackTests(window, listener)
     runInterruptedTabTests(window, listener)
+    runUnfinishedAnimatorTests(window, listener)
+}
+
+/// Animators that complete their change only if their animation finished, which it does not where the container leaves the
+/// window while it runs: the change is cancelled out of sight. After a push and another tab the system tells the pages the
+/// same; after a pop, and with another root, it says that the page that stays appeared out of sight, which it did not.
+@MainActor private func runUnfinishedAnimatorTests(_ window: UIWindow, _ listener: Interrupted) {
+    var a = HeardPage("A"), b = a, c = a, x = a, other = a, cover = a, nav = UINavigationController(), tabs = UITabBarController()
+    let fade = Fade()
+    fade.needsEnd = true
+    defer { (listener.stackFade, listener.tabFade, listener.fades) = (nil, nil, false) }
+    /// Starts a change of the stack, or of the tabs, and has it run for a moment.
+    func begin(_ change: () -> Void) {
+        (a, b, c, x, other, cover) = (HeardPage("A"), HeardPage("B"), HeardPage("C"), HeardPage("X"), HeardPage("O"), HeardPage("F", .fullScreen))
+        (listener.stackFade, listener.tabFade, listener.fades) = (nil, nil, false)
+        nav = UINavigationController(rootViewController: a)
+        nav.delegate = listener
+        nav.pushViewController(b, animated: false)
+        tabs = UITabBarController()
+        tabs.viewControllers = [nav, x]
+        window.rootViewController = tabs
+        finishChanges(0.1)
+        tabs.delegate = listener
+        (listener.stackFade, listener.tabFade, listener.fades) = (fade, fade, true)
+        _ = heardCalls()
+        change()
+        window.layoutIfNeeded()
+        // The tab bar controller's starts in the next turn.
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.03))
+        listener.fades = false
+        let began = heardCalls()
+        check(began.contains("run") && !began.contains("over"), "the animator runs: \(began)")
+    }
+    /// Checks that a change was cancelled out of sight without a word of the page that stays but that it disappeared.
+    func settled(_ name: String, _ stays: HeardPage, _ goes: HeardPage) {
+        let heard = heardCalls()
+        check(heard.contains("over") && !heard.contains("\(stays.name).wA") && !heard.contains("\(stays.name).dA") && !heard.contains("will(") && !heard.contains("did("),
+              "\(name): the page that stays does not appear out of sight: \(heard)")
+        check(heard.contains("\(stays.name).dD") && heard.contains("\(goes.name).dD"), "\(name): both have disappeared: \(heard)")
+        check(!stays.isViewAppeared && !goes.isViewAppeared && nav.transitionCoordinator == nil && tabs.transitionCoordinator == nil && goes.viewIfLoaded?.superview == nil, "\(name): neither is there")
+    }
+    /// The page that stays appears once as its container is back.
+    func returned(_ name: String, _ stays: HeardPage) {
+        finishChanges(0.1)
+        let heard = heardCalls()
+        check(heard.components(separatedBy: "\(stays.name).wA0").count == 2 && heard.components(separatedBy: "\(stays.name).dA0").count == 2, "\(name): it appears as they are back (system): \(heard)")
+        check(stays.isViewAppeared && stays.view.window === window, "\(name): and is there (system)")
+    }
+    for pops in [false, true] {
+        let name = pops ? "a pop" : "a push"
+        func change() { if pops { nav.popViewController(animated: true) } else { nav.pushViewController(c, animated: true) } }
+        begin(change)
+        tabs.selectedIndex = 1
+        finishChanges(0.3)
+        settled("\(name) and another tab", b, pops ? a : c)
+        check(nav.viewControllers == [a, b], "\(name): the stack is as it was (system)")
+        tabs.selectedIndex = 0
+        returned("\(name) and another tab", b)
+        begin(change)
+        window.rootViewController = other
+        finishChanges(0.3)
+        settled("\(name) and another root", b, pops ? a : c)
+        window.rootViewController = tabs
+        returned("\(name) and another root", b)
+    }
+    begin { nav.pushViewController(c, animated: true) }
+    nav.present(cover, animated: false)
+    finishChanges(0.3)
+    let covered = heardCalls()
+    check(!covered.contains("B.wA") && covered.contains("C.dD") && covered.contains("B.dD") && !b.isViewAppeared, "a push and a full-screen presentation: nobody appears under it: \(covered)")
+    nav.dismiss(animated: false)
+    returned("a push and a full-screen presentation", b)
+    // And here.
+    begin { tabs.selectedIndex = 1 }
+    window.rootViewController = other
+    finishChanges(0.3)
+    settled("a tab and another root", b, x)
+    check(tabs.selectedIndex == 0, "the old tab is the one selected (system)")
+    window.rootViewController = tabs
+    returned("a tab and another root", b)
 }
 
 /// The stack of a navigation controller in the first of two tabs, with A and B on it.
