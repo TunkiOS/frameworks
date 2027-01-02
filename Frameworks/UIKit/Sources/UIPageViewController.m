@@ -206,11 +206,14 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
         if (!me) return;
         begin();
         me->_turning = nil;
-        for (UIViewController *page in leaving) {
-            [page.viewIfLoaded removeFromSuperview];
-            page.viewIfLoaded.transform = CGAffineTransformIdentity;
-        }
+        dispatch_block_t clear = ^{
+            for (UIViewController *page in leaving) {
+                [page.viewIfLoaded removeFromSuperview];
+                page.viewIfLoaded.transform = CGAffineTransformIdentity;
+            }
+        };
         if (curls) {
+            clear();
             for (UIViewController *page in leaving) {
                 [page willMoveToParentViewController:nil];
                 [page endAppearanceTransition];
@@ -221,6 +224,7 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
         } else {
             for (UIViewController *page in arriving) [page endAppearanceTransition];
             for (UIViewController *page in leaving) [page endAppearanceTransition];
+            clear();
             if (completion) completion(finished);
             // QUIRK: one that leaves hears once more that it will; observed on Mac Catalyst 27.0, pinned by runPageTurnTests.
             for (UIViewController *page in leaving) {
@@ -248,7 +252,8 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
 //
 // QUIRK: curling, a page is gone before the next comes, which appears between its move to this controller's being
 // announced and made; scrolling, the next one is a child already and has been told it will appear before the last one
-// goes; observed on Mac Catalyst 27.0, pinned by runPageControllerDefaultTests.
+// goes, which hears before all that it will move, and then once more; observed on Mac Catalyst 27.0, pinned by
+// runPageControllerDefaultTests.
 - (void)showPages:(NSArray<UIViewController *> *)pages animated:(BOOL)animated {
     NSArray<UIViewController *> *previous = _pages;
     BOOL scrolls = _style == UIPageViewControllerTransitionStyleScroll, shown = !scrolls || self.isViewAppeared;
@@ -258,6 +263,9 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
     }
     _pages = [pages copy];
     if (scrolls) {
+        for (UIViewController *old in previous) {
+            if (shown && ![pages containsObject:old]) [old willMoveToParentViewController:nil];
+        }
         for (UIViewController *page in arriving) {
             [self addChildViewController:page];
             [page didMoveToParentViewController:self];
@@ -283,11 +291,12 @@ static const NSTimeInterval curlDuration = 0.4, scrollDuration = 0.3;
 
 // Takes a page out, with its disappearance around its view's leaving when it had appeared.
 - (void)removePage:(UIViewController *)page animated:(BOOL)animated {
-    BOOL appeared = page.isViewAppeared;
-    [page willMoveToParentViewController:nil];
+    BOOL appeared = page.isViewAppeared, goesFirst = appeared && _style == UIPageViewControllerTransitionStyleScroll;
+    if (!goesFirst) [page willMoveToParentViewController:nil];
     if (appeared) [page beginAppearanceTransition:NO animated:animated];
     if (page.isViewLoaded) [page.view removeFromSuperview];
     if (appeared) [page endAppearanceTransition];
+    if (goesFirst) [page willMoveToParentViewController:nil];
     [page removeFromParentViewController];
 }
 
