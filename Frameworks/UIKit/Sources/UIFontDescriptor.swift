@@ -7,7 +7,7 @@ import UIKitPrivate
 // The attribute names are the ones Core Text uses for the same things
 // ("NSFontNameAttribute", "NSFontFamilyAttribute", "NSFontFaceAttribute",
 // "NSFontSizeAttribute"), so a descriptor's attributes go to Core Text as
-// they are when installed fonts are matched. The system's font is described
+// they are, and it finds the fonts they describe. The system's font is described
 // by a usage ("CTFontRegularUsage", "CTFontEmphasizedUsage" and so on) and a
 // text style's font by the style's name. The attributes each kind of font
 // gives were read from the system's fonts on Mac Catalyst 27.0 and are
@@ -16,15 +16,13 @@ import UIKitPrivate
 private enum Key {
     static let name = "NSFontNameAttribute"
     static let family = "NSFontFamilyAttribute"
-    static let face = "NSFontFaceAttribute"
     static let size = "NSFontSizeAttribute"
     static let matrix = "NSFontMatrixAttribute"
     static let usage = "NSCTFontUIUsageAttribute"
     static let traits = "NSCTFontTraitsAttribute"
     static let sizeCategory = "NSCTFontSizeCategoryAttribute"
-    static let symbolic = "NSCTFontSymbolicTrait"
-    static let weight = "NSCTFontWeightTrait"
     static let design = "NSCTFontUIFontDesignTrait"
+    static let symbolic = "NSCTFontSymbolicTrait"
 }
 
 /// The text size a trait collection asks for, large when it names none.
@@ -36,94 +34,21 @@ enum ContentSizes {
     }
 }
 
-/// Turning attributes into a font, and a font into attributes.
+/// What a font's attributes are called, and what a text style's are.
 enum FontDescriptions {
-    /// The usages of the system font in each weight, by the weight's word.
-    /// QUIRK: regular, bold and light system fonts describe themselves as CTFontRegularUsage, CTFontEmphasizedUsage and
-    /// CTFontLightUsage, and the italic one as CTFontObliqueUsage with the italic trait; observed on Mac Catalyst 27.0,
-    /// pinned by TextTests.
-    static let usages: [String: String] = [
-        "Ultralight": "CTFontUltraLightUsage", "Thin": "CTFontThinUsage", "Light": "CTFontLightUsage", "Regular": "CTFontRegularUsage",
-        "Medium": "CTFontMediumUsage", "Semibold": "CTFontDemiUsage", "Bold": "CTFontEmphasizedUsage", "Heavy": "CTFontHeavyUsage",
-        "Black": "CTFontBlackUsage",
-    ]
+    /// The attribute that says what the system's font is used for.
+    static let usage = Key.usage
 
-    static let weights: [String: CGFloat] = [
-        "Ultralight": -0.8, "Thin": -0.6, "Light": -0.4, "Regular": 0, "Medium": 0.23, "Semibold": 0.3, "Bold": 0.4, "Heavy": 0.56, "Black": 0.62,
-    ]
-
-    /// The weight word and slant of a system font's name, or nil for another font.
-    static func systemParts(of name: String) -> (word: String, italic: Bool)? {
-        guard name.hasPrefix(".SFUI-") else { return nil }
-        var word = String(name.dropFirst(6))
-        let italic = word.hasSuffix("Italic")
-        if italic { word = String(word.dropLast(6)) }
-        return (word, italic)
-    }
-
-    /// The attributes that describe a font.
-    static func attributes(name: String, size: CGFloat, textStyle: DynamicTextStyle?, category: ContentSizeCategory) -> [UIFontDescriptor.AttributeName: Any] {
-        var made: [String: Any] = [Key.size: NSNumber(value: Double(size))]
-        if let textStyle {
-            made[Key.usage] = textStyle.rawValue
-            made[Key.sizeCategory] = NSNumber(value: category.index)
-        } else if let parts = systemParts(of: name) {
-            made[Key.usage] = parts.italic ? "CTFontObliqueUsage" : usages[parts.word] ?? "CTFontRegularUsage"
-            if parts.italic { made[Key.traits] = [Key.symbolic: NSNumber(value: UInt32(1))] as NSDictionary }
-        } else if name.hasPrefix(".SFNSMono-") {
-            made[Key.usage] = "CTFontSystemUIMonospaced" + name.dropFirst(10)
-        } else {
-            made[Key.name] = name
-        }
-        return Dictionary(uniqueKeysWithValues: made.map { (UIFontDescriptor.AttributeName(rawValue: $0.key), $0.value) })
-    }
-
-    /// The font name and text style attributes resolve to.
-    static func resolve(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> (name: String, textStyle: DynamicTextStyle?) {
-        let get = { (key: String) in attributes[UIFontDescriptor.AttributeName(rawValue: key)] }
-        let traits = get(Key.traits) as? [String: Any]
-        let symbolic = (traits?[Key.symbolic] as? NSNumber)?.uint32Value ?? 0
-        if let usage = get(Key.usage) as? String {
-            if let style = DynamicTextStyle(rawValue: usage) {
-                let bold = symbolic & 2 != 0
-                return (FontTable.systemName(weight: CGFloat(bold ? style.emphasizedWeight : style.weight), italic: symbolic & 1 != 0), style)
-            }
-            if usage.hasPrefix("UICTFontTextStyleEmphasized"), let style = DynamicTextStyle(rawValue: "UICTFontTextStyle" + usage.dropFirst(27)) {
-                return (FontTable.systemName(weight: CGFloat(style.emphasizedWeight)), style)
-            }
-            if usage == "CTFontObliqueUsage" { return (FontTable.systemName(weight: 0, italic: true), nil) }
-            if usage.hasPrefix("CTFontSystemUIMonospaced") { return (".SFNSMono-" + usage.dropFirst(24), nil) }
-            if let word = usages.first(where: { $0.value == usage })?.key {
-                return (FontTable.systemName(weight: weights[word] ?? 0, italic: symbolic & 1 != 0), nil)
-            }
-        }
-        if let name = get(Key.name) as? String {
-            switch name {
-            case ".AppleSystemUIFont": return (FontTable.systemName(weight: 0), nil)
-            case ".AppleSystemUIFontEmphasized": return (FontTable.systemName(weight: 0.4), nil)
-            case ".AppleSystemUIFontItalic": return (FontTable.systemName(weight: 0, italic: true), nil)
-            default: break
-            }
-            if let style = DynamicTextStyle.allCases.first(where: { $0.faceName == name }) { return (FontTable.systemName(weight: CGFloat(style.weight)), style) }
-            if FontTable.knows(name) || systemParts(of: name) != nil || installed(name) { return (name, nil) }
-            return ("Helvetica", nil)
-        }
-        if get(Key.family) != nil || get(Key.face) != nil {
-            var query: [String: Any] = [:]
-            for key in [Key.family, Key.face] { if let value = get(key) { query[key] = value } }
-            let descriptor = CTFontDescriptorCreateWithAttributes(query as CFDictionary)
-            if let match = CTFontDescriptorCreateMatchingFontDescriptor(descriptor, nil),
-               let name = CTFontDescriptorCopyAttribute(match, kCTFontNameAttribute) as? String {
-                return (name, nil)
-            }
-        }
-        return ("Helvetica", nil)
-    }
-
-    /// Whether Core Text has a font of exactly this name.
-    static func installed(_ name: String) -> Bool {
-        let font = CTFontCreateWithName(name as CFString, 12, nil)
-        return CTFontCopyPostScriptName(font) as String == name
+    /// The attributes that describe a text style's font.
+    static func attributes(of font: StyledFont, size: CGFloat) -> [UIFontDescriptor.AttributeName: Any] {
+        var attributes = font.others
+        attributes[.init(rawValue: Key.size)] = NSNumber(value: Double(size))
+        attributes[.init(rawValue: Key.usage)] = font.form.usage
+        attributes[.init(rawValue: Key.sizeCategory)] = NSNumber(value: font.category.index)
+        var traits = font.traits
+        if font.form.isItalicByTrait { traits[Key.symbolic] = NSNumber(value: TextStyleForm.italic) }
+        if !traits.isEmpty { attributes[.init(rawValue: Key.traits)] = traits as NSDictionary }
+        return attributes
     }
 }
 
@@ -148,7 +73,7 @@ extension UIFontDescriptor {
     /// A descriptor with the attributes.
     @objc(initWithFontAttributes:) init(fontAttributes attributes: [UIFontDescriptor.AttributeName: Any]) {
         super.init()
-        descriptor.attributes = attributes
+        descriptor.attributes = attributes.mapValues(Self.plainValue)
     }
 
     /// Reads the attributes.
@@ -195,11 +120,10 @@ extension UIFontDescriptor {
         (descriptor.attributes[.init(rawValue: Key.size)] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
     }
 
-    /// The name of the font the attributes resolve to.
+    /// The name of the font the attributes resolve to, or the one they give where it does not begin with a dot.
     @objc var postscriptName: String {
         if let name = descriptor.attributes[.init(rawValue: Key.name)] as? String, !name.hasPrefix(".") { return name }
-        if let own = values.coreText, let name = CTFontDescriptorCopyAttribute(own, kCTFontNameAttribute) as? String { return name }
-        return FontDescriptions.resolve(descriptor.attributes).name
+        return resolved.fontName
     }
 
     /// The matrix attribute, the identity without one.
@@ -210,39 +134,24 @@ extension UIFontDescriptor {
         return transform
     }
 
-    /// The traits of the resolved font: bold and italic for the system's, Core Text's for others.
+    /// The traits of the resolved font.
     @objc var symbolicTraits: UIFontDescriptor.SymbolicTraits {
-        if let own = values.coreText { return UIFontDescriptor.SymbolicTraits(rawValue: CTFontGetSymbolicTraits(CTFontCreateWithFontDescriptor(own, 12, nil)).rawValue) }
-        let name = FontDescriptions.resolve(descriptor.attributes).name
-        if let parts = FontDescriptions.systemParts(of: name) {
-            var bits: UInt32 = parts.italic ? 1 : 0
-            if (FontDescriptions.weights[parts.word] ?? 0) >= 0.3 { bits |= 2 }
-            return UIFontDescriptor.SymbolicTraits(rawValue: bits)
-        }
-        if name.hasPrefix(".SFNSMono-") { return .traitMonoSpace }
-        return UIFontDescriptor.SymbolicTraits(rawValue: CTFontGetSymbolicTraits(CTFontCreateWithName(name as CFString, 12, nil)).rawValue)
+        let spacing = styledFont?.form.spacing
+        return UIFontDescriptor.SymbolicTraits(rawValue: CTFontGetSymbolicTraits(coreTextFont(size: 12)).rawValue | (spacing == .close ? TextStyleForm.close : spacing == .loose ? TextStyleForm.loose : 0))
     }
 
-    /// An attribute; a name the attributes lack is the resolved font's.
+    /// An attribute; one the attributes lack, such as the family or the traits, is the resolved font's.
     @objc(objectForKey:) func object(forKey anAttribute: UIFontDescriptor.AttributeName) -> Any? {
         if let value = descriptor.attributes[anAttribute] { return value }
         if anAttribute.rawValue == Key.name { return postscriptName }
-        return nil
+        return CTFontDescriptorCopyAttribute(CoreTextBridge.descriptor(_coreTextFontDescriptor), anAttribute.rawValue as CFString)
     }
 
     /// The installed fonts that match the attributes Core Text knows.
     @objc(matchingFontDescriptorsWithMandatoryKeys:) func matchingFontDescriptors(withMandatoryKeys mandatoryKeys: Set<UIFontDescriptor.AttributeName>?) -> [UIFontDescriptor] {
-        var query: [String: Any] = [:]
-        for key in [Key.name, Key.family, Key.face] { if let value = descriptor.attributes[.init(rawValue: key)] { query[key] = value } }
         let keys = mandatoryKeys.map { Set($0.map(\.rawValue)) as CFSet }
-        let search = CTFontDescriptorCreateWithAttributes(query as CFDictionary)
-        guard let found = CTFontDescriptorCreateMatchingFontDescriptors(search, keys) as? [CTFontDescriptor] else { return [] }
-        return found.compactMap { match in
-            guard let name = CTFontDescriptorCopyAttribute(match, kCTFontNameAttribute) as? String else { return nil }
-            var attributes = descriptor.attributes
-            attributes[.init(rawValue: Key.name)] = name
-            return UIFontDescriptor(fontAttributes: attributes)
-        }
+        let found = CTFontDescriptorCreateMatchingFontDescriptors(CoreTextBridge.descriptor(_coreTextFontDescriptor), keys) as? [CTFontDescriptor]
+        return (found ?? []).map { .bridged($0) }
     }
 
     @objc(fontDescriptorByAddingAttributes:) func addingAttributes(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> UIFontDescriptor {
@@ -266,7 +175,7 @@ extension UIFontDescriptor {
     @objc(fontDescriptorWithFace:) func withFace(_ newFace: String) -> UIFontDescriptor {
         var attributes = descriptor.attributes
         attributes[.init(rawValue: Key.name)] = nil
-        attributes[.init(rawValue: Key.face)] = newFace
+        attributes[.init(rawValue: "NSFontFaceAttribute")] = newFace
         return UIFontDescriptor(fontAttributes: attributes)
     }
 
@@ -277,61 +186,54 @@ extension UIFontDescriptor {
         return UIFontDescriptor(fontAttributes: attributes)
     }
 
-    /// The system font in the bold or italic form, or the named font Core Text has with the traits.
-    /// QUIRK: a named font with no form of the traits keeps its name, and the system font's forms are named
-    /// .AppleSystemUIFontEmphasized and .AppleSystemUIFontItalic with the matching usage; observed on Mac Catalyst 27.0,
-    /// pinned by TextTests.
+    /// The font with the traits and without the others of the bold, italic, narrow, wide, monospaced and leading ones;
+    /// nil where there is none that is as narrow or wide.
+    /// QUIRK: a named font without a bold or an italic form keeps its name, and a system font's forms are named
+    /// .AppleSystemUIFontEmphasized, .AppleSystemUIFaceItalicBody and so on, with the matching usage; observed for all
+    /// weights, designs and text styles on Mac Catalyst 27.0, pinned by TextTests and runFontFormTests.
     @objc(fontDescriptorWithSymbolicTraits:) func withSymbolicTraits(_ symbolicTraits: UIFontDescriptor.SymbolicTraits) -> UIFontDescriptor? {
-        var attributes = descriptor.attributes
-        let resolved = FontDescriptions.resolve(attributes)
-        let wanted = symbolicTraits.rawValue & 0x3
-        if resolved.textStyle != nil || FontDescriptions.systemParts(of: resolved.name) != nil {
-            var traits = (attributes[.init(rawValue: Key.traits)] as? [String: Any]) ?? [:]
-            if let style = resolved.textStyle, wanted == 2 {
-                let suffix = String(style.rawValue.dropFirst("UICTFontTextStyle".count))
-                attributes[.init(rawValue: Key.usage)] = "UICTFontTextStyleEmphasized" + suffix
-                attributes[.init(rawValue: Key.name)] = ".AppleSystemUIFaceEmphasized" + suffix
+        let chosen = CTFontSymbolicTraits(rawValue: 0x1_8463)
+        let value = CTFontSymbolicTraits(rawValue: symbolicTraits.rawValue).intersection(chosen)
+        let style = styledFont
+        // Core Text is not asked for the system font's forms: the system's own needs to know UIKit's text styles for them,
+        // and loads UIKit to ask.
+        var form = (CTFontCopyAttribute(coreTextFont(size: 12), FontDescriptions.usage as CFString) as? String).flatMap(SystemFontForm.init(usage:))
+        if var font = style {
+            guard value.contains(.traitMonoSpace) else {
+                font.form = TextStyleForm(font.form.style, traits: value.rawValue)
+                var attributes = FontDescriptions.attributes(of: font, size: pointSize)
+                attributes[.init(rawValue: Key.name)] = font.form.faceName
                 return UIFontDescriptor(fontAttributes: attributes)
             }
-            if resolved.textStyle == nil {
-                switch wanted {
-                case 2: attributes[.init(rawValue: Key.usage)] = "CTFontEmphasizedUsage"; attributes[.init(rawValue: Key.name)] = ".AppleSystemUIFontEmphasized"
-                case 1: attributes[.init(rawValue: Key.usage)] = "CTFontObliqueUsage"; attributes[.init(rawValue: Key.name)] = ".AppleSystemUIFontItalic"
-                case 0: attributes[.init(rawValue: Key.usage)] = "CTFontRegularUsage"; attributes[.init(rawValue: Key.name)] = ".AppleSystemUIFont"
-                default: break
-                }
-                attributes[.init(rawValue: Key.traits)] = nil
-                if wanted == 3 { traits[Key.symbolic] = NSNumber(value: wanted); attributes[.init(rawValue: Key.traits)] = traits as NSDictionary }
-                return UIFontDescriptor(fontAttributes: attributes)
-            }
-            traits[Key.symbolic] = NSNumber(value: wanted)
-            attributes[.init(rawValue: Key.traits)] = traits as NSDictionary
+            form = SystemFontForm(weight: font.form.style.weight > 0 ? .medium : .regular)
+        }
+        if let form {
+            guard let changed = form.with(traits: value.rawValue) else { return nil }
+            var attributes = descriptor.attributes
+            for key in [Key.family, "NSFontFaceAttribute", Key.sizeCategory, Key.traits] { attributes[.init(rawValue: key)] = nil }
+            attributes[.init(rawValue: Key.name)] = changed.faceName
+            attributes[.init(rawValue: Key.usage)] = changed.usage
+            attributes[.init(rawValue: Key.size)] = NSNumber(value: Double(pointSize))
+            if changed.isItalicByTrait { attributes[.init(rawValue: Key.traits)] = [Key.symbolic: NSNumber(value: 1)] as NSDictionary }
             return UIFontDescriptor(fontAttributes: attributes)
         }
-        let base = CTFontCreateWithName(resolved.name as CFString, 12, nil)
-        let traits = CTFontSymbolicTraits(rawValue: symbolicTraits.rawValue & 0xFFFF)
-        if let changed = CTFontCreateCopyWithSymbolicTraits(base, 12, nil, traits, CTFontSymbolicTraits(rawValue: 0x3 | 0x400)) {
-            attributes[.init(rawValue: Key.name)] = CTFontCopyPostScriptName(changed) as String
-        } else {
-            attributes[.init(rawValue: Key.name)] = resolved.name
-        }
-        attributes[.init(rawValue: Key.family)] = nil
-        attributes[.init(rawValue: Key.face)] = nil
-        return UIFontDescriptor(fontAttributes: attributes)
+        return CTFontDescriptorCreateCopyWithSymbolicTraits(CoreTextBridge.descriptor(_coreTextFontDescriptor), value, chosen).map { .bridged($0) }
     }
 
     /// The system font in a design: the default, rounded, serif or monospaced one; nil for any other font.
-    /// QUIRK: the design goes in the traits with the weight, slant and width at 0 and symbolic bit 0x4000, the usage is
-    /// dropped and the size kept; a named font has no designs. Observed on Mac Catalyst 27.0, pinned by TextTests.
+    /// QUIRK: the design goes in the traits, beside those the descriptor has, or the weight, width and slant of its font;
+    /// the usage is dropped, but a text style's, and the size kept; a named font has no designs. Observed on Mac Catalyst
+    /// 27.0, pinned by TextTests and runFontFormTests.
     @objc(fontDescriptorWithDesign:) func withDesign(_ design: UIFontDescriptor.SystemDesign) -> UIFontDescriptor? {
-        let resolved = FontDescriptions.resolve(descriptor.attributes)
-        guard resolved.textStyle != nil || FontDescriptions.systemParts(of: resolved.name) != nil || resolved.name.hasPrefix(".SFNSMono-") else { return nil }
-        var attributes: [UIFontDescriptor.AttributeName: Any] = [:]
-        if let size = descriptor.attributes[.init(rawValue: Key.size)] { attributes[.init(rawValue: Key.size)] = size }
-        attributes[.init(rawValue: Key.traits)] = [
-            "NSCTFontProportionTrait": NSNumber(value: 0), "NSCTFontSlantTrait": NSNumber(value: 0), Key.symbolic: NSNumber(value: 0x4000),
-            Key.design: design.rawValue, Key.weight: NSNumber(value: 0),
-        ] as NSDictionary
+        let font = coreTextFont(size: 12)
+        guard (CTFontCopyFamilyName(font) as String).hasPrefix(".AppleSystemUIFont") else { return nil }
+        var attributes = descriptor.attributes
+        let isStyle = styledFont != nil
+        attributes[.init(rawValue: Key.name)] = nil
+        if !isStyle { attributes[.init(rawValue: Key.usage)] = nil }
+        var traits = attributes[.init(rawValue: Key.traits)] as? [String: Any] ?? (isStyle ? [:] : CTFontCopyTraits(font) as? [String: Any] ?? [:])
+        traits[Key.design] = design.rawValue
+        attributes[.init(rawValue: Key.traits)] = traits as NSDictionary
         return UIFontDescriptor(fontAttributes: attributes)
     }
 
@@ -356,6 +258,73 @@ extension UIFontDescriptor {
 }
 
 extension UIFontDescriptor {
+    /// The Core Text font the attributes describe; without a size it is the descriptor's, or 12 points.
+    @nonobjc func coreTextFont(size: CGFloat) -> CTFont {
+        let wanted = size > 0 ? size : pointSize > 0 ? pointSize : 12
+        if let styled = styledFont { return styled.coreTextFont(size: wanted) }
+        if let system = systemFontWithTraits(size: wanted) { return system }
+        return CTFontCreateWithFontDescriptor(CoreTextBridge.descriptor(_coreTextFontDescriptor), size, nil)
+    }
+
+    /// The system font that the attributes describe by a use or a design, with symbolic traits; nil for any other, which
+    /// Core Text finds. (The system's Core Text has to know UIKit's text styles for these, and loads UIKit to ask.)
+    /// QUIRK: a narrow font made italic by a trait has the usual width and is upright, and a rounded one is upright;
+    /// observed on Mac Catalyst 27.0, pinned by runFontFormTests.
+    @nonobjc func systemFontWithTraits(size: CGFloat) -> CTFont? {
+        guard var traits = values.attributes[.init(rawValue: Key.traits)] as? [String: Any],
+              let symbolic = (traits.removeValue(forKey: Key.symbolic) as? NSNumber)?.uint32Value else { return nil }
+        let given = traits.removeValue(forKey: Key.design) as? String
+        var form: SystemFontForm
+        if let usage = values.attributes[.init(rawValue: Key.usage)] as? String {
+            guard let known = SystemFontForm(usage: usage) else { return nil }
+            form = known
+        } else {
+            guard let given else { return nil }
+            let weight = (traits.removeValue(forKey: kCTFontWeightTrait as String) as? NSNumber)?.doubleValue ?? (symbolic & 2 != 0 ? 0.4 : 0)
+            form = SystemFontForm(.init(trait: given), weight: .init(value: weight))
+        }
+        if symbolic & 1 != 0 {
+            if form.design == .narrow {
+                form = SystemFontForm(weight: form.weight == .bold ? .regular : form.weight)
+            } else if form.design != .rounded {
+                form.isItalic = true
+            }
+        }
+        let font = CTFontCreateWithName(form.faceName as CFString, size, nil)
+        traits[kCTFontSlantTrait as String] = nil
+        if (traits[kCTFontWidthTrait as String] as? NSNumber)?.doubleValue == 0 { traits[kCTFontWidthTrait as String] = nil }
+        var others = Self.plain(values.attributes)
+        for key in [Key.name, Key.usage, Key.size, Key.traits, Key.family, "NSFontFaceAttribute"] { others[key] = nil }
+        if !traits.isEmpty { others[Key.traits] = traits }
+        return others.isEmpty ? font : CTFontCreateCopyWithAttributes(font, size, nil, CTFontDescriptorCreateWithAttributes(others as CFDictionary))
+    }
+
+    /// The font the attributes describe.
+    @nonobjc private var resolved: UIFont { UIFont(descriptor: self, size: 0) }
+
+    /// Whether the attributes name a font, or a family or a use of one.
+    @nonobjc var namesFont: Bool { [Key.name, Key.family, Key.usage].contains { values.attributes[.init(rawValue: $0)] != nil } }
+
+    /// The text style's font that the attributes describe, by its use or the name of its face; nil for any other font.
+    /// QUIRK: a face or a family beside a text style changes nothing, while traits such as a weight do and the line stays
+    /// the style's; observed on Mac Catalyst 27.0, pinned by runFontFormTests.
+    @nonobjc var styledFont: StyledFont? {
+        var others = values.attributes
+        func take(_ key: String) -> Any? { others.removeValue(forKey: .init(rawValue: key)) }
+        let usage = take(Key.usage) as? String, name = take(Key.name) as? String, index = (take(Key.sizeCategory) as? NSNumber)?.intValue
+        guard let called = usage ?? name else { return nil }
+        var traits = take(Key.traits) as? [String: Any] ?? [:]
+        let symbolic = (traits.removeValue(forKey: Key.symbolic) as? NSNumber)?.uint32Value ?? 0
+        guard let form = TextStyleForm(named: called, italicTrait: symbolic & TextStyleForm.italic != 0) else { return nil }
+        if traits[Key.design] as? String == UIFontDescriptor.SystemDesign.default.rawValue { traits[Key.design] = nil }
+        for key in [Key.size, Key.family, "NSFontFaceAttribute"] { _ = take(key) }
+        let category = index.flatMap { ContentSizeCategory.ordered.indices.contains($0) ? ContentSizeCategory.ordered[$0] : nil } ?? .large
+        return StyledFont(form: form, category: category, traits: traits, others: others)
+    }
+
+    /// A value as Foundation has it, so that Swift's names of traits and its weights are strings and numbers.
+    @nonobjc private static func plainValue(_ value: Any) -> Any { value as AnyObject }
+
     @nonobjc static func plain(_ attributes: [UIFontDescriptor.AttributeName: Any]) -> [String: Any] {
         Dictionary(uniqueKeysWithValues: attributes.map { ($0.key.rawValue, $0.value) })
     }
