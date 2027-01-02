@@ -40,6 +40,7 @@ static const char *const exports[] = {
     "UTCreateStringForOSType", "UTGetOSTypeFromString",
     "LSCopyDisplayNameForURL", "LSCopyDisplayNameForRef", "LSCopyItemInfoForURL", "LSCopyItemInfoForRef",
     "LSCopyKindStringForURL", "LSCopyKindStringForRef", "LSCopyKindStringForTypeInfo", "LSCopyKindStringForMIMEType",
+    "LSSetExtensionHiddenForURL", "LSSetExtensionHiddenForRef", "LSRegisterURL", "LSRegisterFSRef",
 };
 
 static int32_t (*getExtensionInfo)(unsigned long, const uint16_t *, unsigned long *);
@@ -297,6 +298,59 @@ static void kinds(void) {
     for (size_t i = 0; i < sizeof objects / sizeof *objects; i++) if (objects[i]) releaseObject(objects[i]);
 }
 
+// Hiding an extension, which is a Finder flag of the item, and registering
+// an application. The answers are those of macOS 27.0.1.
+static void hidingAndRegistering(void) {
+    int32_t (*hideForURL)(void *, Boolean) = find("LSSetExtensionHiddenForURL"), (*hideForRef)(const FSRef *, Boolean) = find("LSSetExtensionHiddenForRef");
+    int32_t (*registerURL)(void *, Boolean) = find("LSRegisterURL"), (*registerRef)(const FSRef *, Boolean) = find("LSRegisterFSRef");
+    // CarbonCore's, which the library brings with it.
+    int16_t (*getCatalogInfo)(const FSRef *, uint32_t, void *, void *, void *, void *) = find("FSGetCatalogInfo");
+    if (failures) return;
+    char path[256];
+    uint8_t info[144];
+    uint16_t finderFlags = 0xFFFF;
+    FSRef notesRef, folderRef, plainRef, applicationRef;
+    snprintf(path, sizeof path, "%s/Notes.txt", folder);
+    void *notes = makeURL(NULL, path, (long)strlen(path), 0);
+    check(pathMakeRef(path, &notesRef, NULL) == 0, "a reference to the notes");
+    snprintf(path, sizeof path, "%s/Dir.txt", folder);
+    check(pathMakeRef(path, &folderRef, NULL) == 0, "a reference to the folder");
+    snprintf(path, sizeof path, "%s/no extension", folder);
+    check(pathMakeRef(path, &plainRef, NULL) == 0, "a reference to the file with no extension");
+    snprintf(path, sizeof path, "%s/Thing.app", folder);
+    void *application = makeURL(NULL, path, (long)strlen(path), 1);
+    check(pathMakeRef(path, &applicationRef, NULL) == 0, "a reference to the application");
+    snprintf(path, sizeof path, "%s/missing.txt", folder);
+    void *missing = makeURL(NULL, path, (long)strlen(path), 0);
+    if (failures) return;
+
+    check(hideForURL(notes, 1) == 0 && itemIs("Notes.txt", "Notes", 0x00100001, "txt"), "LSSetExtensionHiddenForURL: hiding");
+    memset(info, 0, sizeof info);
+    check(getCatalogInfo(&notesRef, 0x800, info, NULL, NULL, NULL) == 0 && (memcpy(&finderFlags, info + 80, 2), finderFlags) == 0x0010,
+          "LSSetExtensionHiddenForURL: the Finder flag");
+    check(hideForURL(notes, 1) == 0 && itemIs("Notes.txt", "Notes", 0x00100001, "txt"), "LSSetExtensionHiddenForURL: hiding again");
+    check(hideForURL(notes, 0) == 0 && itemIs("Notes.txt", "Notes.txt", 0x1, "txt"), "LSSetExtensionHiddenForURL: showing");
+    memset(info, 0xFF, sizeof info);
+    check(getCatalogInfo(&notesRef, 0x800, info, NULL, NULL, NULL) == 0 && (memcpy(&finderFlags, info + 80, 2), finderFlags) == 0,
+          "LSSetExtensionHiddenForURL: the Finder flag cleared");
+    check(hideForRef(&folderRef, 1) == 0 && itemIs("Dir.txt", "Dir", 0x00100008, "txt") && hideForRef(&folderRef, 0) == 0
+          && itemIs("Dir.txt", "Dir.txt", 0x8, "txt"), "LSSetExtensionHiddenForRef: a folder");
+    check(hideForRef(&plainRef, 1) == 0 && itemIs("no extension", "no extension", 0x00100001, NULL) && hideForRef(&plainRef, 0) == 0
+          && itemIs("no extension", "no extension", 0x1, NULL), "LSSetExtensionHiddenForRef: no extension");
+    check(hideForRef(&applicationRef, 1) == 0 && itemIs("Thing.app", "Thing", 0x0050008E, "app") && hideForRef(&applicationRef, 0) == 0,
+          "LSSetExtensionHiddenForRef: an application");
+    check(hideForURL(missing, 1) == -43 && hideForURL(missing, 0) == -43 && hideForURL(NULL, 1) == -50 && hideForRef(NULL, 1) == -50,
+          "LSSetExtensionHidden: nothing to hide it of");
+
+    check(registerURL(notes, 0) == -10811 && registerRef(&notesRef, 1) == -10811 && registerRef(&folderRef, 0) == -10811,
+          "LSRegister: not an application");
+    check(registerURL(missing, 0) == -43 && registerURL(NULL, 0) == -50 && registerRef(NULL, 0) == -50, "LSRegister: nothing to register");
+    check(registerURL(application, 0) == 0 && registerRef(&applicationRef, 1) == 0, "LSRegister: an application");
+    releaseObject(notes);
+    releaseObject(application);
+    releaseObject(missing);
+}
+
 static void items(void) {
     nameForURL = find("LSCopyDisplayNameForURL");
     nameForRef = find("LSCopyDisplayNameForRef");
@@ -361,6 +415,7 @@ static void items(void) {
     releaseObject(root);
 
     kinds();
+    hidingAndRegistering();
 
     static const char *const made[] = { "Notes.txt", "Upper.TXT", "no extension", "trailing.", ".hidden", ".a.txt", "a:b.txt", "file.app",
         "link-to-file", "link.txt", ".dotlink" };
@@ -387,6 +442,6 @@ int main(int argc, char **argv) {
     typeStrings();
     items();
     if (failures) return 1;
-    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items and their kinds passed\n");
+    printf("LaunchServices: the file name extensions, the searches for an application, the type strings, the items, their kinds and hidden extensions passed\n");
     return 0;
 }
