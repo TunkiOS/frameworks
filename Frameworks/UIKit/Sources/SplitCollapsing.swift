@@ -63,21 +63,25 @@ extension UISplitViewController {
     }
 
     /// Goes back to several columns, in the display mode the delegate chooses.
+    ///
+    /// QUIRK: the delegate is asked before any column appears; observed on Mac Catalyst 27.0, pinned by
+    /// runContainerProgramTests.
     @nonobjc func expand() {
         guard split.style != 0 else { return expandClassic() }
         let tells = split.onScreen, top = stackedColumn
-        let others = order.compactMap { split.shown[$0] }
-        let staying = top.flatMap { split.shown[$0] }
-        keepShown(staying) {
-            guard let nav = stack?.nav else { return }
-            nav.setViewControllers(nav.viewControllers.filter { one in !others.contains { $0 === one } }, animated: false)
-            nav.settleStack()
-        }
+        var others = order.compactMap { split.shown[$0] }
+        let staying = top.flatMap { split.shown[$0] }, nav = stack?.nav
         split.collapsed = false
         let proposed = modeInUse
         let chosen = ask {
             if tells, proposed != .oneBesideSecondary { delegate?.splitViewController?(self, willChangeTo: proposed) }
             return delegate?.splitViewController?(self, displayModeForExpandingToProposedDisplayMode: proposed) ?? proposed
+        }
+        others += order.compactMap { split.shown[$0] }
+        keepShown(staying) {
+            guard let nav else { return }
+            nav.setViewControllers(nav.viewControllers.filter { one in !others.contains { $0 === one } }, animated: false)
+            nav.settleStack()
         }
         let now = Set(visibleColumns())
         var changes: [(Column, Bool)] = top == .compact ? [(.compact, false)] : []
