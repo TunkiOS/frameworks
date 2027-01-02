@@ -31,33 +31,33 @@ func runDateFieldEditingTests() {
     }
     let minute = fields[8], period = fields[10], day = fields[2]
     check(minute.becomeFirstResponder(), "a number field can be edited")
-    minute.insertText("4")
+    typeKeys("4")
     check(calendar.component(.minute, from: picker.date) == 4 && target.changes == 1 && minute.text == "04",
           "a digit sets the minute: \(picker.date) \(minute.text ?? "")")
-    minute.insertText("5")
+    typeKeys("5")
     check(calendar.component(.minute, from: picker.date) == 45 && target.changes == 2, "a second digit makes 45")
     check(period.isFirstResponder, "a full field moves on")
-    period.insertText("a")
+    typeKeys("a")
     check(calendar.component(.hour, from: picker.date) == 2 && period.text == "AM", "A makes it morning: \(picker.date)")
-    period.insertText("x")
+    typeKeys("x")
     check(target.changes == 3, "other letters do nothing")
 
     check(day.becomeFirstResponder(), "the day")
-    day.insertText("3")
-    day.insertText("1")
+    typeKeys("3")
+    typeKeys("1")
     check(calendar.component(.day, from: picker.date) == 31, "the day 31")
     let month = fields[0]
     check(month.becomeFirstResponder(), "the month")
-    month.insertText("2")
+    typeKeys("2")
     check(calendar.component(.month, from: picker.date) == 2 && calendar.component(.day, from: picker.date) == 28,
           "a day past the month's end becomes its last: \(picker.date)")
-    month.insertText("9")
+    typeKeys("9")
     check(calendar.component(.month, from: picker.date) == 9, "a digit that cannot follow starts again: \(picker.date)")
 
     picker.maximumDate = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1))!
     check(month.becomeFirstResponder(), "the month again")
-    month.insertText("1")
-    month.insertText("2")
+    typeKeys("1")
+    typeKeys("2")
     check(picker.date == picker.maximumDate, "the limits hold: \(picker.date)")
     check(!fields[1].canBecomeFirstResponder && !fields[1].becomeFirstResponder(), "text between fields is not edited")
 }
