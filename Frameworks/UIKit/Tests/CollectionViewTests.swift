@@ -170,8 +170,8 @@ func runCollectionSelectionTests() {
     collection.selectItem(at: item(0, 1), animated: false, scrollPosition: [])
     check(items(collection.indexPathsForSelectedItems) == [[0, 1], [0, 3]], "multiple selection")
     collection.allowsMultipleSelection = false
-    // Observed: turning multiple selection off keeps the latest selected item.
-    check(items(collection.indexPathsForSelectedItems) == [[0, 1]], "turning multiple selection off keeps the latest")
+    // Observed: turning multiple selection off keeps one selected item.
+    check(items(collection.indexPathsForSelectedItems) == [[0, 1]], "turning multiple selection off keeps one")
     collection.deselectItem(at: item(0, 1), animated: false)
     check(collection.indexPathsForSelectedItems == [], "deselect")
     collection.selectItem(at: item(0, 1), animated: false, scrollPosition: [])
