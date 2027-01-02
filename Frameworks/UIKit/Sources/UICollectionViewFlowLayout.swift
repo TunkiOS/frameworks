@@ -131,8 +131,9 @@ extension UICollectionViewFlowLayout {
                     ?? flow.footerReferenceSize))
         }
         flow.breadth = breadth
-        let frames = FlowLayout(sections: sections, breadth: max(breadth, 0), vertical: vertical)
         flow.mirrors = collectionView.runsRightToLeft && !layoutState.flips
+        flow.margins = referenceMargins(in: collectionView)
+        let frames = FlowLayout(sections: sections, breadth: max(breadth, 0), vertical: vertical, margins: flow.margins)
         flow.frames = flow.mirrors ? frames.mirrored : frames
     }
 
@@ -282,6 +283,22 @@ extension UICollectionViewFlowLayout {
 
 /// The settings and measured frames of a flow layout.
 extension UICollectionViewFlowLayout {
+    /// What the safe area or the layout margins leave free beyond the content inset, where the sections' insets are measured from them.
+    ///
+    /// QUIRK: the left is where the lines begin, also where they run from right to left; observed on Mac Catalyst 27.0, pinned
+    /// by runContentInsetsReferenceTests.
+    @nonobjc func referenceMargins(in view: UICollectionView) -> ContentInsets {
+        let whole: UIEdgeInsets
+        switch flow.sectionInsetReference {
+        case .fromSafeArea: whole = view.safeAreaInsets
+        case .fromLayoutMargins: whole = view.layoutMargins
+        default: return .zero
+        }
+        let adjusted = view.adjustedContentInset
+        return ContentInsets(top: max(0, whole.top - adjusted.top), left: max(0, whole.left - adjusted.left),
+                             bottom: max(0, whole.bottom - adjusted.bottom), right: max(0, whole.right - adjusted.right))
+    }
+
     @nonobjc func faded(_ attributes: UICollectionViewLayoutAttributes?) -> UICollectionViewLayoutAttributes? {
         guard let made = attributes?.copy() as? UICollectionViewLayoutAttributes else { return nil }
         made.alpha = 0
@@ -298,6 +315,8 @@ final class FlowLayoutRecord {
     var headerReferenceSize = CGSize.zero
     var footerReferenceSize = CGSize.zero
     var sectionInset = UIEdgeInsets.zero
+    /// What the sections were last laid out inside of, for that reference.
+    var margins = ContentInsets.zero
     var sectionInsetReference = UICollectionViewFlowLayout.SectionInsetReference.fromContentInset
     var sectionHeadersPinToVisibleBounds = false
     var sectionFootersPinToVisibleBounds = false
