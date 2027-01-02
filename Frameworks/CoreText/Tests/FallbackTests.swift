@@ -65,6 +65,24 @@ func checkFallbackLanguages() {
     check(serifs.isEmpty, "\(serifs)")
 }
 
+/// Fonts made for show have a list of their own, and a font that leans only a little has upright fonts stand in for it.
+func checkFallbackSlants() {
+    func names(_ name: String) -> [String] {
+        (CTFontCopyDefaultCascadeListForLanguages(font(name, 13), nil) as! [CTFontDescriptor]).compactMap { CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String }
+    }
+    func standIns(_ name: String) -> [String] { names(name).filter { ["Euphemia", "Helvetica", "Menlo", "Galvji"].contains(where: $0.hasPrefix) } }
+    guard name(font("Herculanum", 13)) == "Herculanum", name(font("Apple-Chancery", 13)) == "Apple-Chancery" else { return }
+    let ornamental = names("Herculanum").filter { !$0.hasPrefix(".") }
+    check(ornamental.prefix(4) == ["Zapfino", "GeezaPro", "NotoNastaliqUrdu", "Kokonor"], "\(ornamental.prefix(4))")
+    check(name(fallback("\u{41F}", font("Herculanum", 13))) == "STSongti-SC-Regular" && name(fallback("\u{915}", font("Herculanum", 13))) == "KohinoorDevanagari-Regular")
+    // It leans by 3 degrees, Apple Chancery by 6 and Zapfino by 26; the slanted fonts of the four families lean by 10 to 12.
+    for (name, expected) in [("Herculanum", ["EuphemiaUCAS", "Helvetica", "Menlo-Regular", "Galvji"]), ("Apple-Chancery", ["EuphemiaUCAS-Italic", "Helvetica", "Menlo-Italic", "Galvji"]),
+                             ("Zapfino", ["EuphemiaUCAS-Italic", "Helvetica-Oblique", "Menlo-Italic", "Galvji-Oblique"]), ("Kokonor", ["EuphemiaUCAS", "Helvetica", "Menlo-Regular", "Galvji"]),
+                             ("Helvetica-Oblique", ["EuphemiaUCAS-Italic", "Menlo-Italic", "Galvji-Oblique"])] {
+        check(standIns(name) == expected, "\(name): \(standIns(name))")
+    }
+}
+
 /// The fonts that stand in for that of user interfaces, which are made for it.
 @available(macOS 27.0, *)
 func checkSystemFallback() {
