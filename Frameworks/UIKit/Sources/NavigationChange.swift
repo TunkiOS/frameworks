@@ -9,6 +9,13 @@ import UIKitPrivate
 // its coordinator from the call on. A call that comes before that one is laid out waits for it to be over, and so does an
 // animated one after one that is not; one that comes while it runs ends it at once. Observed on Mac Catalyst 27.0, pinned
 // by runNavigationChangeTests and runControllerCallbackTests.
+//
+// QUIRK: a change that is not laid out yet as the navigation controller leaves the window, or is covered, is not shown there:
+// the controller that showed goes with it, and the one on top by now comes with it when it is back. An animation is given up
+// with what waited for it, and only the delegate hears that it was one. Where a presentation covers this one, or uncovers it
+// just now, the one on top is put in place at once, and the delegate hears nothing. Observed on Mac Catalyst 27.0, pinned by
+// runInterruptedChangeTests. The system tells the one under an unfinished pop, which was never seen, that it disappears;
+// here it is the one that was seen.
 
 /// A change of the stack that is not shown yet.
 final class NavigationChange {
@@ -35,6 +42,7 @@ final class NavigationChange {
 extension UINavigationController {
     /// Whether a change is to wait for another one; if so it is made once that is over. One that runs is ended.
     @nonobjc func waits(_ animated: Bool, _ call: @escaping (UINavigationController) -> Void) -> Bool {
+        if isAway { dropChange() }
         if nav.turning || nav.follows && animated || nav.transition == nil && nav.change.map({ $0.animated || animated }) == true {
             nav.waiting.append(call)
             return true
@@ -83,6 +91,7 @@ extension UINavigationController {
             syncBars(animated: false)
             if isViewLoaded, animated, nav.displayed == nil { showStack() } else { viewIfLoaded?.setNeedsLayout() }
             settleUnshown()
+            changeUnderCover(goes: true)
             // QUIRK: the one that is on top by then hears that it moved here as it appears again; observed on Mac Catalyst 27.0,
             // pinned by runNavigationChangeTests and runContainerProgramTests.
             nav.owedMove = top
@@ -92,7 +101,8 @@ extension UINavigationController {
         let change = nav.change ?? shown.map { NavigationChange(old: old, shown: $0, bar: nav.bar?.frame ?? .zero) }
         nav.change = change
         container.setNeedsLayout()
-        if animated, state.appeared, let change, let top, shown !== top {
+        // It may just be coming back, with one that was seen before.
+        if animated, state.appeared || shown?.isShown == true, let change, let top, shown !== top {
             prepare(change, to: top, in: container, dragged: dragged)
         } else {
             syncBars(animated: false)
@@ -132,8 +142,32 @@ extension UINavigationController {
     }
 
     /// Lets the one that showed go when it is not in the stack and nobody sees it.
-    @nonobjc private func settleUnshown() {
-        if let shown = nav.displayed, !shown.isShown, !nav.stack.contains(where: { $0 === shown }) { leave(shown) }
+    @nonobjc func settleUnshown() {
+        if let shown = nav.displayed, !shown.isShown, !shown.state.leaving, !nav.stack.contains(where: { $0 === shown }) { leave(shown) }
+    }
+
+    /// Whether this controller was seen and is not now.
+    @nonobjc private var isAway: Bool { nav.wasShown && !isShown }
+
+    /// Gives up the change that was to be shown, as the controller went off screen before. The stack is what the program made
+    /// it.
+    @nonobjc private func dropChange() {
+        guard nav.transition == nil, let change = nav.change else { return }
+        nav.change = nil
+        guard let transition = change.transition else { return }
+        (nav.dragged, nav.droppedAnimation) = (nil, true)
+        nav.waiting = []
+        transition.drop()
+    }
+
+    /// Puts the controller on top in place under the presentation that has just covered this one, or that goes.
+    @nonobjc func changeUnderCover(goes: Bool) {
+        var each: UIViewController? = self
+        while let one = each, one.state.presented?.state.coversPresenter != true { each = one.state.parent }
+        guard let cover = each?.state.presented, !goes || cover.state.beingDismissed, isAway, nav.transition == nil, nav.displayed !== nav.stack.last else { return }
+        dropChange()
+        nav.droppedAnimation = false
+        showStack()
     }
 
     /// Shows the controller on top without a word to it, as nobody sees it yet.
@@ -150,10 +184,19 @@ extension UINavigationController {
     /// Catalyst 27.0, pinned by runNavigationChangeTests.
     @nonobjc func followStack() {
         guard nav.transition == nil, !nav.follows else { return }
+        if isAway {
+            dropChange()
+            return resume()
+        }
         nav.follows = true
         defer { nav.follows = false }
         while nav.transition == nil {
-            if let change = nav.change, change.animated { nav.change = nil; return animate(change) }
+            if let change = nav.change, change.animated {
+                // One that went and came back meanwhile has nothing to slide away.
+                guard change.shown.isShown else { dropChange(); continue }
+                nav.change = nil
+                return animate(change)
+            }
             // Loading its view may change the stack.
             nav.stack.last?.loadViewIfNeeded()
             if nav.change?.animated == true { continue }
@@ -174,7 +217,12 @@ extension UINavigationController {
     @nonobjc private func resume() {
         guard !nav.waiting.isEmpty else { return }
         ChangeTurn.end { [weak self] in
-            while let self, nav.change?.animated != true, nav.transition == nil, !nav.waiting.isEmpty { nav.waiting.removeFirst()(self) }
+            while let self, nav.change?.animated != true, nav.transition == nil, !nav.waiting.isEmpty {
+                let call = nav.waiting.removeFirst(), left = nav.waiting.count
+                call(self)
+                // One that has to wait for the one before it stays the first.
+                if nav.waiting.count > left { return nav.waiting.insert(nav.waiting.removeLast(), at: 0) }
+            }
         }
     }
 
@@ -187,18 +235,20 @@ extension UINavigationController {
     /// Mac Catalyst 27.0, pinned by runNavigationChangeTests and runControllerCallbackTests.
     @nonobjc private func show(_ top: UIViewController?) {
         let old = nav.displayed, stays = old?.state.stays == true, wasShown = old?.isShown == true && !stays, comes = !wasShown && !stays && !state.appeared
-        let owed = nav.owedMove === top, isNew = top?.isShown != true
+        let owed = nav.owedMove === top, isNew = top?.isShown != true, told = comes && (state.animatesChange || nav.droppedAnimation)
+        nav.droppedAnimation = false
         if wasShown { old?.beginDisappearance(false) }
         if isNew { top?.beginAppearance(comes && state.animatesChange, with: comes ? self : nil) }
-        if let top { delegate?.navigationController?(self, willShow: top, animated: comes && state.animatesChange) }
+        if let top { delegate?.navigationController?(self, willShow: top, animated: told) }
         install(top)
         if !comes { top?.announceWhenPlaced() }
-        if wasShown { old?.endDisappearance(false) }
+        // It may have gone with this controller, and not heard yet that it did.
+        old?.endDisappearance(false)
         if let old, !nav.stack.contains(where: { $0 === old }) { leave(old) }
         if comes {
             // One that was laid out before says so first.
             top?.announceWhenPlaced()
-            if let top { delegate?.navigationController?(self, didShow: top, animated: state.animatesChange) }
+            if let top { delegate?.navigationController?(self, didShow: top, animated: told) }
         } else if state.appeared {
             top?.announceAppearance(false)
             top?.endAppearance(false)
