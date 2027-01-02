@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import PrintCorePrivate
 
@@ -12,7 +11,7 @@ import PrintCorePrivate
 }
 
 /// The printer with an ID, which there never is.
-@_cdecl("PMPrinterCreateFromPrinterID") public func createPrinter(_ id: NSString?) -> Unmanaged<AnyObject>? { nil }
+@_cdecl("PMPrinterCreateFromPrinterID") public func createPrinter(_ id: AnyObject?) -> Unmanaged<AnyObject>? { nil }
 
 /// The printers of this computer, of which there are none.
 @_cdecl("PMServerCreatePrinterList") public func createPrinters(_ server: UnsafeRawPointer?, _ out: ObjectOut) -> Int32 {
@@ -20,7 +19,7 @@ import PrintCorePrivate
 }
 
 /// There is no printer browser to open.
-@_cdecl("PMServerLaunchPrinterBrowser") public func openBrowser(_ server: UnsafeRawPointer?, _ options: NSDictionary?) -> Int32 {
+@_cdecl("PMServerLaunchPrinterBrowser") public func openBrowser(_ server: UnsafeRawPointer?, _ options: AnyObject?) -> Int32 {
     PrintStatus.notImplemented.code
 }
 
@@ -43,12 +42,12 @@ private func refuse(_ object: AnyObject?, _ out: ObjectOut, _ reason: PrintStatu
 
 /// The printer's ID: a space.
 @_cdecl("PMPrinterGetID") public func getID(_ object: AnyObject?) -> Unmanaged<AnyObject>? {
-    (object as? Printer)?.hold(" " as NSString, "id")
+    (object as? Printer)?.hold(stringObject(" "), "id")
 }
 
 /// The printer's name: a space.
 @_cdecl("PMPrinterGetName") public func getName(_ object: AnyObject?) -> Unmanaged<AnyObject>? {
-    (object as? Printer)?.hold(" " as NSString, "name")
+    (object as? Printer)?.hold(stringObject(" "), "name")
 }
 
 /// Where the printer is, which nobody knows.
@@ -71,7 +70,7 @@ private func refuse(_ object: AnyObject?, _ out: ObjectOut, _ reason: PrintStatu
 
 /// The printer's description file. There is none.
 @_cdecl("PMPrinterCopyDescriptionURL")
-public func copyDescription(_ object: AnyObject?, _ type: NSString?, _ out: ObjectOut) -> Int32 { refuse(object, out, .noSuchEntry) }
+public func copyDescription(_ object: AnyObject?, _ type: AnyObject?, _ out: ObjectOut) -> Int32 { refuse(object, out, .noSuchEntry) }
 
 /// Whether the printer is idle, busy or stopped, which only one with a queue has.
 @_cdecl("PMPrinterGetState") public func getState(_ object: AnyObject?, _ out: Out<UInt16>) -> Int32 {
@@ -230,25 +229,25 @@ private func refuse(_ object: AnyObject?) -> Int32 {
 
 /// Printing a file needs a print queue, and there is none.
 @_cdecl("PMPrinterPrintWithFile")
-public func printFile(_ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: NSString?, _ file: NSURL?) -> Int32 {
+public func printFile(_ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: AnyObject?, _ file: AnyObject?) -> Int32 {
     refuse(object)
 }
 
 /// Printing data needs a print queue, and there is none.
 @_cdecl("PMPrinterPrintWithProvider")
-public func printData(_ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: NSString?, _ data: CGDataProvider?) -> Int32 {
+public func printData(_ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: AnyObject?, _ data: AnyObject?) -> Int32 {
     refuse(object)
 }
 
 /// There is nothing here that turns a document into PostScript.
 @_cdecl("PMPrinterWritePostScriptToURL")
 public func writePostScript(
-    _ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: NSString?, _ source: NSURL?, _ target: NSURL?
+    _ object: AnyObject?, _ settings: AnyObject?, _ format: AnyObject?, _ type: AnyObject?, _ source: AnyObject?, _ target: AnyObject?
 ) -> Int32 { refuse(object) }
 
 /// Sending a command needs a print queue, and there is none.
 @_cdecl("PMPrinterSendCommand")
-public func sendCommand(_ object: AnyObject?, _ command: NSString?, _ title: NSString?, _ options: NSDictionary?) -> Int32 {
+public func sendCommand(_ object: AnyObject?, _ command: AnyObject?, _ title: AnyObject?, _ options: AnyObject?) -> Int32 {
     refuse(object)
 }
 
@@ -284,19 +283,19 @@ public func createSettings(_ preset: UnsafeRawPointer?, _ session: AnyObject?, _
 }
 
 /// The description file in the language a person reads: the file itself, whether or not it is there.
-@_cdecl("PMCopyLocalizedPPD") public func copyLocalized(_ file: NSURL?, _ out: ObjectOut) -> Int32 {
+@_cdecl("PMCopyLocalizedPPD") public func copyLocalized(_ file: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
-        guard let file else { throw .invalidParameter }
+        guard let file = file as? NSURL else { throw .invalidParameter }
         try place(out).pointee = owned(file)
     }
 }
 
 /// What a description file holds.
-@_cdecl("PMCopyPPDData") public func copyDescriptionData(_ file: NSURL?, _ out: ObjectOut) -> Int32 {
+@_cdecl("PMCopyPPDData") public func copyDescriptionData(_ file: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
-        guard let file else { throw .invalidParameter }
+        guard let file = location(file) else { throw .invalidParameter }
         try store(out, otherwise: nil) { () throws(PrintStatus) in
-            guard let data = NSData(contentsOf: file as URL) else { throw PrintStatus(code: -1) }
+            guard let data = NSData(contentsOf: file) else { throw PrintStatus(code: -1) }
             return owned(data)
         }
     }
@@ -309,14 +308,16 @@ public func createSettings(_ preset: UnsafeRawPointer?, _ session: AnyObject?, _
 
 /// There is nothing here that runs a PDF workflow.
 @_cdecl("PMWorkflowSubmitPDFWithOptions")
-public func runWorkflow(_ item: NSURL?, _ title: NSString?, options: UnsafePointer<CChar>?, _ file: NSURL?) -> Int32 {
+public func runWorkflow(_ item: AnyObject?, _ title: AnyObject?, options: UnsafePointer<CChar>?, _ file: AnyObject?) -> Int32 {
     PrintStatus.notImplemented.code
 }
 
 /// There is nothing here that runs a PDF workflow.
 @_cdecl("PMWorkflowSubmitPDFWithSettings")
-public func runWorkflow(_ item: NSURL?, settings: AnyObject?, _ file: NSURL?) -> Int32 { PrintStatus.notImplemented.code }
+public func runWorkflow(_ item: AnyObject?, settings: AnyObject?, _ file: AnyObject?) -> Int32 { PrintStatus.notImplemented.code }
 
 /// An image for an EPS file. Nothing here reads PostScript, so it is the preview that was given.
 @_cdecl("PMCGImageCreateWithEPSDataProvider")
-public func createImage(_ data: CGDataProvider?, _ preview: CGImage?) -> Unmanaged<CGImage>? { preview.map { Unmanaged.passRetained($0) } }
+public func createImage(_ data: AnyObject?, _ preview: AnyObject?) -> Unmanaged<AnyObject>? {
+    preview.map { Unmanaged.passRetained($0) }
+}

@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 import PrintCorePrivate
 
@@ -77,7 +76,7 @@ public func copyFormat(_ object: AnyObject?, _ other: AnyObject?, _ out: ObjectO
     status { () throws(PrintStatus) in
         _ = try session(object)
         let model = try settings(other).model
-        try place(out).pointee = text(model, SettingsModel.Key.outputType).map { owned($0 as NSString) }
+        try place(out).pointee = text(model, SettingsModel.Key.outputType).map { owned(stringObject($0)) }
     }
 }
 
@@ -93,10 +92,10 @@ public func copyLocation(_ object: AnyObject?, _ other: AnyObject?, _ out: Objec
 
 /// Sets where the document goes, in what format, and to which file.
 @_cdecl("PMSessionSetDestination")
-public func setDestination(_ object: AnyObject?, _ other: AnyObject?, _ type: UInt16, _ format: NSString?, _ location: NSURL?) -> Int32 {
+public func setDestination(_ object: AnyObject?, _ other: AnyObject?, _ type: UInt16, _ format: AnyObject?, _ location: AnyObject?) -> Int32 {
     status { () throws(PrintStatus) in
         _ = try session(object)
-        try settings(other).model.setDestination(type, format: format as String?, location: location?.absoluteString)
+        try settings(other).model.setDestination(type, format: string(format), location: (location as? NSURL)?.absoluteString)
     }
 }
 
@@ -105,7 +104,7 @@ public func setDestination(_ object: AnyObject?, _ other: AnyObject?, _ type: UI
 public func copyFormats(_ object: AnyObject?, _ type: UInt16, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         _ = try session(object)
-        try store(out, otherwise: nil) { () throws(PrintStatus) in owned(try Destination.formats(type) as NSArray) }
+        try store(out, otherwise: nil) { () throws(PrintStatus) in owned(NSArray(array: try Destination.formats(type).map(stringObject))) }
     }
 }
 
@@ -117,7 +116,7 @@ public func createFormats(_ object: AnyObject?, _ printerObject: AnyObject?, _ o
     status { () throws(PrintStatus) in
         _ = try session(object)
         if printerObject != nil { _ = try printer(printerObject) }
-        try place(out).pointee = owned(PaperModel.generic.map { PageFormat(PageFormatModel(paper: $0)) } as NSArray)
+        try place(out).pointee = owned(NSArray(array: PaperModel.generic.map { PageFormat(PageFormatModel(paper: $0)) }))
     }
 }
 
@@ -152,36 +151,30 @@ public func createPrinters(_ object: AnyObject?, _ out: ObjectOut, _ index: Out<
 
 /// What a program keeps in the session under a key.
 @_cdecl("PMSessionGetDataFromSession")
-public func getData(_ object: AnyObject?, _ key: NSString?, _ out: ObjectOut) -> Int32 {
+public func getData(_ object: AnyObject?, _ key: AnyObject?, _ out: ObjectOut) -> Int32 {
     status { () throws(PrintStatus) in
         let session = try session(object)
-        guard let key else { throw .invalidParameter }
+        guard let key = string(key) else { throw .invalidParameter }
         try store(out, otherwise: nil) { () throws(PrintStatus) in
-            guard let data = session.data[key as String] else { throw .noSuchEntry }
+            guard let data = session.data[key] else { throw .noSuchEntry }
             return Unmanaged.passUnretained(data)
         }
     }
 }
 
 /// Keeps something of a program's in the session, under a key.
-@_cdecl("PMSessionSetDataInSession") public func setData(_ object: AnyObject?, _ key: NSString?, _ data: AnyObject?) -> Int32 {
+@_cdecl("PMSessionSetDataInSession") public func setData(_ object: AnyObject?, _ key: AnyObject?, _ data: AnyObject?) -> Int32 {
     status { () throws(PrintStatus) in
         let session = try session(object)
-        guard let key, let data = data as? NSObject else { throw .invalidParameter }
-        session.data[key as String] = data
+        guard let key = string(key), let data = data as? NSObject else { throw .invalidParameter }
+        session.data[key] = data
     }
 }
 
 // MARK: Documents
 
-/// The sheet of a page format.
-private func sheet(_ format: PageFormatModel) throws(PrintStatus) -> CGRect {
-    guard let size = format.sheetSize else { throw .invalidPageFormat }
-    return CGRect(x: 0, y: 0, width: size.width, height: size.height)
-}
-
-/// A context that writes a document to where the settings say, which has to be a PDF file.
-private func context(_ model: SettingsModel, _ format: PageFormatModel) throws(PrintStatus) -> (CGContext, URL) {
+/// The document that settings send to a file, which has to be a PDF file, with pages the size of a format's sheet.
+private func document(_ model: SettingsModel, _ format: PageFormatModel) throws(PrintStatus) -> DocumentFile {
     switch model.destination() {
     case Destination.printer: throw .noDefaultPrinter
     case Destination.file: break
@@ -190,12 +183,8 @@ private func context(_ model: SettingsModel, _ format: PageFormatModel) throws(P
     let kind = text(model, SettingsModel.Key.outputType) ?? "application/pdf"
     guard kind == "application/pdf" || kind == "com.apple.documentformat.default" else { throw .notImplemented }
     guard let location = text(model, SettingsModel.Key.file).flatMap(URL.init(string:)) else { throw .invalidParameter }
-    var box = try sheet(format)
-    var info: [CFString: Any] = [:]
-    if let title = text(model, SettingsModel.Key.jobName) { info[kCGPDFContextTitle] = title }
-    guard let file = CGDataConsumer(url: location as CFURL),
-          let context = CGContext(consumer: file, mediaBox: &box, info as CFDictionary) else { throw .openFailed }
-    return (context, location)
+    guard let size = format.sheetSize else { throw .invalidPageFormat }
+    return try DocumentFile(location, width: size.width, height: size.height, title: text(model, SettingsModel.Key.jobName))
 }
 
 /// Starts a document. One that goes to a printer fails, as there is none, and the session holds the error.
@@ -206,7 +195,7 @@ public func beginDocument(_ object: AnyObject?, _ other: AnyObject?, _ format: A
         let model = try settings(other).model, format = try pageFormat(format).model
         try session.state.beginDocument()
         do throws(PrintStatus) {
-            (session.context, session.file) = try context(model, format)
+            session.document = try document(model, format)
             session.format = format
         } catch {
             session.state.failDocument(error)
@@ -224,10 +213,10 @@ public func beginDocument(_ object: AnyObject?, _ other: AnyObject?, _ format: A
         let session = try session(object)
         let hasPage = session.state.stage == .page
         let result = try session.state.endDocument()
-        if hasPage { session.context?.endPDFPage() }
-        session.context?.closePDF()
-        let file = session.file
-        (session.context, session.file, session.format) = (nil, nil, nil)
+        if hasPage { session.document?.endPage() }
+        session.document?.close()
+        let file = session.document?.location
+        (session.document, session.format) = (nil, nil)
         guard result == .success else {
             if let file { try? FileManager.default.removeItem(at: file) }
             throw result
@@ -246,10 +235,9 @@ public func beginPage(_ object: AnyObject?, _ format: AnyObject?, _ frame: Unsaf
         // The place in the document is checked before the format, and an unusable format starts no page.
         var state = session.state
         try state.beginPage()
-        var box = try sheet(format ?? .standard)
+        guard let size = (format ?? .standard).sheetSize else { throw .invalidPageFormat }
         session.state = state
-        let data = withUnsafeBytes(of: &box) { Data($0) }
-        session.context?.beginPDFPage([kCGPDFContextMediaBox: data] as CFDictionary)
+        session.document?.beginPage(width: size.width, height: size.height)
     }
 }
 
@@ -258,7 +246,7 @@ public func beginPage(_ object: AnyObject?, _ format: AnyObject?, _ frame: Unsaf
     status { () throws(PrintStatus) in
         let session = try session(object)
         try session.state.endPage()
-        session.context?.endPDFPage()
+        session.document?.endPage()
     }
 }
 
@@ -267,7 +255,7 @@ public func beginPage(_ object: AnyObject?, _ format: AnyObject?, _ frame: Unsaf
     status { () throws(PrintStatus) in
         let session = try session(object)
         try store(out, otherwise: nil) { () throws(PrintStatus) in
-            guard session.state.stage == .page, let context = session.context else { throw .outOfScope }
+            guard session.state.stage == .page, let context = session.document?.context else { throw .outOfScope }
             return Unmanaged.passUnretained(context)
         }
     }

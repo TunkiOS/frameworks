@@ -751,6 +751,8 @@ jobs:
       - run: Scripts/test-imagecapture-32.sh ${{ matrix.arch }}
       # SecurityHI: the URL Access Manager and the keychain calls, with neither manager.
       - run: Scripts/test-securityhi-32.sh ${{ matrix.arch }}
+      # PrintCore: sessions, page formats, papers and print settings, with no print queue.
+      - run: Scripts/test-printcore-32.sh ${{ matrix.arch }}
       # Print: the printing dialogs, with no printing system to make a session with.
       - run: Scripts/test-print-32.sh ${{ matrix.arch }}
       # Navigation Services: options, replies, the alerts, the file dialogs, and dialog references.

@@ -434,6 +434,11 @@ targets.append(.target(name: "ImageCapture32", path: "Frameworks/ImageCapture/So
 // 32-bit processors (Scripts/build-securityhi-32.sh). On Apple platforms it is the framework's placeholders.
 products.append(.library(name: "SecurityHI32", type: .dynamic, targets: ["SecurityHI32"]))
 targets.append(.target(name: "SecurityHI32", path: "Frameworks/SecurityHI/Sources32", swiftSettings: [.swiftLanguageMode(.v5)]))
+// PrintCore on Linux is the framework's own Swift sources over PrintCorePrivate, for the 32-bit processors
+// (Scripts/build-printcore-32.sh). On Apple platforms Scripts/build-implemented-framework.sh builds them.
+products.append(.library(name: "PrintCore32", type: .dynamic, targets: ["PrintCore32"]))
+targets.append(.target(name: "PrintCore32", dependencies: ["PrintCorePrivate"], path: "Frameworks/PrintCore/Sources",
+                       swiftSettings: [.swiftLanguageMode(.v5)]))
 // Print, a Linux library for the 32-bit processors only, has Carbon's printing dialogs, with no printing system to make a session
 // with (Scripts/build-print-32.sh).
 products.append(.library(name: "Print32", type: .dynamic, targets: ["Print32"]))
