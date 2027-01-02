@@ -4,6 +4,10 @@ import UIKitPrivate
 
 /// Slides the views of a push or a pop, for a navigation controller whose delegate gives no animation of its own. A
 /// finger can take a pop along: it starts with the finger, and goes on by itself, or back, when that lifts.
+///
+/// QUIRK: the slide has its own time and curve where the change is laid out inside an animation block of the program, which
+/// animates no more of it than the size the new view takes. An animator of the delegate has the block's. Observed on Mac
+/// Catalyst 27.0, pinned by runSlideInBlockTests.
 final class NavigationSlideAnimator: NSObject, UIViewControllerAnimatedTransitioning, UIViewControllerInteractiveTransitioning {
     private let slide: NavigationSlide
     /// Where the content is once it is shown.
@@ -53,9 +57,12 @@ final class NavigationSlideAnimator: NSObject, UIViewControllerAnimatedTransitio
         guard let from = transition.view(forKey: .from), let to = transition.view(forKey: .to) else { return }
         let container = transition.containerView
         if slide.isPop { container.insertSubview(to, belowSubview: from) } else { container.addSubview(to) }
-        to.frame = place()
+        let frame = place()
+        // It may still be where another slide left it.
+        ViewAnimation.apart { to.frame.origin = frame.origin }
+        to.frame = frame
         to.layoutIfNeeded()
-        put(at: 0)
+        ViewAnimation.apart { put(at: 0) }
     }
 
     private func put(at fraction: Double) {
@@ -67,12 +74,14 @@ final class NavigationSlideAnimator: NSObject, UIViewControllerAnimatedTransitio
     }
 
     private func goOn(to fraction: Double, seconds: TimeInterval, options: UIView.AnimationOptions) {
-        UIView.animate(withDuration: seconds, delay: 0, options: [options, .allowUserInteraction]) {
-            self.put(at: fraction)
-        } completion: { [self] _ in
-            guard let context else { return }
-            self.context = nil
-            context.completeTransition(!context.transitionWasCancelled)
+        ViewAnimation.apart {
+            UIView.animate(withDuration: seconds, delay: 0, options: [options, .allowUserInteraction]) {
+                self.put(at: fraction)
+            } completion: { [self] _ in
+                guard let context else { return }
+                self.context = nil
+                context.completeTransition(!context.transitionWasCancelled)
+            }
         }
     }
 }
