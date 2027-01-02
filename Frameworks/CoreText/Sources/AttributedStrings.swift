@@ -39,7 +39,8 @@ final class ShapedString {
             guard let font = own.object(kCTFontAttributeName).flatMap(NativeFont.of(object:)) ?? NativeFont.standard else { return nil }
             let part = NSRange(location: index, length: end - index)
             var attributes = AttributedText.Attributes(own, font: font.font, text: { whole.substring(with: part) })
-            if let ruby = own[kCTRubyAnnotationAttributeName] as? NativeRubyAnnotation {
+            // Asked for as the font is: most parts have only that, and nothing is made of what the dictionary gives.
+            if own.count > 1, let ruby = own.object(kCTRubyAnnotationAttributeName) as? NativeRubyAnnotation {
                 let lines = ruby.lines(own, font: font)
                 rubies[pieces.count] = lines
                 attributes.ruby = Ruby(alignment: ruby.alignment, overhang: ruby.overhang, texts: lines.mapValues(\.line))
