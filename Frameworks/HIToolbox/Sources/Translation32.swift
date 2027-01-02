@@ -31,7 +31,7 @@ private func finderInformation(_ spec: UnsafeRawPointer, _ information: UnsafeMu
 
 /// The resources of a type in the files this program has open, in the Resource Manager's search order, each read
 /// as `make` reads it. One that can't be read is passed over.
-private func resources<Resource>(ofType type: FourCharCode, _ make: ([UInt8]) -> Resource?) -> [Resource] {
+private func resources<Resource>(ofType type: GraphiteCore.FourCharCode, _ make: ([UInt8]) -> Resource?) -> [Resource] {
     let count = Int(HIToolboxHeaders.CountResources(type.rawValue))
     guard count > 0 else { return [] }
     return (1 ... count).compactMap { index in
@@ -46,7 +46,7 @@ private func resources<Resource>(ofType type: FourCharCode, _ make: ([UInt8]) ->
 /// zero when there are fewer than 64. Nil when no open file has one.
 private func nativeTypes(ofApplication signature: UInt32) -> [UInt32]? {
     resources(ofType: OpenResource.resourceType) { try? OpenResource(bytes: $0) }
-        .first { $0.signature.rawValue == signature }?.reportedTypes.map(\.rawValue)
+        .first { $0.signature.rawValue == signature }?.reportedTypes.map { $0.rawValue }
 }
 
 /// GetFileTypesThatAppCanNativelyOpen: the file types an application opens without translation, from its 'open'
@@ -78,7 +78,7 @@ public func getDocumentKindString(_ docVRefNum: Int16, _ docType: UInt32, _ docC
     kindString.pointee = 0
     let kinds = resources(ofType: KindResource.resourceType) { try? KindResource(bytes: $0) }
         .filter { $0.signature.rawValue == docCreator && $0.region == 0 }
-    guard let string = kinds.lazy.compactMap({ $0.kindString(fileType: FourCharCode(rawValue: docType)) }).first else {
+    guard let string = kinds.lazy.compactMap({ $0.kindString(fileType: GraphiteCore.FourCharCode(rawValue: docType)) }).first else {
         return itemNotFound
     }
     for (index, byte) in string.lengthPrefixed.enumerated() { kindString[index] = byte }
