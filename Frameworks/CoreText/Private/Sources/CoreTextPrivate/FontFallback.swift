@@ -213,7 +213,16 @@ extension FontCatalog {
         // An emoji is drawn as a picture where there is a font of those.
         let isPicture = needed.first?.properties.isEmojiPresentation == true || character.unicodeScalars.contains("\u{FE0F}")
         let pictures = isPicture ? [FallbackKind(face).isOfSystem ? Typeface.interfaceEmojiName : Typeface.emojiName, "NotoColorEmoji"].compactMap(typeface(named:)) : []
-        let found = pictures.first(where: covers) ?? fallbacks(for: face, language.map { [$0] }, where: { $0.isFor(needed.first) }).first(where: covers) ?? search(needed, for: character)
+        var found = pictures.first(where: covers)
+        // QUIRK: a character before a selector of pictures that no font of pictures has is drawn in the first of the fonts that stand in for its own, but
+        // stays in its own where that is Times New Roman or the system's font, which are the first of theirs. Helvetica and Menlo are the first of theirs
+        // too, and their letters go to the next. So does an accent that its font has, after a letter of another font. Observed on macOS 27.0.1 with 17
+        // texts in six fonts and three in 16 more, and with 12 of accents in six; checkSelectorFonts and checkAccentFonts pin it.
+        let kind = FallbackKind(face)
+        let isAccent = isOne && (first.properties.generalCategory == .nonspacingMark || first.properties.generalCategory == .enclosingMark)
+        let isOwn = found == nil && (scalars.last == "\u{FE0F}" || isAccent) && (kind == .serif || kind == .system) && covers(face)
+            && kind.fonts([]).first.flatMap { entry(named: $0.name) }?.family == face.family
+        if !isOwn { found = found ?? fallbacks(for: face, language.map { [$0] }, where: { $0.isFor(needed.first) }).first(where: covers) ?? search(needed, for: character) }
         FontCatalog.foundFallbacks { if $0.changes == changes { $0.faces[key] = .some(found) } }
         return found
     }

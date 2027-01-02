@@ -109,8 +109,10 @@ Layout:
 - Text in a font made for vertical text that isn't itself vertical has no
   kerning, and its accents follow their letters. The system puts them where they
   would be if the letters were turned.
-- An ideograph with an accent or a circle may be drawn in one font that has both,
-  where the system takes a font for each.
+- A letter with accents that no one font after the first has is drawn in a font
+  that has all of it, where the system takes a font for each accent. So is a
+  letter of the system's font with a kana mark for voiced sounds. After Hangul
+  with an accent of another font the system has a caret inside the character.
 - A line may end at another width than the system's where a joiner comes right
   after a space, a tab or a digit, and after a tab before a right stop that the
   text after it is too long for, or that is past the line's width.
@@ -118,9 +120,12 @@ Layout:
   system makes it narrower.
 - In text of two directions, carets beside characters that show nothing, such as
   those that set directions, may be at another of the places there.
-- An accent after a soft hyphen or a space of no width is drawn with the letter
-  before that, where the system draws the two apart. A variation selector for
-  pictures after a letter doesn't change the letter's font.
+- An accent after a soft hyphen or a space of no width is a glyph of its own on
+  the letter before that, as the system has it. In Menlo the system has one
+  glyph for the two, and in its own font its line is a little wider.
+- A letter with an accent before a variation selector for pictures is one
+  glyph, where the system has two in some fonts, and a letter that keeps its
+  font there isn't a run of its own.
 - On Linux, the words of Thai, Lao, Burmese and Khmer text come from the ICU that
   Swift has there. Some Thai words begin elsewhere than the system's.
 

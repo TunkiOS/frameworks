@@ -106,6 +106,69 @@ func checkSystemFallback() {
     check(isNear(CTLineGetTypographicBounds(line("骨骨", [kCTFontAttributeName: font("Helvetica", 20), kCTLanguageAttributeName: "zh-Hans"]), nil, nil, nil), 40))
 }
 
+/// The fonts of characters before a selector of pictures, which their own fonts have. Observed on macOS 27.0.1.
+func checkSelectorFonts() {
+    func fonts(_ text: String, _ font: CTFont) -> [String] {
+        (CTLineGetGlyphRuns(line(text, [kCTFontAttributeName: font])) as! [CTRun]).compactMap { run in
+            name(((CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont?))
+        }
+    }
+    let emoji = "AppleColorEmoji"
+    // What the font of pictures has is its own, and a letter is the first other font's.
+    for (text, expected) in [("1\u{FE0F}", [emoji]), ("\u{A9}\u{FE0F}", [emoji]), (" \u{FE0F}", [emoji]), ("#\u{FE0F}x", [emoji, "Helvetica"]), ("a\u{FE0F}", ["LucidaGrande"]),
+                             ("\u{3A9}\u{FE0F}", ["LucidaGrande"]), ("a\u{FE0F}b", ["LucidaGrande", "Helvetica"]), ("Z\u{FE0E}", ["Helvetica"]), ("a\u{FE00}b", ["Helvetica"])] {
+        check(fonts(text, font("Helvetica", 20)) == expected, "\(text.unicodeScalars.map { String($0.value, radix: 16) }): \(fonts(text, font("Helvetica", 20)))")
+    }
+    for (own, expected) in [("Helvetica-Bold", "LucidaGrande-Bold"), ("ArialMT", "Helvetica"), ("LucidaGrande", "Helvetica"), ("Menlo-Regular", "Monaco"), ("Monaco", "Menlo-Regular"),
+                            ("Courier", "Menlo-Regular"), ("Georgia", "TimesNewRomanPSMT"), ("Palatino-Roman", "TimesNewRomanPSMT"), ("HelveticaNeue", "Helvetica"),
+                            // These keep it.
+                            ("TimesNewRomanPSMT", "TimesNewRomanPSMT"), ("TimesNewRomanPS-BoldMT", "TimesNewRomanPS-BoldMT")] {
+        check(fonts("a\u{FE0F}", font(own, 20)) == [expected], "\(own): \(fonts("a\u{FE0F}", font(own, 20)))")
+        check(fonts("1\u{FE0F}", font(own, 20)) == [emoji], "\(own): \(fonts("1\u{FE0F}", font(own, 20)))")
+    }
+    let system = CTFontCreateUIFontForLanguage(.system, 20, nil)!
+    check(fonts("a\u{FE0F}", system) == [".SFNS-Regular"], "\(fonts("a\u{FE0F}", system))")
+}
+
+/// The fonts and places of accents on a letter that another font draws. Observed on macOS 27.0.1.
+func checkAccentFonts() {
+    /// Each glyph's font and where it is, in hundredths of a point.
+    func glyphs(_ text: String, _ font: CTFont) -> [String] {
+        (CTLineGetGlyphRuns(line(text, [kCTFontAttributeName: font, kCTLanguageAttributeName: "zh-Hans"])) as! [CTRun]).flatMap { run -> [String] in
+            let count = CTRunGetGlyphCount(run), own = name(((CTRunGetAttributes(run) as NSDictionary)[kCTFontAttributeName] as! CTFont?)) ?? ""
+            var places = [CGPoint](repeating: .zero, count: count)
+            CTRunGetPositions(run, CFRange(), &places)
+            return places.map { "\(own) \(Int(($0.x * 100).rounded())) \(Int(($0.y * 100).rounded()))" }
+        }
+    }
+    let ideographs = "PingFangSC-Regular"
+    for (own, text, expected) in [
+        // The letter is the font's that has it, and an accent the first other font's, over the letter's middle and above it.
+        ("Helvetica", "\u{9AA8}\u{301}", ["\(ideographs) 0 0", "LucidaGrande 1530 498"]),
+        ("Helvetica", "\u{4E00}\u{308}x", ["\(ideographs) 0 0", "LucidaGrande 1614 -235", "Helvetica 2000 0"]),
+        ("Helvetica", "a\u{9AA8}\u{323}", ["Helvetica 0 0", "\(ideographs) 1112 0", "LucidaGrande 2400 76"]),
+        ("Helvetica", "\u{9AA8}\u{301}\u{323}", ["\(ideographs) 0 0", "LucidaGrande 1530 498", "LucidaGrande 1288 76"]),
+        // A circle has the letter in its middle.
+        ("Helvetica", "\u{9AA8}\u{20DD}", ["\(ideographs) 294 0", "LucidaGrande 2135 -55"]),
+        ("Menlo-Regular", "\u{9AA8}\u{301}", ["\(ideographs) 0 0", "Monaco 1599 502"]),
+        ("HelveticaNeue", "\u{9AA8}\u{301}", ["\(ideographs) 0 0", "Helvetica 1556 565"]),
+        // One font that has both draws both.
+        ("Helvetica", "\u{9AA8}\u{3099}", ["HiraginoSans-W3 0 0", "HiraginoSans-W3 1842 -146"]),
+        ("Helvetica", "\u{D55C}\u{20DD}", ["AppleSDGothicNeo-Regular 0 0", "AppleSDGothicNeo-Regular 11 -23"]),
+    ] {
+        check(glyphs(text, font(own, 20)) == expected, "\(own) \(text.unicodeScalars.map { String($0.value, radix: 16) }): \(glyphs(text, font(own, 20)))")
+    }
+    // The system's font keeps its accents.
+    let system = glyphs("\u{9AA8}\u{301}\u{323}", CTFontCreateUIFontForLanguage(.system, 20, nil)!)
+    check(system.map { $0.split(separator: " ")[0] } == [".PingFangUIDisplaySC-Regular", ".SFNS-Regular", ".SFNS-Regular"], "\(system)")
+    // A kana mark for voiced sounds starts at the lower right corner of the letter's box.
+    let voiced = glyphs("\u{9AA8}\u{3099}", CTFontCreateUIFontForLanguage(.system, 20, nil)!)
+    check(voiced == [".PingFangUIDisplaySC-Regular 0 0", ".CJKSymbolsFallbackSC-Regular 1711 -190"], "\(voiced)")
+    // No caret is inside such a character: at the line's end it is at the start.
+    let last = line("a\u{9AA8}\u{323}", [kCTFontAttributeName: font("Helvetica", 20)])
+    check(CTLineGetOffsetForStringIndex(last, 2, nil) == 0 && isNear(CTLineGetOffsetForStringIndex(last, 3, nil), 31.123), "\(CTLineGetOffsetForStringIndex(last, 2, nil))")
+}
+
 /// How the system's fonts differ from others of their families, by its word and not their files'.
 func checkTraitsOfSystemFonts() {
     let expected: [(String, UInt32, Double, Double)] = [("Times-Roman", 1, 0, 0), ("Didot", 3, 0, 0), ("Helvetica", 8, 0, 0), ("SnellRoundhand", 10, 0, 30.0 / 180), ("Symbol", 12, 0, 0),
