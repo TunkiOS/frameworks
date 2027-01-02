@@ -130,6 +130,8 @@ extension UIViewController {
                 defer { coordinator.runAlongside() }
                 if let early { coordinator.runFirst(early) } else { coordinator.runAlongside() }
                 if now { return incoming.announceWhenPlaced() }
+                // What the window's traits have become counts for the place.
+                presentation.container?.window?.updateTraitsIfNeeded()
                 presentation.container?.layoutIfNeeded()
                 incoming.announceAppearance(animated)
             } ended: { [self] completed in
