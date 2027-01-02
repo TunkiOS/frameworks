@@ -55,9 +55,12 @@ enum SwiftTraits {
     nonisolated(unsafe) private static var keysByIdentifier: [String: String] = [:]
     nonisolated(unsafe) private static var markers: [String: AnyClass] = [:]
 
-    /// The key of a trait type, remembering its name, type and identifier.
-    static func key(for type: Any.Type, name: String, identifier: String? = nil) -> String {
+    nonisolated(unsafe) private static var colorKeys: Set<String> = []
+
+    /// The key of a trait type, remembering its name, type and identifier, and whether colors depend on it.
+    static func key(for type: Any.Type, name: String, identifier: String? = nil, affectsColor: Bool = false) -> String {
         let key = prefix + String(reflecting: type)
+        if affectsColor { colorKeys.insert(key) }
         if names[key] == nil {
             names[key] = name
             types[key] = type
@@ -68,6 +71,9 @@ enum SwiftTraits {
         }
         return key
     }
+
+    /// Whether the trait type of a key says that colors depend on it.
+    static func affectsColor(_ key: String) -> Bool { colorKeys.contains(key) }
 
     /// The identifier a trait's key was given, which archives name the trait by.
     static func identifier(_ key: String) -> String? { identifiers[key] }
