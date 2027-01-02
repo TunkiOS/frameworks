@@ -299,16 +299,8 @@ extension SymbolConfigurationValues {
     mutating func take(font: UIFont) {
         textStyle = nil
         pointSize = Double(font.pointSize)
-        let fontWeight: CGFloat
-        if let dash = font.fontName.lastIndex(of: "-"), font.fontName.hasPrefix(".SF") {
-            // The system's fonts carry their weight in their names here.
-            var word = String(font.fontName[font.fontName.index(after: dash)...])
-            if word.hasSuffix("Italic") { word.removeLast(6) }
-            fontWeight = FontTable.weight(of: word.isEmpty ? "Regular" : word)
-        } else {
-            let traits = CTFontCopyTraits(CTFontCreateWithName(font.fontName as CFString, font.pointSize, nil)) as NSDictionary
-            fontWeight = (traits[kCTFontWeightTrait as String] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
-        }
+        let traits = CTFontCopyTraits(font.coreTextFont) as NSDictionary
+        let fontWeight = (traits[kCTFontWeightTrait as String] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0
         weight = UIFont.Weight(fontWeight).symbolWeight().rawValue
     }
 }
