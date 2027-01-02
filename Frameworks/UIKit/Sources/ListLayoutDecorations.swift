@@ -82,6 +82,15 @@ extension CompositionalRecord {
         return handler(path, configuration.separatorStore.copy() as! __UIListSeparatorConfiguration)
     }
 
+    /// How far lines are from the ends of a row without text to start at: its margins, beside the safe area it reaches into.
+    private func separatorInsets(_ configuration: __UICollectionLayoutListConfiguration, in view: UICollectionView?) -> (leading: CGFloat, trailing: CGFloat) {
+        guard let view else { return (ListSeparators.trailingInset, ListSeparators.trailingInset) }
+        let appearance = configuration.listAppearance, margins = view.listMargins(appearance)
+        let safe = appearance == .plain || appearance == .grouped ? view.safeAreaInsets : .zero
+        let (left, right) = (margins.left + safe.left, margins.right + safe.right)
+        return view.runsRightToLeft ? (right, left) : (left, right)
+    }
+
     /// The line over a row's top or bottom, or nil when the list draws none there.
     func separatorAttributes(kind: String, at indexPath: IndexPath, layout: UICollectionViewLayout) -> UICollectionViewLayoutAttributes? {
         guard indexPath.count >= 2, let configuration = list(indexPath[0]), configuration.separators,
@@ -105,9 +114,10 @@ extension CompositionalRecord {
         let path = RowPath(section: indexPath[0], row: row)
         // QUIRK: the line follows the text, and goes from edge to edge under a cell without a content configuration;
         // observed on Mac Catalyst 27.0, pinned by runListSeparatorTests.
-        let start = separatorStarts[path] ?? ListSeparators.trailingInset
+        let sides = separatorInsets(configuration, in: layout.collectionView)
+        let start = separatorStarts[path] ?? sides.leading
         let insets = (leading: end(chosen.leading, automatic.leading, start),
-                      trailing: end(chosen.trailing, automatic.trailing, start == 0 ? 0 : ListSeparators.trailingInset))
+                      trailing: end(chosen.trailing, automatic.trailing, start == 0 ? 0 : sides.trailing))
         // Insets of the program's own apply to the lines that would run from edge to edge too.
         if line == .full, chosen.leading != automatic.leading || chosen.trailing != automatic.trailing { line = .inset }
         guard let frame = ListSeparators.frame(line, atTop: atTop, row: rows[row], insets: insets) else { return nil }
