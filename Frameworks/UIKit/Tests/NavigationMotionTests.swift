@@ -22,12 +22,14 @@ private final class SlidingPage: UIViewController {
     let nav = UINavigationController(rootViewController: a)
     window.rootViewController = nav
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     defer { window.isHidden = true }
 
     // A push.
     a.log = []
     nav.pushViewController(b, animated: true)
+    finishChanges()
     check(nav.topViewController === b && a.log == ["will disappear"] && b.log == ["will appear true"], "a push starts: \(a.log) \(b.log)")
     check(a.view.window === window && b.view.window === window && b.view.layer.animation(forKey: "position") != nil, "with both views on screen while one slides in")
     check(b.view.safeAreaInsets.top > 0, "laid out for the bar already: \(b.view.safeAreaInsets)")
@@ -37,7 +39,9 @@ private final class SlidingPage: UIViewController {
 
     // Another change before it is over.
     nav.pushViewController(c, animated: true)
+    finishChanges()
     _ = nav.popViewController(animated: false)
+    finishChanges()
     check(nav.topViewController === b && c.log == ["will appear true", "did appear", "will disappear", "did disappear"] && c.parent == nil,
           "a change ends a slide that is going on: \(c.log)")
     wait()
@@ -83,6 +87,7 @@ private final class SlidingPage: UIViewController {
 
     // The pan over the content goes one way only.
     nav.pushViewController(b, animated: false)
+    finishChanges()
     let down = drag(from: CGPoint(x: 150, y: 100), to: [152, 154], y: 300)
     down.up(at: time + 0.1)
     let left = drag(from: CGPoint(x: 250, y: 200), to: [200, 50])
@@ -110,6 +115,7 @@ private final class SlidingPage: UIViewController {
     wait()
     check(nav.viewControllers.count == 1 && a.view.frame == nav.view.bounds && b.parent == nil, "and past the middle it is done")
     nav.pushViewController(b, animated: false)
+    finishChanges()
     content?.isEnabled = true
     let over = drag(from: CGPoint(x: 250, y: 200), to: [200, 50])
     over.up(at: time + 0.5)
@@ -117,6 +123,7 @@ private final class SlidingPage: UIViewController {
     check(nav.viewControllers.count == 1, "the pan over the content goes left too")
     nav.view.semanticContentAttribute = .unspecified
     nav.pushViewController(b, animated: false)
+    finishChanges()
 
     // Bars that slide.
     let shown = nav.navigationBar.frame, inset = b.view.safeAreaInsets.top
@@ -148,8 +155,10 @@ private final class SlidingPage: UIViewController {
     let bar = nav.navigationBar
     let row = bar.frame.height
     nav.pushViewController(c, animated: false)
+    finishChanges()
     check(bar.layer.animation(forKey: "transition") == nil, "a change that is not animated dissolves nothing")
     nav.setViewControllers([a, b], animated: true)
+    finishChanges()
     check((bar.layer.animation(forKey: "transition") as? CATransition)?.type == .fade, "one that is dissolves the bar")
     wait()
     let alone = UINavigationBar(frame: CGRect(x: 0, y: 100, width: 300, height: 44))
@@ -171,9 +180,11 @@ private final class SlidingPage: UIViewController {
     wait()
     check(bar.frame.height == row && bar.layer.animation(forKey: "bounds") == nil, "a small title's bar: \(bar.frame)")
     nav.pushViewController(large, animated: true)
+    finishChanges()
     check(bar.frame.height > row && bar.layer.animation(forKey: "bounds") != nil, "grows during a push: \(bar.frame)")
     wait()
     _ = nav.popViewController(animated: true)
+    finishChanges()
     check(bar.frame.height == row && bar.layer.animation(forKey: "bounds") != nil, "and shrinks during a pop: \(bar.frame)")
     wait()
 }
@@ -191,6 +202,7 @@ private final class SlidingPage: UIViewController {
     split.primaryBackgroundStyle = .none
     window.rootViewController = split
     window.makeKeyAndVisible()
+    finishChanges()
     window.layoutIfNeeded()
     let frame = side.view.frame, wide = main.view.frame, count = split.view.subviews.count
     split.hide(.primary)
