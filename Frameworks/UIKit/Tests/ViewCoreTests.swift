@@ -258,7 +258,7 @@ func testPropertyAnimatorDefaults() {
     check(animator.isInterruptible && animator.isUserInteractionEnabled && !animator.isReversed, "flags")
     check(view.alpha == 1, "animations wait for start")
     animator.fractionComplete = 0.5
-    check(animator.state == .active && abs(view.alpha - 0.5) < 1e-6, "scrubbing shows the fraction")
+    check(animator.state == .active && abs((view.layer.presentation() ?? view.layer).opacity - 0.5) < 1e-6, "scrubbing shows the fraction")
     var position: UIViewAnimatingPosition?
     animator.addCompletion { position = $0 }
     animator.stopAnimation(false)
