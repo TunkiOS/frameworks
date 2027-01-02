@@ -42,8 +42,14 @@ import Testing
         let safe = ContentInsets(top: 44, left: 10, bottom: 34, right: 10)
         #expect(ContentInsetAdjustment.never.adjustment(safeArea: safe, scrollsHorizontally: true, scrollsVertically: true) == .zero)
         #expect(ContentInsetAdjustment.always.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: false) == safe)
-        #expect(ContentInsetAdjustment.automatic.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: false)
+        #expect(ContentInsetAdjustment.automatic.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: false, isMainContent: true)
                 == ContentInsets(top: 44, bottom: 34))
+        #expect(ContentInsetAdjustment.automatic.adjustment(safeArea: safe, scrollsHorizontally: true, scrollsVertically: false)
+                == ContentInsets(left: 10, right: 10))
+        #expect(ContentInsetAdjustment.automatic.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: true)
+                == ContentInsets(top: 44, bottom: 34))
+        #expect(ContentInsetAdjustment.scrollableAxes.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: false, isMainContent: true)
+                == .zero)
         #expect(ContentInsetAdjustment.scrollableAxes.adjustment(safeArea: safe, scrollsHorizontally: false, scrollsVertically: false)
                 == .zero)
         #expect(ContentInsetAdjustment.scrollableAxes.adjustment(safeArea: safe, scrollsHorizontally: true, scrollsVertically: false)
@@ -239,5 +245,15 @@ import Testing
         #expect(ScrollGeometry.offset(CGPoint(x: 0, y: -60), afterInsetChangeFrom: old, to: new) == CGPoint(x: 0, y: -10))
         #expect(ScrollGeometry.offset(CGPoint(x: 0, y: 50), afterInsetChangeFrom: old, to: new) == CGPoint(x: 0, y: 50))
         #expect(ScrollGeometry.offset(.zero, afterInsetChangeFrom: ContentInsets(top: 30), to: old) == .zero)
+    }
+
+    /// Content of 2000 points in a view of 300, scrolled to an offset, as the safe area at the top and bottom goes from one to another.
+    @Test func safeAreaMovesTheContent() {
+        for (offset, old, new, moved) in [(0.0, (0.0, 0.0), (10.0, 0.0), -10.0), (-10, (10, 0), (40, 0), -40), (-10, (40, 0), (0, 0), 30), (1700, (0, 0), (0, 30), 1700),
+                                          (1730, (0, 30), (0, 0), 1700), (5, (0, 0), (10, 0), -5), (5, (10, 0), (0, 0), 15)] {
+            let geometry = ScrollGeometry(contentSize: CGSize(width: 400, height: 2000), viewSize: CGSize(width: 400, height: 300),
+                                          inset: ContentInsets(top: new.0, bottom: new.1))
+            #expect(geometry.offset(CGPoint(x: 0, y: offset), afterSafeAreaChangeFrom: ContentInsets(top: old.0, bottom: old.1)) == CGPoint(x: 0, y: moved))
+        }
     }
 }
