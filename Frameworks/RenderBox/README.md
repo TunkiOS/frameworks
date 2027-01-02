@@ -20,6 +20,10 @@ Changes from OpenRenderBox:
   branch that forwards to Apple's RenderBox; the code for builds without
   CoreGraphics is removed.
 - Tests are left out.
+- `RBAnimation` takes every kind of term, and its `activeDuration` is what
+  Apple's gives for them. It has no values over time yet, and display lists
+  record nothing, so an `RBDisplayListInterpolator` is over as soon as it
+  starts: content that changes in an animation is replaced without one.
 
 `Scripts/build-swiftui.sh` fetches `RBTargetConditionals.h` (Apache 2.0,
 renamed as above) from the same commit, into the path `.gitignore` lists.
