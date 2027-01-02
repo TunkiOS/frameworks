@@ -1,9 +1,10 @@
 #!/bin/sh
 # Builds LaunchServices as a Linux library for 32-bit i386 or ppc, with what
 # Frameworks/LaunchServices/Sources32 has: where a file name's extension
-# starts, and the searches for an application, for a machine with no database
-# of them, into libLaunchServices.so. It links libGraphiteToolbox.so, which
-# has the rule for extensions.
+# starts, an OSType's string, what an item is shown as, and the searches for an
+# application, for a machine with no database of them, into
+# libLaunchServices.so. It links libGraphiteToolbox.so, which has the rules,
+# and libCarbonCore.so, which has the path of an FSRef.
 #
 # Usage: Scripts/build-launchservices-32.sh i386|ppc [build directory]
 #
@@ -24,6 +25,10 @@ export FRAMEWORKS_SHARED_GRAPHITE=1
 out=${2:-$root/.build/hitoolbox-32-swift/$arch}
 sdks=${SWIFT_SDKS_PATH:-$HOME/.swiftpm/swift-sdks}
 sysroot=${SWIFT_SDK_SYSROOT:-$(find "$sdks" -maxdepth 3 -type d -name "sysroot-$arch" | head -1)}
+if [ ! -e "$out/libCarbonCore.so" ]; then
+    echo "no $out/libCarbonCore.so: run Scripts/build-carboncore-32.sh $arch first" >&2
+    exit 1
+fi
 if [ ! -e "$out/toolset.json" ]; then
     echo "no build in $out: run Scripts/build-hitoolbox-32-swift.sh $arch first" >&2
     exit 1
@@ -37,6 +42,6 @@ objects=$(find "$products/LaunchServices32.build" -name '*.o' | sort)
 # shellcheck disable=SC2086
 "$swiftc" -target "$triple" -sdk "$sysroot" -resource-dir "$sysroot/usr/lib/swift" -use-ld=lld \
     -emit-library -module-name LaunchServices32 -o "$out/libLaunchServices.so" $objects \
-    -L "$out" -lGraphiteToolbox -lFoundation -latomic \
+    -L "$out" -lGraphiteToolbox -lCarbonCore -lFoundation -latomic \
     -Xlinker -soname -Xlinker libLaunchServices.so -Xlinker -rpath -Xlinker '$ORIGIN'
 echo "$out/libLaunchServices.so"
